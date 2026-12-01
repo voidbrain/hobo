@@ -39,3 +39,7 @@ PR #29 merged on green CI 45995525201; F-002-T06 protects trip stops and endpoin
 ## 2026-11-27 — main `cea3294`
 
 PR #30 merged on green CI 46002161841; F-003-T02 implements the trip editor. F-002-T02 owner walkthrough remains passed; the F-002-T04 location walkthrough remains pending.
+
+## 2026-12-01 — main `e9e9410`
+
+PRs #31 (F-003-T03) and #32 (relative harness template path) merged on green CI. Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
