@@ -2,7 +2,7 @@
 
 Optional coordination for one solution composed of multiple repositories. Use a dedicated coordinator repository even for a small solution when that is the owner's preference. Apply `core/` there, then the `solution/` fragment. Apply relevant stack add-ons to each component independently. This profile creates no actual consumer repositories and requires none for the template's own release.
 
-Moved to solution refresh and adoption (`docs/agents/solution-refresh.md`): "Refresh and verification", "Adoption and CI". Only the coordinator receives that page, `docs/agents/solution-dashboard.md`, `docs/agents/solution-gaps.md` and `tools/solution.mjs` (the `solution/` fragment, B-129), so this page names them as paths; the coordinator's `docs/SOLUTION.md` links them.
+Moved to solution refresh and adoption (`docs/agents/solution-refresh.md`): "Refresh and verification", "Live index", "Adoption and CI". Only the coordinator receives that page, `docs/agents/solution-dashboard.md`, `docs/agents/solution-gaps.md`, `tools/solution.mjs` and `tools/backlog-index.mjs` (the `solution/` fragment, B-129, F-110), so this page names them as paths; the coordinator's `docs/SOLUTION.md` links them.
 
 ## In short
 
@@ -27,7 +27,7 @@ The coordinator's `.harness.json` contains:
 {"stacks":["core","solution"],"solution":{"role":"coordinator","manifest":".solution.json"}}
 ```
 
-`.solution.json` has `schemaVersion: 1`, a solution `name`, coordinator `repository` (`owner/name`), optional `backlog`/`dashboard` paths, and a `repositories` array. Each component has a unique lowercase `id`, GitHub `repository`, explicit local checkout `path`, branch/tag/commit `ref`, optional `backlog` (default `docs/BACKLOG.md`) and `archives` (explicit file list, default empty). Paths to backlog/archive/dashboard files stay within their owning repository. Component checkout paths can be outside the coordinator; reads are allowed, writes are not.
+`.solution.json` has `schemaVersion: 1`, a solution `name`, coordinator `repository` (`owner/name`), optional `backlog`/`dashboard` paths, an optional `id` (lowercase, default `solution`: the prefix of the coordinator's own records, `solution:F-002`; set `"id": "coordinator"` to write `coordinator:F-002`), and a `repositories` array. Each component has a unique lowercase `id`, GitHub `repository`, explicit local checkout `path`, branch/tag/commit `ref`, optional `backlog` (default `docs/BACKLOG.md`) and `archives` (explicit file list, default empty). Paths to backlog/archive/dashboard files stay within their owning repository. Component checkout paths can be outside the coordinator; reads are allowed, writes are not.
 
 The manifest may also contain an optional `integrations` object (same schema as `.harness.json`) for solution-scoped MCP recommendations; project selections explicitly override matching IDs. Runtime availability is still checked per host/session.
 
