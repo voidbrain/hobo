@@ -631,12 +631,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
-|---|---|---|---|---|---|---|---|:---:|
-| 🟡 Medium | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | 1.5 h | Planned | — | [F-019-T02](#f-019-t02) | 🤖 |
-| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | 1 h | Planned | [F-019-T01](#f-019-t01) | [F-019-T03](#f-019-t03) | ⏳ 🤖 |
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | [F-019-T02](#f-019-t02) | — | ⏳ 🧑‍🔧 |
-| 🟡 Medium | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2.5 h agent + 0.5 h owner | 0 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
+|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | 1.5 h | Planned | — | [F-019-T02](#f-019-t02) | 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | 1 h | Planned | [F-019-T01](#f-019-t01) | [F-019-T03](#f-019-t03) | ⏳ 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | [F-019-T02](#f-019-t02) | — | ⏳ 🧑‍🔧 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟡 Medium | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2.5 h agent + 0.5 h owner | 0 of 3 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -645,7 +645,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Pending PR |
+| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. Plan: [#34](https://github.com/voidbrain/hobo/pull/34) |
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |

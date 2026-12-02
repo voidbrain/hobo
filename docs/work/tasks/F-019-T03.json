@@ -33,5 +33,10 @@
     "ownerHours": 0.5,
     "ownerKind": "procedure"
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 34,
+      "note": "plan"
+    }
+  ]
 }
