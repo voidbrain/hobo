@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-019-T01",
+  "parent": "F-019",
+  "title": "Backup command and automated restore test for SQLite store and place images",
+  "goal": "A single command snapshots Hobo's SQLite database consistently and archives place images, proven by a restore test",
+  "status": "planned",
+  "acceptance": [
+    "Consistent SQLite snapshot (`VACUUM INTO` or SQLite backup API) plus place image directory archive with retention",
+    "Automated test creates a backup, restores it into a clean directory, starts the server and verifies places, trips and images match"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/**",
+    "docs/work/records/F-019.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Invented test places and images only; no real user data or API keys in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:work",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "Material scope or effort growth goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 1.5,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "prs": [
+    {
+      "pr": 34,
+      "note": "plan"
+    }
+  ]
+}

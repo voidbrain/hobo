@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "F-019-T02",
+  "parent": "F-019",
+  "title": "Scheduled local snapshot and off-host copy configuration",
+  "goal": "Backups run on a schedule and copy off the host where Hobo runs",
+  "status": "planned",
+  "acceptance": [
+    "Scheduled job (launchd/systemd template) runs the backup command with retention and copies encrypted or tailnet-scoped snapshots off-host",
+    "Documented in docs/DESIGN.md without committing host paths or credentials"
+  ],
+  "dependsOn": [
+    "F-019-T01"
+  ],
+  "resources": [
+    "server/**",
+    "docs/DESIGN.md",
+    "docs/work/records/F-019.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "No real host paths, keys or personal data in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:work",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "Off-host copy destination requires owner choice"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 1,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  },
+  "prs": [
+    {
+      "pr": 34,
+      "note": "plan"
+    }
+  ]
+}

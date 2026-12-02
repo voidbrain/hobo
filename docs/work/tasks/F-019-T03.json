@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-019-T03",
+  "parent": "F-019",
+  "title": "Owner: run one restore drill from an off-host Hobo backup",
+  "goal": "A real Hobo restore has been verified end to end and dated",
+  "status": "planned",
+  "acceptance": [
+    "Owner restores an off-host backup into a clean directory, opens Hobo against it and verifies places, trips and images; date recorded in F-019 and coordinator docs/BACKUPS.md"
+  ],
+  "dependsOn": [
+    "F-019-T02"
+  ],
+  "resources": [
+    "docs/work/records/F-019.md",
+    "generated:backlog-views"
+  ],
+  "capabilities": [
+    "owner-release"
+  ],
+  "privacy": "No real user data or credentials in Git.",
+  "validation": [
+    "Owner drill date recorded in F-019"
+  ],
+  "escalation": [
+    "Restore failures are recorded as B- items"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h owner",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "ownerHours": 0.5,
+    "ownerKind": "procedure"
+  },
+  "prs": [
+    {
+      "pr": 34,
+      "note": "plan"
+    }
+  ]
+}
