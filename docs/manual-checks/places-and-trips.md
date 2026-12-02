@@ -14,6 +14,29 @@ npm start
 
 Expected: Angular serves the app at `http://localhost:4200` and proxies `/api` to the local service.
 
+## B-001 — Place search after the OpenRouteService move
+
+On your Mac, after the B-001 fix is merged. Your key stays in `server/config.local.json`; do not set `openRouteServiceBaseUrl` there (the default is now `https://api.heigit.org`).
+
+1. Update and restart both processes:
+
+   ```sh
+   git pull --ff-only && npm ci && npm run server
+   ```
+
+   Expected: `Hobo server on http://127.0.0.1:4310`. Then `npm start` in a second terminal.
+2. Open `http://localhost:4200/places`, choose **Add place**, and type `Treviso` in **Search for a place**.
+   Expected: a list of results that includes Treviso, Veneto, Italia; no "Could not search for places" message.
+3. In a third terminal, ask for a live route between two invented points:
+
+   ```sh
+   curl -s -X POST http://127.0.0.1:4310/api/maps/route -H 'content-type: application/json' -d '{"from":{"lat":45.67,"lng":12.24},"to":{"lat":45.44,"lng":12.33}}' | head -c 200
+   ```
+
+   Expected: JSON starting `{"provider":"openrouteservice"` with `distanceMetres` and `travelMinutes`, not an `errors` list.
+
+If step 2 still shows "Could not search for places:", copy the text after the colon into the chat: it now says what failed.
+
 ## F-002-T02 — Place list and form
 
 1. Open `http://localhost:4200/places` and choose **Add place**.
@@ -21,7 +44,7 @@ Expected: Angular serves the app at `http://localhost:4200` and proxies `/api` t
 3. Confirm the place appears in the list. Choose **Edit Test place 01**.
 4. Enter a description, category `Test`, tags `day trip, lake`, notes `Manual check`, and choose **2 h** for time on site. Save.
 5. Reload the page, edit the place again, and confirm those values remain. Confirm the list shows the description, category and tags.
-6. Repeat with the keyboard: tab to **Add place**, submit an empty form, and confirm the name field has an invalid state and the required-name error is announced with the danger colour and icon; the form remains open. Enter a name and save; confirm focus can reach the edit button and all fields.
+6. Repeat with the keyboard: tab to **Add place**, press Enter, then press Tab to leave the empty **Name** field (**Save place** stays disabled while the name is empty), and confirm the name field has an invalid state and the required-name error is announced with the danger colour and icon; the form remains open. Enter a name and save; confirm focus can reach the edit button and all fields.
 
 Expected: a name alone creates a place; optional fields save and reload; the name is required; keyboard users can operate the form and receive the validation error.
 
@@ -31,7 +54,7 @@ Expected: a name alone creates a place; optional fields save and reload; the nam
 2. To check the missing-key guidance, temporarily leave `openRouteServiceApiKey` empty and restart the server. Search for `Treviso` and confirm the message says place search needs an OpenRouteService key and points to the local config and README. Restore the key and restart the server.
 3. Edit `Test place 01` and enter `Treviso` in **Search for a place**. With the keyboard, choose a result and confirm focus returns to search and the selected coordinates are announced.
 4. Save, reload the page, and edit the place again. Confirm the marker and coordinates remain.
-5. On the untouched world view, choose **Use map centre** with the keyboard. Confirm no location is selected and the message says to zoom in to a local area first. Zoom to level 10 or closer and choose the button again; confirm the marker moves and the selected coordinates change. Save and reload once more. A pointer click on another map point should also update the marker and coordinates.
+5. On the untouched world view (centred on 20° N 0° E, in the Sahara), choose **Use map centre** with the keyboard. Confirm no location is selected and the message says to zoom in to a local area first. Drag the map until Italy is in the middle, then zoom to level 10 or closer (the + button zooms on the middle of the map, so zooming without dragging stays in the Sahara) and choose the button again; confirm the marker moves and the selected coordinates change. Save and reload once more. A pointer click on another map point should also update the marker and coordinates.
 
 Expected: autocomplete suggestions come from OpenRouteService, the missing-key message identifies the setting to configure, a result or map click sets the place location, and the selected coordinates persist. The map-centre control refuses world-scale coordinates until zoom level 10.
 

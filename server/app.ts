@@ -392,7 +392,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     dataDir: config.dataDir,
     mapProvider: config.mapProvider ?? 'openrouteservice',
     openRouteServiceApiKey: config.openRouteServiceApiKey ?? null,
-    openRouteServiceBaseUrl: config.openRouteServiceBaseUrl ?? 'https://api.openrouteservice.org',
+    openRouteServiceBaseUrl: config.openRouteServiceBaseUrl ?? 'https://api.heigit.org',
     openRouteServiceTimeoutMs: config.openRouteServiceTimeoutMs ?? DEFAULT_ORS_TIMEOUT_MS,
     osrmBaseUrl: config.osrmBaseUrl ?? null,
     osrmTimeoutMs: config.osrmTimeoutMs ?? DEFAULT_OSRM_TIMEOUT_MS,

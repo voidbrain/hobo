@@ -13,7 +13,8 @@ import {
 } from '../src/app/maps/map-provider.ts';
 import { MapProviderError } from './map-adapter.ts';
 
-const DEFAULT_BASE_URL = 'https://api.openrouteservice.org';
+/** HeiGIT moved the service here; api.openrouteservice.org answers 410 since 2026-11-24 (B-001). */
+const DEFAULT_BASE_URL = 'https://api.heigit.org';
 /** How long one OpenRouteService call may take before it counts as an upstream error. */
 export const DEFAULT_ORS_TIMEOUT_MS = 10_000;
 
@@ -160,6 +161,13 @@ async function callOrsJson(
       'OpenRouteService rejected the API key. Check openRouteServiceApiKey in server/config.local.json.',
     );
   }
+  if (response.status === 410) {
+    throw new MapProviderError(
+      502,
+      'upstream_error',
+      `OpenRouteService no longer answers at ${new URL(url).origin} (status 410). Check openRouteServiceBaseUrl in server/config.local.json, or remove it to use the default.`,
+    );
+  }
   if (detail.code !== undefined && ORS_NO_ROUTE_CODES.has(detail.code)) {
     throw new MapProviderError(
       422,
@@ -269,7 +277,7 @@ export function createOpenRouteServiceProvider(options: OrsProviderOptions): Map
     async route(request: RouteRequest): Promise<RouteResult> {
       const apiKey = requireKey();
       const profile = request.profile ?? DEFAULT_TRAVEL_PROFILE;
-      const url = `${baseUrl}/v2/directions/${encodeURIComponent(profile)}/geojson`;
+      const url = `${baseUrl}/openrouteservice/v2/directions/${encodeURIComponent(profile)}/geojson`;
       const payload = await callOrsJson(
         fetchImpl,
         url,
@@ -347,7 +355,7 @@ export function createOpenRouteServiceProvider(options: OrsProviderOptions): Map
     async matrix(request: MatrixRequest): Promise<MatrixResult> {
       const apiKey = requireKey();
       const profile = request.profile ?? DEFAULT_TRAVEL_PROFILE;
-      const url = `${baseUrl}/v2/matrix/${encodeURIComponent(profile)}`;
+      const url = `${baseUrl}/openrouteservice/v2/matrix/${encodeURIComponent(profile)}`;
       const payload = await callOrsJson(
         fetchImpl,
         url,
@@ -436,7 +444,7 @@ export function createOpenRouteServiceProvider(options: OrsProviderOptions): Map
       };
     },
 
-    geocode: (request) => runGeocode('/geocode/search', request),
-    autocomplete: (request) => runGeocode('/geocode/autocomplete', request),
+    geocode: (request) => runGeocode('/pelias/v1/search', request),
+    autocomplete: (request) => runGeocode('/pelias/v1/autocomplete', request),
   };
 }

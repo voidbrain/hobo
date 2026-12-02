@@ -3,13 +3,52 @@
 Current work ledger, reviewed 27 November 2026 against main `cea3294`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 47.25 h agent + 3 h owner across 40 open steps of 17 features. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 47.25 h agent + 3.25 h owner across 42 open steps of 17 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
 
+### <a id="b-001"></a>[🐞 B-001](#top)
+
+**Place search fails: OpenRouteService moved to api.heigit.org**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.25 h owner | — | [F-007-T04](#f-007-t04) | 🤖 | 🧑‍🔧 | — |
+
+🧑 **→** Search for Treviso and check a live route once the fix is merged: [manual check](manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move).
+
+| | |
+|---|---|
+| **Issue** | Owner walkthrough 2026-11-28: searching `Treviso` showed "Could not search for places" although the OpenRouteService key was set. Cause: HeiGIT retired `api.openrouteservice.org` on 2026-11-24 ([notice](https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912)); every call there answers HTTP 410, so search, routes and matrices all failed. The page also hid the server's reason behind a generic message. |
+| **Reproduce** | Before the fix, with the key set: `npm run server`, then `curl "http://127.0.0.1:4310/api/maps/autocomplete?q=Treviso"` answers `{"code":"upstream_error","errors":["OpenRouteService refused the request (status 410)."]}`; without a key, `curl -i https://api.openrouteservice.org/geocode/search?text=x` answers 410 "Deprecated HeiGIT API URL". Owner re-check: [manual check](manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move). |
+| **Check** | The server calls `https://api.heigit.org/openrouteservice/v2/…` for routes and matrices and `https://api.heigit.org/pelias/v1/search` and `/autocomplete` for search; a 410 says the address is gone and names `openRouteServiceBaseUrl`; a failed search shows the server's reason after "Could not search for places:"; with the owner's key, searching Treviso lists results and a live route works. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who |
+|---|---|---|---|---|---|---|---|:---:|
+| 🟢 Small | <a id="b-001-t01"></a>B-001-T01 — Call OpenRouteService at api.heigit.org and show why a search failed | 1 h | 0 h | 0 h | Implemented; verification pending | — | [B-001-T02](#b-001-t02), [F-007-T04](#f-007-t04) | 🤖 |
+| 🟢 Small | <a id="b-001-t02"></a>B-001-T02 — Owner searches Treviso and checks a live route | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [B-001-T01](#b-001-t01) | — | ⏳ 🧑‍🔧 |
+| 🟢 Small | **Total** | 1 h | 0 h (0 of 2 steps recorded) | 0.25 h owner | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/B-001.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | B-001-T01: PR pending. Test: `server/ors.test.ts` "OpenRouteService address after the HeiGIT move (B-001)"; `src/app/pages/places/places-page.spec.ts` "shows what went wrong when the map service refuses a search (B-001)"; [#35](https://github.com/voidbrain/hobo/pull/35) |
+| Opened | 2026-12-02 |
+| Verification | Unit/integration · Pending (CI); Human · Pending (B-001-T02) |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
 ### <a id="f-004"></a>[✨ F-004](#top)
 
 **Routing totals per leg, per day and per trip**
@@ -63,7 +102,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h agent + 0.25 h owner | — | — | 🤖 | 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h agent + 0.25 h owner | [B-001-T01](#b-001-t01) | — | 🤖 | — | — |
 
 💻 **→** Next: F-007-T05 — One &#91;lng, lat&#93; pair parser and one point type for both routing providers (Planned).
 
@@ -75,11 +114,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
-|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-007-t04"></a>F-007-T04 — Owner adds an OpenRouteService key and checks a live route | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [🧑‍🔧](work/records/F-007.md) | — |
-| 🟢 Small | <a id="f-007-t05"></a>F-007-T05 — One &#91;lng, lat&#93; pair parser and one point type for both routing providers | 0.5 h | 0 h | 0.5 h | Planned | 🤖 | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
-| 🟢 Small | **Total** | 7.5 h | 0 h (0 of 5 steps recorded) | 0.5 h agent + 0.25 h owner | 3 of 5 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Who | PRs |
+|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-007-t05"></a>F-007-T05 — One &#91;lng, lat&#93; pair parser and one point type for both routing providers | 0.5 h | 0 h | 0.5 h | Planned | — | — | 🤖 | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
+| 🟢 Small | <a id="f-007-t04"></a>F-007-T04 — Owner adds an OpenRouteService key and checks a live route | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [B-001-T01](#b-001-t01) | — | ⏳ 🧑‍🔧 | — |
+| 🟢 Small | **Total** | 7.5 h | 0 h (0 of 5 steps recorded) | 0.5 h agent + 0.25 h owner | 3 of 5 completed | | | | |
 
 <details><summary>Done steps (3)</summary>
 

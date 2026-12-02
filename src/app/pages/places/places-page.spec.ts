@@ -502,6 +502,31 @@ describe('PlacesPage', () => {
     );
   });
 
+  it('shows what went wrong when the map service refuses a search (B-001)', async () => {
+    vi.spyOn(TestBed.inject(MapsApi), 'autocomplete').mockReturnValue(
+      throwError(
+        () =>
+          new MapsApiError(502, 'upstream_error', [
+            'OpenRouteService refused the request (status 410).',
+          ]),
+      ),
+    );
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('button')?.click();
+    await fixture.whenStable();
+    const search = root.querySelector<HTMLInputElement>('#location-search')!;
+    search.value = 'Treviso';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await fixture.whenStable();
+
+    expect(root.textContent).toContain(
+      'Could not search for places: OpenRouteService refused the request (status 410).',
+    );
+  });
+
   it('explains how to configure OpenRouteService when its key is missing', async () => {
     vi.spyOn(TestBed.inject(MapsApi), 'autocomplete').mockReturnValue(
       throwError(

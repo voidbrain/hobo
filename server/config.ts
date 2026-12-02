@@ -4,7 +4,7 @@ import { isAbsolute, join } from 'node:path';
 export const SUPPORTED_MAP_PROVIDERS = ['openrouteservice', 'osrm'] as const;
 export type ConfiguredMapProvider = (typeof SUPPORTED_MAP_PROVIDERS)[number];
 
-const DEFAULT_ORS_BASE_URL = 'https://api.openrouteservice.org';
+const DEFAULT_ORS_BASE_URL = 'https://api.heigit.org';
 
 /** Where the local service listens, keeps its data, and reads map provider settings (F-007). */
 export interface ServerConfig {

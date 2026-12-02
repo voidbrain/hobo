@@ -46,25 +46,28 @@ function makeFixtureFetch(
     if (custom) return custom;
 
     const parsed = new URL(url);
-    if (parsed.pathname === '/v2/directions/driving-car/geojson' && method === 'POST') {
+    if (
+      parsed.pathname === '/openrouteservice/v2/directions/driving-car/geojson' &&
+      method === 'POST'
+    ) {
       return new Response(readFixture('directions-driving-car.json'), {
         status: 200,
         headers: { 'content-type': 'application/geo+json' },
       });
     }
-    if (parsed.pathname === '/v2/matrix/driving-car' && method === 'POST') {
+    if (parsed.pathname === '/openrouteservice/v2/matrix/driving-car' && method === 'POST') {
       return new Response(readFixture('matrix-driving-car.json'), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
     }
-    if (parsed.pathname === '/geocode/search' && method === 'GET') {
+    if (parsed.pathname === '/pelias/v1/search' && method === 'GET') {
       return new Response(readFixture('geocode-search.json'), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
     }
-    if (parsed.pathname === '/geocode/autocomplete' && method === 'GET') {
+    if (parsed.pathname === '/pelias/v1/autocomplete' && method === 'GET') {
       return new Response(readFixture('geocode-autocomplete.json'), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -435,5 +438,65 @@ describe('local /api/maps endpoints and SQLite leg cache join (F-007-T03)', () =
     // 5. Validation errors return 400
     const badGeo = await fetch(`${server.url}/api/maps/geocode?q=`);
     assert.equal(badGeo.status, 400);
+  });
+});
+
+describe('OpenRouteService address after the HeiGIT move (B-001)', () => {
+  it('calls api.heigit.org with the new service paths when no base URL is configured', async () => {
+    const urls: string[] = [];
+    const fixtureFor = (path: string) =>
+      path.startsWith('/openrouteservice/v2/directions/')
+        ? 'directions-driving-car.json'
+        : path.startsWith('/openrouteservice/v2/matrix/')
+          ? 'matrix-driving-car.json'
+          : path === '/pelias/v1/search'
+            ? 'geocode-search.json'
+            : path === '/pelias/v1/autocomplete'
+              ? 'geocode-autocomplete.json'
+              : null;
+    const fetchImpl: typeof fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      urls.push(url);
+      const parsed = new URL(url);
+      const fixture = parsed.host === 'api.heigit.org' ? fixtureFor(parsed.pathname) : null;
+      return fixture
+        ? new Response(readFixture(fixture), { status: 200 })
+        : new Response('<html>Deprecated</html>', { status: 410 });
+    };
+    const ors = createOpenRouteServiceProvider({ apiKey: 'fixture-ors-secret', fetchImpl });
+
+    await ors.route({ from: PORTWIND, to: MILLHAVEN });
+    await ors.matrix({ points: [PORTWIND, MILLHAVEN, GREYFELL] });
+    await ors.geocode({ query: 'Portwind', limit: 2 });
+    await ors.autocomplete({ query: 'Harb', limit: 3 });
+
+    assert.deepEqual(
+      urls.map((url) => new URL(url).origin + new URL(url).pathname),
+      [
+        'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+        'https://api.heigit.org/openrouteservice/v2/matrix/driving-car',
+        'https://api.heigit.org/pelias/v1/search',
+        'https://api.heigit.org/pelias/v1/autocomplete',
+      ],
+    );
+  });
+
+  it('says the provider address is gone when OpenRouteService answers 410', async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response('<html>Deprecated</html>', { status: 410 });
+    const ors = createOpenRouteServiceProvider({
+      apiKey: 'fixture-ors-secret',
+      baseUrl: 'https://ors.fixture.test',
+      fetchImpl,
+      log: () => undefined,
+    });
+
+    await assert.rejects(ors.autocomplete({ query: 'Treviso' }), (error: unknown) => {
+      assert.ok(error instanceof MapProviderError);
+      assert.equal(error.code, 'upstream_error');
+      assert.match(error.message, /no longer answers at https:\/\/ors\.fixture\.test/);
+      assert.match(error.message, /openRouteServiceBaseUrl/);
+      return true;
+    });
   });
 });
