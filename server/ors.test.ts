@@ -46,25 +46,28 @@ function makeFixtureFetch(
     if (custom) return custom;
 
     const parsed = new URL(url);
-    if (parsed.pathname === '/v2/directions/driving-car/geojson' && method === 'POST') {
+    if (
+      parsed.pathname === '/openrouteservice/v2/directions/driving-car/geojson' &&
+      method === 'POST'
+    ) {
       return new Response(readFixture('directions-driving-car.json'), {
         status: 200,
         headers: { 'content-type': 'application/geo+json' },
       });
     }
-    if (parsed.pathname === '/v2/matrix/driving-car' && method === 'POST') {
+    if (parsed.pathname === '/openrouteservice/v2/matrix/driving-car' && method === 'POST') {
       return new Response(readFixture('matrix-driving-car.json'), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
     }
-    if (parsed.pathname === '/geocode/search' && method === 'GET') {
+    if (parsed.pathname === '/pelias/v1/search' && method === 'GET') {
       return new Response(readFixture('geocode-search.json'), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
     }
-    if (parsed.pathname === '/geocode/autocomplete' && method === 'GET') {
+    if (parsed.pathname === '/pelias/v1/autocomplete' && method === 'GET') {
       return new Response(readFixture('geocode-autocomplete.json'), {
         status: 200,
         headers: { 'content-type': 'application/json' },

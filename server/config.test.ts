@@ -20,7 +20,7 @@ describe('server config', () => {
       dataDir: join(dir, 'data'),
       mapProvider: 'openrouteservice',
       openRouteServiceApiKey: null,
-      openRouteServiceBaseUrl: 'https://api.openrouteservice.org',
+      openRouteServiceBaseUrl: 'https://api.heigit.org',
       openRouteServiceTimeoutMs: 10_000,
       osrmBaseUrl: null,
       osrmTimeoutMs: 10_000,

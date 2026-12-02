@@ -37,10 +37,11 @@ function fixtureFetch(override?: (call: Call) => Response | undefined) {
     const path = new URL(url).pathname;
     if (path.startsWith('/route/v1/car/')) return json(fixture('osrm/route-car.json'));
     if (path.startsWith('/table/v1/car/')) return json(fixture('osrm/table-car.json'));
-    if (path === '/v2/directions/driving-car/geojson') {
+    if (path === '/openrouteservice/v2/directions/driving-car/geojson') {
       return json(fixture('ors/directions-driving-car.json'));
     }
-    if (path === '/v2/matrix/driving-car') return json(fixture('ors/matrix-driving-car.json'));
+    if (path === '/openrouteservice/v2/matrix/driving-car')
+      return json(fixture('ors/matrix-driving-car.json'));
     return json(JSON.stringify({ code: 'InvalidUrl', message: 'not found' }), 400);
   };
   return { fetchImpl, calls };

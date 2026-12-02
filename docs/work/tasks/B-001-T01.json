@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-001-T01",
+  "parent": "B-001",
+  "title": "Call OpenRouteService at api.heigit.org and show why a search failed",
+  "goal": "Place search, routes and matrices reach the provider again, and a failure says what went wrong",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test first: the default address is api.heigit.org with the openrouteservice/v2 and pelias/v1 paths; a 410 names the address and openRouteServiceBaseUrl; the places page shows the server's reason",
+    "The fix makes those tests pass unchanged; earlier fixture paths move to the new paths"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/ors-provider.ts",
+    "server/config.ts",
+    "server/app.ts",
+    "src/app/pages/places/places-page.ts",
+    "docs/work/records/B-001.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Added 2026-12-02 from the owner walkthrough: diagnosis, address move and message. Not a measurement.",
+    "reviewed": "2026-12-02",
+    "agentHours": 0,
+    "ownerHours": 0.0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
+  }
+}

@@ -122,7 +122,9 @@ export class PlacesPage {
                 error:
                   error instanceof MapsApiError && error.code === 'missing_key'
                     ? 'Place search needs an OpenRouteService key. Add openRouteServiceApiKey to server/config.local.json; see README for setup.'
-                    : 'Could not search for places. Check map settings and try again.',
+                    : error instanceof MapsApiError
+                      ? `Could not search for places: ${error.userMessage}`
+                      : 'Could not search for places. Check map settings and try again.',
               }),
             ),
           );
