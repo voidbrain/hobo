@@ -48,5 +48,8 @@
       "pr": 17,
       "note": "plan"
     }
+  ],
+  "areas": [
+    "trips"
   ]
 }

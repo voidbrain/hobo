@@ -31,10 +31,13 @@
     "estimate": "0.25 h owner",
     "basis": "Added 2026-12-02: one search and one route in the running app. Not a measurement.",
     "reviewed": "2026-12-02",
-    "agentHours": 0.0,
+    "agentHours": 0,
     "ownerHours": 0.25,
-    "baselineAgentHours": 0.0,
-    "estimateAgentHours": 0.0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
     "ownerKind": "procedure"
-  }
+  },
+  "areas": [
+    "trips"
+  ]
 }

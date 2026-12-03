@@ -1,0 +1,20 @@
+{
+  "areas": [
+    {
+      "id": "trips",
+      "title": "Places, trips and routing"
+    },
+    {
+      "id": "bricks-adoption",
+      "title": "Bricks in Hobo"
+    },
+    {
+      "id": "maintenance",
+      "title": "Audits, settings, tests and backups"
+    },
+    {
+      "id": "later",
+      "title": "Later: multi-user, self-hosted routing, Google place data"
+    }
+  ]
+}
