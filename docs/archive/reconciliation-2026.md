@@ -43,3 +43,7 @@ PR #30 merged on green CI 46002161841; F-003-T02 implements the trip editor. F-0
 ## 2026-12-01 — main `e9e9410`
 
 PRs #31 (F-003-T03) and #32 (relative harness template path) merged on green CI. Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
+
+## 2026-12-03 — harness v10.27.0
+
+PR [#36](https://github.com/voidbrain/hobo/pull/36) reconciles `project-harness` to v10.27.0 (from v10.26.0: optional step `areas` field in work-items/parallel-work/steps). One-time owner exception (🚦 Coordinator:F-035-T01): reconciled although the harness backlog is not empty; 10.27.1 and 11.0.0 skipped.
