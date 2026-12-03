@@ -42,5 +42,8 @@
       "pr": 16,
       "note": "plan"
     }
+  ],
+  "areas": [
+    "maintenance"
   ]
 }

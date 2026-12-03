@@ -38,5 +38,8 @@
     "estimateAgentHours": 3,
     "days": 0,
     "baselineDays": 0
-  }
+  },
+  "areas": [
+    "maintenance"
+  ]
 }

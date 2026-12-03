@@ -37,8 +37,11 @@
     "basis": "Added 2026-12-02 from the owner walkthrough: diagnosis, address move and message. Not a measurement.",
     "reviewed": "2026-12-02",
     "agentHours": 0,
-    "ownerHours": 0.0,
+    "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
-  }
+  },
+  "areas": [
+    "trips"
+  ]
 }

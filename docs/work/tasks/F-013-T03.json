@@ -32,10 +32,13 @@
     "estimate": "1 h owner",
     "basis": "Planned 2026-11-25 in the upfront step plan: owner time only. Not a measurement.",
     "reviewed": "2026-11-25",
-    "agentHours": 0.0,
+    "agentHours": 0,
     "ownerHours": 1,
-    "baselineAgentHours": 0.0,
-    "estimateAgentHours": 0.0,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
     "ownerKind": "procedure"
-  }
+  },
+  "areas": [
+    "later"
+  ]
 }
