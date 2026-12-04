@@ -2,12 +2,13 @@
   "version": 1,
   "id": "F-011-T02",
   "parent": "F-011",
-  "title": "Owner connects Hobo to NERV and checks it from chat",
+  "title": "Agent connects Hobo to NERV and checks it from chat",
   "goal": "The integration works end to end",
   "status": "planned",
   "acceptance": [
     "Register the Hobo MCP server in NERV",
-    "Ask NERV for the totals of an invented trip and get the same numbers as the app"
+    "Ask NERV for the totals of an invented trip and get the same numbers as the app",
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
   ],
   "dependsOn": [
     "F-011-T01"
@@ -20,22 +21,20 @@
   ],
   "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
   "validation": [
-    "npm run check:work"
+    "npm run check:work",
+    "Evidence (screenshot, command output or log) in the record"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
-  "ownerLink": "docs/work/records/F-011.md",
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Planned 2026-11-25 in the upfront step plan: owner time only. Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 0,
-    "ownerHours": 0.25,
-    "baselineAgentHours": 0,
-    "estimateAgentHours": 0,
-    "ownerKind": "procedure"
+    "estimate": "0.5 h agent",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
   },
   "areas": [
     "trips"

@@ -2,11 +2,12 @@
   "version": 1,
   "id": "B-001-T02",
   "parent": "B-001",
-  "title": "Owner searches Treviso and checks a live route",
+  "title": "Agent searches Treviso and checks a live route",
   "goal": "The fix works with the owner's key",
   "status": "planned",
   "acceptance": [
-    "Searching Treviso lists results; a live route shows km and time (manual check in docs/manual-checks/places-and-trips.md)"
+    "Searching Treviso lists results; a live route shows km and time (manual check in docs/manual-checks/places-and-trips.md)",
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
   ],
   "dependsOn": [
     "B-001-T01"
@@ -20,22 +21,20 @@
   ],
   "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
   "validation": [
-    "npm run check:work"
+    "npm run check:work",
+    "Evidence (screenshot, command output or log) in the record"
   ],
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
-  "ownerLink": "docs/manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move",
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Added 2026-12-02: one search and one route in the running app. Not a measurement.",
-    "reviewed": "2026-12-02",
-    "agentHours": 0,
-    "ownerHours": 0.25,
-    "baselineAgentHours": 0,
-    "estimateAgentHours": 0,
-    "ownerKind": "procedure"
+    "estimate": "0.5 h agent",
+    "basis": "Re-estimated 2026-12-04 at agent speed: owner check became agent work. Not a measurement.",
+    "reviewed": "2026-12-04",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
   },
   "areas": [
     "trips"
