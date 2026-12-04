@@ -31,7 +31,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="b-001-t01"></a>B-001-T01 — Call OpenRouteService at api.heigit.org and show why a search failed | 1 h | 0 h | 0 h | Implemented; verification pending | — | [B-001-T02](#b-001-t02), [F-007-T04](#f-007-t04) | trips | — |
-| 🟢 Small | <a id="b-001-t02"></a>B-001-T02 — Agent searches Treviso and checks a live route | 0.5 h | 0 h | 0.5 h | Planned | [B-001-T01](#b-001-t01) | — | trips | [PR #311](https://github.com/voidbrain/hobo/pull/311) owner check became agent work |
+| 🟢 Small | <a id="b-001-t02"></a>B-001-T02 — Agent searches Treviso and checks a live route | 0.5 h | 0 h | 0.5 h | Planned | [B-001-T01](#b-001-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
 | 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
 
 <details>
@@ -41,7 +41,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-001-T02: [PR #311](https://github.com/voidbrain/hobo/pull/311) owner check became agent work. B-001-T01: PR pending. Test: `server/ors.test.ts` "OpenRouteService address after the HeiGIT move (B-001)"; `src/app/pages/places/places-page.spec.ts` "shows what went wrong when the map service refuses a search (B-001)"; [#35](https://github.com/voidbrain/hobo/pull/35) |
+| PR / evidence | Steps: B-001-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work. B-001-T01: PR pending. Test: `server/ors.test.ts` "OpenRouteService address after the HeiGIT move (B-001)"; `src/app/pages/places/places-page.spec.ts` "shows what went wrong when the map service refuses a search (B-001)"; [#35](https://github.com/voidbrain/hobo/pull/35) |
 | Opened | 2026-12-02 |
 | Verification | Unit/integration · Pending (CI); Human · Pending (B-001-T02) |
 | Reviewed | 2026-12-02 |
@@ -263,7 +263,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-011-t01"></a>F-011-T01 — MCP endpoint in the local service | 2.5 h | 0 h | 2.5 h | Planned | [F-004-T02](#f-004-t02) | [F-011-T02](#f-011-t02), [F-011-T03](#f-011-t03), [F-018-T01](#f-018-t01) | trips | — |
-| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent connects Hobo to NERV and checks it from chat | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T01](#f-011-t01) | — | trips | [PR #311](https://github.com/voidbrain/hobo/pull/311) owner check became agent work |
+| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent connects Hobo to NERV and checks it from chat | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T01](#f-011-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
 | 🟡 Medium | <a id="f-011-t03"></a>F-011-T03 — Gauntlet cases for the MCP tools (hobo-v1), Italian and English | 1.75 h | 0 h | 1.75 h | Planned | [F-011-T01](#f-011-t01) | [F-018-T05](#f-018-t05) | trips | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
 | 🔴 Large | **Total** | 4.75 h | 0 h (0 of 3 steps recorded) | 4.75 h | 0 of 3 completed | | | | |
 
@@ -274,7 +274,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-011-T02: [PR #311](https://github.com/voidbrain/hobo/pull/311) owner check became agent work · F-011-T03: [PR #17](https://github.com/voidbrain/hobo/pull/17) plan. [#1](https://github.com/voidbrain/hobo/pull/1); [#2](https://github.com/voidbrain/hobo/pull/2) (review fixes); [#17](https://github.com/voidbrain/hobo/pull/17) (plan); [#19](https://github.com/voidbrain/hobo/pull/19) (write-tools link); [#21](https://github.com/voidbrain/hobo/pull/21) (coordinator prefix) |
+| PR / evidence | Steps: F-011-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work · F-011-T03: [PR #17](https://github.com/voidbrain/hobo/pull/17) plan. [#1](https://github.com/voidbrain/hobo/pull/1); [#2](https://github.com/voidbrain/hobo/pull/2) (review fixes); [#17](https://github.com/voidbrain/hobo/pull/17) (plan); [#19](https://github.com/voidbrain/hobo/pull/19) (write-tools link); [#21](https://github.com/voidbrain/hobo/pull/21) (coordinator prefix) |
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
@@ -548,7 +548,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-013-t02"></a>F-013-T02 — Nominatim or Photon geocoding provider | 2 h | 0 h | 2 h | Planned | — | [F-013-T03](#f-013-t03) | later | — |
-| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Agent runs OSRM and Photon on the base | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | later | [PR #311](https://github.com/voidbrain/hobo/pull/311) owner check became agent work |
+| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Agent runs OSRM and Photon on the base | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | later | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
 | 🟡 Medium | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 2.5 h | 1 of 3 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
@@ -566,7 +566,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-013-T01: [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS · F-013-T03: [PR #311](https://github.com/voidbrain/hobo/pull/311) owner check became agent work. [#1](https://github.com/voidbrain/hobo/pull/1); [#11](https://github.com/voidbrain/hobo/pull/11) (F-013-T01); Test: `server/osrm.test.ts`, `server/config.test.ts`; [#17](https://github.com/voidbrain/hobo/pull/17) (plan) |
+| PR / evidence | Steps: F-013-T01: [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS · F-013-T03: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work. [#1](https://github.com/voidbrain/hobo/pull/1); [#11](https://github.com/voidbrain/hobo/pull/11) (F-013-T01); Test: `server/osrm.test.ts`, `server/config.test.ts`; [#17](https://github.com/voidbrain/hobo/pull/17) (plan) |
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
