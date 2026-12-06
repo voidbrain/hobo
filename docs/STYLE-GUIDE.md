@@ -52,7 +52,14 @@ Scale `--space-1` 0.25rem, `--space-2` 0.5rem, `--space-3` 1rem, `--space-4` 1.5
 
 ## Components
 
-Each shared component gets an entry here and is built to move to 🧱 bricks (coordinator coordinator:F-012; Hobo's F-010 tracks the move): no app services injected, tokens only. Bricks (0.3.0) has no map component yet, so the map is Hobo's own until F-010 moves it.
+Shared UI components live in [`src/app/shared/`](../src/app/shared/README.md) and follow the **Bricks-ready contract** (`F-010-T01`) so they can move to 🧱 bricks (`@voidbrain/bricks`, tracked in `F-010`) without edits:
+
+- **Inputs and outputs only:** data enters via Angular signal `input()` / `model()` and leaves via `output()` (plus content projection where needed). No app services injected.
+- **Tokens only:** every colour, font, spacing and radius comes from `var(--…)` tokens defined in [`src/styles.scss`](../src/styles.scss) — never literal colours or page-specific layout coupling.
+- **Import boundary (ESLint-enforced):** `eslint.config.mjs` enforces `no-restricted-imports` on `src/app/shared/**/*.ts`, blocking imports from `pages/`, `core/`, `data/` (storage and API clients), `maps/`, `server/`, `app.*`, `@angular/common/http` and `@angular/router`.
+- **Catalogue entry:** each shared component gets an entry below in the same PR that adds or changes it.
+
+Bricks has no map component yet, so the map stays in `src/app/maps/` until `F-010` moves shared pieces.
 
 - **Map view** (`hobo-map-view`, [`src/app/maps/map-view.ts`](../src/app/maps/map-view.ts)): Leaflet with OpenStreetMap tiles; the attribution stays visible. Inputs `markers` (`{ location, label }`), `routes` (one line per leg, the `geometry` from `/api/maps/route`), `tiles` and `label` (the region's accessible name); output `picked` emits a wrapped `{ lat, lng }` when the map is clicked or the keyboard-operable **Use map centre** button is activated after zoom level 10. Before that, the button announces that the user must zoom in to a local area. Route lines in `--color-accent`; markers are `--color-accent` dots with a `--color-surface` ring and the place name as tooltip; a visually hidden list reads the places out. A 1px `--color-border` frame with `--radius`, at least 16rem tall. It fits its view to the markers and lines.
 
