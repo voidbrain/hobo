@@ -4,10 +4,11 @@
   "parent": "B-001",
   "title": "Call OpenRouteService at api.heigit.org and show why a search failed",
   "goal": "Place search, routes and matrices reach the provider again, and a failure says what went wrong",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: the default address is api.heigit.org with the openrouteservice/v2 and pelias/v1 paths; a 410 names the address and openRouteServiceBaseUrl; the places page shows the server's reason",
-    "The fix makes those tests pass unchanged; earlier fixture paths move to the new paths"
+    "The fix makes those tests pass unchanged; earlier fixture paths move to the new paths",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged in hobo#35, green main CI run 47635577919 (automated OpenRouteService/Pelias tests)."
   ],
   "dependsOn": [],
   "resources": [
