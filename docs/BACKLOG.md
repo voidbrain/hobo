@@ -3,7 +3,7 @@
 Current work ledger, reviewed 27 November 2026 against main `cea3294`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 48.75 h agent + 1.75 h owner across 42 open steps of 17 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 45 h agent + 1.75 h owner across 38 open steps of 17 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -16,7 +16,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | [F-007-T04](#f-007-t04) | 🤖 | 🧑‍🔧 | — |
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | 🧑‍🔧 | — |
 
 🧑 **→** Search for Treviso and check a live route once the fix is merged: [manual check](manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move).
 
@@ -28,11 +28,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-001-t01"></a>B-001-T01 — Call OpenRouteService at api.heigit.org and show why a search failed | 1 h | 0 h | 0 h | Implemented; verification pending | — | [B-001-T02](#b-001-t02), [F-007-T04](#f-007-t04) | trips | — |
-| 🟢 Small | <a id="b-001-t02"></a>B-001-T02 — Agent searches Treviso and checks a live route | 0.5 h | 0 h | 0.5 h | Planned | [B-001-T01](#b-001-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
-| 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 0 of 2 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-001-t02"></a>B-001-T02 — Agent searches Treviso and checks a live route | 0.5 h | 0 h | 0.5 h | Planned | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
+| 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-001-t01"></a>B-001-T01 — Call OpenRouteService at api.heigit.org and show why a search failed | 1 h | 0 h | Completed | — |
+
+</details>
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -96,13 +103,60 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
+### <a id="f-003"></a>[✨ F-003](#top)
+
+**Trips: dates, start and end, stops**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | A trip has dates (a single day or several), a start and an end (home by default) and stops, picked from places or added on the fly. |
+| **Reproduce** | There is no trip yet. |
+| **Check** | A trip can be created for one or more days; from and to default to the home set in settings and can be changed; stops are picked from places or created on the fly (which adds a place); stops can be reordered and moved between days. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | **Total** | 7 h | 0.75 h (1 of 3 steps recorded) | 0 h | 3 of 3 completed | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-003-t01"></a>F-003-T01 — Trip model and API | 2 h | 0 h | Completed | [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API |
+| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Trip editor | 3 h | 0.75 h (measured) | Verified | — |
+| — | <a id="f-003-t03"></a>F-003-T03 — Reorder stops and move them between days | 2 h | 0 h | Completed | — |
+
+</details>
+
+<details>
+<summary>Next action, estimates and PR history</summary>
+
+[Full notes & evidence](work/records/F-003.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range.. [#1](https://github.com/voidbrain/hobo/pull/1); [#6](https://github.com/voidbrain/hobo/pull/6) (F-003-T01, CI 45720389688); Test: `src/app/core/trip.spec.ts`, `src/app/data/trips-api.spec.ts`, `server/trips.test.ts` (`193bbca`); F-003-T02: `src/app/app.routes.spec.ts`, `src/app/pages/trips/trips-page.spec.ts` (105 Angular tests; CI 46002161841); F-003-T03 tests: `src/app/pages/trips/trips-page.spec.ts` (failing-first keyboard/drag/drop persistence cases); Review: 2026-11-26 Claude (Opus), no blockers; added API error, time-zone and deleted-place tests; [#30](https://github.com/voidbrain/hobo/pull/30); [#31](https://github.com/voidbrain/hobo/pull/31) |
+| Opened | 2026-11-25 |
+| Verification | Unit/integration · 2026-11-27 · F-003-T01 (#6 CI 45720389688) and F-003-T02 (#30 CI 46002161841) green; T03 local checks and CI pending. Human · Pending · follow F-003-T02 and F-003-T03 in `docs/manual-checks/places-and-trips.md` |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
 ### <a id="f-007"></a>[✨ F-007](#top)
 
 **Map provider adapter: Leaflet and OpenRouteService**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h agent + 0.25 h owner | [B-001-T01](#b-001-t01) | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h agent + 0.25 h owner | — | — | 🤖 | 🧑‍🔧 | — |
 
 💻 **→** Next: F-007-T05 — One &#91;lng, lat&#93; pair parser and one point type for both routing providers (Planned).
 
@@ -114,11 +168,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-007-t05"></a>F-007-T05 — One &#91;lng, lat&#93; pair parser and one point type for both routing providers | 0.5 h | 0 h | 0.5 h | Planned | — | — | trips | 🤖 | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
-| 🟢 Small | <a id="f-007-t04"></a>F-007-T04 — Owner adds an OpenRouteService key and checks a live route | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [B-001-T01](#b-001-t01) | — | trips | ⏳ 🧑‍🔧 | — |
-| 🟢 Small | **Total** | 7.5 h | 0 h (0 of 5 steps recorded) | 0.5 h agent + 0.25 h owner | 3 of 5 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-007-t04"></a>F-007-T04 — Owner adds an OpenRouteService key and checks a live route | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | trips | [🧑‍🔧](work/records/F-007.md) | — |
+| 🟢 Small | <a id="f-007-t05"></a>F-007-T05 — One &#91;lng, lat&#93; pair parser and one point type for both routing providers | 0.5 h | 0 h | 0.5 h | Planned | trips | 🤖 | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
+| 🟢 Small | **Total** | 7.5 h | 0 h (0 of 5 steps recorded) | 0.5 h agent + 0.25 h owner | 3 of 5 completed | | | |
 
 <details><summary>Done steps (3)</summary>
 
@@ -145,60 +199,13 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 </details>
 
 ---
-### <a id="f-003"></a>[✨ F-003](#top)
-
-**Trips: dates, start and end, stops**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-003-T03 — Reorder stops and move them between days (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A trip has dates (a single day or several), a start and an end (home by default) and stops, picked from places or added on the fly. |
-| **Reproduce** | There is no trip yet. |
-| **Check** | A trip can be created for one or more days; from and to default to the home set in settings and can be changed; stops are picked from places or created on the fly (which adds a place); stops can be reordered and moved between days. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-003-t03"></a>F-003-T03 — Reorder stops and move them between days | 2 h | 0 h | 2 h | Implemented; verification pending | trips | — |
-| 🟡 Medium | **Total** | 7 h | 0.75 h (1 of 3 steps recorded) | 2 h | 2 of 3 completed | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-003-t01"></a>F-003-T01 — Trip model and API | 2 h | 0 h | Completed | [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API |
-| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Trip editor | 3 h | 0.75 h (measured) | Verified | — |
-
-</details>
-
-<details>
-<summary>Next action, estimates and PR history</summary>
-
-[Full notes & evidence](work/records/F-003.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range.. [#1](https://github.com/voidbrain/hobo/pull/1); [#6](https://github.com/voidbrain/hobo/pull/6) (F-003-T01, CI 45720389688); Test: `src/app/core/trip.spec.ts`, `src/app/data/trips-api.spec.ts`, `server/trips.test.ts` (`193bbca`); F-003-T02: `src/app/app.routes.spec.ts`, `src/app/pages/trips/trips-page.spec.ts` (105 Angular tests; CI 46002161841); F-003-T03 tests: `src/app/pages/trips/trips-page.spec.ts` (failing-first keyboard/drag/drop persistence cases); Review: 2026-11-26 Claude (Opus), no blockers; added API error, time-zone and deleted-place tests; [#30](https://github.com/voidbrain/hobo/pull/30); [#31](https://github.com/voidbrain/hobo/pull/31) |
-| Opened | 2026-11-25 |
-| Verification | Unit/integration · 2026-11-27 · F-003-T01 (#6 CI 45720389688) and F-003-T02 (#30 CI 46002161841) green; T03 local checks and CI pending. Human · Pending · follow F-003-T02 and F-003-T03 in `docs/manual-checks/places-and-trips.md` |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
 ### <a id="f-002"></a>[✨ F-002](#top)
 
 **Places: collect and organise**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | — | — | — | 🧑‍🔧 | — |
 
 🧑 **→** Confirm place-location search and selection in the [manual walkthrough](manual-checks/places-and-trips.md#f-002-t04--place-location).
 
@@ -210,18 +217,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-002-t04"></a>F-002-T04 — Place location | 2 h | 0 h | 0.25 h | Implemented; verification pending | trips | — |
-| 🟢 Small | **Total** | 12.5 h | 0 h (0 of 6 steps recorded) | 0.25 h | 5 of 6 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| 🟢 Small | **Total** | 12.5 h | 0 h (0 of 6 steps recorded) | 0 h | 6 of 6 completed | |
 
-<details><summary>Done steps (5)</summary>
+<details><summary>Done steps (6)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-002-t01"></a>F-002-T01 — Local store service and place model | 3 h | 0 h | Completed | [PR #5](https://github.com/voidbrain/hobo/pull/5) local store service and place model |
 | — | <a id="f-002-t02"></a>F-002-T02 — Place list and form | 2.5 h | 0 h | Completed | [PR #23](https://github.com/voidbrain/hobo/pull/23) place list and form; [PR #26](https://github.com/voidbrain/hobo/pull/26) required-name error accessibility |
 | — | <a id="f-002-t03"></a>F-002-T03 — Place images | 2 h | 0 h | Completed | [PR #7](https://github.com/voidbrain/hobo/pull/7) content-sniffed place image upload, size limit, EXIF/GPS stripping and thumbnail component |
+| — | <a id="f-002-t04"></a>F-002-T04 — Place location | 2 h | 0 h | Completed | — |
 | 🟢 Small | <a id="f-002-t05"></a>F-002-T05 — Categories and tags | 2 h | 0 h | Verified | — |
 | 🟢 Small | <a id="f-002-t06"></a>F-002-T06 — Delete a place | 1 h | 0 h | Verified | — |
 
@@ -494,9 +501,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | `bricks:F-007-T03` | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | `bricks:F-007-T03` | — | ⏳ | — | — |
 
-💻 **→** Next: F-010-T01 — Bricks-ready contract and check (Implemented; verification pending).
+💻 **→** Next: F-010-T02 — Move shared components to bricks (Planned).
 
 | | |
 |---|---|
@@ -508,9 +515,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-010-t01"></a>F-010-T01 — Bricks-ready contract and check | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-010-T02](#f-010-t02) | bricks-adoption | [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented |
-| 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | [F-010-T01](#f-010-t01), `bricks:F-007-T03` | — | bricks-adoption | — |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
+| 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | `bricks:F-007-T03` | — | bricks-adoption | — |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-010-t01"></a>F-010-T01 — Bricks-ready contract and check | 1.5 h | 0 h | Completed | [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented |
+
+</details>
 
 <details>
 <summary>Next action, estimates and PR history</summary>

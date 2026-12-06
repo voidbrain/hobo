@@ -4,10 +4,11 @@
   "parent": "F-003",
   "title": "Reorder stops and move them between days",
   "goal": "The stop order is easy to change",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Drag to reorder and move between days, with a keyboard alternative",
-    "Order persists; tests on the pure reorder helper"
+    "Order persists; tests on the pure reorder helper",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged in hobo#31, green main CI run 47635577919 (automated reorder helper and persistence tests)."
   ],
   "dependsOn": [
     "F-003-T02"
@@ -36,11 +37,11 @@
     "estimate": "2 h agent, 1 d",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
     "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "areas": [

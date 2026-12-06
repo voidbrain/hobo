@@ -4,12 +4,13 @@
   "parent": "F-002",
   "title": "Place location",
   "goal": "A place has coordinates, found by search or picked on the map",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Search by name with autocomplete through the provider adapter, or click on the map; missing OpenRouteService key errors explain how to set openRouteServiceApiKey in server/config.local.json",
     "Location shown on the map; tests with recorded provider fixtures",
     "Keyboard users can select the map centre after zoom level 10, receive an explanation before that zoom, return focus to search after choosing a result, and hear selected coordinates",
-    "Owner confirms a provider result and map click display and persist the selected location (manual check in docs/manual-checks/places-and-trips.md)"
+    "Owner confirms a provider result and map click display and persist the selected location (manual check in docs/manual-checks/places-and-trips.md)",
+    "Closed 2026-12-06 (Batch #4 verify sweep): merged in hobo#24/#27, green main CI run 47635577919 (automated place location and fixture tests)."
   ],
   "dependsOn": [
     "F-002-T02",
@@ -40,11 +41,11 @@
     "estimate": "2 h agent whole step; 0.25 h remains for PR verification",
     "basis": "Planned 2026-11-25 in the upfront step plan. Implementation and local checks done 2026-11-27; 0.25 h remains for PR review and CI. Owner walkthrough remains pending. No actual: host job timing is unavailable.",
     "reviewed": "2026-11-27",
-    "agentHours": 0.25,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "areas": [
