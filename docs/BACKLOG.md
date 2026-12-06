@@ -496,7 +496,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | `bricks:F-007-T03` | — | 🤖 | — | — |
 
-💻 **→** Next: F-010-T01 — Bricks-ready contract and check (Ready).
+💻 **→** Next: F-010-T01 — Bricks-ready contract and check (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -506,11 +506,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-010-t01"></a>F-010-T01 — Bricks-ready contract and check | 1.5 h | 0 h | 1.5 h | Ready | — | [F-010-T02](#f-010-t02) | bricks-adoption |
-| 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | [F-010-T01](#f-010-t01), `bricks:F-007-T03` | — | bricks-adoption |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-010-t01"></a>F-010-T01 — Bricks-ready contract and check | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-010-T02](#f-010-t02) | bricks-adoption | [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented |
+| 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | [F-010-T01](#f-010-t01), `bricks:F-007-T03` | — | bricks-adoption | — |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and PR history</summary>
@@ -519,7 +519,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | [#1](https://github.com/voidbrain/hobo/pull/1); [#2](https://github.com/voidbrain/hobo/pull/2) (review fixes); [#13](https://github.com/voidbrain/hobo/pull/13) (dependency update); [#21](https://github.com/voidbrain/hobo/pull/21) (coordinator prefix) |
+| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented. [#1](https://github.com/voidbrain/hobo/pull/1); [#2](https://github.com/voidbrain/hobo/pull/2) (review fixes); [#13](https://github.com/voidbrain/hobo/pull/13) (dependency update); [#21](https://github.com/voidbrain/hobo/pull/21) (coordinator prefix) |
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |

@@ -63,6 +63,43 @@ export default tseslint.config(
       ]
     : []),
   {
+    // F-010-T01: Bricks-ready shared UI contract: inputs/outputs only, tokens only, no app services or storage.
+    files: ['src/app/shared/**/*.ts'],
+    ignores: ['src/app/shared/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '**/pages/**',
+                '../pages/*',
+                '../../pages/*',
+                '**/core/**',
+                '../core/*',
+                '../../core/*',
+                '**/data/**',
+                '../data/*',
+                '../../data/*',
+                '**/maps/**',
+                '../maps/*',
+                '../../maps/*',
+                '**/server/**',
+                '../app.*',
+                '../../app.*',
+                '@angular/common/http',
+                '@angular/router',
+              ],
+              message:
+                'src/app/shared/ must stay Bricks-ready: inputs/outputs only, no imports from pages, core, data/storage, maps, server, router or HTTP.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [
       ...angularEslint.configs.templateRecommended,
