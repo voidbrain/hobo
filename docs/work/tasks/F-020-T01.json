@@ -40,5 +40,11 @@
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "ownerHours": 0
-  }
+  },
+  "prs": [
+    {
+      "pr": 42,
+      "note": "recorded"
+    }
+  ]
 }
