@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-020-T01",
+  "parent": "F-020",
+  "title": "Reconcile to the current Harness release, with built backlog views",
+  "goal": "The project is on the current harness and stops committing its ledger",
+  "status": "planned",
+  "acceptance": [
+    "NERV owner 2026-12-10: \"yes\" to built backlog views in every project (project-harness F-140)",
+    "Reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling): copied files updated, adapted files reconciled by hand, .harness.json version moved",
+    "docs/BACKLOG.md removed from git and ignored, workItems.views built, the backlog-views workflow publishing it; check:fast and the tests pass"
+  ],
+  "dependsOn": [
+    "project-harness:F-140-T01"
+  ],
+  "resources": [
+    ".harness.json",
+    "docs/BACKLOG.md",
+    ".gitignore",
+    "docs/work/records/F-020.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Invented test places and images only; no real user data or API keys in Git.",
+  "validation": [
+    "npm test",
+    "npm run check:work",
+    "npm run check:backlog"
+  ],
+  "escalation": [
+    "Material scope or effort growth goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-10",
+    "agentHours": 3,
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "ownerHours": 0
+  },
+  "prs": [
+    {
+      "pr": 42,
+      "note": "recorded"
+    }
+  ]
+}
