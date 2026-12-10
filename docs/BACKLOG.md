@@ -712,7 +712,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-140-T01` | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | ⏳ | — | — |
 
 💻 **→** Next: F-020-T01 — Reconcile to the current Harness release, with built backlog views (Planned).
 
@@ -726,7 +726,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Planned | `project-harness:F-140-T01` | — | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded |
+| 🟡 Medium | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Planned | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
 
 <details>
