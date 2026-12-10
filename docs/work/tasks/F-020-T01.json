@@ -9,9 +9,13 @@
     "NERV owner 2026-12-10: \"yes\" to built backlog views in every project (project-harness F-140)",
     "Reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling): copied files updated, adapted files reconciled by hand, .harness.json version moved",
     "docs/BACKLOG.md removed from git and ignored, workItems.views built, the backlog-views workflow publishing it; check:fast and the tests pass",
-    "NERV owner 2026-12-10 \"yes\" to the optional harness parts below, adopted in this reconcile: Records as JSON plus prose (Harness 12.4.0, node tools/work-items.mjs migrate), so the live index and NERV read them without parsing Markdown; CI actions pinned by commit (ciActionPins in .harness.json, as nerv); audit.enforce on: CI fails when the audit is overdue, as in the other projects; docs/entities.json (Harness 12.2.0): check:conventions reports a listed name declared in another domain; The axe pass per route (Harness 12.0.0, tools/axe-routes.mjs) in the browser suite"
+    "NERV owner 2026-12-10 \"yes\" to the optional harness parts below, adopted in this reconcile: Records as JSON plus prose (Harness 12.4.0, node tools/work-items.mjs migrate), so the live index and NERV read them without parsing Markdown; CI actions pinned by commit (ciActionPins in .harness.json, as nerv); audit.enforce on: CI fails when the audit is overdue, as in the other projects; docs/entities.json (Harness 12.2.0): check:conventions reports a listed name declared in another domain; The axe pass per route (Harness 12.0.0, tools/axe-routes.mjs) in the browser suite",
+    "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile, again and again!\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (21 buttons, 13 inputs, 0 Bricks elements); its check runs in CI, the counts can only go down, and every later reconcile lowers them",
+    "Bricks adopted where it is missing: hand-built buttons, inputs, selects, tabs and token maps move to @voidbrain/bricks parts as each screen is touched (bricks-first); new UI uses Bricks only",
+    "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later"
   ],
   "dependsOn": [
+    "project-harness:F-139-T04",
     "project-harness:F-140-T01"
   ],
   "resources": [
@@ -49,6 +53,10 @@
     },
     {
       "pr": 43,
+      "note": "recorded"
+    },
+    {
+      "pr": 46,
       "note": "recorded"
     }
   ]
