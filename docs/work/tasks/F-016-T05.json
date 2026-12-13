@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-016-T05",
+  "parent": "F-016",
+  "title": "Turn coverage.enforce on",
+  "goal": "coverage.enforce true once the refreshed baseline is on main",
+  "status": "closed",
+  "acceptance": [
+    "`coverage.enforce` is true",
+    "CI's coverage table passes against the baseline on `main`"
+  ],
+  "dependsOn": [
+    "F-016-T01"
+  ],
+  "resources": [
+    ".harness.json",
+    "docs/work/records/F-016.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral invented fixtures only; no personal data, credentials or private reports in Git.",
+  "validation": [
+    "CI"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-11-26 in #15 (CI 45802414492 green) once the baseline was on main. No actual: reconciled in a later session without job timing.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25,
+    "days": 0,
+    "baselineDays": 0
+  },
+  "prs": [
+    {
+      "pr": 15,
+      "note": "coverage.enforce on"
+    }
+  ]
+}

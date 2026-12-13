@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-011",
+  "kind": "feature",
+  "title": "NERV integration: MCP server for places, trips and totals",
+  "priority": "P3",
+  "opened": "2026-11-25",
+  "reviewed": "2026-11-27"
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-020",
+  "kind": "feature",
+  "title": "Reconcile to the current 🦺 Harness release, with built backlog views",
+  "priority": "P3",
+  "opened": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

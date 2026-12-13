@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-003-T02",
+  "parent": "F-003",
+  "title": "Trip editor",
+  "goal": "The owner builds a trip from places",
+  "status": "verified",
+  "acceptance": [
+    "Create a trip, set dates and from/to",
+    "Pick stops from places (search, category and tag filters) or add one on the fly, which creates a place"
+  ],
+  "dependsOn": [
+    "F-003-T01",
+    "F-002-T02",
+    "F-002-T05",
+    "F-002-T06"
+  ],
+  "resources": [
+    "src/app/pages/trips/**",
+    "src/app/core/**",
+    "docs/work/records/F-003.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Verified in #30 on 2026-11-27 after green CI 46002161841. Measured 0.75 h from the work-usage interval through merge; coverage counters were unavailable.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "ownerHours": 0.0,
+    "actualAgentHours": 0.75,
+    "actualSource": "measured",
+    "baselineAgentHours": 3,
+    "estimateAgentHours": 3,
+    "days": 0,
+    "baselineDays": 1.5
+  }
+}

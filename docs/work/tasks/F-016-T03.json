@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-016-T03",
+  "parent": "F-016",
+  "title": "First token and skills reviews",
+  "goal": "docs/reviews/token/<date>.md and docs/reviews/skills/<date>.md",
+  "status": "closed",
+  "acceptance": [
+    "Token review per rule-review \"Periodic token review\"",
+    "Skills review per skills \"Skill discovery review\""
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/reviews/**"
+  ],
+  "capabilities": [
+    "research"
+  ],
+  "privacy": "Neutral invented fixtures only; no personal data, credentials or private reports in Git.",
+  "validation": [
+    "npm run check:freshness shows neither review missing"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Both reviews completed and F-016-T03 closed after #23 CI 45964356626 passed on 2026-11-27. No actual: the host job began mid-task and has no event timing coverage.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "days": 0,
+    "baselineDays": 0
+  }
+}

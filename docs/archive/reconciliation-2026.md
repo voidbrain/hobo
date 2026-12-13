@@ -1,0 +1,53 @@
+# Reconciliation log 2026
+
+## Archived Other changes
+
+**Reconciliation, 2026-11-26 (main `975baa8`).** PRs #1-#9 merged on green PR CI and green main runs; F-007-T01 (#8) and F-007-T03 (#9) closed. Harness reconciled from v10.21.3 to v10.21.4 (#10) and to v10.24.1 (#18, 2026-11-26; the owner authorised it in chat, "ok to all", although the template backlog is not empty). F-013-T01 (#11) closed on green CI.
+
+## 2026-11-27 — main `cb4d7c0`
+
+PRs #12–#21 merged on green CI (#18, #20 harness reconciles, no record; #21 coordinator:ID prefix on F-007, F-010, F-011). Closed F-001 (#1, #3) and steps F-002-T01 (#5), F-002-T03 (#7), F-003-T01 (#6), F-004-T01 (#4), F-007-T02 (#12), F-016-T01/T02 (#14), F-016-T05 (#15); F-012 closed in #17.
+
+## 2026-11-27 — main `3b7f25d`
+
+PR #22 merged on green CI; it reconciled the backlog through `cb4d7c0`. PRs #12–#22 have green CI. #18 and #20 were harness maintenance with no feature record; #21's record references are present. Token and skills reviews are recorded for F-016-T03.
+
+## 2026-11-27 — main `e4beef8`
+
+PRs #22–#24 merged on green CI. #22 reconciled through `cb4d7c0` and had no feature record; #23 delivered F-002-T02 and F-016-T03, now closed on CI 45964356626; #24 delivered F-002-T04 and its review fixes (CI 45969402653). F-002-T02 and F-002-T04 owner walkthroughs remain pending. F-016-T04 remains planned because run 45879436183 was scheduled before its acceptance date.
+
+## 2026-11-27 — main `1d7727d`
+
+PR #25 merged on green CI. F-002-T02 and F-002-T04 owner walkthroughs remain pending; F-016-T03 closed on #23's CI, while F-016-T04 remains planned because its latest scheduled run predates its acceptance date.
+
+## 2026-11-27 — main `cf2473c`
+
+PRs #25 and #26 merged on green CI. #26 delivered the required-name error accessibility fix and recorded a fresh-context independent review with no findings. F-002-T02 and F-002-T04 owner walkthroughs remain pending. F-016-T04 remains planned; no qualifying scheduled run has been verified.
+
+## 2026-11-27 — main `93370f3`
+
+PR #27 merged on green CI 45980660890; it explains missing OpenRouteService configuration and guards map-centre picks below zoom 10. The owner confirmed F-002-T02 passed; the F-002-T04 location walkthrough remains pending.
+
+## 2026-11-27 — main `d52f88e`
+
+PR #28 merged on green CI 45992151509; F-002-T05 implemented category/tag filtering, grouping and taxonomy management. F-002-T02 owner walkthrough remains passed; the F-002-T04 location walkthrough remains pending.
+
+## 2026-11-27 — main `32c2b33`
+
+PR #29 merged on green CI 45995525201; F-002-T06 protects trip stops and endpoints from place deletion. F-002-T02 owner walkthrough remains passed; the F-002-T04 location walkthrough remains pending.
+
+## 2026-11-27 — main `cea3294`
+
+PR #30 merged on green CI 46002161841; F-003-T02 implements the trip editor. F-002-T02 owner walkthrough remains passed; the F-002-T04 location walkthrough remains pending.
+
+## 2026-12-01 — main `e9e9410`
+
+PRs #31 (F-003-T03) and #32 (relative harness template path) merged on green CI. Reconciling `project-harness v10.26.0` (from v10.24.2: optional step `runner` field, B-127, F-110).
+
+## 2026-12-03 — harness v10.27.0
+
+PR [#36](https://github.com/voidbrain/hobo/pull/36) reconciles `project-harness` to v10.27.0 (from v10.26.0: optional step `areas` field in work-items/parallel-work/steps). One-time owner exception (🚦 Coordinator:F-035-T01): reconciled although the harness backlog is not empty; 10.27.1 and 11.0.0 skipped.
+
+## 2026-12-03 — areas (🚦 Coordinator:F-035-T03)
+
+PR [#37](https://github.com/voidbrain/hobo/pull/37) adds `docs/areas.json` (this project's ordered area list) and tags every open step with its record's area. Owner decision 2026-12-03; the owner confirms the lists in 🚦 Coordinator:F-035-T04.

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-004-T01",
+  "parent": "F-004",
+  "title": "Pure totals",
+  "goal": "Totals are computed one way, tested",
+  "status": "closed",
+  "acceptance": [
+    "A pure function over legs and stops: per leg, per day, a set of days and the whole trip",
+    "A→B + B stay + B→C…; from and to have no stay; tests on invented trips"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/core/**",
+    "docs/work/records/F-004.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-11-25 in #4 (CI 45717300407 green): src/app/core/route-totals.ts with failing-first Vitest unit tests. No actual: reconciled in a later session without job timing.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "ownerHours": 0.0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5,
+    "days": 0,
+    "baselineDays": 0.5
+  },
+  "prs": [
+    {
+      "pr": 4,
+      "note": "pure route totals in src/app/core/route-totals.ts"
+    }
+  ]
+}

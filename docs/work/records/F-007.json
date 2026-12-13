@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-007",
+  "kind": "feature",
+  "title": "Map provider adapter: Leaflet and OpenRouteService",
+  "priority": "P2",
+  "opened": "2026-11-25",
+  "reviewed": "2026-11-27"
+}

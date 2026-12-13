@@ -1,0 +1,53 @@
+import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
+import type { Observable } from 'rxjs';
+import type { Place, PlaceFields, PlacePatch } from '../core/place';
+import type { TaxonomyKind } from '../core/place-taxonomy';
+
+const BASE = '/api/places';
+
+/** The one way the app reaches places: the local server (server/), proxied at /api while developing. */
+@Service()
+export class PlacesApi {
+  private readonly http = inject(HttpClient);
+
+  list(): Observable<Place[]> {
+    return this.http.get<Place[]>(BASE);
+  }
+
+  get(id: string): Observable<Place> {
+    return this.http.get<Place>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /** A name is enough; the server validates and fills the rest. */
+  create(fields: Pick<PlaceFields, 'name'> & PlacePatch): Observable<Place> {
+    return this.http.post<Place>(BASE, fields);
+  }
+
+  update(id: string, patch: PlacePatch): Observable<Place> {
+    return this.http.patch<Place>(`${BASE}/${encodeURIComponent(id)}`, patch);
+  }
+
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  reassignTaxonomy(kind: TaxonomyKind, source: string, target: string | null): Observable<Place[]> {
+    return this.http.post<Place[]>(`${BASE}/taxonomy`, { kind, source, target });
+  }
+
+  imageUrl(placeId: string, imageName: string): string {
+    return `${BASE}/${encodeURIComponent(placeId)}/images/${encodeURIComponent(imageName)}`;
+  }
+
+  uploadImage(placeId: string, data: Blob, contentType?: string): Observable<Place> {
+    const type = contentType || data.type || 'application/octet-stream';
+    return this.http.post<Place>(`${BASE}/${encodeURIComponent(placeId)}/images`, data, {
+      headers: { 'content-type': type },
+    });
+  }
+
+  removeImage(placeId: string, imageName: string): Observable<void> {
+    return this.http.delete<void>(this.imageUrl(placeId, imageName));
+  }
+}

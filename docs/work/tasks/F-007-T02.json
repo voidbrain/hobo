@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-007-T02",
+  "parent": "F-007",
+  "title": "Leaflet map component",
+  "goal": "Places and routes show on a map",
+  "status": "closed",
+  "acceptance": [
+    "Leaflet with OpenStreetMap tiles and visible attribution",
+    "Markers and a route polyline from inputs; tokens only, no app services (bricks-ready)"
+  ],
+  "dependsOn": [
+    "F-007-T01"
+  ],
+  "resources": [
+    "src/app/maps/**",
+    "package.json",
+    "angular.json",
+    "docs/work/records/F-007.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "prs": [
+    {
+      "pr": 12,
+      "note": "MapView: Leaflet, OSM tiles and attribution, markers and route lines from inputs, token classes"
+    }
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Done 2026-11-26 in #12 (CI 45784696923 green): MapView (Leaflet, OSM tiles and attribution, markers and route lines from inputs, token classes), its spec and a MapsApi-to-MapView join test. No actual: start time not recorded.",
+    "reviewed": "2026-11-27",
+    "agentHours": 0,
+    "ownerHours": 0.0,
+    "baselineAgentHours": 2,
+    "estimateAgentHours": 2,
+    "days": 0,
+    "baselineDays": 1
+  }
+}

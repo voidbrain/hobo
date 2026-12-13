@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-012-T01",
+  "parent": "F-012",
+  "title": "Compare and propose",
+  "goal": "A recommendation on a shared geo package",
+  "status": "closed",
+  "acceptance": [
+    "Compare `src/app/maps` with openbando's `core/geo.ts` (https://github.com/voidbrain/openbando/blob/main/src/app/core/geo.ts): list overlapping functions (distance, bearings, bounds, Leaflet helpers) in both repositories",
+    "A function that both projects would import is proposed as a package in 🧊 blocks (voidbrain/blocks) through a coordination record in the coordinator; shared domain logic goes to blocks only once two projects import it (coordinator DOMAINS.md, \"The blocks criterion\"), never to the coordinator itself",
+    "If nothing would be imported by both, close the step with the reason",
+    "Closed 2026-11-26 as \"not yet\" (owner \"ok to all\", gap review of coordinator:F-016-T08): no geo or routing function exists in both projects that both would import today; evidence: coordinator docs/reviews/2026-11-shared-assets/blocks.md (hobo 735e8af, openbando c18cfd1), function by function. The revisit trigger moved to F-013-T02. It blocks the verdict, not blocks creation."
+  ],
+  "dependsOn": [
+    "F-007-T02"
+  ],
+  "resources": [
+    "docs/work/records/F-012.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Closed 2026-11-26 as \"not yet\": the comparison is coordinator docs/reviews/2026-11-shared-assets/blocks.md (about 0.25 h of the review, not timed here).",
+    "reviewed": "2026-11-26",
+    "agentHours": 0,
+    "ownerHours": 0.0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "days": 0,
+    "baselineDays": 0.5
+  },
+  "prs": [
+    {
+      "pr": 17,
+      "note": "closed not yet"
+    }
+  ]
+}
