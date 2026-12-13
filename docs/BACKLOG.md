@@ -1,6 +1,6 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 27 November 2026 against main `cea3294`. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 13 December 2026 against main `0b55518`. Health sweep #48: PRs #31–#47 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
 **Remaining effort:** 48 h agent + 2 h owner across 40 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
