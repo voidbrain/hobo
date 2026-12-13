@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "B-002-T01",
+  "parent": "B-002",
+  "title": "Bump cross-spawn and css-what in the lockfile",
+  "goal": "Bump cross-spawn and css-what in the lockfile",
+  "status": "planned",
+  "acceptance": [
+    "After the fix PR merges, the four Dependabot alerts read fixed and #44, #45 close; code-scanning #1 closes when the harness release with project-harness:B-142 is reconciled."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-13 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0.25
+  },
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

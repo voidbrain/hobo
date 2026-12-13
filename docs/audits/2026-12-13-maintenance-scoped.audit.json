@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "scoped",
+  "reviewed": "2026-12-13T21:24:21.000Z",
+  "baseline": "e04bea9e86c71a3d61baa7348f7afcde94cce549",
+  "report": "docs/audits/2026-12-13-maintenance-scoped.md",
+  "areas": {
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-13-maintenance-scoped.md: 4 Dependabot and 1 code-scanning alert read, lockfile bumped, npm audit 0",
+      "limits": "Static alerts and advisories only; no penetration test"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-13-maintenance-scoped.md: scheduled Maintenance freshness runs and logs, maintenance.mjs check on the baseline, main CI/CodeQL/Backlog views runs",
+      "limits": "The 2026-12-14 scheduled run not yet seen; no deploy checked"
+    }
+  },
+  "findings": [
+    {
+      "id": "2026-12-13-1",
+      "text": "Dependabot cross-spawn #2-#4 and css-what #7: lockfile bump in this PR (B-002)",
+      "evidence": "package-lock.json"
+    },
+    {
+      "id": "2026-12-13-2",
+      "text": "Code-scanning #1 regex injection in the copied work-usage tool: template fix, project-harness:B-142",
+      "evidence": "tools/work-usage.mjs"
+    },
+    {
+      "id": "2026-12-13-3",
+      "text": "Scheduled Maintenance freshness failed 2026-12-11..13 on a stale receipt, refreshed in #47",
+      "evidence": ".github/workflows/maintenance.yml"
+    }
+  ]
+}
