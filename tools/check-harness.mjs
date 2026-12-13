@@ -232,7 +232,12 @@ for (const [path, source] of Object.entries(stamp.copied ?? {})) {
     continue;
   }
   copyDiffers = true;
-  if (here === null) warn(`${path} is missing: copy ${source} from template v${latest}.`);
+  // B-138: a source the latest release no longer has was removed by the template: the copy goes, it is not updated.
+  if (now === null)
+    warn(
+      `${path}: template v${latest} removed ${source}: delete it and drop it from "copied" in .harness.json (see the template's CHANGELOG). Remove or reword any link to it.`,
+    );
+  else if (here === null) warn(`${path} is missing: copy ${source} from template v${latest}.`);
   else if (here === was)
     warn(`${path}: template v${latest} updated it; copy ${source} from the template (${diff(source)}).`);
   else if (was === now)
@@ -332,8 +337,19 @@ if (behind) {
         );
       }
   const log = git('log', '--format=  %s', `v${base}..v${latest}`)?.trim();
+  // C13 (coordinator:F-020): a project reconciles the harness only once the template's backlog is empty (no active
+  // record sources on its main), except a release whose CHANGELOG entry marks a safety or privacy fix.
+  const open = (git('ls-tree', '--name-only', 'HEAD', 'docs/work/records/') ?? '')
+    .split('\n')
+    .filter((f) => f.endsWith('.md')).length;
+  const safety = /Safety or privacy fix/.test((at(latest, 'CHANGELOG.md') ?? '').split(`\n## ${base},`)[0]);
+  const when = safety
+    ? 'A release since v' + base + ' marks a safety or privacy fix: reconcile the harness now.'
+    : open
+      ? `The template backlog has ${open} open record(s): reconcile the harness waits until it is empty (session start, "Harness release").`
+      : '';
   warn(
-    `Harness template v${latest} is out (this project is on v${base}). See CHANGELOG.md in the template${log ? `; changes:\n${log}` : ''}\nReconcile the files above (APPLY.md, "Reconciling"), then set "version" in .harness.json to "${latest}".`,
+    `Harness template v${latest} is out (this project is on v${base}). See CHANGELOG.md in the template${log ? `; changes:\n${log}` : ''}\n${when ? `${when}\n` : ''}Reconcile the files above (APPLY.md, "Reconciling"), then set "version" in .harness.json to "${latest}".`,
   );
 }
 const forks = Object.keys(stamp.forked ?? {}).length;

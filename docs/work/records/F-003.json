@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-003",
+  "kind": "feature",
+  "title": "Trips: dates, start and end, stops",
+  "priority": "P2",
+  "opened": "2026-11-25",
+  "reviewed": "2026-11-27"
+}

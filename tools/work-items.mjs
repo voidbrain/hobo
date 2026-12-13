@@ -15,11 +15,27 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
+/** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */
+export const TASK_CATEGORIES = Object.freeze([
+  'code',
+  'docs',
+  'research',
+  'evaluation',
+  'owner-check',
+  'night-run',
+  'purchase',
+  'hardware',
+]);
 // F-095-T01: a step of another repository, `<repo>:<STEP-ID>`, where <repo> is a solution manifest ID. This repository
 // never resolves it: it is an external prerequisite that waits until the step records it in `externalMet`.
 export const EXTERNAL_STEP = /^([a-z][a-z0-9-]*):([BF]-\d{3}-T\d{2})$/;
+// F-129-T01: how a step relates to one that looks alike (check:overlap).
+export const RELATES_KINDS = Object.freeze(['overlaps', 'supersedes', 'contradicts', 'distinct']);
 // The prerequisites a step still waits on: every dependsOn entry except external ones the step records as met.
 export const waitsOn = (t) => (t.dependsOn ?? []).filter((d) => !(t.externalMet ?? []).includes(d));
+// F-126-T01: the date an open step waits for (YYYY-MM-DD), or null. The ledger is a committed view and never reads the
+// clock, so it treats a dated open step as waiting; the live views compare the date with today.
+export const notBeforeOf = (t) => (['planned', 'ready'].includes(t.status) && t.notBefore) || null;
 // An external step reference, linked to the other repository's ledger row when workItems.externalRepositories names
 // its GitHub owner/name, else plain code text.
 const externalRef = (d, externals = {}) => {
@@ -88,23 +104,32 @@ const repositorySetting = (config) => {
     throw Error('Invalid workItems.externalRepositories ({"<manifest id>": "owner/name"})');
 };
 // F-096-T02: with workItems.views "built" the ledger is a build output, ignored by git and never committed, so parallel
-// PRs that change different sources never conflict on it.
+// PRs that change different sources never conflict on it. F-140-T01 (13.0.0): an unset views means "built"; a project
+// that keeps committing its ledger sets "committed" and says why in workItems.viewsReason.
 const builtViews = (config) => config.views === 'built';
+// F-123-T02: with workItems.views "live" the live index is the status: no header and no published views. The checks
+// still read a fresh build of the sources, git-ignored and never committed, as with built views.
+const localViews = (config) => ['built', 'live'].includes(config.views);
 export function settings(root = process.cwd()) {
   const harness = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
   const config = harness.workItems;
   if (!config?.enabled) return null;
   if (config.order !== undefined && !['id', 'queue'].includes(config.order)) throw Error('Invalid workItems.order');
   if (config.estimation !== undefined) estimationSettings(config.estimation);
+  if (config.categoryRequired !== undefined && typeof config.categoryRequired !== 'boolean')
+    throw Error('Invalid workItems.categoryRequired: true once every step names its category');
   if (config.featurePlans !== undefined && typeof config.featurePlans !== 'boolean')
     throw Error('Invalid featurePlans setting');
-  if (config.views !== undefined && !['committed', 'built'].includes(config.views))
-    throw Error('Invalid workItems.views: use "committed" (the default) or "built"');
+  if (config.views !== undefined && !['committed', 'built', 'live'].includes(config.views))
+    throw Error('Invalid workItems.views: use "built" (the default), "committed" or "live"');
+  const views = config.views ?? 'built';
+  if (views === 'committed' && !(typeof config.viewsReason === 'string' && config.viewsReason.trim()))
+    throw Error('workItems.views "committed" needs workItems.viewsReason: why this project still commits its ledger');
   if (config.publishHooks !== undefined) {
     if (!Array.isArray(config.publishHooks) || !config.publishHooks.length || config.publishHooks.length > 10)
       throw Error('Invalid workItems.publishHooks: a list of 1 to 10 entries');
     config.publishHooks.forEach(hookArgv);
-    if (config.views !== 'built')
+    if (views !== 'built')
       throw Error('workItems.publishHooks needs workItems.views "built": hooks run only when the views are published');
   }
   repositorySetting(config);
@@ -112,9 +137,9 @@ export function settings(root = process.cwd()) {
   // Queue order reads the roadmap the work queue uses, so the ledger and the queue page agree.
   if (config.order === 'queue' && harness.workQueue?.roadmap !== undefined) {
     local(root, harness.workQueue.roadmap);
-    return { ...config, queueRoadmap: harness.workQueue.roadmap };
+    return { ...config, views, queueRoadmap: harness.workQueue.roadmap };
   }
-  return config;
+  return { ...config, views };
 }
 function readJSON(path) {
   if (lstatSync(path).size > 1024 * 1024) throw Error('Input exceeds 1 MiB');
@@ -181,7 +206,8 @@ const effortKeys = ['size', 'estimate', 'basis', 'reviewed'],
   // until then). The steps table shows it; calibration keeps comparing actual with baseline.
   hourKeys = ['agentHours', 'ownerHours', 'baselineAgentHours', 'estimateAgentHours', 'actualAgentHours'];
 // F-068: what an owner step asks of the owner (run or check something, decide, or both). A ready one (not started,
-// every prerequisite step verified or closed) marks its record's Procedures and Decisions cells.
+// every prerequisite step verified or closed) marks its record's Procedures and Decisions cells; B-156: one that still
+// waits marks them with ⏳ before the face.
 const ownerKinds = ['procedure', 'decision', 'both'];
 const actualDays = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
 const quarterHours = (v) =>
@@ -551,6 +577,9 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
     verified: 'Verified',
     closed: 'Completed',
   };
+  // F-126-T01: a dated open step is never Ready; its Depends on cell names the date. The Status words stay the five
+  // that solution.mjs reads, so an older reader still reads a newer ledger.
+  const word = (t) => (notBeforeOf(t) ? states.planned : states[t.status]);
   for (const t of steps) validateEffort(t.effort, t.status);
   // F-066: a step's PRs and review live in its task file; they lead the record's PR / evidence cell.
   const evidenced = steps.filter((t) => t.prs?.length || t.review);
@@ -574,7 +603,10 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
   const finished = new Set(tasks.filter((t) => ['closed', 'verified'].includes(t.status)).map((t) => t.id));
   // F-072 (8.9.0): an owner step whose prerequisites are not all verified or closed is not the owner's turn yet: ⏳
   // in its owner column and the steps it waits on in its Depends on cell; 🤖 marks a step with agent work.
-  const unmet = (t) => (['planned', 'ready'].includes(t.status) ? waitsOn(t).filter((d) => !finished.has(d)) : []);
+  const unmet = (t) => [
+    ...(['planned', 'ready'].includes(t.status) ? waitsOn(t).filter((d) => !finished.has(d)) : []),
+    ...(notBeforeOf(t) ? [`not before ${t.notBefore}`] : []),
+  ];
   // F-074 (8.11.0): one Who cell per step, since a step has one actor (8.10.0): 🤖 agent work, 🧑‍🔧 / 🤔 the owner's
   // procedure or decision linked to its page, ⏳ before the face while the step still waits (agent or owner). A step not yet
   // split shows each actor it has.
@@ -607,7 +639,7 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
   if (NEXT_FROM_TASKS.test(text)) {
     const done = new Set(tasks.filter((t) => ['closed', 'verified'].includes(t.status)).map((t) => t.id));
     const open = steps.filter((t) => !done.has(t.id));
-    const runnable = open.filter((t) => waitsOn(t).every((d) => done.has(d)));
+    const runnable = open.filter((t) => waitsOn(t).every((d) => done.has(d)) && !notBeforeOf(t));
     // An agent step that can start comes first, so a record with agent work stays among the agent candidates.
     const next = runnable.find((t) => who(t).split(' ').includes(AGENT)) ?? runnable[0] ?? open[0];
     const face = next ? who(next) : '';
@@ -615,7 +647,7 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
     const kind = { decision: 'Decision', both: 'Both' }[next?.effort?.ownerKind] ?? 'Procedure';
     text = text.replace(
       NEXT_FROM_TASKS,
-      `${owner ? `🧑 **→ Human action required: ${kind}**<br />` : '$1'}Next: ${owner ? face + ' ' : ''}${next ? `${next.id} — ${cell(next.title)} (${states[next.status]})` : 'all steps closed; verify and close the record'}.`,
+      `${owner ? `🧑 **→ Human action required: ${kind}**<br />` : '$1'}Next: ${owner ? face + ' ' : ''}${next ? `${next.id} — ${cell(next.title)} (${word(next)})` : 'all steps closed; verify and close the record'}.`,
     );
   }
   // F-085 (10.1.0): every open step shows its open prerequisites (Depends on) and the open steps that wait on it
@@ -631,9 +663,11 @@ function featurePlan(text, id, tasks, repository, ownerHref = (link) => link, ex
       .filter((u) => pending(u) && u.dependsOn.includes(t.id))
       .map((u) => u.id)
       .sort();
-  const linked = steps.some((t) => pending(t) && (dependsCell(t).length || unlocksCell(t).length));
+  const linked = steps.some((t) => pending(t) && (dependsCell(t).length || unlocksCell(t).length || notBeforeOf(t)));
   const refs = (ids) => ids.map(stepRef).join(', ') || '—';
-  const status = (t) => states[t.status] + (linked ? ` | ${refs(dependsCell(t))} | ${refs(unlocksCell(t))}` : '');
+  const dependsText = (t) =>
+    [...dependsCell(t).map(stepRef), ...(notBeforeOf(t) ? [`not before ${t.notBefore}`] : [])].join(', ') || '—';
+  const status = (t) => word(t) + (linked ? ` | ${dependsText(t)} | ${refs(unlocksCell(t))}` : '');
   // F-113: a Runner column when some open step of the record names who runs it.
   const runners = steps.some((t) => pending(t) && t.runner);
   // F-114: an Areas column when some open step of the record tags project areas.
@@ -793,7 +827,7 @@ function remainingCell(steps) {
 // The generated summary table (F-059): the authored Signal | Priority | Status | Effort table gains Remaining, Depends
 // on and Unlocks (when the dependency helper is adopted) and the human-action kind as Procedures and Decisions cells
 // (8.0.0: 🧑 where the cue is Procedure, Decision or Both, — otherwise; F-068: also where a ready owner step asks for
-// that kind, so a record an agent can advance still shows what waits on the owner), and the authored human-action
+// that kind, B-156: ⏳ before the face while it waits, so a record an agent can advance still shows what waits on the owner), and the authored human-action
 // line keeps only its icon and sentence. F-063: Signal merges into Status ("🔴 Open"), and Effort is read from the remaining
 // agent hours when every open step is in hours. Record sources keep the authored form.
 export const HUMAN_LINE = /^(🧑|💻) \*\*→ Human action required: (Procedure|Decision|Both|No)\*\*<br \/>(.+)$/m;
@@ -809,17 +843,19 @@ export const humanCells = (kind) => [
   ['Procedure', 'Both'].includes(kind) ? PROCEDURE : '—',
   ['Decision', 'Both'].includes(kind) ? DECISION : '—',
 ];
-// F-068: the kinds asked by a record's ready owner steps: not started (planned or ready; once implemented the owner
+// F-068: the kinds asked by a record's open owner steps (B-156: ⏳ before the face while they wait): not started (planned or ready; once implemented the owner
 // has acted), effort.ownerKind set, every prerequisite step verified or closed, as task-claims reads a prerequisite
 // (one the catalogue does not hold counts as open).
 function ownerAsks(steps, all) {
   const done = new Set(all.filter((t) => ['verified', 'closed'].includes(t.status)).map((t) => t.id));
-  const kinds = steps
-    .filter(
-      (t) => ['planned', 'ready'].includes(t.status) && t.effort?.ownerKind && waitsOn(t).every((d) => done.has(d)),
-    )
-    .map((t) => t.effort.ownerKind);
-  return [kinds.some((k) => k !== 'decision'), kinds.some((k) => k !== 'procedure')];
+  const open = steps.filter((t) => ['planned', 'ready'].includes(t.status) && t.effort?.ownerKind);
+  const ready = (t) => !notBeforeOf(t) && waitsOn(t).every((d) => done.has(d));
+  // B-156 (owner decision 2026-12-10): a waiting owner step marks its cell too, with ⏳ before the face; a ready one wins.
+  const cell = (icon, other) => {
+    const asking = open.filter((t) => t.effort.ownerKind !== other);
+    return asking.some(ready) ? icon : asking.length ? `${WAITING} ${icon}` : null;
+  };
+  return [cell(PROCEDURE, 'decision'), cell(DECISION, 'procedure')];
 }
 // F-073 (8.10.0): whether an agent can move the record now: 🤖 a planned or ready step with agent work (no ownerKind, or
 // agent hours on a step not yet split) has every prerequisite verified or closed, ⏳ such steps all wait, — none.
@@ -836,9 +872,11 @@ function agentNow(steps, all) {
   );
   if (verify) return AGENT;
   if (!open.length) return '—';
-  return open.some((t) => waitsOn(t).every((d) => done.has(d))) ? AGENT : WAITING;
+  return open.some((t) => waitsOn(t).every((d) => done.has(d)) && !notBeforeOf(t)) ? AGENT : WAITING;
 }
-function summaryTable(text, id, { remaining, size, links, asks = [false, false], agent = null }) {
+// B-156: a ready owner step's face, else the record's own cue (the owner acts now), else a waiting step's ⏳ mark.
+const ownerCell = (asked, hand) => (asked && !asked.startsWith(WAITING) ? asked : hand !== '—' ? hand : (asked ?? '—'));
+function summaryTable(text, id, { remaining, size, links, asks = [null, null], agent = null }) {
   const lines = text.split('\n');
   const at = lines.findIndex(
     (l, i) =>
@@ -858,6 +896,7 @@ function summaryTable(text, id, { remaining, size, links, asks = [false, false],
     return text;
   }
   const human = HUMAN_LINE.exec(text);
+  const hand = human ? humanCells(human[2]) : ['—', '—'];
   const extra = [
     ['Remaining', remaining],
     ...(links
@@ -867,8 +906,8 @@ function summaryTable(text, id, { remaining, size, links, asks = [false, false],
         ]
       : []),
     ...(agent ? [['Agent', agent]] : []),
-    ['Procedures', asks[0] ? PROCEDURE : human ? humanCells(human[2])[0] : '—'],
-    ['Decisions', asks[1] ? DECISION : human ? humanCells(human[2])[1] : '—'],
+    ['Procedures', ownerCell(asks[0], hand[0])],
+    ['Decisions', ownerCell(asks[1], hand[1])],
   ];
   const [signal, priority, status, effort] = lines[at + 2]
     .trim()
@@ -955,14 +994,319 @@ function queueRank(root, config, plannedTasks = null) {
   sorted.forEach(place);
   return new Map(out.map((r, i) => [r.id + '.md', i]));
 }
+// F-125-T03: a record kept as `<ID>.json` (the fields a person decides) and `<ID>.md` (prose under ## Issue, ## Reproduce,
+// ## Check and ## Notes). Status, size, human action, next, depends on and unlocks are computed from the steps and
+// never authored; the record is rendered in the Markdown form, so every reader of that form reads both during migration.
+const RECORD_FIELDS = new Set([
+  'version',
+  'id',
+  'kind',
+  'title',
+  'priority',
+  'opened',
+  'hold',
+  'components',
+  'decisions',
+  'verification',
+  'reviewed',
+]);
+const DERIVED_FIELDS = [
+  'status',
+  'signal',
+  'size',
+  'effort',
+  'remaining',
+  'agentHours',
+  'ownerHours',
+  'dependsOn',
+  'unlocks',
+  'human',
+  'humanAction',
+  'next',
+  'estimates',
+];
+const isDay = (d) =>
+  typeof d === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  Number.isFinite(Date.parse(d)) &&
+  new Date(d).toISOString().startsWith(d);
+function jsonRecord(root, config, id, steps) {
+  const read = readJSON(local(root, `${config.records}/${id}.json`));
+  const data = read && typeof read === 'object' && !Array.isArray(read) ? read : {};
+  const bad = (why) => {
+    throw Error(`${id}: ${why} (docs/work/records/${id}.json)`);
+  };
+  for (const key of Object.keys(data)) {
+    if (DERIVED_FIELDS.includes(key)) bad(`${key} is derived from the steps; remove it`);
+    if (!RECORD_FIELDS.has(key)) bad(`unknown field ${key}`);
+  }
+  if (data.version !== 1) bad('version must be 1');
+  if (data.id !== id) bad(`id must be ${id}`);
+  if (data.kind !== (id.startsWith('B-') ? 'bug' : 'feature'))
+    bad(`kind must be ${id.startsWith('B-') ? 'bug' : 'feature'}`);
+  if (typeof data.title !== 'string' || !data.title.trim() || data.title.includes('\n')) bad('title must be one line');
+  if (!/^P[123]$/.test(data.priority)) bad('priority must be P1, P2 or P3');
+  for (const key of ['opened', 'reviewed']) if (!isDay(data[key])) bad(`${key} must be a YYYY-MM-DD date`);
+  const hold = data.hold ?? null;
+  if (hold !== null && (!['Blocked', 'Investigate'].includes(hold.state) || typeof hold.why !== 'string' || !hold.why))
+    bad('hold must be {state: "Blocked" or "Investigate", why}');
+  for (const key of ['components', 'decisions'])
+    if (data[key] !== undefined && (!Array.isArray(data[key]) || data[key].some((v) => typeof v !== 'string' || !v)))
+      bad(`${key} must be a list of paths or links`);
+  const v = data.verification ?? null;
+  if (v !== null && (!isDay(v.date) || ['method', 'result', 'evidence'].some((k) => typeof v[k] !== 'string' || !v[k])))
+    bad('verification must be {date, method, result, evidence}');
+  const proseFile = `${config.records}/${id}.md`;
+  const prose = readFileSync(local(root, proseFile), 'utf8').replace(/\r\n/g, '\n');
+  if (!prose.startsWith(`# ${id}\n`)) throw Error(`${id}.md: prose starts with "# ${id}"`);
+  if (/^\s*\|/m.test(prose)) throw Error(`${id}.md: prose holds a table; its fields belong in ${id}.json`);
+  // F-125-T04: `<details>` as inline code is prose about it (an escaped backtick opens no code span); a status line
+  // is refused anywhere.
+  const outsideCode = prose.replace(/\\`/g, '').replace(/`[^`\n]*`/g, '');
+  if (/<details>/.test(outsideCode) || /Human action required/.test(prose))
+    throw Error(`${id}.md: prose holds a status line or <details>`);
+  const found = [...prose.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)].map((m) => [m[1].trim(), m[2].trim()]);
+  // F-125-T04 review: the rendered record shows only these sections, so another or a repeated one would lose words.
+  for (const [i, [name]] of found.entries()) {
+    if (!['Issue', 'Reproduce', 'Check', 'Notes'].includes(name)) throw Error(`${id}.md: unknown section ${name}`);
+    if (found.findIndex(([n]) => n === name) !== i) throw Error(`${id}.md: repeated section ${name}`);
+  }
+  const sections = new Map(found);
+  const cellText = (name) => {
+    const text = sections.get(name);
+    if (!text) throw Error(`${id}.md: missing ## ${name}`);
+    return text
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|')
+      .replace(/\s*\n\s*/g, ' ');
+  };
+  const status =
+    hold?.state ??
+    (v
+      ? 'Verified'
+      : steps.length && steps.every((t) => t.status !== 'planned' && t.status !== 'ready')
+        ? 'Implemented'
+        : 'Open');
+  const cues = { Open: '🔴', Investigate: '🟠', Implemented: '🟡', Verified: '🟢', Blocked: '🟣' };
+  const marker = status === 'Blocked' ? '◻️' : { P1: '🔺', P2: '🔶', P3: '🔹' }[data.priority];
+  const open = steps.filter((t) => t.status !== 'closed');
+  const size = recordSize(steps) ?? (open.length ? stepSize(open.at(-1)) : '🟢 Small');
+  const notes = [hold && `${hold.state}: ${hold.why}`, sections.get('Notes')?.replace(/\s*\n\s*/g, ' ')].filter(
+    Boolean,
+  );
+  const list = (key) => (data[key]?.length ? data[key].join(', ') : '—');
+  return (
+    `### ${id}\n\n**${data.title}**\n\n| Signal | Priority | Status | Effort |\n|:---:|---|---|---|\n` +
+    `| ${cues[status]} | ${marker} ${data.priority} | ${status} | ${size} |\n\n` +
+    `💻 **→ Human action required: No**<br />Next: from tasks.\n\n| | |\n|---|---|\n` +
+    `| **Issue** | ${cellText('Issue')} |\n| **Reproduce** | ${cellText('Reproduce')} |\n| **Check** | ${cellText('Check')} |\n\n` +
+    `<details>\n<summary>Next action, estimates and evidence</summary>\n\n` +
+    `**Next action / closure evidence:** ${notes.join(' ') || '—'}\n\n**Estimates:** from the steps.\n\n` +
+    `| Field | Value |\n|---|---|\n| PR / evidence | — |\n| Components | ${list('components')} |\n` +
+    `| Decisions | ${list('decisions')} |\n| Opened | ${data.opened} |\n` +
+    `| Verification | ${v ? [v.date, v.method, v.result, v.evidence].join(' · ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : 'Pending'} |\n` +
+    `| Reviewed | ${data.reviewed} |\n\n</details>\n\n---\n\n`
+  );
+}
+// The Markdown form of an active record: its source file, or the rendering of its JSON form (F-125-T03).
+export function recordText(root, config, file, tasks) {
+  const id = file.slice(0, -3);
+  if (!existsSync(local(root, `${config.records}/${id}.json`)))
+    return readFileSync(local(root, config.records + '/' + file), 'utf8');
+  // Without plans (taskCatalog reading the record IDs) the steps are not loaded yet. With plans but without
+  // featurePlans, renderLedger refuses the "Next: from tasks." line this form renders.
+  return jsonRecord(
+    root,
+    config,
+    id,
+    (tasks ?? []).filter((t) => t.parent === id),
+  );
+}
+// F-125-T04: `work-items migrate`, once the records are files, converts each Markdown record to its JSON fields and
+// prose. Derived values (signal, status, size, the human-action cue, the Estimates line) are dropped; every other word
+// is kept, in a field or as a note, and a record whose conversion would lose one is refused. Nothing is written unless
+// every record converts.
+const RECORD_STATES = ['Open', 'Investigate', 'Implemented', 'Verified', 'Blocked'];
+// A list cell's entries: split at ", " outside links and code.
+function splitList(value) {
+  const out = [];
+  let depth = 0,
+    code = false,
+    start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    if (c === '`') code = !code;
+    else if (!code && (c === '[' || c === '(')) depth++;
+    else if (!code && (c === ']' || c === ')')) depth--;
+    else if (!code && depth === 0 && c === ',' && value[i + 1] === ' ') {
+      out.push(value.slice(start, i).trim());
+      start = i + 2;
+    }
+  }
+  out.push(value.slice(start).trim());
+  return out.filter(Boolean);
+}
+const wordsOf = (text) =>
+  new Set(
+    text
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean),
+  );
+function markdownToJson(id, source, steps) {
+  const text = source.replace(/\r\n/g, '\n');
+  const fail = (why) => {
+    throw Error(`${id}: ${why}`);
+  };
+  const lines = text.split('\n');
+  if (lines[0] !== `### ${id}`) fail(`starts with "### ${id}"`);
+  const cell = (c) => c.trim().replace(/\\\|/g, '|');
+  let title = null,
+    summary = null,
+    human = null,
+    cue = 'No',
+    inDetails = false;
+  const prose = {},
+    fields = new Map(),
+    notes = [],
+    seen = [];
+  for (const line of lines.slice(1)) {
+    let m;
+    if (!line.trim() || line === '---' || /^\|\s*(?:\|\s*)+$/.test(line) || /^\|[\s:|-]+\|$/.test(line)) continue;
+    if (/^\| (?:Signal \| Priority \| Status \| Effort|Field \| Value) \|$/.test(line)) continue;
+    if (line === '<details>') inDetails = true;
+    else if (line === '</details>') inDetails = false;
+    else if (/^<summary>.*<\/summary>$/.test(line)) continue;
+    else if (title === null && (m = /^\*\*(.+)\*\*$/.exec(line))) title = m[1];
+    else if (summary === null && (m = /^\| \S+ \| \S+ (P[123]) \| (\w+) \| [^|]+ \|$/.exec(line)))
+      summary = { priority: m[1], status: m[2] };
+    else if ((m = /Human action required: ([^*]*)\*\*<br \/>(.*)$/.exec(line))) {
+      cue = m[1].trim();
+      human = m[2].trim();
+    } else if ((m = /^\| \*\*(Issue|Reproduce|Check)\*\* \| (.*) \|$/.exec(line))) prose[m[1]] = cell(m[2]);
+    else if ((m = /^\*\*Next action \/ closure evidence:\*\* (.*)$/.exec(line))) {
+      if (m[1].trim() !== '—') notes.push(m[1].trim());
+    } else if (/^\*\*Estimates:\*\*/.test(line)) continue;
+    else if (inDetails && (m = /^\| ([^|]+?) \| (.*) \|$/.exec(line))) {
+      if (fields.has(m[1].trim())) fail(`${m[1].trim()} appears twice`);
+      fields.set(m[1].trim(), cell(m[2]));
+    } else if (/^#/.test(line.trim())) fail(`a heading the conversion does not know: ${line.slice(0, 60)}`);
+    else if (/^\s*\|/.test(line)) fail(`a table row the conversion does not know: ${line.slice(0, 60)}`);
+    else notes.push(line.trim());
+    seen.push(line);
+  }
+  if (!title) fail('no **title** line');
+  if (!summary) fail('no summary row');
+  for (const name of ['Issue', 'Reproduce', 'Check']) if (!prose[name]) fail(`no ${name} row`);
+  if (summary.status === 'Closed') fail('Closed; close it with work-items close first');
+  // F-125-T04 review: the owner's part is derived from the steps, so a cue no open step backs would be lost.
+  if (cue !== 'No' && !steps.some((t) => t.status !== 'closed' && t.status !== 'verified' && t.effort?.ownerKind))
+    fail(
+      `Human action required: ${cue}, but no open step names effort.ownerKind; record the owner's part as a step first`,
+    );
+  if (!RECORD_STATES.includes(summary.status)) fail(`unknown status ${summary.status}`);
+  const next = human && human !== 'Next: from tasks.' ? human : null;
+  const data = { version: 1, id, kind: id.startsWith('B-') ? 'bug' : 'feature', title, priority: summary.priority };
+  for (const key of ['Opened', 'Reviewed']) {
+    if (!isDay(fields.get(key))) fail(`${key} is not a YYYY-MM-DD date`);
+    data[key.toLowerCase()] = fields.get(key);
+    fields.delete(key);
+  }
+  if (['Blocked', 'Investigate'].includes(summary.status)) {
+    const why = next?.replace(/^Next: /, '') || notes[0];
+    if (!why) fail(`${summary.status} without a reason in Next or the evidence line`);
+    data.hold = { state: summary.status, why };
+  } else if (next) notes.unshift(next);
+  for (const key of ['Components', 'Decisions']) {
+    const value = fields.get(key);
+    fields.delete(key);
+    if (value && value !== '—') data[key.toLowerCase()] = splitList(value);
+  }
+  const verification = fields.get('Verification') ?? 'Pending';
+  fields.delete('Verification');
+  const parts = verification.split(' · ');
+  if (parts.length === 4 && isDay(parts[0]) && parts.every(Boolean))
+    data.verification = { date: parts[0], method: parts[1], result: parts[2], evidence: parts[3] };
+  else if (summary.status === 'Verified')
+    fail(`Verification "${verification}" is not date · method · result · evidence`);
+  else if (verification !== 'Pending') notes.push(`Verification: ${verification}`);
+  for (const [key, value] of fields) if (value !== '—') notes.push(`${key}: ${value}`);
+  const md =
+    `# ${id}\n\n## Issue\n\n${prose.Issue}\n\n## Reproduce\n\n${prose.Reproduce}\n\n## Check\n\n${prose.Check}\n` +
+    (notes.length ? `\n## Notes\n\n${notes.join('\n\n')}\n` : '');
+  // The diff check: every word a person wrote is in the JSON or the prose.
+  const derived = text
+    .replace(/^\| \S+ \| \S+ P[123] \| \w+ \| [^|]+ \|$/m, '')
+    .replace(/^\S* ?\*\*→ Human action required: [^*]*\*\*<br \/>(?:Next: from tasks\.)?/m, '')
+    .replace(/^\*\*Estimates:\*\*.*$/m, '')
+    .replace(/<summary>.*<\/summary>/, '');
+  const kept = wordsOf(JSON.stringify(data) + '\n' + md);
+  const labels = wordsOf(
+    'Signal Priority Status Effort Field Value Issue Reproduce Check Next action closure evidence ' +
+      'details Opened Reviewed Components Decisions Verification Pending PR',
+  );
+  const lost = [...wordsOf(derived)].filter((w) => !kept.has(w) && !labels.has(w));
+  if (lost.length) fail(`the conversion would lose: ${lost.slice(0, 10).join(', ')}`);
+  const status =
+    data.hold?.state ??
+    (data.verification
+      ? 'Verified'
+      : steps.length && steps.every((t) => t.status !== 'planned' && t.status !== 'ready')
+        ? 'Implemented'
+        : 'Open');
+  return {
+    data,
+    md,
+    change: status === summary.status ? null : `${id}: ${summary.status} → ${status} (from its steps)`,
+  };
+}
+export function migrateRecords(root, config) {
+  if (!config.featurePlans) throw Error('Records as JSON need featurePlans: their Next line comes from the steps');
+  const dir = local(root, config.records);
+  const ids = readdirSync(dir)
+    .filter((f) => /^[BF]-\d{3}\.md$/.test(f) && !existsSync(join(dir, f.slice(0, -3) + '.json')))
+    .map((f) => f.slice(0, -3))
+    .sort();
+  const tasks = taskCatalog(root, config).tasks;
+  const out = ids.map((id) => ({
+    id,
+    ...markdownToJson(
+      id,
+      readFileSync(join(dir, id + '.md'), 'utf8'),
+      tasks.filter((t) => t.parent === id),
+    ),
+  }));
+  const sources = new Map(ids.map((id) => [id, readFileSync(join(dir, id + '.md'), 'utf8')]));
+  // The ledger is derived: rebuilt here, as close rebuilds it. If a write fails or the reader refuses a converted
+  // record, every record goes back to its Markdown form.
+  try {
+    for (const { id, data, md } of out) {
+      writeFileSync(join(dir, id + '.json'), JSON.stringify(data, null, 2) + '\n');
+      writeFileSync(join(dir, id + '.md'), md);
+    }
+    if (ids.length) writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
+  } catch (e) {
+    for (const [id, text] of sources) {
+      writeFileSync(join(dir, id + '.md'), text);
+      if (existsSync(join(dir, id + '.json'))) unlinkSync(join(dir, id + '.json'));
+    }
+    throw e;
+  }
+  return { converted: ids, status: out.map((r) => r.change).filter(Boolean) };
+}
 export function renderLedger(root, config, withPlans = true) {
   repositorySetting(config);
   const layout = readJSON(local(root, config.layout));
   if (layout.version !== 1 || !Array.isArray(layout.segments)) throw Error('Invalid ledger layout');
   const dir = local(root, config.records),
-    files = existsSync(dir) ? readdirSync(dir).sort() : [],
+    sources = existsSync(dir) ? readdirSync(dir).sort() : [],
+    files = sources.filter((f) => f.endsWith('.md')),
     seen = new Set();
-  for (const file of files) if (!/^[BF]-\d{3}\.md$/.test(file)) throw Error('Unknown record source: ' + file);
+  for (const file of sources)
+    if (!/^[BF]-\d{3}\.(?:md|json)$/.test(file)) throw Error('Unknown record source: ' + file);
+  for (const file of sources)
+    if (file.endsWith('.json') && !files.includes(file.slice(0, -5) + '.md'))
+      throw Error(`${file} needs its prose file ${file.slice(0, -5)}.md`);
   const referenceText =
     layout.segments
       .filter((s) => typeof s.text === 'string')
@@ -975,7 +1319,7 @@ export function renderLedger(root, config, withPlans = true) {
   );
   // F-096-T04: a built view is never an input, so its recap block is not carried into the next build either.
   const current =
-    !builtViews(config) && existsSync(join(root, 'docs/BACKLOG.md'))
+    !localViews(config) && existsSync(join(root, 'docs/BACKLOG.md'))
       ? readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8')
       : '';
   const derived = current.match(recap)?.[0];
@@ -1005,14 +1349,14 @@ export function renderLedger(root, config, withPlans = true) {
       const text = derived ? segment.text.replace(recap, derived) : segment.text;
       output += totals ? text.replace(totalsBlock, totals) : text;
     } else if (typeof segment.header === 'string') {
-      output += headerSegment(root, segment.header, builtViews(config));
+      output += config.views === 'live' ? '' : headerSegment(root, segment.header, builtViews(config));
     } else if (['B', 'F', 'all'].includes(segment.records)) {
       // "all" lists bugs and features as one list in the ledger order (F-059); B and F keep separate groups.
       const groups = segment.records === 'all' ? ['B', 'F'] : [segment.records];
       if (groups.some((g) => seen.has(g))) throw Error('Duplicate record group');
       for (const g of groups) seen.add(g);
       for (const file of ordered.filter((f) => groups.includes(f[0]))) {
-        const text = readFileSync(local(root, config.records + '/' + file), 'utf8');
+        const text = recordText(root, config, file, stepsOf?.all ?? plannedTasks);
         if (
           !text.startsWith('### ' + file.slice(0, -3) + '\n') ||
           /^### [BF]-\d{3}$/m.test(text.slice(text.indexOf('\n') + 1))
@@ -1190,6 +1534,10 @@ export function taskCatalog(root, config) {
       'externalMet',
       'runner',
       'areas',
+      'category',
+      'relates',
+      'notBefore',
+      'proposals', // F-137-T01: <path>.md#<anchor>, validated by check:backlog
     ];
     if (
       Object.keys(t).some((k) => !allowed.includes(k)) ||
@@ -1245,6 +1593,44 @@ export function taskCatalog(root, config) {
       throw Error(
         'Invalid areas (non-empty list of up to 16 unique lowercase kebab labels of up to 40 characters): ' + file,
       );
+    if (
+      t.notBefore !== undefined &&
+      (typeof t.notBefore !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(t.notBefore) ||
+        !Number.isFinite(Date.parse(t.notBefore)) ||
+        new Date(t.notBefore).toISOString().slice(0, 10) !== t.notBefore)
+    )
+      throw Error(`Invalid notBefore (a YYYY-MM-DD date): ${file}`);
+    // F-127-T01: what kind of work the step is (nerv docs/decisions/workshop-v2.md §1, owner decision 2026-12-02);
+    // optional until the project records with workItems.categoryRequired that its open steps carry one; verified and
+    // closed steps are history and keep what they had.
+    if (t.category !== undefined && !TASK_CATEGORIES.includes(t.category))
+      throw Error(`Invalid category (one of ${TASK_CATEGORIES.join(', ')}): ${file}`);
+    if (config.categoryRequired && t.category === undefined && !['verified', 'closed'].includes(t.status))
+      throw Error(`${t.id}: a step names its category (workItems.categoryRequired): ${file}`);
+    // F-129-T01: how this step relates to another that looks alike (check:overlap): overlaps, supersedes, contradicts or
+    // distinct, with why; the other step is one of this repository or <repo>:<STEP-ID>.
+    if (
+      t.relates !== undefined &&
+      (!Array.isArray(t.relates) ||
+        !t.relates.length ||
+        t.relates.length > 32 ||
+        t.relates.some(
+          (r) =>
+            !r ||
+            typeof r !== 'object' ||
+            Object.keys(r).some((k) => !['step', 'kind', 'why'].includes(k)) ||
+            typeof r.step !== 'string' ||
+            (!TASK.test(r.step) && !EXTERNAL_STEP.test(r.step)) ||
+            r.step === t.id ||
+            !RELATES_KINDS.includes(r.kind) ||
+            typeof r.why !== 'string' ||
+            !r.why.trim() ||
+            r.why.length > 500,
+        ) ||
+        new Set(t.relates.map((r) => r.step)).size !== t.relates.length)
+    )
+      throw Error(`Invalid relates (a list of { step, kind: ${RELATES_KINDS.join(' | ')}, why }): ${file}`);
     // F-066: the step's PRs (number and a short note) and its review, so a step PR never edits the record source.
     if (
       t.prs !== undefined &&
@@ -1319,7 +1705,7 @@ export function nextSteps(root, config, limit = 10) {
   const done = new Set(tasks.filter((t) => ['verified', 'closed'].includes(t.status)).map((t) => t.id));
   const rank = (t) => (order.includes(t.parent) ? order.indexOf(t.parent) : order.length);
   const ready = tasks
-    .filter((t) => ['planned', 'ready'].includes(t.status) && waitsOn(t).every((d) => done.has(d)))
+    .filter((t) => ['planned', 'ready'].includes(t.status) && !notBeforeOf(t) && waitsOn(t).every((d) => done.has(d)))
     .sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id, 'en', { numeric: true }));
   const who = (t) => (t.effort?.ownerKind ? `owner (${t.effort.ownerKind})` : 'agent');
   const effort = (t) => t.effort?.estimate ?? (t.effort?.agentHours !== undefined ? `${t.effort.agentHours} h` : '?');
@@ -1333,25 +1719,34 @@ export function nextSteps(root, config, limit = 10) {
 }
 
 // F-096-T02: with workItems.views "built" a view git tracks, or would track, is refused.
-function assertViewUncommitted(root) {
+function assertViewUncommitted(root, views = 'built') {
   const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
   if (git('rev-parse', '--is-inside-work-tree').status !== 0) return; // not in git: nothing to commit it to
   if (git('ls-files', '--error-unmatch', '--', 'docs/BACKLOG.md').status === 0)
-    throw Error('workItems.views is "built" but docs/BACKLOG.md is tracked by git: git rm --cached docs/BACKLOG.md');
+    throw Error(`workItems.views is "${views}" but docs/BACKLOG.md is tracked by git: git rm --cached docs/BACKLOG.md`);
   if (git('check-ignore', '-q', '--', 'docs/BACKLOG.md').status !== 0)
-    throw Error('workItems.views is "built" but docs/BACKLOG.md is not ignored by git: add it to .gitignore');
+    throw Error(`workItems.views is "${views}" but docs/BACKLOG.md is not ignored by git: add it to .gitignore`);
+}
+// F-140-T01 (review): a coordinator below 13, or one reading a stamp below 13, takes an unset views as "committed" and
+// fails on a ledger the repository no longer commits; until the stamp names 13 the setting is written out.
+function assertViewsNamed(root) {
+  const stamp = readJSON(join(root, '.harness.json'));
+  if (stamp.workItems.views === undefined && Number(String(stamp.version).split('.')[0]) < 13)
+    throw Error(
+      `workItems.views is unset but .harness.json names ${stamp.version}: coordinators read that as committed views and fail on the ledger git ignores; set "views": "built" in workItems`,
+    );
 }
 // F-096-T04: the readers of docs/BACKLOG.md (check-backlog, check-freshness, the dependency, queue and maintenance
 // checks, reconcile-draft) call these first. With built views the ledger is a build output: they read a fresh build,
 // never what an earlier build left on disk. Committed views: nothing changes (null, false).
 export function builtLedger(root = process.cwd()) {
   const config = settings(root);
-  return config && builtViews(config) ? renderLedger(root, config) : null;
+  return config && localViews(config) ? renderLedger(root, config) : null;
 }
 export function buildView(root = process.cwd()) {
   const ledger = builtLedger(root);
   if (ledger === null) return false;
-  assertViewUncommitted(root);
+  assertViewUncommitted(root, settings(root).views);
   writeFileSync(join(root, 'docs/BACKLOG.md'), ledger);
   return true;
 }
@@ -1360,9 +1755,10 @@ export function checkWorkItems(root = process.cwd()) {
   if (!config) return { enabled: false };
   const expected = renderLedger(root, config);
   let actual = expected;
-  if (builtViews(config)) {
+  if (localViews(config)) {
     // Checks run on the sources and a fresh build: what is on disk is replaced, never read.
-    assertViewUncommitted(root);
+    assertViewsNamed(root);
+    assertViewUncommitted(root, config.views);
     writeFileSync(join(root, 'docs/BACKLOG.md'), expected);
   } else if (
     normalizeLedger(expected) !== normalizeLedger((actual = readFileSync(join(root, 'docs/BACKLOG.md'), 'utf8')))
@@ -1433,7 +1829,7 @@ export function checkWorkItems(root = process.cwd()) {
       (t) =>
         t.effort?.ownerKind &&
         !t.ownerLink &&
-        ((['planned', 'ready'].includes(t.status) && waitsOn(t).every((d) => settled.has(d))) ||
+        ((['planned', 'ready'].includes(t.status) && !notBeforeOf(t) && waitsOn(t).every((d) => settled.has(d))) ||
           (t.status === 'implemented' && (t.effort.ownerHours ?? 0) > 0)),
     )
     .map((t) => t.id);
@@ -1444,6 +1840,7 @@ export function checkWorkItems(root = process.cwd()) {
         !['verified', 'closed'].includes(t.status) &&
         (t.effort?.ownerHours ?? 0) > 0 &&
         !t.effort?.ownerKind &&
+        !notBeforeOf(t) &&
         waitsOn(t).every((d) => settled.has(d)),
     )
     .map((t) => t.id);
@@ -1458,7 +1855,13 @@ export function checkWorkItems(root = process.cwd()) {
     )
     .map((t) => t.id);
   const recordsDir = local(root, config.records);
-  const active = new Set(existsSync(recordsDir) ? readdirSync(recordsDir).map((f) => f.slice(0, -3)) : []);
+  const active = new Set(
+    existsSync(recordsDir)
+      ? readdirSync(recordsDir)
+          .filter((f) => f.endsWith('.md'))
+          .map((f) => f.slice(0, -3))
+      : [],
+  );
   const recordLevelDependencies = [...active].sort().flatMap((id) => {
     const row = /^\| *Depends on *\| *(.*?) *\|$/m.exec(readFileSync(join(recordsDir, id + '.md'), 'utf8'));
     return row
@@ -1474,7 +1877,7 @@ export function checkWorkItems(root = process.cwd()) {
   const stepsOf = new Map();
   for (const t of catalog.tasks) stepsOf.set(t.parent, [...(stepsOf.get(t.parent) ?? []), t]);
   const proseBlockers = [...active].sort().flatMap((id) => {
-    const text = readFileSync(join(recordsDir, id + '.md'), 'utf8');
+    const text = recordText(root, config, id + '.md', catalog.tasks);
     const next = /^\*\*Next action \/ closure evidence:\*\* *(.*)$/m.exec(text)?.[1] ?? '';
     // The newest entry, so history is not read as current: entries start with a date ("YYYY-MM-DD:", "**YYYY-MM-DD:**"
     // or "YYYY-MM-DD —"); the entry with the latest date counts, wherever it stands. Undated text counts whole.
@@ -1548,7 +1951,12 @@ export async function closeRecord(
   if (!existsSync(recordFile)) throw Error(`No active record ${id} in ${config.records}`);
   const archiveRel = `docs/archive/backlog-${day.slice(0, 4)}.md`;
   const archiveFile = local(root, archiveRel);
-  let text = readFileSync(recordFile, 'utf8');
+  // F-125-T04: a record kept as JSON and prose is archived in its rendered Markdown form.
+  const jsonFile = local(root, `${config.records}/${id}.json`);
+  const asJson = existsSync(jsonFile);
+  let text = asJson
+    ? recordText(root, config, id + '.md', taskCatalog(root, config).tasks)
+    : readFileSync(recordFile, 'utf8');
   // Only a record whose cue says no human action is waiting may close (cues: No, Procedure, Decision, Both).
   // A reopened record closes again: the archive keeps every closed copy, it only grows.
   const cue = /^.*Human action required:.*$/m.exec(text)?.[0] ?? '';
@@ -1607,6 +2015,7 @@ export async function closeRecord(
   // Steps first (a rerun skips closed ones), then the archive, then the active record; the ledger is derived.
   writeFileSync(archiveFile, archive);
   unlinkSync(recordFile);
+  if (asJson) unlinkSync(jsonFile);
   try {
     writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
   } catch (e) {
@@ -1822,7 +2231,7 @@ export async function openPr(
   const commit = (paths, message) => {
     writeFileSync(join(root, 'docs/BACKLOG.md'), renderLedger(root, config));
     if (!git(['status', '--porcelain'])) return false;
-    git(['add', '--', ...paths, ...(builtViews(config) ? [] : ['docs/BACKLOG.md'])]);
+    git(['add', '--', ...paths, ...(localViews(config) ? [] : ['docs/BACKLOG.md'])]);
     git(['commit', '-m', trailers.length ? `${message}\n\n${trailers.join('\n')}` : message]);
     return true;
   };
@@ -1925,6 +2334,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         config = settings(root);
       if (!config) {
         console.log('Work items not adopted');
+      } else if (command === 'migrate' && existsSync(local(root, config.records))) {
+        // F-125-T04: the ledger is already records: convert each Markdown record to JSON and prose.
+        const done = migrateRecords(root, config);
+        console.log(
+          `Converted ${done.converted.length} record(s) to JSON and prose${done.status.length ? '; status now from the steps:\n' + done.status.join('\n') : ''}`,
+        );
       } else if (command === 'migrate')
         console.log('Migrated ' + migrateLedger(root, config) + ' records without changing the ledger');
       else if (command === 'next') console.log(nextSteps(root, config, limit ? Number(limit) : undefined).join('\n'));

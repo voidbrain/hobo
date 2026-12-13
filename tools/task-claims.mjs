@@ -2,10 +2,9 @@
 // No shared worktree/FETCH_HEAD, force push, model execution or permission grant.
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { resolve, join } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { settings, taskCatalog, resource, overlaps, TASK, waitsOn } from './work-items.mjs';
+import { settings, taskCatalog, resource, overlaps, TASK, waitsOn, recordText, notBeforeOf } from './work-items.mjs';
 const REF = 'refs/heads/harness/claims-v1';
 const HASH = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
 function git(root, args, input) {
@@ -193,6 +192,16 @@ export function claimOperation(root, operation, request, { remote = 'origin', be
   }
   throw Error('Claim registry remained busy; no ownership acquired');
 }
+// A step an agent may claim: ready, every prerequisite verified or closed, and its notBefore date (F-126-T01), if any,
+// today or earlier (UTC).
+export function readyToClaim(task, tasks, now = Date.now()) {
+  const date = notBeforeOf(task);
+  return (
+    task.status === 'ready' &&
+    waitsOn(task).every((d) => ['verified', 'closed'].includes(tasks.find((t) => t.id === d)?.status)) &&
+    !(date && date > new Date(now).toISOString().slice(0, 10))
+  );
+}
 export function parseClaimArgs(args) {
   const [operation, ...rest] = args;
   if (!['initialize', 'status', 'acquire', 'renew', 'verify', 'release', 'recover'].includes(operation))
@@ -238,13 +247,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (operation === 'acquire') {
       const catalog = taskCatalog(root, config),
         task = catalog.tasks.find((t) => t.id === request.task);
-      if (
-        !task ||
-        task.status !== 'ready' ||
-        waitsOn(task).some((d) => !['verified', 'closed'].includes(catalog.tasks.find((t) => t.id === d)?.status))
-      )
-        throw Error('Task is not ready or prerequisites remain');
-      const parent = readFileSync(join(root, config.records, task.parent + '.md'), 'utf8');
+      if (!task || !readyToClaim(task, catalog.tasks))
+        throw Error('Task is not ready, prerequisites remain, or its notBefore date has not come');
+      // F-125-T03: a record kept as JSON is read in its rendered Markdown form, its hold and verification included.
+      const parent = recordText(root, config, task.parent + '.md', catalog.tasks);
       if (/Human action required: (?:Procedure|Decision|Both|Yes)\*\*|\| (?:Blocked|Closed|Verified) \|/.test(parent))
         throw Error('Parent needs human/prerequisite/status review before claiming');
       if (values.profile) {

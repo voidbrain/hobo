@@ -58,6 +58,10 @@
     {
       "pr": 46,
       "note": "recorded"
+    },
+    {
+      "pr": 47,
+      "note": "reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue)"
     }
   ]
 }

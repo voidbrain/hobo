@@ -69,3 +69,6 @@ test-results/
 server/config.local.json
 server/data/
 .env
+
+# Built backlog view: npm run work:build writes it; CI publishes it to the backlog-views branch
+docs/BACKLOG.md

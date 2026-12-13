@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-002-T07",
+  "parent": "F-002",
+  "title": "Owner confirms place-location search and selection",
+  "goal": "The owner walkthrough F-002-T04 left pending, as its own step",
+  "status": "ready",
+  "acceptance": [
+    "Owner confirms a provider result and map click display and persist the selected location (manual check in docs/manual-checks/places-and-trips.md)"
+  ],
+  "dependsOn": [
+    "F-002-T04"
+  ],
+  "resources": [
+    "docs/work/records/F-002.md",
+    "docs/manual-checks/places-and-trips.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "ownerLink": "docs/manual-checks/places-and-trips.md#f-002-t04--place-location",
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Added 2026-12-13 at the harness 13.1.1 reconcile: the record's pending owner walkthrough (its Human action cue) as a step, so the JSON record keeps it. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerKind": "procedure"
+  },
+  "areas": [
+    "trips"
+  ],
+  "prs": [
+    {
+      "pr": 47,
+      "note": "added at the 13.1.1 reconcile from the record's Procedure cue"
+    }
+  ]
+}

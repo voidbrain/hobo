@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-019",
+  "kind": "feature",
+  "title": "Backup schedule, off-host copy and restore drill for Hobo server data",
+  "priority": "P3",
+  "opened": "2026-12-02",
+  "reviewed": "2026-12-02"
+}
