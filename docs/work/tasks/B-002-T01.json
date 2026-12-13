@@ -4,9 +4,10 @@
   "parent": "B-002",
   "title": "Bump cross-spawn and css-what in the lockfile",
   "goal": "Bump cross-spawn and css-what in the lockfile",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "After the fix PR merges, the four Dependabot alerts read fixed and #44, #45 close; code-scanning #1 closes when the harness release with project-harness:B-142 is reconciled."
+    "After the fix PR merges, the four Dependabot alerts read fixed and #44, #45 close; code-scanning #1 closes when the harness release with project-harness:B-142 is reconciled.",
+    "2026-12-13, implemented in #49: lockfile bump; npm audit 0; lockfile only, no behaviour change, no new test."
   ],
   "dependsOn": [],
   "resources": [
