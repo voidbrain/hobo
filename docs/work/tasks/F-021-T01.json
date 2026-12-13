@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-021-T01",
+  "parent": "F-021",
+  "title": "Owner reads the key's creation date and rotates the OpenRouteService key",
+  "goal": "Owner reads the key's creation date and rotates the OpenRouteService key",
+  "status": "planned",
+  "acceptance": [
+    "Owner, copy and paste, in your Hobo checkout; no key is ever pasted into chat or Git. 1) Creation date, no secret shown: on the OpenRouteService dashboard (https://openrouteservice.org/dev/#/home, Tokens) read the key's creation date if it shows one, and run `stat -f '%Sm %N' server/config.local.json`. Expected: a date for the key, or \"not shown\", and the date config.local.json last changed, the latest time the key could have been put there",
+    "2) Rotate: on the dashboard create a new token, put it in openRouteServiceApiKey in server/config.local.json (or in HOBO_ORS_API_KEY), restart the server (`npm run server`), then delete the old token on the dashboard. Expected: the dashboard lists only the new token",
+    "3) Check: `curl -s -o /dev/null -w '%{http_code}\\n' 'http://127.0.0.1:4310/api/maps/geocode?q=Treviso&limit=1'`. Expected: 200 (a missing or deleted key gives an error status and the app's message about the OpenRouteService key)",
+    "4) Paste in chat: `F-021-T01 done: Hobo OpenRouteService key rotated on <YYYY-MM-DD>`, or `F-021-T01: not rotated, key created <date or unknown>`. Expected result: an agent records the date in F-021 (F-021-T02) and moves the next reminder (F-021-T03) to 90 days after it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-021.md"
+  ],
+  "capabilities": [
+    "evidence-review"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "The rotation is the owner's; an agent never reads or prints the credential"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Estimated 2026-12-13: an owner procedure on the machine that holds the credential. Not a measurement.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "procedure"
+  },
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ],
+  "ownerLink": "docs/work/records/F-021.md"
+}
