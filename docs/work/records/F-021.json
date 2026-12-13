@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-021",
+  "kind": "feature",
+  "title": "Rotation date for the OpenRouteService key",
+  "priority": "P3",
+  "opened": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
