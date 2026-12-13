@@ -39,5 +39,11 @@
   },
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 47,
+      "note": "added at the 13.1.1 reconcile from the record's Procedure cue"
+    }
   ]
 }
