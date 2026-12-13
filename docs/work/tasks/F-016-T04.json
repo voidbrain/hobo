@@ -4,9 +4,10 @@
   "parent": "F-016",
   "title": "Confirm the scheduled maintenance run",
   "goal": "A scheduled maintenance.yml run on or after 2026-11-27 passed",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "`gh -R voidbrain/hobo run list --workflow maintenance.yml` shows a `schedule` run on or after 2026-11-27 that passed"
+    "`gh -R voidbrain/hobo run list --workflow maintenance.yml` shows a `schedule` run on or after 2026-11-27 that passed",
+    "2026-12-13, closed in #49: scheduled Maintenance freshness runs passed 2026-12-05 to 2026-12-09 (gh run list --event schedule); the failures of 2026-12-11..13 were the stale receipt, refreshed in #47."
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "One command and a record line. Estimate, not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 0.25,
+    "estimate": "0 remaining",
+    "basis": "One command and a record line. Estimate, not a measurement. No actual: the step was checked in a maintenance sweep, not timed on its own.",
+    "reviewed": "2026-12-13",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0.25,
     "estimateAgentHours": 0.25,
