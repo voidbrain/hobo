@@ -141,7 +141,8 @@ const RETIRED = 'docs/agents/backlog-dependencies.md';
 const builtViews = (dir) => {
   try {
     const items = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8')).workItems;
-    return Boolean(items?.enabled && items.views === 'built');
+    // F-123-T02: live views too; F-140-T01: unset means built
+    return Boolean(items?.enabled && ['built', 'live'].includes(items.views ?? 'built'));
   } catch {
     return false;
   }

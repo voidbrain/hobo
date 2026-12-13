@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-015",
+  "kind": "feature",
+  "title": "Full audit and audit enforcement",
+  "priority": "P3",
+  "opened": "2026-11-26",
+  "reviewed": "2026-11-26"
+}

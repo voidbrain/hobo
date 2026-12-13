@@ -2,7 +2,7 @@
 
 Hobo is a personal trip planner. Add places as you find them (name, description, images, category, tags, notes, location and time on site), then filter and group them by category and tag and manage those values. Delete unused places after confirmation; places used by trips are protected. Build trips from places: dates, a start and an end (home by default), and stops in order. Hobo computes kilometres and time per leg, per day and for the whole trip, lets you try another order or set of stops without touching the saved plan, and keeps variants of a trip side by side. Data stays on your own machine.
 
-Status: scaffold. The plan, in steps with estimates, is the [backlog](docs/BACKLOG.md).
+Status: scaffold. The plan, in steps with estimates, is the [backlog](https://github.com/voidbrain/hobo/blob/backlog-views/docs/BACKLOG.md).
 
 ## Run it
 
@@ -34,5 +34,5 @@ tools/            harness checks (backlog, freshness, conventions, coverage)
 ## Working on it
 
 - [AGENTS.md](AGENTS.md): how to work in this repository (for people and coding agents), with per-area rules in [docs/agents/areas.md](docs/agents/areas.md).
-- [docs/BACKLOG.md](docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)).
+- [docs/BACKLOG.md](https://github.com/voidbrain/hobo/blob/backlog-views/docs/BACKLOG.md): current bugs and features, with their status and next action ([rules](docs/BACKLOG-RULES.md)). Published view; `npm run work:build` writes it locally.
 - [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md): how the product looks and talks.

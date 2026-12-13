@@ -1,26 +1,32 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 // The cue kind from the generated Procedures and Decisions cells (8.0.0); undefined for any other content.
 // F-071 (8.8.0): 🧑‍🔧 in Procedures and 🤔 in Decisions read like 🧑, so ledgers on either release check.
 const kindOf = (pair) => {
-  const [p, d] = pair.map((c, i) => (c === ['🧑‍🔧', '🤔'][i] ? '🧑' : c));
+  // B-156: ⏳ before the face marks an owner step that still waits; it reads like the face.
+  const [p, d] = pair.map((c, i) => (c.replace(/^⏳ /, '') === ['🧑‍🔧', '🤔'][i] ? '🧑' : c));
   return ['🧑', '—'].includes(p) && ['🧑', '—'].includes(d)
     ? { '🧑🧑': 'Both', '🧑—': 'Procedure', '—🧑': 'Decision', '——': 'No' }[p + d]
     : undefined;
 };
 
 // F-096-T04: with workItems.views "built" the ledger is a build output: build it from the sources before reading it.
-const builtViews = (() => {
+// F-123-T02: with workItems.views "live" too; then the record and step sources stand in for the default branch's ledger.
+const items = (() => {
   try {
-    const items = JSON.parse(readFileSync(new URL('../.harness.json', import.meta.url), 'utf8')).workItems;
-    return Boolean(items?.enabled && items.views === 'built');
+    const w = JSON.parse(readFileSync(new URL('../.harness.json', import.meta.url), 'utf8')).workItems;
+    return w?.enabled ? w : null;
   } catch {
-    return false;
+    return null;
   }
 })();
-if (builtViews) (await import('./work-items.mjs')).buildView(fileURLToPath(new URL('..', import.meta.url)));
+const builtViews = Boolean(items) && (items.views ?? 'built') === 'built'; // F-140-T01: unset means built
+const liveViews = items?.views === 'live';
+if (builtViews || liveViews)
+  (await import('./work-items.mjs')).buildView(fileURLToPath(new URL('..', import.meta.url)));
 const text = readFileSync(new URL('../docs/BACKLOG.md', import.meta.url), 'utf8');
 // 8.16.0 (F-081): the generated Done steps table is a <details> block of its own; record checks read the ledger without it.
 const records = text.replace(/^<details><summary>Done steps \(\d+\)<\/summary>\n[\s\S]*?^<\/details>\n\n/gm, '');
@@ -58,9 +64,34 @@ const branch =
     ?.trim()
     .replace(/^origin\//, '') ??
   'main';
-// Built views are not on the default branch: its published build on backlog-views stands in for it (F-096-T04).
-const mainText =
-  git('show', builtViews ? 'origin/backlog-views:docs/BACKLOG.md' : `origin/${branch}:docs/BACKLOG.md`) ?? '';
+// Built views are not on the default branch: its published build on backlog-views stands in for it (F-096-T04). Live
+// views are published nowhere: the default branch's record and step sources stand in (F-123-T02).
+const sourceDirs = liveViews ? [items.records, items.tasks].filter(Boolean) : [];
+// A step's JSON is read as its string values, one per line, so a quoted value is not taken for a quoted mention.
+const strings = (v) =>
+  typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+const sourceLines = (file, text) => {
+  if (!file.endsWith('.json')) return text;
+  try {
+    return strings(JSON.parse(text)).join('\n');
+  } catch {
+    return text;
+  }
+};
+// [file, line] pairs, so an error names the source file a line is in
+const pairs = (file, text) =>
+  sourceLines(file, text)
+    .split('\n')
+    .map((line) => [file, line]);
+const sourcesAt = (ref) =>
+  (git('ls-tree', '-r', '--name-only', ref, '--', ...sourceDirs) ?? '')
+    .split('\n')
+    .filter(Boolean)
+    .map((f) => sourceLines(f, git('show', `${ref}:${f}`) ?? ''))
+    .join('\n');
+const mainText = liveViews
+  ? sourcesAt(`origin/${branch}`)
+  : (git('show', builtViews ? 'origin/backlog-views:docs/BACKLOG.md' : `origin/${branch}:docs/BACKLOG.md`) ?? '');
 if (builtViews && !mainText)
   console.warn(
     'No origin/backlog-views ledger (not published yet, or not fetched: CI needs fetch-depth: 0): the checks that compare with the default branch see nothing there.',
@@ -206,7 +237,7 @@ for (let i = 0; i < headings.length; i++) {
       );
     if (level === '1' && !evidence(cited, 'No review|Review'))
       warnings.push(
-        `${id}: a done P1 record cites its independent review ("Review: …") or why it needs none ("No review: …"); BACKLOG-RULES, "Independent review"`,
+        `${id}: a done P1 record cites its independent review ("Review: …") or why it needs none ("No review: …"); pull requests, "Independent review"`,
       );
   }
 }
@@ -233,12 +264,15 @@ const have = new Map(); // line -> how many times the local archives hold it
 for (const f of localArchives)
   for (const line of (await history(readFileSync(new URL(f, archiveDir), 'utf8'), true)).split('\n'))
     have.set(line, (have.get(line) ?? 0) + 1);
+// B-133: compared with the newest published commit this checkout contains (the merge base), so a checkout behind the
+// default branch (a tag build, an older branch) is not read as removing the lines added there since.
+const base = git('merge-base', 'HEAD', `origin/${branch}`)?.trim() || `origin/${branch}`;
 const published =
-  git('ls-tree', '--name-only', `origin/${branch}`, 'docs/archive/')
+  git('ls-tree', '--name-only', base, 'docs/archive/')
     ?.split('\n')
     .filter((f) => f.endsWith('.md') && !f.endsWith('/README.md')) ?? [];
 for (const file of published) {
-  const was = (await history(git('show', `origin/${branch}:${file}`) ?? '', false)).split('\n');
+  const was = (await history(git('show', `${base}:${file}`) ?? '', false)).split('\n');
   const left = new Map(have); // counted per published file: two files merged into one may share a line once
   was.forEach((line, i) => {
     if (!line.trim() || /^#{1,2} /.test(line)) return; // blank lines and file/section headings may change with a move
@@ -276,27 +310,38 @@ for (const f of localArchives) {
 const mainBacklog = new Set(mainText.split('\n'));
 // a quoted mention ("this PR", `this PR`) talks about the placeholder, it is not one
 const placeholder = /(?<!["“`'])\bthis PR\b(?!["”`'])/i;
-const stale = text.split('\n').filter((line) => placeholder.test(line) && mainBacklog.has(line));
+// F-123-T02: with live views the placeholder is looked for in the sources, where it is written
+const sourcePairs = liveViews
+  ? sourceDirs.flatMap((d) =>
+      existsSync(resolve(root, d))
+        ? readdirSync(resolve(root, d)).flatMap((f) =>
+            pairs(`${d.replace(/\/$/, '')}/${f}`, readFileSync(resolve(root, d, f), 'utf8')),
+          )
+        : [],
+    )
+  : text.split('\n').map((line) => ['docs/BACKLOG.md', line]);
+const stale = sourcePairs.filter(([, line]) => placeholder.test(line) && mainBacklog.has(line));
 assert(
   !stale.length,
-  `docs/BACKLOG.md: ${stale.length} line(s) already on ${branch} still say "this PR": name the merged PR instead (BACKLOG-RULES, Review procedure 7). First: "${stale[0]?.slice(0, 100)}"`,
+  `${stale[0]?.[0]}: ${stale.length} line(s) already on ${branch} still say "this PR": name the merged PR instead (BACKLOG-RULES, Review procedure 7). First: "${stale[0]?.[1].slice(0, 100)}"`,
 );
 // On a PR's CI run the number is known: a placeholder the branch adds fails there, before it can reach the default
 // branch, where it would fail every other PR (openbando, twice). Write the number right after opening the PR.
 const prNumber = process.env.PR_NUMBER || process.env.GITHUB_REF?.match(/^refs\/pull\/(\d+)\//)?.[1];
 if (prNumber) {
-  const added = text.split('\n').filter((line) => placeholder.test(line) && !mainBacklog.has(line));
+  const added = sourcePairs.filter(([, line]) => placeholder.test(line) && !mainBacklog.has(line));
   assert(
     !added.length,
-    `docs/BACKLOG.md: ${added.length} line(s) this branch adds say "this PR": write #${prNumber} instead (BACKLOG-RULES, Review procedure 7). First: "${added[0]?.slice(0, 100)}"`,
+    `${added[0]?.[0]}: ${added.length} line(s) this branch adds say "this PR": write #${prNumber} instead (BACKLOG-RULES, Review procedure 7). First: "${added[0]?.[1].slice(0, 100)}"`,
   );
 }
 // Keep "## Other changes" concise (BACKLOG-RULES, "When to update and review"): at most 2 paragraphs and 1000 chars
 // (a link to docs/archive/reconciliation-<year>.md and at most the latest entry); move older entries to the log.
 const otherSection = text.match(/^## Other changes[ \t]*\n([\s\S]*?)(?=\n## |(?![\s\S]))/m)?.[1]?.trim() ?? '';
 const otherParagraphs = otherSection ? otherSection.split(/\n{2,}/).filter((p) => p.trim()) : [];
+// F-123-T02: live views have no ledger and so no Other changes section to keep short
 assert(
-  otherParagraphs.length <= 2 && otherSection.length <= 1000,
+  liveViews || (otherParagraphs.length <= 2 && otherSection.length <= 1000),
   `docs/BACKLOG.md: ## Other changes has ${otherParagraphs.length} paragraph(s) (${otherSection.length} chars); keep at most 2 paragraphs and 1000 chars and move older entries to docs/archive/reconciliation-<year>.md (BACKLOG-RULES, "When to update and review")`,
 );
 // F-077-T05: a record over its size budget (rules.budgets.record, tokens as characters ÷ 4) is a warning: its older
@@ -315,6 +360,95 @@ for (let i = 0; i < headings.length; i++) {
       `${id}: about ${tokens.toLocaleString('en')} tokens, over the ${recordBudget.toLocaleString('en')}-token record budget (rules.budgets.record): move evidence older than the last reconciliation to docs/archive/evidence-<year>.md and link it (BACKLOG-RULES, "Record and evidence requirements")`,
     );
 }
+// F-137-T01 (nerv docs/decisions/workshop-v2.md §7): a fenced proposals block in a record source or a document a task
+// names is a JSON list; each proposal has an id unique in its file, a title and a status; accepted or declined names
+// the day it was decided (the owner's words optional), postponed the day it waits for. A task's proposals field is
+// <path>#<anchor> to a document with a block.
+const proposalProblems = [];
+// a real day: 2026-02-31 does not pass (review of #457)
+const day = (v) =>
+  typeof v === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+  !Number.isNaN(Date.parse(v)) &&
+  new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+const filled = (v) => typeof v === 'string' && v.trim() !== '';
+const proposalBlocks = (text) => [...text.matchAll(/^```proposals[ \t]*\n([\s\S]*?)^```[ \t]*$/gm)].map((m) => m[1]);
+const checkProposals = (file, text) => {
+  const seen = new Set();
+  const blocks = proposalBlocks(text);
+  if (blocks.length > 1) proposalProblems.push(`${file}: more than one proposals block`);
+  for (const body of blocks) {
+    let list;
+    try {
+      list = JSON.parse(body);
+    } catch {
+      list = null;
+    }
+    if (!Array.isArray(list) || list.some((p) => !p || typeof p !== 'object' || Array.isArray(p))) {
+      proposalProblems.push(`${file}: a proposals block is not a JSON list of proposals`);
+      continue;
+    }
+    for (const p of list) {
+      const id = filled(p.id) ? p.id : null,
+        at = `${file}: ${id ?? 'a proposal'}`;
+      if (!id) proposalProblems.push(`${file}: a proposal in a proposals block is missing id`);
+      else if (seen.has(id)) proposalProblems.push(`${at}: repeated id`);
+      if (id) seen.add(id);
+      const unknown = Object.keys(p).filter(
+        (k) => !['id', 'title', 'detail', 'doc', 'status', 'decided', 'evidence', 'until'].includes(k),
+      );
+      if (unknown.length) proposalProblems.push(`${at}: unknown field ${unknown.join(', ')}`);
+      if (!filled(p.title)) proposalProblems.push(`${at}: missing title`);
+      for (const k of ['detail', 'doc'])
+        if (p[k] !== undefined && !filled(p[k])) proposalProblems.push(`${at}: ${k} is text`);
+      if (!['open', 'accepted', 'declined', 'postponed'].includes(p.status))
+        proposalProblems.push(`${at}: unknown status ${p.status}`);
+      // the owner's words are optional: declining needs only the click (nerv workshop-v2.md §7; review of #457)
+      if (['accepted', 'declined'].includes(p.status) && !day(p.decided))
+        proposalProblems.push(`${at}: ${p.status} needs decided (the date)`);
+      if (p.evidence !== undefined && !filled(p.evidence)) proposalProblems.push(`${at}: evidence is text`);
+      if (p.status === 'postponed' && !day(p.until)) proposalProblems.push(`${at}: postponed needs until (a date)`);
+    }
+  }
+};
+const recordDir = resolve(root, 'docs/work/records'),
+  taskDir = resolve(root, 'docs/work/tasks');
+if (existsSync(recordDir))
+  for (const f of readdirSync(recordDir).filter((f) => f.endsWith('.md')))
+    checkProposals(`docs/work/records/${f}`, readFileSync(resolve(recordDir, f), 'utf8'));
+const named = new Set();
+// B-150: a project that plans by area (docs/areas.json) gives each open step one; new.mjs inherits its record's.
+let areaIds = [];
+try {
+  areaIds = JSON.parse(readFileSync(resolve(root, 'docs/areas.json'), 'utf8')).areas.map((a) => a.id);
+} catch {
+  // no areas: nothing to warn about
+}
+if (existsSync(taskDir))
+  for (const f of readdirSync(taskDir).filter((f) => f.endsWith('.json'))) {
+    let task;
+    try {
+      task = JSON.parse(readFileSync(resolve(taskDir, f), 'utf8'));
+    } catch {
+      continue; // check:work reports a task file that is not JSON
+    }
+    if (areaIds.length && ['planned', 'ready'].includes(task?.status) && !task.areas?.length)
+      warnings.push(
+        `${task.id ?? f}: an open step with no area; give it one of docs/areas.json's areas (areas, or new.mjs step --area).`,
+      );
+    if (task?.proposals === undefined) continue;
+    const m = typeof task.proposals === 'string' ? /^([\w./-]+\.md)#[\w-]+$/.exec(task.proposals) : null;
+    const path = m && !m[1].startsWith('/') && !m[1].split('/').includes('..') ? m[1] : null; // never outside
+    const text = path && existsSync(resolve(root, path)) ? readFileSync(resolve(root, path), 'utf8') : '';
+    if (!path) proposalProblems.push(`${task.id ?? f}: proposals is <path>.md#<anchor>, a document of this repository`);
+    else if (!proposalBlocks(text).length)
+      proposalProblems.push(`${task.id ?? f}: proposals names ${path}, which has no proposals block`);
+    else if (!path.startsWith('docs/work/records/') && !named.has(path)) {
+      named.add(path);
+      checkProposals(path, text);
+    }
+  }
+assert(!proposalProblems.length, proposalProblems.join('\n'));
 // a workflow command's message escapes %, CR and LF
 const annotate = (text) => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 for (const w of warnings)
