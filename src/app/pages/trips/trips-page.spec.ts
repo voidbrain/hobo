@@ -101,6 +101,8 @@ describe('TripsPage', () => {
     getSettings: vi.fn(() => of({ home } as HoboSettings)),
     create: vi.fn(() => of(savedTrip)),
     update: vi.fn(() => of(savedTrip)),
+    setActiveVariant: vi.fn(() => of(savedTrip)),
+    duplicateVariant: vi.fn(() => of(savedTrip)),
   };
   const placesApi = {
     list: vi.fn(() => of([harbour, ridge])),
@@ -860,5 +862,136 @@ describe('TripsPage', () => {
     await fixture.whenStable();
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Trip saved.');
     http.verify();
+  });
+  describe('plans (F-006-T02)', () => {
+    const twoPlans: Trip = {
+      ...tripWithStops,
+      days: [
+        { date: '2026-12-02', stops: [harbour.id] },
+        { date: '2026-12-03', stops: [] },
+      ],
+      variants: [
+        {
+          id: 'variant-1',
+          name: 'Plan 1',
+          days: [
+            { date: '2026-12-02', stops: [harbour.id] },
+            { date: '2026-12-03', stops: [] },
+          ],
+        },
+        {
+          id: 'variant-2',
+          name: 'Plan 2',
+          days: [
+            { date: '2026-12-02', stops: [] },
+            { date: '2026-12-03', stops: [] },
+          ],
+        },
+      ],
+      activeVariantId: 'variant-1',
+    };
+
+    const openEditor = async (trip: Trip) => {
+      tripsApi.list.mockReturnValueOnce(of([trip]));
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+      await fixture.whenStable();
+      await nextTurn();
+      await fixture.whenStable();
+      return { fixture, root };
+    };
+
+    it('shows one tab per plan, the active one selected, with the stops as its panel', async () => {
+      const { root } = await openEditor(twoPlans);
+
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tablist"] [role="tab"]')];
+      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Plan 1', 'Plan 2']);
+      expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false']);
+      expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1]);
+      const panel = root.querySelector('#trip-days')!;
+      expect(panel.getAttribute('role')).toBe('tabpanel');
+      expect(panel.getAttribute('aria-labelledby')).toBe('variant-tab-variant-1');
+    });
+
+    it('moves focus between tabs with the arrow keys, Home and End', async () => {
+      const { root } = await openEditor(twoPlans);
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      tabs[0]!.focus();
+
+      tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(document.activeElement).toBe(tabs[1]);
+      tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(document.activeElement).toBe(tabs[0]);
+      tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      expect(document.activeElement).toBe(tabs[1]);
+      tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      expect(document.activeElement).toBe(tabs[0]);
+      expect(tripsApi.setActiveVariant).not.toHaveBeenCalled();
+    });
+
+    it('switches to another plan through TripsApi and shows its stops', async () => {
+      const switched: Trip = {
+        ...twoPlans,
+        days: twoPlans.variants[1]!.days,
+        activeVariantId: 'variant-2',
+      };
+      tripsApi.setActiveVariant.mockReturnValueOnce(of(switched));
+      const { fixture, root } = await openEditor(twoPlans);
+      expect(root.querySelectorAll('.trip-stop')).toHaveLength(1);
+
+      root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]!.click();
+      await nextTurn();
+      await fixture.whenStable();
+
+      expect(tripsApi.setActiveVariant).toHaveBeenCalledWith('trip-1', 'variant-2');
+      expect(root.querySelectorAll('.trip-stop')).toHaveLength(0);
+      const tabs = [...root.querySelectorAll('[role="tab"]')];
+      expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+      expect(root.querySelector('[role="status"]')?.textContent).toContain('Editing Plan 2.');
+    });
+
+    it('refuses to switch plans while the stops have unsaved changes', async () => {
+      const { fixture, root } = await openEditor(twoPlans);
+      root.querySelector<HTMLButtonElement>('.trip-stop .stop-actions button:last-child')!.click();
+      await fixture.whenStable();
+
+      root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]!.click();
+      await fixture.whenStable();
+
+      expect(tripsApi.setActiveVariant).not.toHaveBeenCalled();
+      expect(root.querySelector('[role="status"]')?.textContent).toContain(
+        'Save or cancel your stop changes before switching plans.',
+      );
+    });
+
+    it('copies the plan being edited', async () => {
+      tripsApi.duplicateVariant.mockReturnValueOnce(of(twoPlans));
+      const { fixture, root } = await openEditor(tripWithStops);
+      expect(root.querySelector('#variant-comparison')).toBeNull();
+
+      root.querySelector<HTMLButtonElement>('#copy-variant')!.click();
+      await nextTurn();
+      await fixture.whenStable();
+
+      expect(tripsApi.duplicateVariant).toHaveBeenCalledWith('trip-1', 'variant-1');
+      expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2);
+    });
+
+    it('shows the whole-trip totals of each plan side by side', async () => {
+      const { fixture, root } = await openEditor(twoPlans);
+      await nextTurn();
+      await fixture.whenStable();
+
+      const rows = [...root.querySelectorAll('#variant-comparison tbody tr')].map((row) =>
+        [...row.querySelectorAll('th, td')].map((cell) => cell.textContent?.trim()),
+      );
+      // Plan 1: Harbour Base → Harbour → Harbour Base; Plan 2 has no stops, so home to home is 0.
+      expect(rows).toEqual([
+        ['Plan 1', '25 km', '2 h 30 min', '0 min', '2 h 30 min'],
+        ['Plan 2', '0 km', '0 min', '0 min', '0 min'],
+      ]);
+    });
   });
 });

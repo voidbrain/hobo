@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { filterPlaces, taxonomyValues } from '../../core/place-taxonomy';
 import { addTripStop, moveTripStop, reconcileTripDays, removeTripStop } from '../../core/trip';
 import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../../core/trip';
@@ -135,6 +135,43 @@ export class TripsPage {
     }
     return [...markers.values()];
   });
+  /** The saved trip being edited; null for a new trip. */
+  protected readonly editingTrip = computed(
+    () => this.trips().find((trip) => trip.id === this.editingId()) ?? null,
+  );
+  protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
+  /** Bumped when legs of the other variants arrive, so their totals are read again. */
+  private readonly variantLegsVersion = signal(0);
+  /** Each variant on the editor's dates and endpoints: the active one as edited, the others as saved. */
+  private readonly variantPlans = computed(() => {
+    if (!this.editorOpen()) return [];
+    const model = this.model();
+    const from = this.endpoint(model.fromChoice, model.fromCustomName);
+    const to = this.endpoint(model.toChoice, model.toCustomName);
+    const active = this.editingTrip()?.activeVariantId;
+    return this.variants().map((variant) => {
+      const days =
+        variant.id === active
+          ? this.tripDays()
+          : reconcileTripDays(model.startDate, model.endDate, variant.days);
+      return { variant, days, specs: tripLegSpecs(from, to, days, this.places()) };
+    });
+  });
+  /** Whole-trip totals of each variant, side by side (F-006-T02). */
+  protected readonly variantTotals = computed(() => {
+    this.variantLegsVersion();
+    this.legs();
+    return this.variantPlans().map(({ variant, days, specs }) => ({
+      id: variant.id,
+      name: variant.name,
+      totals: summarizeTripLegs(
+        specs.map((spec) => memoLeg(spec, this.legMemo)),
+        days,
+        this.places(),
+        [],
+      ),
+    }));
+  });
   protected readonly shownRoutes = computed(() =>
     this.shown()
       .legs.map((leg) => leg.geometry)
@@ -147,6 +184,54 @@ export class TripsPage {
       const specs = this.legSpecs();
       untracked(() => void this.loadLegs(specs));
     });
+    effect(() => {
+      const plans = this.variantPlans();
+      if (plans.length < 2) return;
+      untracked(() => void this.loadVariantLegs(plans.flatMap((plan) => plan.specs)));
+    });
+  }
+
+  /** Switches the plan being edited; refused while the current plan has unsaved stop changes. */
+  protected async selectVariant(variantId: string): Promise<void> {
+    const trip = this.editingTrip();
+    if (!trip || variantId === trip.activeVariantId) return;
+    if (this.stopsChanged(trip)) {
+      this.status.set('Save or cancel your stop changes before switching plans.');
+      return;
+    }
+    await this.applyVariantChange(this.tripsApi.setActiveVariant(trip.id, variantId));
+  }
+
+  /** Copies the plan being edited into a new plan. */
+  protected async copyVariant(): Promise<void> {
+    const trip = this.editingTrip();
+    if (!trip) return;
+    if (this.stopsChanged(trip)) {
+      this.status.set('Save or cancel your stop changes before copying the plan.');
+      return;
+    }
+    await this.applyVariantChange(this.tripsApi.duplicateVariant(trip.id, trip.activeVariantId));
+  }
+
+  /** Arrow keys, Home and End move between the plan tabs (manual activation). */
+  protected onVariantTabKey(event: KeyboardEvent): void {
+    const list = (event.target as HTMLElement).closest('[role="tablist"]');
+    const tabs = [...(list?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+    const index = tabs.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    const next =
+      event.key === 'ArrowRight'
+        ? (index + 1) % tabs.length
+        : event.key === 'ArrowLeft'
+          ? (index - 1 + tabs.length) % tabs.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? tabs.length - 1
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    tabs[next]!.focus();
   }
 
   protected toggleShownDay(date: string, event: Event): void {
@@ -335,6 +420,35 @@ export class TripsPage {
         );
       }
     });
+  }
+
+  private stopsChanged(trip: Trip): boolean {
+    const model = this.model();
+    const saved = reconcileTripDays(model.startDate, model.endDate, trip.days);
+    return JSON.stringify(saved) !== JSON.stringify(this.tripDays());
+  }
+
+  private async applyVariantChange(request: Observable<Trip>): Promise<void> {
+    this.error.set('');
+    this.status.set('');
+    try {
+      const updated = await firstValueFrom(request);
+      this.trips.update((trips) => trips.map((trip) => (trip.id === updated.id ? updated : trip)));
+      this.savedDays.set(updated.days);
+      const active = updated.variants.find((variant) => variant.id === updated.activeVariantId);
+      this.status.set(`Editing ${active?.name ?? 'the plan'}.`);
+    } catch (error) {
+      this.error.set(this.apiError(error) ?? 'Could not change the plan. Try again.');
+    }
+  }
+
+  private async loadVariantLegs(specs: readonly TripLegSpec[]): Promise<void> {
+    await fetchTripLegs(
+      specs,
+      (request) => firstValueFrom(this.mapsApi.route(request)),
+      this.legMemo,
+    );
+    this.variantLegsVersion.update((version) => version + 1);
   }
 
   private endpoint(choice: string, customName: string): TripEndpoint | null {

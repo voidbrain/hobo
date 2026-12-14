@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "Variant tabs and comparison",
   "goal": "The owner switches and compares variants",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Accessible tabs per variant",
     "Totals of each variant side by side"
