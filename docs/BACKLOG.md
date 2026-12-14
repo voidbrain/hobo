@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 34.75 h agent + 2.25 h owner across 40 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 34.75 h agent + 2.25 h owner across 41 open steps of 18 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -266,7 +266,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | [F-010-T02](#f-010-t02) | — | 🤖 | — | — |
 
-💻 **→** Next: F-027-T01 — Owner approves the trip editor mock (Planned).
+💻 **→** Next: F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row (Planned).
 
 | | |
 |---|---|
@@ -278,11 +278,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-027-t01"></a>F-027-T01 — Owner approves the trip editor mock | — | 0 h | 0 h | Planned | — | [F-027-T02](#f-027-t02), [F-027-T03](#f-027-t03) | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
-| 🟢 Small | <a id="f-027-t02"></a>F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row | — | 0 h | 0 h | Planned | [F-027-T01](#f-027-t01) | — | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
-| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Rebuild the trip editor form and stops list on Bricks | — | 0 h | 0 h | Planned | [F-027-T01](#f-027-t01), [F-010-T02](#f-010-t02) | [F-027-T04](#f-027-t04) | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
+| 🟢 Small | <a id="f-027-t02"></a>F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row | — | 0 h | 0 h | Planned | — | — | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
+| 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Rebuild the trip editor form and stops list on Bricks | — | 0 h | 0 h | Planned | [F-010-T02](#f-010-t02) | [F-027-T04](#f-027-t04) | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
 | 🟢 Small | <a id="f-027-t04"></a>F-027-T04 — Summary on bx-stat tiles beside a larger map | — | 0 h | 0 h | Planned | [F-027-T03](#f-027-t03) | — | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 0 of 4 completed | | | | |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 1 of 4 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-027-t01"></a>F-027-T01 — Owner approves the trip editor mock | — | 0 h | Completed | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #83](https://github.com/voidbrain/hobo/pull/83) owner approval recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -291,7 +298,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-027-T01: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T02: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T03: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T04: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded. — |
+| PR / evidence | Steps: F-027-T01: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #83](https://github.com/voidbrain/hobo/pull/83) owner approval recorded · F-027-T02: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T03: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T04: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -501,6 +508,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="b-004"></a>[🐞 B-004](#top)
+
+**Header links render as "PlacesTrips" with no gap**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-004-T01 — Failing layout spec, then a gap between the header links (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The two links in the header nav are inline anchors with no gap, so they read as one word. |
+| **Reproduce** | Seen in the trip editor at 1440 px (`npm start`, open Trips, edit a trip); the failing spec in `e2e/layout.spec.ts` reproduces it. |
+| **Check** | The Places and Trips links in the header have a visible gap (at least 8 px) between them. Test: `e2e/layout.spec.ts`. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-004-t01"></a>B-004-T01 — Failing layout spec, then a gap between the header links | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #81](https://github.com/voidbrain/hobo/pull/81) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-004.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-004-T01: [PR #81](https://github.com/voidbrain/hobo/pull/81) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="b-005"></a>[🐞 B-005](#top)
+
+**Trip editor Summary has a large empty space above its totals**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-005-T01 — Failing layout spec, then a one-column Summary (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The form's rule that puts every fieldset in column 2 also applied to the Days-to-show fieldset inside the Summary, so the Summary became two columns: the totals sat in column 1 below the heading, stretched to the height of the map beside them. |
+| **Reproduce** | Seen in the trip editor at 1440 px (`npm start`, open Trips, edit a trip); the failing spec in `e2e/layout.spec.ts` reproduces it. |
+| **Check** | The Summary is one column: heading, days box, totals and map share one left edge. Test: `e2e/layout.spec.ts`. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-005-t01"></a>B-005-T01 — Failing layout spec, then a one-column Summary | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #81](https://github.com/voidbrain/hobo/pull/81) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-005.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-005-T01: [PR #81](https://github.com/voidbrain/hobo/pull/81) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 

@@ -43,7 +43,7 @@ test('adds photos to a place, shows them after a reload and removes one (B-003)'
   await page.goto('/places');
   await page.getByRole('button', { name: 'Add place' }).click();
   await expect(page.getByText('Save the place to add photos.')).toBeVisible();
-  await page.getByLabel('Name').fill('Quiet Bay');
+  await page.getByLabel('Name', { exact: true }).fill('Quiet Bay');
   await page.getByRole('button', { name: 'Save place' }).click();
 
   await page.getByRole('button', { name: 'Edit Quiet Bay' }).click();
