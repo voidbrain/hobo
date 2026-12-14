@@ -1,11 +1,12 @@
 // Framework-free domain code: no Angular imports (eslint and check:conventions enforce it).
 // The server (server/) imports this file under Node's type stripping, so its only relative import is type-only.
-import type { GeoPoint, Validation } from './place';
+import type { MapPoint } from '../maps/map-provider';
+import type { Validation } from './place';
 
 /** Start or end point of a trip (for example home in settings, an ad-hoc point, or a saved place). */
 export interface TripEndpoint {
   name: string;
-  location: GeoPoint | null;
+  location: MapPoint | null;
   placeId: string | null;
 }
 
@@ -183,7 +184,7 @@ function checkName(value: unknown, field: string, max: number): Checked<string> 
   return { value: trimmed };
 }
 
-function checkLocation(value: unknown, field: string): Checked<GeoPoint | null> {
+function checkLocation(value: unknown, field: string): Checked<MapPoint | null> {
   if (value === undefined || value === null) return { value: null };
   if (typeof value !== 'object' || Array.isArray(value)) {
     return { error: `${field} location must have lat and lng` };

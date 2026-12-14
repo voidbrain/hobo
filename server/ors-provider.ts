@@ -5,6 +5,7 @@ import {
   type GeocodeRequest,
   type MapPoint,
   type MapProvider,
+  parseLngLatPair,
   type MatrixCell,
   type MatrixRequest,
   type MatrixResult,
@@ -53,25 +54,6 @@ function metresToWholeMetres(metres: number): number {
     );
   }
   return Math.round(metres);
-}
-
-function parseLngLatPair(raw: unknown): MapPoint | null {
-  if (!Array.isArray(raw) || raw.length < 2) return null;
-  const lng = raw[0];
-  const lat = raw[1];
-  if (
-    typeof lat !== 'number' ||
-    !Number.isFinite(lat) ||
-    lat < -90 ||
-    lat > 90 ||
-    typeof lng !== 'number' ||
-    !Number.isFinite(lng) ||
-    lng < -180 ||
-    lng > 180
-  ) {
-    return null;
-  }
-  return { lat, lng };
 }
 
 function extractOrsErrorDetail(

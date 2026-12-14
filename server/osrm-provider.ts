@@ -4,6 +4,7 @@ import {
   formatPointKey,
   type MapPoint,
   type MapProvider,
+  parseLngLatPair,
   type MatrixCell,
   type MatrixRequest,
   type MatrixResult,
@@ -50,14 +51,6 @@ function wholeMinutes(seconds: unknown): number {
     throw invalid('duration');
   }
   return Math.round(seconds / 60);
-}
-
-function parseLngLatPair(raw: unknown): MapPoint | null {
-  if (!Array.isArray(raw) || raw.length < 2) return null;
-  const [lng, lat] = raw as unknown[];
-  if (typeof lat !== 'number' || !Number.isFinite(lat) || lat < -90 || lat > 90) return null;
-  if (typeof lng !== 'number' || !Number.isFinite(lng) || lng < -180 || lng > 180) return null;
-  return { lat, lng };
 }
 
 /** `lng,lat;lng,lat` from validated points only: no request text reaches the URL. */
