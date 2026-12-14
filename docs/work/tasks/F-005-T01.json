@@ -4,7 +4,7 @@
   "parent": "F-005",
   "title": "Pure what-if evaluation",
   "goal": "Any order or subset can be scored cheaply",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Evaluate an order or subset from cached legs; collect missing pairs for one matrix request",
     "Tests show the saved plan is never mutated"
@@ -46,5 +46,11 @@
   "category": "evaluation",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 86,
+      "note": "recorded"
+    }
   ]
 }

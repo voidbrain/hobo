@@ -51,7 +51,24 @@
       <p class="muted" id="tags-hint">Separate tags with commas.</p>
 
       <label for="place-notes">Notes</label>
-      <textarea id="place-notes" rows="3" [formField]="placeForm.notes"></textarea>
+      <textarea
+        id="place-notes"
+        rows="3"
+        aria-describedby="notes-hint"
+        [formField]="placeForm.notes"
+      ></textarea>
+      <p class="muted" id="notes-hint">Notes show on a trip's share page.</p>
+
+      <label for="place-private-notes">Private notes (never shared)</label>
+      <textarea
+        id="place-private-notes"
+        rows="3"
+        aria-describedby="private-notes-hint"
+        [formField]="placeForm.privateNotes"
+      ></textarea>
+      <p class="muted" id="private-notes-hint">
+        Only you see these: never on a share page, in an export or to NERV.
+      </p>
 
       <label for="place-time">Time on site</label>
       <select id="place-time" [formField]="placeForm.timeSpent">

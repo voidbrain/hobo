@@ -19,6 +19,11 @@
   @if (editorOpen()) {
     <form id="trip-form" (submit)="save($event)" aria-labelledby="trip-form-title">
       <h2 id="trip-form-title">{{ editingId() ? 'Edit trip' : 'New trip' }}</h2>
+      <header class="print-heading">
+        <h2>{{ model().name }}</h2>
+        <p>{{ model().startDate }} – {{ model().endDate }}</p>
+        <p>Start: {{ endpointNames().from }} · End: {{ endpointNames().to }}</p>
+      </header>
 
       <label for="trip-name">Name</label>
       <input
@@ -178,7 +183,41 @@
         </button>
       </section>
 
-      <section id="trip-days" class="trip-days" aria-label="Stops by day">
+      @if (editingTrip(); as trip) {
+        <section class="variants" aria-labelledby="variants-title">
+          <h3 id="variants-title">Plans</h3>
+          <div class="variant-tabs" role="tablist" aria-labelledby="variants-title">
+            @for (variant of variants(); track variant.id) {
+              <button
+                type="button"
+                role="tab"
+                class="variant-tab"
+                [id]="'variant-tab-' + variant.id"
+                aria-controls="trip-days"
+                [attr.aria-selected]="variant.id === trip.activeVariantId"
+                [attr.tabindex]="variant.id === trip.activeVariantId ? 0 : -1"
+                (click)="selectVariant(variant.id)"
+                (keydown)="onVariantTabKey($event)"
+              >
+                {{ variant.name }}
+              </button>
+            }
+          </div>
+          <button id="copy-variant" type="button" class="secondary" (click)="copyVariant()">
+            Copy this plan
+          </button>
+        </section>
+      }
+
+      <section
+        id="trip-days"
+        class="trip-days"
+        [attr.role]="editingTrip() ? 'tabpanel' : null"
+        [attr.aria-labelledby]="
+          editingTrip() ? 'variant-tab-' + editingTrip()!.activeVariantId : null
+        "
+        [attr.aria-label]="editingTrip() ? null : 'Stops by day'"
+      >
         @for (day of tripDays(); track day.date) {
           <section
             class="trip-day"
@@ -300,6 +339,34 @@
           </p>
         }
 
+        @if (variantTotals().length > 1) {
+          <table id="variant-comparison" class="variant-comparison">
+            <caption>
+              Plans side by side, whole trip
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Plan</th>
+                <th scope="col">Distance</th>
+                <th scope="col">Travel time</th>
+                <th scope="col">Time on site</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of variantTotals(); track row.id) {
+                <tr>
+                  <th scope="row">{{ row.name }}</th>
+                  <td>{{ km(row.totals.distanceMetres) }}</td>
+                  <td>{{ duration(row.totals.travelMinutes) }}</td>
+                  <td>{{ duration(row.totals.stayMinutes) }}</td>
+                  <td>{{ duration(row.totals.totalMinutes) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
         <hobo-map-view
           label="Trip route"
           [markers]="shownMarkers()"
@@ -311,6 +378,9 @@
       <div class="form-actions">
         <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
         <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+        <button id="print-trip" type="button" class="secondary" (click)="print()">
+          Print itinerary
+        </button>
       </div>
     </form>
   } @else if (trips().length) {

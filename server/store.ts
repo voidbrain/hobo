@@ -118,6 +118,8 @@ const MIGRATIONS = [
     expires_at TEXT,
     revoked_at TEXT
   ) STRICT`,
+  // Private notes, never shared (F-008-T07).
+  `ALTER TABLE places ADD COLUMN private_notes TEXT NOT NULL DEFAULT ''`,
 ];
 
 interface PlaceRow {
@@ -128,6 +130,7 @@ interface PlaceRow {
   category: string | null;
   tags: string;
   notes: string;
+  private_notes: string;
   lat: number | null;
   lng: number | null;
   time_spent: string | null;
@@ -179,6 +182,7 @@ const toPlace = (row: PlaceRow): Place => ({
   category: row.category,
   tags: JSON.parse(row.tags) as string[],
   notes: row.notes,
+  privateNotes: row.private_notes,
   location: row.lat === null || row.lng === null ? null : { lat: row.lat, lng: row.lng },
   timeSpent: row.time_spent as Place['timeSpent'],
   createdAt: row.created_at,
@@ -193,6 +197,7 @@ const toPlaceParams = (p: Place) => ({
   category: p.category,
   tags: JSON.stringify(p.tags),
   notes: p.notes,
+  private_notes: p.privateNotes,
   lat: p.location?.lat ?? null,
   lng: p.location?.lng ?? null,
   time_spent: p.timeSpent,
@@ -269,16 +274,16 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     }
   }
   const placeColumns =
-    'id, name, description, images, category, tags, notes, lat, lng, time_spent, created_at, updated_at';
+    'id, name, description, images, category, tags, notes, private_notes, lat, lng, time_spent, created_at, updated_at';
   const listAllPlaces = db.prepare(`SELECT ${placeColumns} FROM places ORDER BY rowid`);
   const getOnePlace = db.prepare(`SELECT ${placeColumns} FROM places WHERE id = ?`);
   const hasPlace = db.prepare('SELECT 1 FROM places WHERE id = ?');
   const insertPlace = db.prepare(
-    `INSERT INTO places (${placeColumns}) VALUES (:id, :name, :description, :images, :category, :tags, :notes, :lat, :lng, :time_spent, :created_at, :updated_at)`,
+    `INSERT INTO places (${placeColumns}) VALUES (:id, :name, :description, :images, :category, :tags, :notes, :private_notes, :lat, :lng, :time_spent, :created_at, :updated_at)`,
   );
   const replacePlace = db.prepare(
     `UPDATE places SET name = :name, description = :description, images = :images, category = :category,
-     tags = :tags, notes = :notes, lat = :lat, lng = :lng, time_spent = :time_spent, updated_at = :updated_at
+     tags = :tags, notes = :notes, private_notes = :private_notes, lat = :lat, lng = :lng, time_spent = :time_spent, updated_at = :updated_at
      WHERE id = :id AND created_at = :created_at`,
   );
   const deleteOnePlace = db.prepare('DELETE FROM places WHERE id = ?');

@@ -68,6 +68,7 @@ describe('read-only share link (F-008-T04)', () => {
           name: 'Lookout <Hill>',
           description: 'A view.',
           notes: 'Park <behind> the gate',
+          privateNotes: 'Spare key under the blue pot',
           location: { lat: -33.86, lng: 151.21 },
         }),
       })
@@ -117,6 +118,14 @@ describe('read-only share link (F-008-T04)', () => {
     assert.equal(head.status, 200);
     assert.equal(await head.text(), '');
     assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+  });
+
+  it('never shows the private notes of a place (F-008-T07)', async () => {
+    const [place] = (await (await owner('/api/places')).json()) as Place[];
+    assert.equal(place!.privateNotes, 'Spare key under the blue pot');
+    const html = await (await pub(`/s/${(await makeShare()).token}`)).text();
+    assert.match(html, /Park &#60;behind&#62; the gate/);
+    assert.doesNotMatch(html, /Spare key|blue pot/);
   });
 
   it('gives each share its own token', async () => {
