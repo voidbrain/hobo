@@ -12,6 +12,8 @@
 }
 
 .bar nav {
+  display: flex;
+  gap: var(--space-3);
   margin-left: auto;
 }
 

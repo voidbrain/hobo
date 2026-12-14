@@ -52,7 +52,8 @@ test('the trip summary is one column, with no empty band above its totals (B-005
     .locator('> h3, > fieldset, > #summary-totals, > hobo-map-view')
     .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
   expect(lefts).toHaveLength(4);
-  expect(new Set(lefts).size).toBe(1);
+  // A fieldset has a 2px default margin; a second column starts hundreds of pixels to the right.
+  expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(4);
   if (shots)
     await summary.screenshot({
       path: `${shots}/${process.env['HOBO_SHOT_NAME'] ?? 'x'}-summary.png`,
