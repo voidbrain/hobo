@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38.75 h agent + 2.25 h owner across 38 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 40.75 h agent + 2.25 h owner across 39 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -373,9 +373,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.75 h | [F-004-T02](#f-004-t02) | [F-018-T01](#f-018-t01), [F-018-T05](#f-018-t05) | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6.75 h | [F-004-T02](#f-004-t02) | [F-018-T01](#f-018-t01), [F-018-T05](#f-018-t05) | 🤖 | — | — |
 
-💻 **→** Next: F-011-T01 — MCP endpoint in the local service (Planned).
+💻 **→** Next: F-011-T01 — MCP endpoint in the local service (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -387,10 +387,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-011-t01"></a>F-011-T01 — MCP endpoint in the local service | 2.5 h | 0 h | 2.5 h | Planned | [F-004-T02](#f-004-t02) | [F-011-T02](#f-011-t02), [F-011-T03](#f-011-t03), [F-018-T01](#f-018-t01) | trips | — |
+| 🟡 Medium | <a id="f-011-t01"></a>F-011-T01 — MCP endpoint in the local service | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-004-T02](#f-004-t02) | [F-011-T02](#f-011-t02), [F-011-T03](#f-011-t03), [F-011-T04](#f-011-t04), [F-018-T01](#f-018-t01) | trips | [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI |
 | 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent connects Hobo to NERV and checks it from chat | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T01](#f-011-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
 | 🟡 Medium | <a id="f-011-t03"></a>F-011-T03 — Gauntlet cases for the MCP tools (hobo-v1), Italian and English | 1.75 h | 0 h | 1.75 h | Planned | [F-011-T01](#f-011-t01) | [F-018-T05](#f-018-t05) | trips | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
-| 🔴 Large | **Total** | 4.75 h | 0 h (0 of 3 steps recorded) | 4.75 h | 0 of 3 completed | | | | |
+| 🟡 Medium | <a id="f-011-t04"></a>F-011-T04 — MCP trip&#95;totals: bounded, deduplicated leg routing and clear tool errors (review of F-011-T01) | — | 0 h | 2 h | Planned | [F-011-T01](#f-011-t01) | — | trips | — |
+| 🔴 Large | **Total** | 4.75 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 6.75 h | 0 of 4 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -399,7 +400,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-011-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work · F-011-T03: [PR #17](https://github.com/voidbrain/hobo/pull/17) plan. — |
+| PR / evidence | Steps: F-011-T01: [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI · F-011-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work · F-011-T03: [PR #17](https://github.com/voidbrain/hobo/pull/17) plan. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |

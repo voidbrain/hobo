@@ -30,5 +30,5 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 
 ## NERV integration
 
-- Code: `server/` (planned, F-011): an MCP endpoint on the local service exposing places, trips and route totals, like Grover's hub.
-- The tool surface gets a table in `docs/DESIGN.md` when F-011 builds it; a change to it updates that table and tells NERV's pack owner.
+- Code: `server/mcp.ts` (F-011-T01): a read-only MCP endpoint, `POST /mcp` on the local service, exposing places, trips and route totals, like Grover's hub.
+- The tool surface has a table in `docs/DESIGN.md` ("MCP endpoint"); a change to it updates that table and tells NERV's pack owner.

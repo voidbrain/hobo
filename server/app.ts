@@ -27,6 +27,7 @@ import {
 import type { ServerConfig } from './config.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
+import { handleMcpMessage } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
@@ -168,6 +169,12 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
         throw new HttpError(421, ['this service answers only on localhost']);
       const url = new URL(req.url ?? '/', 'http://localhost');
       const path = url.pathname;
+
+      if (/^\/mcp\/?$/.test(path)) {
+        if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
+        const reply = await handleMcpMessage(await readJson(req), store, maps);
+        return reply === undefined ? send(res, 202) : send(res, 200, reply);
+      }
 
       if (/^\/api\/places\/taxonomy\/?$/.test(path)) {
         if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
