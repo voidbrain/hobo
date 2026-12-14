@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import type { Place, PlaceFields, PlacePatch } from '../src/app/core/place.ts';
 import { reassignPlaceTaxonomy, type TaxonomyChange } from '../src/app/core/place-taxonomy.ts';
@@ -22,6 +22,15 @@ import {
   type TravelProfile,
 } from '../src/app/maps/map-provider.ts';
 
+export interface Share {
+  /** 256 random bits, base64url: the secret in /s/<token>. */
+  token: string;
+  tripId: string;
+  createdAt: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+}
+
 /** Places, trips, settings and leg cache on the owner's machine. Input is validated by the caller. */
 export interface PlaceStore extends LegCache {
   list(): Place[];
@@ -39,6 +48,12 @@ export interface PlaceStore extends LegCache {
   /** Replaces the variants and the active one of a trip; the caller validated them with the core helpers. */
   setTripVariants(id: string, variants: TripVariant[], activeVariantId: string): Trip | undefined;
   removeTrip(id: string): boolean;
+  /** A read-only share link (F-008-T04); undefined when the trip does not exist. */
+  createShare(tripId: string, expiresAt: string | null): Share | undefined;
+  listShares(tripId: string): Share[];
+  getShare(token: string): Share | undefined;
+  /** Revokes a share; false when it is unknown. Revoking twice keeps the first time. */
+  revokeShare(token: string): boolean;
   unknownPlaceIds(ids: readonly string[]): string[];
   close(): void;
 }
@@ -95,6 +110,14 @@ const MIGRATIONS = [
   UPDATE trips SET variants = json_array(json_object('id', lower(hex(randomblob(16))), 'name', 'Plan 1', 'days', json(days)));
   UPDATE trips SET active_variant = json_extract(variants, '$[0].id');
   ALTER TABLE trips DROP COLUMN days`,
+  // Read-only share links (F-008-T04).
+  `CREATE TABLE shares (
+    token TEXT PRIMARY KEY,
+    trip_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT,
+    revoked_at TEXT
+  ) STRICT`,
 ];
 
 interface PlaceRow {
@@ -123,6 +146,14 @@ interface TripRow {
   active_variant: string;
   created_at: string;
   updated_at: string;
+}
+
+interface ShareRow {
+  token: string;
+  trip_id: string;
+  created_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
 }
 
 interface LegCacheRow {
@@ -290,6 +321,28 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
        updated_at = excluded.updated_at`,
   );
 
+  const shareColumns = 'token, trip_id, created_at, expires_at, revoked_at';
+  const toShare = (row: ShareRow): Share => ({
+    token: row.token,
+    tripId: row.trip_id,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    revokedAt: row.revoked_at,
+  });
+  const insertShare = db.prepare(`INSERT INTO shares (${shareColumns}) VALUES (?, ?, ?, ?, NULL)`);
+  const getOneShare = db.prepare(`SELECT ${shareColumns} FROM shares WHERE token = ?`);
+  const listTripShares = db.prepare(
+    `SELECT ${shareColumns} FROM shares WHERE trip_id = ? ORDER BY rowid`,
+  );
+  const markRevoked = db.prepare(
+    'UPDATE shares SET revoked_at = ? WHERE token = ? AND revoked_at IS NULL',
+  );
+  const deleteTripShares = db.prepare('DELETE FROM shares WHERE trip_id = ?');
+  const getShare = (token: string) => {
+    const row = getOneShare.get(token) as ShareRow | undefined;
+    return row && toShare(row);
+  };
+
   const get = (id: string) => {
     const row = getOnePlace.get(id) as PlaceRow | undefined;
     return row && toPlace(row);
@@ -444,7 +497,24 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
       replaceTrip.run(toTripParams(trip));
       return trip;
     },
-    removeTrip: (id) => deleteOneTrip.run(id).changes > 0,
+    removeTrip(id) {
+      const deleted = deleteOneTrip.run(id).changes > 0;
+      // A deleted trip's links stop working; the share rows go with it.
+      if (deleted) deleteTripShares.run(id);
+      return deleted;
+    },
+    createShare(tripId, expiresAt) {
+      if (!getOneTrip.get(tripId)) return undefined;
+      const token = randomBytes(32).toString('base64url');
+      insertShare.run(token, tripId, now(), expiresAt);
+      return getShare(token)!;
+    },
+    listShares: (tripId) => (listTripShares.all(tripId) as unknown as ShareRow[]).map(toShare),
+    getShare,
+    revokeShare(token) {
+      markRevoked.run(now(), token);
+      return getShare(token) !== undefined;
+    },
     unknownPlaceIds: (ids) => ids.filter((id) => !hasPlace.get(id)),
     getLeg,
     putLeg(entry) {
