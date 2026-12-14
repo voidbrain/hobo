@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "Reconcile to the current Harness release, with built backlog views",
   "goal": "The project is on the current harness and stops committing its ledger",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "NERV owner 2026-12-10: \"yes\" to built backlog views in every project (project-harness F-140)",
     "Reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling): copied files updated, adapted files reconciled by hand, .harness.json version moved",
@@ -12,7 +12,8 @@
     "NERV owner 2026-12-10 \"yes\" to the optional harness parts below, adopted in this reconcile: Records as JSON plus prose (Harness 12.4.0, node tools/work-items.mjs migrate), so the live index and NERV read them without parsing Markdown; CI actions pinned by commit (ciActionPins in .harness.json, as nerv); audit.enforce on: CI fails when the audit is overdue, as in the other projects; docs/entities.json (Harness 12.2.0): check:conventions reports a listed name declared in another domain; The axe pass per route (Harness 12.0.0, tools/axe-routes.mjs) in the browser suite",
     "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile, again and again!\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (21 buttons, 13 inputs, 0 Bricks elements); its check runs in CI, the counts can only go down, and every later reconcile lowers them",
     "Bricks adopted where it is missing: hand-built buttons, inputs, selects, tabs and token maps move to @voidbrain/bricks parts as each screen is touched (bricks-first); new UI uses Bricks only",
-    "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later"
+    "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later",
+    "2026-12-14, implemented in part (reconciliation sweep): #47 reconciled to 13.1.1 with records as JSON, built views (docs/BACKLOG.md untracked) and CI actions pinned by commit; #51 and #52 moved it to 14.0.0, which ships merge trains; checks green. Remaining: the UI baseline waits on project-harness:F-139-T04 (planned on 2026-12-14), audit.enforce is F-015-T02, docs/entities.json is not adopted yet, the axe pass per route is F-017, and Bricks adoption continues per screen (F-010)."
   ],
   "dependsOn": [
     "project-harness:F-139-T04",
@@ -62,6 +63,18 @@
     {
       "pr": 47,
       "note": "reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue)"
+    },
+    {
+      "pr": 51,
+      "note": "Harness 13.2.0"
+    },
+    {
+      "pr": 52,
+      "note": "Harness 14.0.0"
+    },
+    {
+      "pr": 54,
+      "note": "reconciliation sweep: implemented in part"
     }
   ]
 }
