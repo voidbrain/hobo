@@ -71,3 +71,7 @@ Records-only reconciliation sweep [#54](https://github.com/voidbrain/hobo/pull/5
 PRs #54–#58 merged on green CI; main CI on `19a83bd` green (e2e job included). #54: F-020; #55: B-003, F-017; #56: F-015; #57: F-020, F-024; #58: F-017, F-020, F-024.
 
 Records-only closing sweep [#59](https://github.com/voidbrain/hobo/pull/59): closed B-003-T01 (#55), F-015-T02 (#56), F-024-T01 (#57) and F-017-T02 (#58); B-003 and F-015 close and move to the 2026 archive. Left open: F-017 (F-017-T01 axe pass planned; F-017-T03 is an owner step: branch protection read ["check","e2e"] on 2026-12-14 per `gh api`, but it is not closed here), F-024 (F-024-T02 waits on Bricks#338), F-020 (remaining parts as listed in F-020-T01).
+
+## 2026-12-14 — step categories (🦺 Harness:F-127-T03)
+
+[#61](https://github.com/voidbrain/hobo/pull/61), records only: every step names its category, from `work-items.mjs categories` and the owner's answer of 2026-12-14 (only the rows without a proposal named); `workItems.categoryRequired: true` records the project as migrated. 36 open steps: 24 code, 8 owner-check, 3 docs, 1 evaluation. 28 verified and closed steps: 23 code, 4 docs, 1 owner-check.

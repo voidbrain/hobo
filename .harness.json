@@ -269,7 +269,8 @@
     "estimation": {
       "since": "2026-11-25"
     },
-    "repository": "voidbrain/hobo"
+    "repository": "voidbrain/hobo",
+    "categoryRequired": true
   },
   "workUsage": {
     "enabled": true,
