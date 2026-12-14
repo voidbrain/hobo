@@ -4,10 +4,11 @@
   "parent": "F-015",
   "title": "Turn audit.enforce on",
   "goal": "audit.enforce is true after a valid full baseline exists",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`audit.enforce` is `true` in .harness.json (a project setting) once F-015-T01's full manifest passes `npm run check:audits`",
-    "`npm run check:freshness` still passes with enforcement on"
+    "`npm run check:freshness` still passes with enforcement on",
+    "2026-12-14, implemented: audit.enforce true in .harness.json (a project setting); npm run check:audits exits 0 with every area fresh from docs/audits/2026-12-14-full.md, and npm run check:freshness passes."
   ],
   "dependsOn": [
     "F-015-T01"
