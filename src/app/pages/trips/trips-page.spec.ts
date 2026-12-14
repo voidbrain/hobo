@@ -1,11 +1,13 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { of, Subject, throwError } from 'rxjs';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
-import type { RouteResult } from '../../maps/map-provider';
+import type { MapPoint, RouteResult } from '../../maps/map-provider';
+import { MapView } from '../../maps/map-view';
 import type { Place } from '../../core/place';
 import type { HoboSettings, Trip, TripEndpoint } from '../../core/trip';
 import { TripsPage } from './trips-page';
@@ -188,6 +190,83 @@ describe('TripsPage', () => {
 
     expect(root.querySelector('#leg-error')?.textContent).toContain('Routing quota used up.');
     expect(root.querySelector('.day-legs li')?.textContent).toContain('not available');
+  });
+
+  it('shows km, travel time, time on site and total for the whole trip or the days ticked, and draws them', async () => {
+    mapsApi.route.mockImplementation((request: { from: MapPoint; to: MapPoint }) =>
+      of({
+        provider: 'test',
+        profile: 'driving-car',
+        from: request.from,
+        to: request.to,
+        distanceMetres: 10_000,
+        travelMinutes: 15,
+        geometry: [request.from, request.to],
+      } as RouteResult),
+    );
+    const stay = { ...harbour, timeSpent: '2h' as const };
+    const located = { ...ridge, location: { lat: 45.6, lng: 12.5 } };
+    placesApi.list.mockReturnValue(of([stay, located]));
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+    await fixture.whenStable();
+    await nextTurn();
+    await fixture.whenStable();
+
+    // Home -> Harbour -> Ridge View on day 1, Ridge View -> Home on day 2: 10 km and 15 min each.
+    expect(mapsApi.route).toHaveBeenCalledTimes(3);
+    const totals = () =>
+      [...root.querySelectorAll('#summary-totals > div')]
+        .map(
+          (row) =>
+            `${row.querySelector('dt')!.textContent} ${row.querySelector('dd')!.textContent}`,
+        )
+        .join(' | ');
+    const map = () =>
+      fixture.debugElement.query(By.directive(MapView)).componentInstance as MapView;
+    expect(totals()).toBe(
+      'Distance 30 km | Travel time 45 min | Time on site 2 h | Total 2 h 45 min',
+    );
+    expect(root.querySelector('#summary-missing')).toBeNull();
+    expect(map().routes()).toHaveLength(3);
+    expect(
+      map()
+        .markers()
+        .map((marker) => marker.label),
+    ).toEqual(['Harbour Base', 'Harbour', 'Ridge View']);
+
+    // The last day carries only the way back home.
+    root.querySelectorAll<HTMLInputElement>('.shown-day input')[1]!.click();
+    await fixture.whenStable();
+    expect(totals()).toBe(
+      'Distance 10 km | Travel time 15 min | Time on site 0 min | Total 15 min',
+    );
+    expect(map().routes()).toEqual([[located.location, home.location]]);
+
+    root.querySelector<HTMLButtonElement>('.shown-days button')!.click();
+    await fixture.whenStable();
+    expect(totals()).toContain('Distance 30 km');
+  });
+
+  it('counts a leg it could not fetch as missing in the summary', async () => {
+    mapsApi.route.mockReturnValue(
+      throwError(() => new MapsApiError(429, 'quota_exceeded', ['Routing quota used up.'])),
+    );
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+    await fixture.whenStable();
+    await nextTurn();
+    await fixture.whenStable();
+
+    expect(root.querySelector('#summary-missing')?.textContent).toContain(
+      'Legs with no distance: 2',
+    );
   });
 
   it('filters places by search, category and tag, then saves the selected stop and endpoints', async () => {
@@ -650,7 +729,7 @@ describe('TripsPage', () => {
     await fixture.whenStable();
 
     expect(root.querySelector('#trip-days')?.textContent).toBe('');
-    expect(root.querySelector('[role="status"]')).toBeNull();
+    expect(root.querySelector('section > [role="status"]')).toBeNull();
   });
 
   it('falls back to the first day when the selected stop date leaves the trip range', async () => {

@@ -19,7 +19,9 @@ import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { PlacesApi } from '../../data/places-api';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
-import { fetchTripLegs, legMemoKey, tripLegSpecs } from '../../maps/trip-legs';
+import { MapView } from '../../maps/map-view';
+import type { MapMarker } from '../../maps/map-view';
+import { fetchTripLegs, memoLeg, summarizeTripLegs, tripLegSpecs } from '../../maps/trip-legs';
 import type { LegMemo, TripLeg, TripLegSpec } from '../../maps/trip-legs';
 import { TripsApi } from '../../data/trips-api';
 
@@ -47,7 +49,7 @@ const emptyEditor = (): TripEditorModel => ({
 
 @Component({
   selector: 'hobo-trips-page',
-  imports: [FormField],
+  imports: [FormField, MapView],
   templateUrl: './trips-page.html',
   styleUrl: './trips-page.scss',
 })
@@ -114,12 +116,56 @@ export class TripsPage {
     );
   });
 
+  /** Days the summary and the map show; none ticked is the whole trip (F-004-T03). */
+  protected readonly shownDays = signal<string[]>([]);
+  protected readonly shown = computed(() => {
+    const days = this.tripDays();
+    // A ticked day the trip no longer has is dropped, so the summary never shows an empty filter.
+    const ticked = this.shownDays().filter((date) => days.some((day) => day.date === date));
+    return summarizeTripLegs(this.legs(), days, this.places(), ticked);
+  });
+  protected readonly shownMarkers = computed<MapMarker[]>(() => {
+    const markers = new Map<string, MapMarker>();
+    for (const leg of this.shown().legs) {
+      markers.set(JSON.stringify([leg.from, leg.fromName]), {
+        location: leg.from,
+        label: leg.fromName,
+      });
+      markers.set(JSON.stringify([leg.to, leg.toName]), { location: leg.to, label: leg.toName });
+    }
+    return [...markers.values()];
+  });
+  protected readonly shownRoutes = computed(() =>
+    this.shown()
+      .legs.map((leg) => leg.geometry)
+      .filter((line) => line.length > 0),
+  );
+
   constructor() {
     void this.load();
     effect(() => {
       const specs = this.legSpecs();
       untracked(() => void this.loadLegs(specs));
     });
+  }
+
+  protected toggleShownDay(date: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.shownDays.update((days) =>
+      checked ? [...days, date] : days.filter((candidate) => candidate !== date),
+    );
+  }
+
+  protected showWholeTrip(): void {
+    this.shownDays.set([]);
+  }
+
+  protected km(metres: number): string {
+    return formatDistanceKm(metres);
+  }
+
+  protected duration(minutes: number): string {
+    return formatMinutes(minutes);
   }
 
   protected dayLegs(date: string): TripLeg[] {
@@ -135,6 +181,7 @@ export class TripsPage {
   }
 
   protected startNew(): void {
+    this.shownDays.set([]);
     this.error.set('');
     this.status.set('');
     this.editingId.set(null);
@@ -146,6 +193,7 @@ export class TripsPage {
   }
 
   protected editTrip(trip: Trip): void {
+    this.shownDays.set([]);
     this.error.set('');
     this.status.set('');
     this.editingId.set(trip.id);
@@ -351,9 +399,7 @@ export class TripsPage {
 
   private async loadLegs(specs: readonly TripLegSpec[]): Promise<void> {
     const run = ++this.legRun;
-    this.legs.set(
-      specs.map((spec) => ({ ...spec, metrics: this.legMemo.get(legMemoKey(spec)) ?? null })),
-    );
+    this.legs.set(specs.map((spec) => memoLeg(spec, this.legMemo)));
     if (specs.length === 0) {
       this.legError.set('');
       this.legsLoading.set(false);

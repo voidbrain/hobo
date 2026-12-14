@@ -1,6 +1,7 @@
 // Framework-free: the legs of a trip, fetched through the map adapter (F-004-T02).
 import type { LegMetrics } from '../core/route-totals';
 import type { Place } from '../core/place';
+import { timeSpentMinutes } from '../core/time-spent';
 import type { TripDay, TripEndpoint } from '../core/trip';
 import { formatPointKey, type MapPoint, type RouteRequest, type RouteResult } from './map-provider';
 
@@ -16,10 +17,23 @@ export interface TripLegSpec {
 /** A leg with its metrics; `metrics` is null when the adapter could not give them. */
 export interface TripLeg extends TripLegSpec {
   readonly metrics: LegMetrics | null;
+  /** The route line the map draws (F-004-T03); empty until fetched. */
+  readonly geometry: readonly MapPoint[];
+}
+
+interface FetchedLeg {
+  readonly metrics: LegMetrics;
+  readonly geometry: readonly MapPoint[];
 }
 
 /** Legs already fetched, by point pair: a leg is asked for once however often the trip changes. */
-export type LegMemo = Map<string, LegMetrics>;
+export type LegMemo = Map<string, FetchedLeg>;
+
+/** A leg as the memo knows it: metrics and line once fetched, null and empty before. */
+export function memoLeg(spec: TripLegSpec, memo: LegMemo): TripLeg {
+  const fetched = memo.get(legMemoKey(spec));
+  return { ...spec, metrics: fetched?.metrics ?? null, geometry: fetched?.geometry ?? [] };
+}
 
 export type RouteFetcher = (request: RouteRequest) => Promise<RouteResult>;
 
@@ -75,7 +89,7 @@ export async function fetchTripLegs(
     const key = legMemoKey(spec);
     if (memo.has(key) || missing.has(key)) continue;
     if (formatPointKey(spec.from) === formatPointKey(spec.to)) {
-      memo.set(key, { distanceMetres: 0, travelMinutes: 0 });
+      memo.set(key, { metrics: { distanceMetres: 0, travelMinutes: 0 }, geometry: [] });
     } else {
       missing.set(key, spec);
     }
@@ -84,15 +98,61 @@ export async function fetchTripLegs(
   await Promise.all(
     [...missing].map(async ([key, spec]) => {
       try {
-        const { distanceMetres, travelMinutes } = await route({ from: spec.from, to: spec.to });
-        memo.set(key, { distanceMetres, travelMinutes });
+        const { distanceMetres, travelMinutes, geometry } = await route({
+          from: spec.from,
+          to: spec.to,
+        });
+        memo.set(key, { metrics: { distanceMetres, travelMinutes }, geometry });
       } catch (error) {
         failure = error;
       }
     }),
   );
   return {
-    legs: specs.map((spec) => ({ ...spec, metrics: memo.get(legMemoKey(spec)) ?? null })),
+    legs: specs.map((spec) => memoLeg(spec, memo)),
     failure,
+  };
+}
+
+export interface DaysSummary {
+  readonly distanceMetres: number;
+  readonly travelMinutes: number;
+  /** Time on site of the stops on the days; a place with no time on site adds none. */
+  readonly stayMinutes: number;
+  readonly totalMinutes: number;
+  /** Legs on the days with no metrics: still loading, or the adapter could not give them. */
+  readonly missingLegs: number;
+  readonly legs: readonly TripLeg[];
+}
+
+/** Totals for the days in `shown`, or for the whole trip when `shown` is empty (F-004-T03). */
+export function summarizeTripLegs(
+  legs: readonly TripLeg[],
+  days: readonly TripDay[],
+  places: readonly Place[],
+  shown: readonly string[],
+): DaysSummary {
+  const isShown = (date: string) => shown.length === 0 || shown.includes(date);
+  const shownLegs = legs.filter((leg) => isShown(leg.day));
+  let distanceMetres = 0;
+  let travelMinutes = 0;
+  for (const leg of shownLegs) {
+    distanceMetres += leg.metrics?.distanceMetres ?? 0;
+    travelMinutes += leg.metrics?.travelMinutes ?? 0;
+  }
+  let stayMinutes = 0;
+  for (const day of days.filter((candidate) => isShown(candidate.date))) {
+    for (const placeId of day.stops) {
+      const spent = places.find((place) => place.id === placeId)?.timeSpent;
+      if (spent) stayMinutes += timeSpentMinutes(spent);
+    }
+  }
+  return {
+    distanceMetres,
+    travelMinutes,
+    stayMinutes,
+    totalMinutes: travelMinutes + stayMinutes,
+    missingLegs: shownLegs.filter((leg) => !leg.metrics).length,
+    legs: shownLegs,
   };
 }
