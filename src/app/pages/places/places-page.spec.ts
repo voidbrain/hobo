@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { afterEach } from 'vitest';
 import autocompleteFixture from '../../../../server/fixtures/ors/geocode-autocomplete.json';
 import { PlacesApi } from '../../data/places-api';
@@ -10,6 +10,7 @@ import type { Place } from '../../core/place';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView } from '../../maps/map-view';
+import { PlaceImages } from './place-images';
 import { PlacesPage } from './places-page';
 
 const pickedPoint: MapPoint = { lat: 45.2, lng: 9.3 };
@@ -42,6 +43,8 @@ describe('PlacesPage', () => {
     update: vi.fn(() => of(place)),
     remove: vi.fn(() => of(undefined)),
     reassignTaxonomy: vi.fn(() => of([] as Place[])),
+    uploadImage: vi.fn((_id: string, _data: Blob) => of(place)),
+    removeImage: vi.fn((_id: string, _name: string) => of(undefined)),
   };
 
   afterEach(() => vi.restoreAllMocks());
@@ -188,6 +191,100 @@ describe('PlacesPage', () => {
     const error = root.querySelector('#name-error[role="alert"]');
     expect(error?.textContent).toContain('A name is required.');
     expect(error?.querySelector('[aria-hidden="true"]')?.textContent).toBe('!');
+  });
+
+  it('editing a place shows its photos, uploads chosen files in turn and removes one (B-003)', async () => {
+    const first = '11111111-1111-1111-1111-111111111111.png';
+    const second = '22222222-2222-2222-2222-222222222222.jpg';
+    const uploads = [new Subject<Place>(), new Subject<Place>()];
+    api.uploadImage.mockImplementation(() => uploads[api.uploadImage.mock.calls.length - 1]!);
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
+    await fixture.whenStable();
+
+    const images = fixture.debugElement.query(By.directive(PlaceImages));
+    expect(images).not.toBeNull();
+    const files = [
+      new File(['a'], 'a.png', { type: 'image/png' }),
+      new File(['b'], 'b.jpg', { type: 'image/jpeg' }),
+    ];
+    (images.componentInstance as PlaceImages).filesChosen.emit(files);
+    await fixture.whenStable();
+
+    expect(api.uploadImage).toHaveBeenCalledTimes(1);
+    expect(api.uploadImage).toHaveBeenLastCalledWith('place-1', files[0]);
+    uploads[0]!.next({ ...place, images: [first] });
+    uploads[0]!.complete();
+    await fixture.whenStable();
+    expect(api.uploadImage).toHaveBeenCalledTimes(2);
+    expect(api.uploadImage).toHaveBeenLastCalledWith('place-1', files[1]);
+    uploads[1]!.next({ ...place, images: [first, second] });
+    uploads[1]!.complete();
+    await fixture.whenStable();
+
+    const thumbs = [...root.querySelectorAll<HTMLImageElement>('hobo-place-images img')];
+    expect(thumbs.map((img) => img.getAttribute('src'))).toEqual([
+      `/api/places/place-1/images/${first}`,
+      `/api/places/place-1/images/${second}`,
+    ]);
+
+    root.querySelector<HTMLButtonElement>('hobo-place-images .remove')?.click();
+    await fixture.whenStable();
+    expect(api.removeImage).toHaveBeenCalledWith('place-1', first);
+    expect(
+      [...root.querySelectorAll('hobo-place-images img')].map((img) => img.getAttribute('src')),
+    ).toEqual([`/api/places/place-1/images/${second}`]);
+  });
+
+  it('keeps keyboard focus in the Photos section after a photo is removed (B-003)', async () => {
+    api.list.mockReturnValueOnce(
+      of([{ ...place, images: ['11111111-1111-1111-1111-111111111111.png'] }]),
+    );
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
+    await fixture.whenStable();
+
+    root.querySelector<HTMLButtonElement>('hobo-place-images .remove')?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('photos-title');
+    root.remove();
+  });
+
+  it('reports a failed photo upload and keeps the place open (B-003)', async () => {
+    api.uploadImage.mockReturnValueOnce(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
+    await fixture.whenStable();
+
+    const images = fixture.debugElement.query(By.directive(PlaceImages));
+    (images.componentInstance as PlaceImages).filesChosen.emit([
+      new File(['a'], 'a.png', { type: 'image/png' }),
+    ]);
+    await fixture.whenStable();
+
+    expect(root.querySelector('hobo-place-images [role="alert"]')?.textContent).toContain(
+      'Could not add a.png',
+    );
+    expect(root.querySelector('#place-form')).not.toBeNull();
+  });
+
+  it('asks to save a new place before adding photos (B-003)', async () => {
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('button')?.click();
+    await fixture.whenStable();
+
+    expect(root.querySelector('hobo-place-images')).toBeNull();
+    expect(root.textContent).toContain('Save the place to add photos.');
   });
 
   it('updates an existing place from the edit form', async () => {

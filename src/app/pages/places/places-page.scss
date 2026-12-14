@@ -17,8 +17,16 @@
   grid-column: 1 / -1;
 }
 
+.place-photos {
+  display: grid;
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+}
+
 .location-picker h3,
-.location-picker p {
+.location-picker p,
+.place-photos h3,
+.place-photos p {
   margin-bottom: 0;
 }
 

@@ -332,6 +332,43 @@ describe('image sanitization and place images API (F-002-T03)', () => {
     const reloaded = (await (await fetch(`${server.url}/api/places/${place.id}`)).json()) as Place;
     assert.deepEqual(reloaded.images, []);
   });
+  it('keeps both images when two uploads to one place overlap (B-003)', async () => {
+    const place = (await (
+      await fetch(server.url + '/api/places', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Twin Pines' }),
+      })
+    ).json()) as Place;
+    const body = makeSyntheticPngWithGps();
+    const { port } = new URL(server.url);
+    // Both requests send their headers first; the bodies follow once both have reached the server.
+    const uploads = [0, 1].map(() => {
+      const req = request({
+        host: '127.0.0.1',
+        port,
+        method: 'POST',
+        path: `/api/places/${place.id}/images`,
+        headers: { 'content-type': 'image/png', 'content-length': String(body.length) },
+      });
+      req.flushHeaders();
+      const done = new Promise<number>((resolve, reject) => {
+        req.on('response', (res) => {
+          res.resume();
+          res.on('end', () => resolve(res.statusCode ?? 0));
+        });
+        req.on('error', reject);
+      });
+      return { req, done };
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    for (const { req } of uploads) req.end(body);
+    assert.deepEqual(await Promise.all(uploads.map((u) => u.done)), [201, 201]);
+
+    const reloaded = (await (await fetch(`${server.url}/api/places/${place.id}`)).json()) as Place;
+    assert.equal(reloaded.images.length, 2, 'both uploads stay on the place');
+    assert.deepEqual(readdirSync(join(dataDir, 'images')).sort(), [...reloaded.images].sort());
+  });
   it('removes a well-formed GPS EXIF block from a real JPEG and keeps the picture data', () => {
     const input = realJpegWithGps();
     const gpsLatitude = Buffer.from([0, 0, 0, 12, 0, 0, 0, 1, 0, 0, 0, 34, 0, 0, 0, 1]);
