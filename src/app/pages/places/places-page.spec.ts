@@ -30,6 +30,7 @@ const place: Place = {
   category: null,
   tags: [],
   notes: '',
+  privateNotes: '',
   location: null,
   timeSpent: null,
   createdAt: '2026-11-27T10:00:00.000Z',
@@ -168,6 +169,7 @@ describe('PlacesPage', () => {
       category: null,
       tags: [],
       notes: '',
+      privateNotes: '',
       timeSpent: null,
       location: null,
     });

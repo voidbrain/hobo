@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "A private-notes field that is never shared",
   "goal": "Owner 2026-12-14, \"eventually consider private notes never shared\": a place gets a second notes field that no share page, export or MCP tool ever shows",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A separate `privateNotes` field on a place, edited in the app next to the notes",
     "A failing test first: the share page, GPX/KML/PDF exports and the MCP endpoint never include it",

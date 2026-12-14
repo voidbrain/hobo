@@ -9,6 +9,7 @@ const place = (id: string, category: string | null, tags: string[]): Place => ({
   category,
   tags,
   notes: '',
+  privateNotes: '',
   location: null,
   timeSpent: null,
   createdAt: '2026-11-27T10:00:00.000Z',

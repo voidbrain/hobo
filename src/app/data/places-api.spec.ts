@@ -13,6 +13,7 @@ const place: Place = {
   category: null,
   tags: [],
   notes: '',
+  privateNotes: '',
   location: null,
   timeSpent: null,
   createdAt: '2026-01-01T00:00:00.000Z',

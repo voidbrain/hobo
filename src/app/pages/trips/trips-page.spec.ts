@@ -26,6 +26,7 @@ const harbour: Place = {
   category: 'Coast',
   tags: ['water'],
   notes: '',
+  privateNotes: '',
   location: { lat: 45.5, lng: 12.4 },
   timeSpent: null,
   createdAt: '2026-11-27T10:00:00.000Z',

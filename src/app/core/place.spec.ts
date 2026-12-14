@@ -12,6 +12,7 @@ describe('validateNewPlace', () => {
         category: null,
         tags: [],
         notes: '',
+        privateNotes: '',
         location: null,
         timeSpent: null,
       },
@@ -26,6 +27,7 @@ describe('validateNewPlace', () => {
       category: 'Museum',
       tags: ['rainy day', 'kids', 'kids'],
       notes: 'Closed on Mondays',
+      privateNotes: 'Invented gate code 0000',
       location: { lat: 12.5, lng: -45.25 },
       timeSpent: 'half-day',
     });
@@ -38,6 +40,7 @@ describe('validateNewPlace', () => {
         category: 'Museum',
         tags: ['rainy day', 'kids'],
         notes: 'Closed on Mondays',
+        privateNotes: 'Invented gate code 0000',
         location: { lat: 12.5, lng: -45.25 },
         timeSpent: 'half-day',
       },

@@ -33,6 +33,7 @@ interface PlaceFormValue {
   category: string;
   tags: string;
   notes: string;
+  privateNotes: string;
   timeSpent: string;
 }
 
@@ -42,6 +43,7 @@ const emptyForm = (): PlaceFormValue => ({
   category: '',
   tags: '',
   notes: '',
+  privateNotes: '',
   timeSpent: '',
 });
 
@@ -174,6 +176,7 @@ export class PlacesPage {
       category: place.category ?? '',
       tags: place.tags.join(', '),
       notes: place.notes,
+      privateNotes: place.privateNotes,
       timeSpent: place.timeSpent ?? '',
     });
   }
@@ -395,6 +398,7 @@ export class PlacesPage {
           .map((tag) => tag.trim())
           .filter(Boolean),
         notes: value.notes,
+        privateNotes: value.privateNotes,
         timeSpent: value.timeSpent
           ? (value.timeSpent as NonNullable<PlaceFields['timeSpent']>)
           : null,

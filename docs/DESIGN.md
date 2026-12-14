@@ -27,6 +27,7 @@ A place is anything worth visiting, added as soon as it is found and filled in l
 | `category` | text or null | `null` | at most 100 characters; blank becomes null |
 | `tags` | list of text | `[]` | trimmed, de-duplicated, each 1 to 50 characters, at most 50 |
 | `notes` | text | `''` | at most 10,000 characters |
+| `privateNotes` | text | `''` | at most 10,000 characters; never on a share page, in a GPX, KML or printed itinerary, or in an MCP answer (F-008-T07) |
 | `location` | `{ lat, lng }` or null | `null` | decimal degrees, lat −90 to 90, lng −180 to 180 |
 | `timeSpent` | `2h`, `half-day`, `full-day` or null | `null` | time on site, queues and movement on site included: 120, 240 or 480 minutes (`timeSpentMinutes`) |
 
