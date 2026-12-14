@@ -43,7 +43,9 @@ function renderTrip(
             .join('');
           return `<li><h3>${escapeHtml(place.name)}</h3>${
             place.category ? `<p class="meta">${escapeHtml(place.category)}</p>` : ''
-          }${place.description ? `<p>${escapeHtml(place.description)}</p>` : ''}${photos}</li>`;
+          }${place.description ? `<p>${escapeHtml(place.description)}</p>` : ''}${
+            place.notes ? `<p>${escapeHtml(place.notes)}</p>` : ''
+          }${photos}</li>`;
         })
         .join('');
       return `<section><h2>${escapeHtml(day.date)}</h2>${
@@ -72,8 +74,8 @@ ${body}
 /**
  * The only handler a public listener (Tailscale Funnel, F-008-T05) serves: GET and HEAD of /s/<token>
  * and /s/<token>/img/<name>. It has no write route and no other path; the editing API is on the
- * local handler, which has no /s route. The page leaves out notes, coordinates and the trip's
- * start and end points.
+ * local handler, which has no /s route. The page shows a stop's notes (owner 2026-12-14, "public
+ * notes too") and leaves out coordinates and the trip's start and end points.
  */
 export function shareHandler(
   store: PlaceStore,
