@@ -30,7 +30,7 @@ On your Mac, after the B-001 fix is merged. Your key stays in `server/config.loc
 3. In a third terminal, ask for a live route between two invented points:
 
    ```sh
-   curl -s -X POST http://127.0.0.1:4310/api/maps/route -H 'content-type: application/json' -d '{"from":{"lat":45.67,"lng":12.24},"to":{"lat":45.44,"lng":12.33}}' | head -c 200
+   curl -s -X POST http://127.0.0.1:4310/api/maps/route -H 'content-type: application/json' -d '{"from":{"lat":45.664,"lng":12.241},"to":{"lat":45.406,"lng":11.877}}' | head -c 200
    ```
 
    Expected: JSON starting `{"provider":"openrouteservice"` with `distanceMetres` and `travelMinutes`, not an `errors` list.
