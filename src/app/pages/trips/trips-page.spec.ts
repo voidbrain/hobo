@@ -863,6 +863,24 @@ describe('TripsPage', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Trip saved.');
     http.verify();
   });
+  it('prints the itinerary with its name, dates and ends (F-008-T02)', async () => {
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+    await fixture.whenStable();
+
+    const heading = root.querySelector('.print-heading')!;
+    expect(heading.querySelector('h2')?.textContent).toBe('Coast Loop');
+    expect(heading.textContent).toContain('2026-12-02 – 2026-12-03');
+    expect(heading.textContent).toContain('Start: Harbour Base · End: Harbour Base');
+    root.querySelector<HTMLButtonElement>('#print-trip')!.click();
+    expect(print).toHaveBeenCalledOnce();
+    print.mockRestore();
+  });
+
   describe('plans (F-006-T02)', () => {
     const twoPlans: Trip = {
       ...tripWithStops,

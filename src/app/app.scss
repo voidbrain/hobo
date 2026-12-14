@@ -31,3 +31,10 @@
 .content {
   padding: var(--space-4);
 }
+
+/* F-008-T02: the app header is not part of a printed itinerary. */
+@media print {
+  .bar {
+    display: none;
+  }
+}

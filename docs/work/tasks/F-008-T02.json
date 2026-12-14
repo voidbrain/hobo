@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "PDF itinerary",
   "goal": "A trip can be printed",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Print stylesheet or generated PDF: days, stops, legs, totals",
     "Checked in the browser print preview"

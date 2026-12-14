@@ -135,6 +135,15 @@ export class TripsPage {
     }
     return [...markers.values()];
   });
+  /** Start and end names for the printed itinerary (F-008-T02). */
+  protected readonly endpointNames = computed(() => {
+    const model = this.model();
+    const name = (endpoint: TripEndpoint | null) => endpoint?.name || 'not set';
+    return {
+      from: name(this.endpoint(model.fromChoice, model.fromCustomName)),
+      to: name(this.endpoint(model.toChoice, model.toCustomName)),
+    };
+  });
   /** The saved trip being edited; null for a new trip. */
   protected readonly editingTrip = computed(
     () => this.trips().find((trip) => trip.id === this.editingId()) ?? null,
@@ -263,6 +272,11 @@ export class TripsPage {
       : this.legsLoading()
         ? 'loading…'
         : 'not available';
+  }
+
+  /** Opens the browser's print dialog; the print styles leave only the itinerary (F-008-T02). */
+  protected print(): void {
+    window.print();
   }
 
   protected startNew(): void {

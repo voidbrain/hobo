@@ -19,6 +19,11 @@
   @if (editorOpen()) {
     <form id="trip-form" (submit)="save($event)" aria-labelledby="trip-form-title">
       <h2 id="trip-form-title">{{ editingId() ? 'Edit trip' : 'New trip' }}</h2>
+      <header class="print-heading">
+        <h2>{{ model().name }}</h2>
+        <p>{{ model().startDate }} – {{ model().endDate }}</p>
+        <p>Start: {{ endpointNames().from }} · End: {{ endpointNames().to }}</p>
+      </header>
 
       <label for="trip-name">Name</label>
       <input
@@ -373,6 +378,9 @@
       <div class="form-actions">
         <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
         <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+        <button id="print-trip" type="button" class="secondary" (click)="print()">
+          Print itinerary
+        </button>
       </div>
     </form>
   } @else if (trips().length) {
