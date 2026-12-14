@@ -27,6 +27,7 @@ import {
 import type { ServerConfig } from './config.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
+import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
 import { shareHandler } from './share.ts';
@@ -547,23 +548,38 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     openRouteServiceTimeoutMs: config.openRouteServiceTimeoutMs ?? DEFAULT_ORS_TIMEOUT_MS,
     osrmBaseUrl: config.osrmBaseUrl ?? null,
     osrmTimeoutMs: config.osrmTimeoutMs ?? DEFAULT_OSRM_TIMEOUT_MS,
+    nominatimBaseUrl: config.nominatimBaseUrl ?? null,
     legCacheMaxAgeDays: config.legCacheMaxAgeDays ?? DEFAULT_LEG_CACHE_MAX_AGE_DAYS,
     sharePort: config.sharePort ?? null,
   };
+  // A configured Nominatim answers place search for whichever routing provider runs.
+  const withSearch = (provider: MapProvider, cfg: ServerConfig): MapProvider =>
+    cfg.nominatimBaseUrl
+      ? {
+          ...provider,
+          ...createNominatimSearch({ baseUrl: cfg.nominatimBaseUrl, fetchImpl: config.fetchImpl }),
+        }
+      : provider;
   const mapProvider = createServerMapProvider(resolvedConfig, store, {
     openrouteservice: (cfg) =>
-      createOpenRouteServiceProvider({
-        apiKey: cfg.openRouteServiceApiKey,
-        baseUrl: cfg.openRouteServiceBaseUrl,
-        fetchImpl: config.fetchImpl,
-        timeoutMs: cfg.openRouteServiceTimeoutMs,
-      }),
+      withSearch(
+        createOpenRouteServiceProvider({
+          apiKey: cfg.openRouteServiceApiKey,
+          baseUrl: cfg.openRouteServiceBaseUrl,
+          fetchImpl: config.fetchImpl,
+          timeoutMs: cfg.openRouteServiceTimeoutMs,
+        }),
+        cfg,
+      ),
     osrm: (cfg) =>
-      createOsrmProvider({
-        baseUrl: cfg.osrmBaseUrl,
-        fetchImpl: config.fetchImpl,
-        timeoutMs: cfg.osrmTimeoutMs,
-      }),
+      withSearch(
+        createOsrmProvider({
+          baseUrl: cfg.osrmBaseUrl,
+          fetchImpl: config.fetchImpl,
+          timeoutMs: cfg.osrmTimeoutMs,
+        }),
+        cfg,
+      ),
   });
   const imagesDir = join(config.dataDir, 'images');
   const server = createServer(placesHandler(store, imagesDir, mapProvider));

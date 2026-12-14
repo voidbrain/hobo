@@ -20,6 +20,8 @@ export interface ServerConfig {
   osrmBaseUrl: string | null;
   /** Milliseconds one OSRM call may take (default 10000). */
   osrmTimeoutMs: number;
+  /** Nominatim for place search, no key (F-013-T02): config only; null keeps the provider's own search. */
+  nominatimBaseUrl: string | null;
   /** Cached legs older than this are fetched again (default 30). */
   legCacheMaxAgeDays: number;
   /** Port of the read-only share page (/s/<token>) that Tailscale Funnel exposes; null = no share page. */
@@ -36,6 +38,7 @@ const KEYS = [
   'openRouteServiceTimeoutMs',
   'osrmBaseUrl',
   'osrmTimeoutMs',
+  'nominatimBaseUrl',
   'legCacheMaxAgeDays',
   'sharePort',
 ] as const;
@@ -89,7 +92,8 @@ function wholeMs(raw: unknown, name: string): number {
 /**
  * Defaults, then `config.local.json` in `dir` (git-ignored), then HOBO_HOST, HOBO_PORT,
  * HOBO_DATA_DIR, HOBO_MAP_PROVIDER, HOBO_ORS_API_KEY, HOBO_ORS_BASE_URL,
- * HOBO_ORS_TIMEOUT_MS, HOBO_OSRM_BASE_URL, HOBO_OSRM_TIMEOUT_MS and HOBO_LEG_CACHE_MAX_AGE_DAYS.
+ * HOBO_ORS_TIMEOUT_MS, HOBO_OSRM_BASE_URL, HOBO_OSRM_TIMEOUT_MS, HOBO_NOMINATIM_BASE_URL and
+ * HOBO_LEG_CACHE_MAX_AGE_DAYS.
  * A relative dataDir is relative to `dir`. API keys never leave `server/`.
  */
 export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): ServerConfig {
@@ -132,6 +136,10 @@ export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): S
     env['HOBO_OSRM_TIMEOUT_MS'] ?? local['osrmTimeoutMs'] ?? 10_000,
     'osrmTimeoutMs',
   );
+  const nominatimBaseUrl = parseOptionalBaseUrl(
+    env['HOBO_NOMINATIM_BASE_URL'] ?? local['nominatimBaseUrl'],
+    'nominatimBaseUrl',
+  );
   const legCacheMaxAgeDays = Number(
     env['HOBO_LEG_CACHE_MAX_AGE_DAYS'] ?? local['legCacheMaxAgeDays'] ?? 30,
   );
@@ -165,6 +173,7 @@ export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): S
     openRouteServiceTimeoutMs,
     osrmBaseUrl,
     osrmTimeoutMs,
+    nominatimBaseUrl,
     legCacheMaxAgeDays,
     sharePort,
   };

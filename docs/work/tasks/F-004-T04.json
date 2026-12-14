@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-004-T04",
+  "parent": "F-004",
+  "title": "Trip editor map without the map-centre picker; browser check of the summary and route",
+  "goal": "The trip map offers no control that does nothing, and the summary and route are seen working in a browser",
+  "status": "planned",
+  "acceptance": [
+    "hobo-map-view can hide its \"Use map centre\" button and its message; the trip editor hides them, the places page keeps them",
+    "A browser screenshot of the trip editor with a day ticked shows the totals and the drawn legs (invented data), attached to the PR for the owner"
+  ],
+  "dependsOn": [
+    "F-004-T03"
+  ],
+  "resources": [
+    "src/app/maps/map-view.ts",
+    "src/app/pages/trips/**",
+    "docs/work/records/F-004.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Found in the F-004-T03 review 2026-12-14. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1,
+    "ownerHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1,
+    "days": 1,
+    "baselineDays": 1
+  },
+  "category": "code",
+  "areas": [
+    "trips"
+  ]
+}

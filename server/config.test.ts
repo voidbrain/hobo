@@ -24,6 +24,7 @@ describe('server config', () => {
       openRouteServiceTimeoutMs: 10_000,
       osrmBaseUrl: null,
       osrmTimeoutMs: 10_000,
+      nominatimBaseUrl: null,
       legCacheMaxAgeDays: 30,
       sharePort: null,
     });
@@ -50,6 +51,7 @@ describe('server config', () => {
       openRouteServiceTimeoutMs: 10_000,
       osrmBaseUrl: null,
       osrmTimeoutMs: 10_000,
+      nominatimBaseUrl: null,
       legCacheMaxAgeDays: 30,
       sharePort: null,
     });
@@ -72,6 +74,7 @@ describe('server config', () => {
         openRouteServiceTimeoutMs: 2_500,
         osrmBaseUrl: null,
         osrmTimeoutMs: 10_000,
+        nominatimBaseUrl: null,
         legCacheMaxAgeDays: 7,
         sharePort: null,
       },
@@ -141,5 +144,21 @@ describe('server config', () => {
       assert.throws(() => loadConfig(dir, { HOBO_OSRM_BASE_URL: bad }), /osrmBaseUrl/, bad);
     }
     assert.throws(() => loadConfig(dir, { HOBO_OSRM_TIMEOUT_MS: '0' }), /osrmTimeoutMs/);
+  });
+
+  it('reads the Nominatim base URL from config only and refuses an unsafe one (F-013-T02)', () => {
+    writeFileSync(
+      join(dir, 'config.local.json'),
+      JSON.stringify({ nominatimBaseUrl: 'http://192.0.2.20:8080/' }),
+    );
+    assert.equal(loadConfig(dir, {}).nominatimBaseUrl, 'http://192.0.2.20:8080');
+    assert.equal(loadConfig(dir, { HOBO_NOMINATIM_BASE_URL: ' ' }).nominatimBaseUrl, null);
+    for (const bad of ['file:///etc/passwd', 'http://user:secret@nominatim.example.test', 'nope']) {
+      assert.throws(
+        () => loadConfig(dir, { HOBO_NOMINATIM_BASE_URL: bad }),
+        /nominatimBaseUrl/,
+        bad,
+      );
+    }
   });
 });
