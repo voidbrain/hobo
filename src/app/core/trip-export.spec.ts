@@ -162,6 +162,7 @@ function place(id: string, name: string, location: Place['location']): Place {
 
 function tripOf(stopsByDay: string[][]): Trip {
   const home = { name: 'Home', location: { lat: 0, lng: 0 }, placeId: null };
+  const days = stopsByDay.map((stops, i) => ({ date: `2026-05-0${i + 1}`, stops }));
   return {
     id: 't1',
     name: 'Sample trip',
@@ -169,7 +170,9 @@ function tripOf(stopsByDay: string[][]): Trip {
     endDate: '2026-05-02',
     from: home,
     to: home,
-    days: stopsByDay.map((stops, i) => ({ date: `2026-05-0${i + 1}`, stops })),
+    days,
+    variants: [{ id: 'v1', name: 'Plan 1', days }],
+    activeVariantId: 'v1',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
