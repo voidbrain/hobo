@@ -4,10 +4,11 @@
   "parent": "F-004",
   "title": "Day filter, summary and route on the map",
   "goal": "The owner sees a day or the whole trip at a glance",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Filter by one day, several days or the whole trip",
-    "Summary of km, travel time, time on site and total; the route drawn on the map"
+    "Summary of km, travel time, time on site and total; the route drawn on the map",
+    "2026-12-14, closed (closing sweep): #69 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (2 test and 4 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
   ],
   "dependsOn": [
     "F-004-T02",
@@ -34,13 +35,13 @@
   "effort": {
     "size": "medium",
     "estimate": "2 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "code",
