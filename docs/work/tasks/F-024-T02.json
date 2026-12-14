@@ -6,7 +6,8 @@
   "goal": "Hold hand-built UI to a baseline that every reconcile lowers (Harness F-139-T04)",
   "status": "planned",
   "acceptance": [
-    "Once the installed @voidbrain/bricks ships ui-roles.json (🧱 Bricks:F-062-T01, Bricks#338, not on npm on 2026-12-14): conventions.uiRoles is node_modules/@voidbrain/bricks/ui-roles.json; node tools/check-conventions.mjs --baseline writes docs/ui-baseline.json from that day's counts; .harness.json records conventions.uiReconciled { version, total } (no previous at the first); check:conventions and check:freshness pass"
+    "Once the installed @voidbrain/bricks ships ui-roles.json (🧱 Bricks:F-062-T01, Bricks#338, not on npm on 2026-12-14): conventions.uiRoles is node_modules/@voidbrain/bricks/ui-roles.json; node tools/check-conventions.mjs --baseline writes docs/ui-baseline.json from that day's counts; .harness.json records conventions.uiReconciled { version, total } (no previous at the first); check:conventions and check:freshness pass",
+    "2026-12-14: twin of F-020-T01's UI-baseline part (merged from #57 without a link); this step owns it now. The 2026-12-10 counts F-020-T01 names were never written; the baseline takes the counts of the day it runs."
   ],
   "dependsOn": [],
   "resources": [
@@ -38,5 +39,12 @@
   ],
   "areas": [
     "bricks-adoption"
+  ],
+  "relates": [
+    {
+      "step": "F-020-T01",
+      "kind": "overlaps",
+      "why": "Same UI baseline. F-024-T02 keeps it (sharper acceptance: the Bricks role map, the baseline command, conventions.uiReconciled); F-020-T01 hands its UI-baseline part over on 2026-12-14 and keeps its other remaining parts."
+    }
   ]
 }

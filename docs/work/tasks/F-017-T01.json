@@ -9,7 +9,8 @@
     "The browser test visits `/` (the only route) and fails on serious or critical axe violations; moderate ones are listed in the output",
     "A seeded fixture (an unlabeled input on a test-only page) proves the test fails when it should; findings on the real routes are fixed in the same step or recorded as records with ids",
     "Fixture data is invented",
-    "Failing test committed first: the seeded-violation fixture expects a failure before the axe pass is wired; the change never edits that test to pass"
+    "Failing test committed first: the seeded-violation fixture expects a failure before the axe pass is wired; the change never edits that test to pass",
+    "2026-12-14: the browser suite already runs in CI (F-017-T02, e2e job): put the axe spec under e2e/ (npm run e2e), and show the seeded violation failing that CI job once"
   ],
   "dependsOn": [],
   "resources": [

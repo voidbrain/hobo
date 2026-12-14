@@ -2,12 +2,13 @@
   "version": 1,
   "id": "F-017-T02",
   "parent": "F-017",
-  "title": "Run the axe pass in CI",
+  "title": "Run the browser suite, axe pass included, in CI",
   "goal": "The axe pass runs on every PR",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "`.github/workflows/ci.yml` installs the browser and runs the axe pass; a failing violation fails the job",
-    "The run is green on `main` and the coverage table names the new test (change impact)"
+    "The run is green on `main` and the coverage table names the new test (change impact)",
+    "2026-12-14, implemented (scope as briefed: the Playwright suite of B-003, #55, comes into CI now; the axe pass joins it with F-017-T01): ci.yml has an e2e job after check, on every PR and push to main, that caches the Chromium build by Playwright version (~/.cache/ms-playwright), installs its system packages, runs npm run e2e (e2e/place-images.spec.ts green locally under CI=1) and uploads the traces on failure. e2e/ is now in typecheck (e2e/tsconfig.json) and format:check. The axe spec F-017-T01 adds under e2e/ runs in this job with no CI change; its seeded fixture proves a violation fails the job. Making e2e a required check is a repository setting: F-017-T03 (🧑)."
   ],
   "dependsOn": [
     "F-017-T01"
@@ -15,6 +16,7 @@
   "resources": [
     ".github/workflows/ci.yml",
     "package.json",
+    "e2e/tsconfig.json",
     "docs/work/records/F-017.md",
     "generated:backlog-views"
   ],
