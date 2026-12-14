@@ -1,0 +1,93 @@
+import type { Place } from '../core/place';
+import type { TripEndpoint } from '../core/trip';
+import { createMemoryLegCache, cachedMapProvider, type MapProvider } from './map-provider';
+import type { RouteResult } from './map-provider';
+import { fetchTripLegs, tripLegSpecs, type LegMemo } from './trip-legs';
+
+const home: TripEndpoint = { name: 'Base', location: { lat: 45, lng: 12 }, placeId: null };
+const place = (id: string, lat: number | null): Place =>
+  ({
+    id,
+    name: id,
+    location: lat === null ? null : { lat, lng: 12 },
+  }) as Place;
+const places = [place('a', 45.1), place('b', 45.2), place('c', 45.3), place('nowhere', null)];
+
+const answer = (request: { from: { lat: number }; to: { lat: number } }): RouteResult =>
+  ({
+    distanceMetres: Math.round(Math.abs(request.to.lat - request.from.lat) * 100_000),
+    travelMinutes: 10,
+  }) as RouteResult;
+
+describe('tripLegSpecs', () => {
+  it('chains from, the stops of each day and to, the closing leg on the last day', () => {
+    const specs = tripLegSpecs(
+      home,
+      home,
+      [
+        { date: 'd1', stops: ['a', 'b'] },
+        { date: 'd2', stops: ['c'] },
+      ],
+      places,
+    );
+    expect(specs.map((s) => [s.day, s.fromName, s.toName])).toEqual([
+      ['d1', 'Base', 'a'],
+      ['d1', 'a', 'b'],
+      ['d2', 'b', 'c'],
+      ['d2', 'c', 'Base'],
+    ]);
+  });
+
+  it('joins the located points around a stop with no location', () => {
+    const specs = tripLegSpecs(home, null, [{ date: 'd1', stops: ['nowhere', 'a'] }], places);
+    expect(specs.map((s) => [s.fromName, s.toName])).toEqual([['Base', 'a']]);
+  });
+
+  it('has no legs without days', () => {
+    expect(tripLegSpecs(home, home, [], places)).toEqual([]);
+  });
+});
+
+describe('fetchTripLegs', () => {
+  it('fetches each leg once and refetches only the legs a changed stop touches', async () => {
+    const route = vi.fn(async (request: Parameters<typeof answer>[0]) => answer(request));
+    const memo: LegMemo = new Map();
+    const before = tripLegSpecs(home, home, [{ date: 'd1', stops: ['a', 'b'] }], places);
+    const first = await fetchTripLegs(before, route, memo);
+    expect(route).toHaveBeenCalledTimes(3);
+    expect(first.legs[0]!.metrics).toEqual({ distanceMetres: 10_000, travelMinutes: 10 });
+
+    route.mockClear();
+    const after = tripLegSpecs(home, home, [{ date: 'd1', stops: ['a', 'c'] }], places);
+    await fetchTripLegs(after, route, memo);
+    // Base→a is known; a→c and c→Base are new; b is gone.
+    expect(route).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a failed leg without metrics and retries it next time', async () => {
+    const route = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('quota'))
+      .mockImplementation(async (r) => answer(r));
+    const memo: LegMemo = new Map();
+    const specs = tripLegSpecs(home, null, [{ date: 'd1', stops: ['a'] }], places);
+    const failed = await fetchTripLegs(specs, route, memo);
+    expect(failed.legs[0]!.metrics).toBeNull();
+    expect(failed.failure).toBeInstanceOf(Error);
+    const retried = await fetchTripLegs(specs, route, memo);
+    expect(retried.legs[0]!.metrics).not.toBeNull();
+  });
+
+  it('asks the adapter cache first: the provider is called once for a repeated leg', async () => {
+    const provider = {
+      id: 'test',
+      tiles: { urlTemplate: '', attribution: '', maxZoom: 1 },
+      route: vi.fn(async (request) => ({ ...answer(request), geometry: [{ lat: 1, lng: 1 }] })),
+    } as unknown as MapProvider;
+    const cached = cachedMapProvider(provider, createMemoryLegCache());
+    const specs = tripLegSpecs(home, null, [{ date: 'd1', stops: ['a'] }], places);
+    await fetchTripLegs(specs, (r) => cached.route(r), new Map());
+    await fetchTripLegs(specs, (r) => cached.route(r), new Map());
+    expect(provider.route).toHaveBeenCalledTimes(1);
+  });
+});
