@@ -13,10 +13,10 @@
     "The UI baseline (project-harness:F-139-T04, owner 2026-12-10 \"all projects! force in next reconcile, again and again!\"): docs/ui-baseline.json adopted at the counts of 2026-12-10 (21 buttons, 13 inputs, 0 Bricks elements); its check runs in CI, the counts can only go down, and every later reconcile lowers them",
     "Bricks adopted where it is missing: hand-built buttons, inputs, selects, tabs and token maps move to @voidbrain/bricks parts as each screen is touched (bricks-first); new UI uses Bricks only",
     "The lander lands in trains by default (project-harness:B-152, 12.7.0); the reconcile targets 12.7.0 or later",
-    "2026-12-14, implemented in part (reconciliation sweep): #47 reconciled to 13.1.1 with records as JSON, built views (docs/BACKLOG.md untracked) and CI actions pinned by commit; #51 and #52 moved it to 14.0.0, which ships merge trains; checks green. Remaining: the UI baseline waits on project-harness:F-139-T04 (planned on 2026-12-14), audit.enforce is F-015-T02, docs/entities.json is not adopted yet, the axe pass per route is F-017, and Bricks adoption continues per screen (F-010)."
+    "2026-12-14, implemented in part (reconciliation sweep): #47 reconciled to 13.1.1 with records as JSON, built views (docs/BACKLOG.md untracked) and CI actions pinned by commit; #51 and #52 moved it to 14.0.0, which ships merge trains; checks green. Remaining: the UI baseline waits on project-harness:F-139-T04 (planned on 2026-12-14), audit.enforce is F-015-T02, docs/entities.json is not adopted yet, the axe pass per route is F-017, and Bricks adoption continues per screen (F-010).",
+    "2026-12-14: the UI baseline part moves to its twin F-024-T02 (sharper acceptance, from the Harness 14.1.0 reconcile #57), so this step no longer waits on project-harness:F-139-T04; the other remaining parts stay as listed above."
   ],
   "dependsOn": [
-    "project-harness:F-139-T04",
     "project-harness:F-140-T01"
   ],
   "resources": [
@@ -75,6 +75,17 @@
     {
       "pr": 54,
       "note": "reconciliation sweep: implemented in part"
+    },
+    {
+      "pr": 58,
+      "note": "UI baseline moved to F-024-T02"
+    }
+  ],
+  "relates": [
+    {
+      "step": "F-024-T02",
+      "kind": "overlaps",
+      "why": "The UI baseline part moved to F-024-T02 on 2026-12-14; this step keeps built views, the harness release and the other remaining parts."
     }
   ]
 }
