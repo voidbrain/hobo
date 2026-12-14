@@ -35,7 +35,12 @@
     "agentHours": 2
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 86,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]
