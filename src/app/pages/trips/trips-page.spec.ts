@@ -4,6 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
+import { MapsApi, MapsApiError } from '../../maps/maps-api';
+import type { RouteResult } from '../../maps/map-provider';
 import type { Place } from '../../core/place';
 import type { HoboSettings, Trip, TripEndpoint } from '../../core/trip';
 import { TripsPage } from './trips-page';
@@ -103,8 +105,13 @@ describe('TripsPage', () => {
     create: vi.fn(() => of(ridge)),
   };
 
+  const mapsApi = { route: vi.fn() };
+
   beforeEach(() => {
     vi.clearAllMocks();
+    mapsApi.route.mockImplementation(() =>
+      of({ distanceMetres: 12_500, travelMinutes: 75 } as RouteResult),
+    );
     tripsApi.list.mockReturnValue(of([]));
     tripsApi.getSettings.mockReturnValue(of({ home }));
     placesApi.list.mockReturnValue(of([harbour, ridge]));
@@ -115,8 +122,51 @@ describe('TripsPage', () => {
         provideHttpClientTesting(),
         { provide: TripsApi, useValue: tripsApi },
         { provide: PlacesApi, useValue: placesApi },
+        { provide: MapsApi, useValue: mapsApi },
       ],
     });
+  });
+
+  it('shows km and time per leg through the adapter, and asks again only for a new leg', async () => {
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')?.click();
+    await fixture.whenStable();
+    await nextTurn();
+    await fixture.whenStable();
+
+    // Ridge View has no location: legs are Harbour Base → Harbour and Harbour → Harbour Base.
+    expect(mapsApi.route).toHaveBeenCalledTimes(2);
+    const legs = [...root.querySelectorAll('.day-legs li')].map((li) => li.textContent);
+    expect(legs).toEqual([
+      'Harbour Base to Harbour: 12.5 km, 1 h 15 min',
+      'Harbour to Harbour Base: 12.5 km, 1 h 15 min',
+    ]);
+
+    mapsApi.route.mockClear();
+    root.querySelector<HTMLButtonElement>('.trip-stop .stop-actions button:last-child')?.click();
+    await fixture.whenStable();
+    await nextTurn();
+    expect(mapsApi.route).not.toHaveBeenCalled();
+  });
+
+  it('says so when a leg cannot be fetched', async () => {
+    mapsApi.route.mockReturnValue(
+      throwError(() => new MapsApiError(429, 'quota_exceeded', ['Routing quota used up.'])),
+    );
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')?.click();
+    await fixture.whenStable();
+    await nextTurn();
+    await fixture.whenStable();
+
+    expect(root.querySelector('#leg-error')?.textContent).toContain('Routing quota used up.');
+    expect(root.querySelector('.day-legs li')?.textContent).toContain('not available');
   });
 
   it('filters places by search, category and tag, then saves the selected stop and endpoints', async () => {
