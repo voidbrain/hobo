@@ -10,7 +10,7 @@ main{max-width:1200px;margin:0 auto;padding:var(--space-4)}h1{margin:0 0 .25rem}
 .card>h2{font-size:1rem;margin:0 0 var(--space-2)}
 .grid{display:grid;gap:var(--space-3)}.g3{grid-template-columns:2fr 1fr 1fr}.g2{grid-template-columns:1fr 1fr}
 @media(max-width:720px){.g3,.g2,.summary{grid-template-columns:1fr!important}main{padding:var(--space-3)}.map{height:320px!important}.bar{padding:var(--space-3)}}
-label.f{display:grid;gap:var(--space-1);font-size:.875rem;color:var(--color-muted)}
+.f{display:grid;gap:var(--space-1)}.f label{font-size:.875rem;color:var(--color-muted)}
 .in{height:2.5rem;padding:0 .75rem;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font:inherit;display:flex;align-items:center;justify-content:space-between}
 .btn{height:2.25rem;padding:0 .9rem;border:1px solid var(--color-accent);border-radius:var(--radius);background:transparent;color:var(--color-accent);font:inherit;display:inline-flex;align-items:center;gap:.4rem}
 .btn.p{background:var(--color-accent);color:var(--color-accent-contrast)}
@@ -39,12 +39,12 @@ label.f{display:grid;gap:var(--space-1);font-size:.875rem;color:var(--color-mute
 <h1>Trips</h1><p class="muted">Build trips from your saved places.</p>
 <form onsubmit="return false">
 <section class="card"><h2>Trip</h2>
- <div class="grid g3"><label class="f">Name<div class="in">Coast Loop</div></label><label class="f">Start date<div class="in">02/12/2026</div></label><label class="f">End date<div class="in">03/12/2026</div></label></div>
- <div class="grid g2" style="margin-top:var(--space-3)"><label class="f">From<div class="in">Home (Harbour Base) <span>⌄</span></div></label><label class="f">To<div class="in">Home (Harbour Base) <span>⌄</span></div></label></div>
+ <div class="grid g3"><div class="f"><label for="f1">Name</label><input class="in" id="f1" value="Coast Loop"></div><div class="f"><label for="f2">Start date</label><input class="in" id="f2" value="02/12/2026"></div><div class="f"><label for="f3">End date</label><input class="in" id="f3" value="03/12/2026"></div></div>
+ <div class="grid g2" style="margin-top:var(--space-3)"><div class="f"><label for="f4">From</label><select class="in" id="f4"><option>Home (Harbour Base)</option></select></div><div class="f"><label for="f5">To</label><select class="in" id="f5"><option>Home (Harbour Base)</option></select></div></div>
 </section>
 <section class="card"><h2>Stops</h2>
  <div class="grid g3" style="grid-template-columns:1fr 2fr 1fr 1fr">
-  <label class="f">Add to day<div class="in">2026-12-02 <span>⌄</span></div></label><label class="f">Search places<div class="in"></div></label><label class="f">Category<div class="in">All <span>⌄</span></div></label><label class="f">Tag<div class="in">All <span>⌄</span></div></label></div>
+  <div class="f"><label for="f6">Add to day</label><select class="in" id="f6"><option>2026-12-02</option></select></div><div class="f"><label for="f7">Search places</label><input class="in" id="f7" value=""></div><div class="f"><label for="f8">Category</label><select class="in" id="f8"><option>All</option></select></div><div class="f"><label for="f9">Tag</label><select class="in" id="f9"><option>All</option></select></div></div>
  <div class="chips"><button class="btn">+ Harbour</button><button class="btn">+ Ridge View</button><span class="muted" style="align-self:center">or</span><div class="in" style="width:14rem;color:var(--color-muted)">New place by name</div><button class="btn">Create and add</button></div>
  <div class="day"><h3>2026-12-02 <span class="muted">1 stop</span></h3>
   <div class="stop"><span class="hd"><svg><use href="#grip"/></svg></span><span class="n">Harbour</span><span class="d">1 h on site</span>
@@ -57,7 +57,7 @@ label.f{display:grid;gap:var(--space-1);font-size:.875rem;color:var(--color-mute
 </section>
 <section class="card"><h2>Summary</h2>
  <div class="summary"><div>
-  <div class="days"><span class="muted">Days to show (none ticked: whole trip)</span><div style="margin-top:var(--space-2)"><label><input type="checkbox" checked> 2026-12-02</label><label><input type="checkbox"> 2026-12-03</label><button class="btn">Whole trip</button></div></div>
+  <div class="days"><span class="muted">Days to show (none ticked: whole trip)</span><div style="margin-top:var(--space-2)"><label for="d1"><input type="checkbox" id="d1" checked> 2026-12-02</label><label for="d2"><input type="checkbox" id="d2"> 2026-12-03</label><button class="btn">Whole trip</button></div></div>
   <div class="stats"><div class="stat"><span>Distance</span><b>12.5 km</b></div><div class="stat"><span>Travel time</span><b>1 h 15 min</b></div><div class="stat"><span>Time on site</span><b>2 h</b></div><div class="stat"><span>Total</span><b>3 h 15 min</b></div></div></div>
   <div class="map"><svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice"><path d="M0 380 C200 330 300 450 520 330 S740 260 800 200" stroke="var(--color-border)" stroke-width="18" fill="none"/><path d="M200 520 L420 300 L610 190" stroke="var(--color-accent)" stroke-width="5" fill="none"/><circle cx="200" cy="505" r="8" fill="var(--color-accent)"/><circle cx="610" cy="190" r="8" fill="var(--color-accent)"/></svg></div>
  </div>
