@@ -115,9 +115,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | [F-018-T04](#f-018-t04) | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 2 h | — | [F-018-T04](#f-018-t04) | 🤖 | — | — |
 
-💻 **→** Next: B-003-T01 — Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser (Planned).
+💻 **→** Next: B-003-T01 — Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -129,7 +129,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-003-t01"></a>B-003-T01 — Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser | — | 0 h | 2 h | Planned | — | [F-018-T04](#f-018-t04) | trips | [PR #53](https://github.com/voidbrain/hobo/pull/53) recorded by the full audit |
+| 🟡 Medium | <a id="b-003-t01"></a>B-003-T01 — Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser | — | 0 h | 2 h | Implemented; verification pending | — | [F-018-T04](#f-018-t04) | trips | [PR #53](https://github.com/voidbrain/hobo/pull/53) recorded by the full audit; [PR #55](https://github.com/voidbrain/hobo/pull/55) recorded |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
 
 <details>
@@ -139,7 +139,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-003-T01: [PR #53](https://github.com/voidbrain/hobo/pull/53) recorded by the full audit. — |
+| PR / evidence | Steps: B-003-T01: [PR #53](https://github.com/voidbrain/hobo/pull/53) recorded by the full audit; [PR #55](https://github.com/voidbrain/hobo/pull/55) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |

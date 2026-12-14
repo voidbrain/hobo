@@ -72,6 +72,7 @@ Shared parts follow the Bricks-ready contract above and move to 🧱 Bricks unde
 | Family | Shared part | Sizes or variants | Local exceptions (reason) |
 |---|---|---|---|
 | Map | `hobo-map-view` (`src/app/maps/map-view.ts`) | markers, routes, tiles | Local: Bricks has no map component yet (F-010) |
+| Photo picker and thumbnails | `hobo-place-images` (`src/app/pages/places/place-images.ts`), in the place editor | thumbnails with a Remove button each; busy and error states | Local: Bricks has no photo strip yet (🧱 Bricks:F-063, after its `bx-file-drop` F-043-T01); B-003 wired it |
 
 ## Accessibility
 

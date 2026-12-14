@@ -227,10 +227,16 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
           const sanitized = sanitizeImage(raw);
           if (!sanitized.ok) throw new HttpError(sanitized.status, [sanitized.error]);
 
+          // Read the place again after the body: another upload may have added an image meanwhile (B-003).
+          const current = store.get(id);
+          if (!current) throw new HttpError(404, ['no such place']);
+          if (current.images.length >= PLACE_LIMITS.images) {
+            throw new HttpError(400, [`more than ${PLACE_LIMITS.images} images`]);
+          }
           mkdirSync(imagesDir, { recursive: true });
           const storedName = `${randomUUID()}.${sanitized.ext}`;
           writeFileSync(resolveImageFile(imagesDir, storedName), sanitized.data);
-          const updated = store.update(id, { images: [...place.images, storedName] });
+          const updated = store.update(id, { images: [...current.images, storedName] });
           if (!updated) throw new HttpError(404, ['no such place']);
           return send(res, 201, updated, {
             location: `/api/places/${encodeURIComponent(id)}/images/${encodeURIComponent(storedName)}`,

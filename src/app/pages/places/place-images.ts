@@ -63,11 +63,8 @@ import { Component, input, output } from '@angular/core';
     .error {
       margin: 0;
       font-size: var(--font-size-small);
-      color: var(--color-text);
-      padding: var(--space-2);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
+      font-weight: 600;
+      color: var(--color-danger);
     }
     .grid {
       list-style: none;
@@ -119,6 +116,8 @@ export class PlaceImages {
   protected onFileChange(event: Event): void {
     const inputEl = event.target as HTMLInputElement;
     const files = inputEl.files ? Array.from(inputEl.files) : [];
+    // Cleared so that choosing the same file again (a retry, or a removed photo) fires a change.
+    inputEl.value = '';
     if (files.length > 0) {
       this.filesChosen.emit(files);
     }
