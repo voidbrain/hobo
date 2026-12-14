@@ -35,5 +35,11 @@
   "category": "docs",
   "areas": [
     "bricks-adoption"
+  ],
+  "prs": [
+    {
+      "pr": 82,
+      "note": "recorded"
+    }
   ]
 }
