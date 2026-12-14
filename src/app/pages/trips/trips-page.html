@@ -256,6 +256,53 @@
         <p id="leg-error" role="alert">{{ legError() }}</p>
       }
 
+      <section id="trip-summary" class="trip-summary" aria-labelledby="summary-title">
+        <h3 id="summary-title">Summary</h3>
+        <fieldset class="shown-days">
+          <legend>Days to show</legend>
+          <p class="muted">With no day ticked, the whole trip is shown.</p>
+          @for (day of tripDays(); track day.date) {
+            <label class="shown-day">
+              <input
+                type="checkbox"
+                [checked]="shownDays().includes(day.date)"
+                (change)="toggleShownDay(day.date, $event)"
+              />
+              {{ day.date }}
+            </label>
+          }
+          <button type="button" class="secondary" (click)="showWholeTrip()">Whole trip</button>
+        </fieldset>
+
+        <dl id="summary-totals" class="summary-totals" aria-label="Totals for the days shown">
+          <div>
+            <dt>Distance</dt>
+            <dd>{{ km(shown().distanceMetres) }}</dd>
+          </div>
+          <div>
+            <dt>Travel time</dt>
+            <dd>{{ duration(shown().travelMinutes) }}</dd>
+          </div>
+          <div>
+            <dt>Time on site</dt>
+            <dd>{{ duration(shown().stayMinutes) }}</dd>
+          </div>
+          <div>
+            <dt>Total</dt>
+            <dd>{{ duration(shown().totalMinutes) }}</dd>
+          </div>
+        </dl>
+        @if (legsLoading()) {
+          <p class="muted" id="summary-loading">Loading legs: the totals are partial.</p>
+        } @else if (shown().missingLegs) {
+          <p class="muted" id="summary-missing">
+            Legs with no distance: {{ shown().missingLegs }}. The totals leave them out.
+          </p>
+        }
+
+        <hobo-map-view label="Trip route" [markers]="shownMarkers()" [routes]="shownRoutes()" />
+      </section>
+
       <div class="form-actions">
         <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
         <button type="button" class="secondary" (click)="cancel()">Cancel</button>
