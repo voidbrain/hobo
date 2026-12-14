@@ -108,6 +108,14 @@ const MIN_LOCATION_PICK_ZOOM = 10;
     hobo-map-view .hobo-map-view__message:empty {
       display: none;
     }
+    hobo-map-view .leaflet-container .leaflet-control-attribution {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+    hobo-map-view .leaflet-control-attribution a {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
     hobo-map-view .hobo-map-route {
       stroke: var(--color-accent);
       stroke-width: 4;
