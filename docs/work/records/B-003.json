@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-003",
+  "kind": "bug",
+  "title": "Place images cannot be added or seen in the app: the image component and upload call are wired to no page",
+  "priority": "P2",
+  "opened": "2026-12-14",
+  "reviewed": "2026-12-14"
+}
