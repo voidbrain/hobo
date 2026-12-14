@@ -109,6 +109,23 @@
         }
       </section>
 
+      <section class="place-photos" aria-labelledby="photos-title">
+        <h3 id="photos-title">Photos</h3>
+        @if (editingPlace(); as place) {
+          <hobo-place-images
+            [placeId]="place.id"
+            [placeName]="place.name"
+            [images]="place.images"
+            [busy]="imagesBusy()"
+            [error]="imagesError()"
+            (filesChosen)="addImages(place.id, $event)"
+            (imageRemoved)="removeImage(place.id, $event)"
+          />
+        } @else {
+          <p class="muted">Save the place to add photos.</p>
+        }
+      </section>
+
       <div class="form-actions">
         @if (editingPlace(); as place) {
           <button id="delete-place" type="button" class="secondary" (click)="deletePlace(place)">

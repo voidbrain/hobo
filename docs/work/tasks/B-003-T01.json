@@ -4,9 +4,10 @@
   "parent": "B-003",
   "title": "Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser",
   "goal": "Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing places-page spec first: editing a place shows hobo-place-images; choosing files uploads each (in turn) and shows its thumbnail; removing one deletes it. Then the wiring, and an agent look in a browser at light and dark. Concurrent uploads either run one after another in the client or the server re-reads the place after the body, with a test"
+    "A failing places-page spec first: editing a place shows hobo-place-images; choosing files uploads each (in turn) and shows its thumbnail; removing one deletes it. Then the wiring, and an agent look in a browser at light and dark. Concurrent uploads either run one after another in the client or the server re-reads the place after the body, with a test",
+    "2026-12-14, implemented: failing tests committed first (places-page spec, server overlapping-upload test, browser test e2e/place-images.spec.ts with the new `npm run e2e` Playwright runner); the place editor shows hobo-place-images under Photos, uploads chosen files one after another, shows their thumbnails and removes one; a new place says to save it first; the server re-reads the place after the upload body. Agent look in a browser at light and dark (Playwright screenshots, not committed). Bricks first: Bricks has no photo strip, so the local part stays and 🧱 Bricks:F-063 (PR bricks#339) records it. The browser suite in CI stays with F-017-T02."
   ],
   "dependsOn": [],
   "resources": [
