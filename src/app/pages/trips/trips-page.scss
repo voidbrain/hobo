@@ -197,6 +197,11 @@ select:focus-visible {
   margin-bottom: 0;
 }
 
+/* The editor form's two-column rule for fieldsets would put this one in a second column of the summary. */
+.trip-summary fieldset {
+  grid-column: auto;
+}
+
 .shown-days {
   display: flex;
   flex-wrap: wrap;
