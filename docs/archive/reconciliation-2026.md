@@ -86,3 +86,7 @@ Closing sweep, records only ([#75](https://github.com/voidbrain/hobo/pull/75)): 
 ## 2026-12-14 — merge train #74
 
 Merge train #74: #70, #72, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-14 — merge train #84
+
+Merge train #84: #81, #83, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
