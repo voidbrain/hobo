@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 4 | 2 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 2 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -304,6 +304,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-017
+
+**Axe accessibility pass per main route in the browser suite**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR #62: axe pass (e2e/axe.spec.ts) on /, /places, /trips and the place form, light and dark; seeded fixture failed e2e in CI run 49271609604, final PR CI green (run 49272084014, check and e2e, e2e required by F-017-T03); T02 #58 and T03 closed.
+
+| | |
+|---|---|
+| **Issue** | NERV, bricks and openbando run axe in browser tests; Hobo has no accessibility check beyond contrast, so a missing label, a keyboard trap or a bad ARIA role would pass CI. There is no browser suite (tests run with `ng test` and `node --test` for the server), so this step also adds the runner. Evidence: [NERV practices transfer report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md), inventory 13; class A item A10; missing practice M12. Owner decision 2026-11-26 in chat: "NERV practices inventory accept all" (all 22 proposals of the [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); this record is proposal 17). |
+| **Reproduce** | Read the CI workflow and the test scripts of Hobo: no axe run. Main routes: `/`, `/places`, `/trips` (the record first named only `/`; the other two came later). |
+| **Check** | One axe pass per main route (`/`, `/places`, `/trips`, in light and dark) fails on serious and critical violations and reports moderate ones, proved by a seeded-violation fixture that fails first (F-017-T01); CI runs it on every PR (F-017-T02). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #62: axe pass (e2e/axe.spec.ts) on /, /places, /trips and the place form, light and dark; seeded fixture failed e2e in CI run 49271609604, final PR CI green (run 49272084014, check and e2e, e2e required by F-017-T03); T02 #58 and T03 closed. 2026-12-14: F-017-T01 implemented: `e2e/axe.spec.ts` runs axe on each main route and the place form with its map, light and dark, in the required e2e job; the seeded unlabeled-input fixture failed first. One real finding fixed (Leaflet attribution link contrast and underline). PR [#62](https://github.com/voidbrain/hobo/pull/62). 2026-12-14: F-017-T02 implemented: the Playwright browser suite runs in CI (e2e job, cached browser) with typecheck and format checks for e2e/; the axe pass (F-017-T01) joins that job; making it a required check is F-017-T03, an owner setting. PR [#58](https://github.com/voidbrain/hobo/pull/58). 2026-11-26: opened from the NERV practices transfer report, accepted by the owner in chat. Planning only: no code, tool or template text changed. Source to port: nerv `test/*.browser.mjs` (four use axe), bricks and openbando as second examples; the Angular template helper arrives with project-harness F-109 and is adopted by a later reconcile and is independent of this record. Next: F-017-T01. PR / evidence: [#16](https://github.com/voidbrain/hobo/pull/16) (plan); [report](https://github.com/voidbrain/coordinator/blob/main/docs/reviews/2026-11-26-nerv-practices-transfer.md); owner decision 2026-11-26
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
 
 </details>
 

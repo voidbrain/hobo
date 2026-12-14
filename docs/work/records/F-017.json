@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-017",
-  "kind": "feature",
-  "title": "Axe accessibility pass per main route in the browser suite",
-  "priority": "P3",
-  "opened": "2026-11-26",
-  "reviewed": "2026-11-27"
-}
