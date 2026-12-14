@@ -4,7 +4,7 @@
   "parent": "F-017",
   "title": "Axe pass per main route with a seeded-violation fixture",
   "goal": "A browser test runs axe on each main route of Hobo",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The browser test visits `/` (the only route) and fails on serious or critical axe violations; moderate ones are listed in the output",
     "A seeded fixture (an unlabeled input on a test-only page) proves the test fails when it should; findings on the real routes are fixed in the same step or recorded as records with ids",
@@ -35,10 +35,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2.5 h agent",
-    "basis": "The report's 3 h for the template helper split: a first use in Hobo is the same size plus a browser runner. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "The report's 3 h for the template helper split: a first use in Hobo is the same size plus a browser runner. Estimated 2026-11-26 at agent speed from the report's effort column. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-11-26",
-    "agentHours": 2.5,
+    "agentHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5
   },
