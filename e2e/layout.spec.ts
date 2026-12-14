@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test';
+
+const shots = process.env['HOBO_SHOT_DIR'];
+
+test.beforeEach(async ({ page }) => {
+  // Map tiles are not part of this test; keep it offline.
+  await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
+});
+
+test('the header links to Places and Trips have a gap between them (B-004)', async ({ page }) => {
+  await page.goto('/trips');
+  const places = page.getByRole('link', { name: 'Places' });
+  const trips = page.getByRole('link', { name: 'Trips' });
+  const a = (await places.boundingBox())!;
+  const b = (await trips.boundingBox())!;
+  expect(b.x - (a.x + a.width)).toBeGreaterThanOrEqual(8);
+  if (shots)
+    await page.screenshot({ path: `${shots}/${process.env['HOBO_SHOT_NAME'] ?? 'x'}-header.png` });
+});
+
+test('the trip summary is one column, with no empty band above its totals (B-005)', async ({
+  page,
+  request,
+}) => {
+  const place = await (
+    await request.post('/api/places', {
+      data: { name: 'Harbour', location: { lat: 45.5, lng: 12.4 } },
+    })
+  ).json();
+  const trip = await (
+    await request.post('/api/trips', {
+      data: { name: 'Coast Loop', startDate: '2026-12-02', endDate: '2026-12-03' },
+    })
+  ).json();
+  await request.patch(`/api/trips/${trip.id}`, {
+    data: {
+      days: [
+        { date: '2026-12-02', stops: [place.id] },
+        { date: '2026-12-03', stops: [] },
+      ],
+    },
+  });
+
+  await page.goto('/trips');
+  await page.getByRole('button', { name: 'Edit Coast Loop' }).click();
+  const summary = page.locator('#trip-summary');
+  await expect(summary).toBeVisible();
+  await summary.scrollIntoViewIfNeeded();
+  // One column: the days box and the map do not sit beside the heading and totals, which would leave the
+  // totals' column empty above them while the row grows to the height of the map.
+  const lefts = await summary
+    .locator('> h3, > fieldset, > #summary-totals, > hobo-map-view')
+    .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(lefts).toHaveLength(4);
+  expect(new Set(lefts).size).toBe(1);
+  if (shots)
+    await summary.screenshot({
+      path: `${shots}/${process.env['HOBO_SHOT_NAME'] ?? 'x'}-summary.png`,
+    });
+  if (shots)
+    await page.screenshot({
+      path: `${shots}/${process.env['HOBO_SHOT_NAME'] ?? 'x'}-editor.png`,
+      fullPage: true,
+    });
+});
