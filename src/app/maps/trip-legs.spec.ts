@@ -2,7 +2,13 @@ import type { Place } from '../core/place';
 import type { TripEndpoint } from '../core/trip';
 import { createMemoryLegCache, cachedMapProvider, type MapProvider } from './map-provider';
 import type { RouteResult } from './map-provider';
-import { fetchTripLegs, tripLegSpecs, type LegMemo } from './trip-legs';
+import {
+  fetchTripLegs,
+  summarizeTripLegs,
+  tripLegSpecs,
+  type LegMemo,
+  type TripLeg,
+} from './trip-legs';
 
 const home: TripEndpoint = { name: 'Base', location: { lat: 45, lng: 12 }, placeId: null };
 const place = (id: string, lat: number | null): Place =>
@@ -89,5 +95,71 @@ describe('fetchTripLegs', () => {
     await fetchTripLegs(specs, (r) => cached.route(r), new Map());
     await fetchTripLegs(specs, (r) => cached.route(r), new Map());
     expect(provider.route).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('fetchTripLegs geometry', () => {
+  it('keeps the route line of each leg for the map, also from the memo', async () => {
+    const line = [
+      { lat: 45, lng: 12 },
+      { lat: 45.1, lng: 12 },
+    ];
+    const route = vi.fn(async (r: Parameters<typeof answer>[0]) => ({
+      ...answer(r),
+      geometry: line,
+    }));
+    const memo: LegMemo = new Map();
+    const specs = tripLegSpecs(home, null, [{ date: 'd1', stops: ['a'] }], places);
+    expect((await fetchTripLegs(specs, route, memo)).legs[0]!.geometry).toEqual(line);
+    expect((await fetchTripLegs(specs, route, memo)).legs[0]!.geometry).toEqual(line);
+    expect(route).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('summarizeTripLegs', () => {
+  const leg = (day: string, metrics: TripLeg['metrics']): TripLeg => ({
+    day,
+    fromName: 'x',
+    toName: 'y',
+    from: { lat: 0, lng: 0 },
+    to: { lat: 1, lng: 1 },
+    metrics,
+    geometry: [],
+  });
+  const legs = [
+    leg('d1', { distanceMetres: 10_000, travelMinutes: 15 }),
+    leg('d1', { distanceMetres: 5_000, travelMinutes: 10 }),
+    leg('d2', null),
+  ];
+  const days = [
+    { date: 'd1', stops: ['a', 'nowhere'] },
+    { date: 'd2', stops: ['b'] },
+  ];
+  const stays = [
+    { ...place('a', 45.1), timeSpent: '2h' },
+    { ...place('nowhere', null), timeSpent: 'half-day' },
+    { ...place('b', 45.2), timeSpent: null },
+  ] as Place[];
+
+  it('sums the whole trip when no day is chosen: a stop with no location still has its time on site', () => {
+    expect(summarizeTripLegs(legs, days, stays, [])).toEqual({
+      distanceMetres: 15_000,
+      travelMinutes: 25,
+      stayMinutes: 360,
+      totalMinutes: 385,
+      missingLegs: 1,
+      legs,
+    });
+  });
+
+  it('sums only the days chosen', () => {
+    expect(summarizeTripLegs(legs, days, stays, ['d2'])).toEqual({
+      distanceMetres: 0,
+      travelMinutes: 0,
+      stayMinutes: 0,
+      totalMinutes: 0,
+      missingLegs: 1,
+      legs: [legs[2]],
+    });
   });
 });
