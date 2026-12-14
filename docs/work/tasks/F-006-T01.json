@@ -4,7 +4,7 @@
   "parent": "F-006",
   "title": "Variant model",
   "goal": "A trip holds several plans",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Variants per trip: duplicate, rename, delete, the active one",
     "API and pure helpers with tests"
@@ -33,7 +33,7 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent, 1 d",
+    "estimate": "0 remaining",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
     "reviewed": "2026-11-25",
     "agentHours": 1.5,
@@ -46,5 +46,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 66,
+      "note": "implemented; awaiting CI"
+    }
   ]
 }

@@ -6,10 +6,16 @@ import { join, resolve, sep } from 'node:path';
 import { PLACE_LIMITS, validateNewPlace, validatePlacePatch } from '../src/app/core/place.ts';
 import { validateTaxonomyChange } from '../src/app/core/place-taxonomy.ts';
 import {
+  duplicateVariant,
+  removeVariant,
+  renameVariant,
+  TRIP_LIMITS,
   tripPlaceIds,
   validateNewTrip,
   validateSettingsPatch,
   validateTripPatch,
+  validateVariantName,
+  type TripVariant,
 } from '../src/app/core/trip.ts';
 import {
   DEFAULT_LEG_CACHE_MAX_AGE_DAYS,
@@ -151,7 +157,7 @@ function assertPlacesExist(store: PlaceStore, ids: readonly string[]) {
   }
 }
 
-/** The local API: /api/places (with /:id/images), /api/settings, /api/trips and /api/maps. */
+/** The local API: /api/places (with /:id/images), /api/settings, /api/trips (with /:id/variants) and /api/maps. */
 export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapProvider) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
@@ -358,6 +364,104 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
           return send(res, 204);
         }
         throw new HttpError(405, ['use GET, PATCH or DELETE']);
+      }
+
+      const variantsMatch = /^\/api\/trips\/([^/]+)\/variants(?:\/([^/]+))?\/?$/.exec(path);
+      if (variantsMatch) {
+        const tripId = decodeSegment(variantsMatch[1], 'no such trip')!;
+        const variantId = decodeSegment(variantsMatch[2], 'no such variant');
+        // The body is read before the trip: from here on everything is synchronous, so a request that arrives
+        // meanwhile cannot be overwritten by this one's older copy of the variants.
+        const body =
+          req.method === 'POST' || req.method === 'PATCH' ? await readJson(req) : undefined;
+        const trip = store.getTrip(tripId);
+        if (!trip) throw new HttpError(404, ['no such trip']);
+        const saved = (variants: TripVariant[] | null, activeId: string, failure: string) => {
+          if (!variants) throw new HttpError(409, [failure]);
+          const updated = store.setTripVariants(tripId, variants, activeId);
+          if (!updated) throw new HttpError(404, ['no such trip']);
+          return updated;
+        };
+        const knownVariant = (id: string) => {
+          if (!trip.variants.some((v) => v.id === id))
+            throw new HttpError(404, ['no such variant']);
+        };
+
+        if (!variantId) {
+          if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
+          // Body: { from: <variant id to copy>, name?: <name of the copy> }
+          if (typeof body !== 'object' || body === null || Array.isArray(body))
+            throw new HttpError(400, ['a variant request must be an object']);
+          const raw = body as Record<string, unknown>;
+          const extra = Object.keys(raw).filter((k) => k !== 'from' && k !== 'name');
+          if (extra.length)
+            throw new HttpError(
+              400,
+              extra.map((k) => `unknown field ${k}`),
+            );
+          if (typeof raw['from'] !== 'string')
+            throw new HttpError(400, ['from must be the id of the variant to duplicate']);
+          knownVariant(raw['from']);
+          let name: string | undefined;
+          if (raw['name'] !== undefined) {
+            const checked = validateVariantName(raw['name']);
+            if (!checked.ok) throw new HttpError(400, checked.errors);
+            name = checked.value;
+          }
+          const newId = randomUUID();
+          const variants = duplicateVariant(trip.variants, raw['from'], newId, name);
+          const updated = saved(
+            variants,
+            trip.activeVariantId,
+            `a trip holds at most ${TRIP_LIMITS.variants} variants`,
+          );
+          return send(res, 201, updated, {
+            location: `/api/trips/${encodeURIComponent(tripId)}/variants/${encodeURIComponent(newId)}`,
+          });
+        }
+
+        knownVariant(variantId);
+        if (req.method === 'PATCH') {
+          // Body: { name?: <new name>, active?: true }
+          if (typeof body !== 'object' || body === null || Array.isArray(body))
+            throw new HttpError(400, ['a variant update must be an object']);
+          const raw = body as Record<string, unknown>;
+          const errors = Object.keys(raw)
+            .filter((k) => k !== 'name' && k !== 'active')
+            .map((k) => `unknown field ${k}`);
+          let name: string | undefined;
+          if ('name' in raw) {
+            const checked = validateVariantName(raw['name']);
+            if (!checked.ok) errors.push(...checked.errors);
+            else name = checked.value;
+          }
+          if ('active' in raw && raw['active'] !== true)
+            errors.push('active can only be set to true');
+          if (!('name' in raw) && !('active' in raw))
+            errors.push('a variant update needs name or active');
+          if (errors.length) throw new HttpError(400, errors);
+          const variants =
+            name === undefined ? trip.variants : renameVariant(trip.variants, variantId, name);
+          return send(
+            res,
+            200,
+            saved(
+              variants,
+              raw['active'] === true ? variantId : trip.activeVariantId,
+              'no such variant',
+            ),
+          );
+        }
+        if (req.method === 'DELETE') {
+          const removed = removeVariant(trip.variants, trip.activeVariantId, variantId);
+          if (!removed) throw new HttpError(409, ['a trip keeps at least one variant']);
+          return send(
+            res,
+            200,
+            saved(removed.variants, removed.activeVariantId, 'no such variant'),
+          );
+        }
+        throw new HttpError(405, ['use PATCH or DELETE']);
       }
 
       throw new HttpError(404, ['no such path']);

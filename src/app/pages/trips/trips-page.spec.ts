@@ -48,6 +48,17 @@ const savedTrip: Trip = {
     { date: '2026-12-02', stops: ['place-ridge'] },
     { date: '2026-12-03', stops: [] },
   ],
+  variants: [
+    {
+      id: 'variant-1',
+      name: 'Plan 1',
+      days: [
+        { date: '2026-12-02', stops: ['place-ridge'] },
+        { date: '2026-12-03', stops: [] },
+      ],
+    },
+  ],
+  activeVariantId: 'variant-1',
   createdAt: '2026-11-27T10:00:00.000Z',
   updatedAt: '2026-11-27T10:00:00.000Z',
 };
