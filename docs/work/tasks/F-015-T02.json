@@ -42,6 +42,7 @@
     "days": 0,
     "baselineDays": 0
   },
+  "category": "code",
   "areas": [
     "maintenance"
   ],
