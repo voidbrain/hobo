@@ -52,6 +52,22 @@ describe('PlaceImages (F-002-T03)', () => {
     expect(alert?.textContent?.trim()).toBe('Unsupported image format.');
   });
 
+  it('clears the file input after a choice, so the same file can be chosen again (B-003)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const fileInput: HTMLInputElement = fixture.nativeElement.querySelector('input[type="file"]');
+    const sample = new File([new Uint8Array([1])], 'again.png', { type: 'image/png' });
+    let value = 'C:\\fakepath\\again.png';
+    Object.defineProperty(fileInput, 'files', { value: [sample] });
+    Object.defineProperty(fileInput, 'value', {
+      get: () => value,
+      set: (v: string) => (value = v),
+    });
+    fileInput.dispatchEvent(new Event('change'));
+    expect(fixture.componentInstance.chosen()).toEqual([sample]);
+    expect(value).toBe('');
+  });
+
   it('handles empty images list and cancelled/empty file selection cleanly', async () => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.images.set([]);
