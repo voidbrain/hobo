@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 33 h agent + 2.25 h owner across 34 open steps of 17 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 34.75 h agent + 2.25 h owner across 36 open steps of 17 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -321,7 +321,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.25 h owner | — | [F-009-T01](#f-009-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6.25 h agent + 0.25 h owner | — | [F-009-T01](#f-009-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-008-T02 — PDF itinerary (Planned).
 
@@ -336,9 +336,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — PDF itinerary | 2 h | 0 h | 2 h | Planned | — | — | trips | 🤖 | — |
-| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-008-T05](#f-008-t05), [F-009-T01](#f-009-t01) | trips | 🤖 | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation |
+| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-008-T05](#f-008-t05), [F-008-T06](#f-008-t06), [F-009-T01](#f-009-t01) | trips | 🤖 | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation |
+| 🟢 Small | <a id="f-008-t06"></a>F-008-T06 — Share page shows a stop's notes | 0.25 h | 0 h | 0.25 h | Implemented; verification pending | [F-008-T04](#f-008-t04) | [F-008-T07](#f-008-t07) | trips | 🤖 | [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented |
 | 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-008-T04](#f-008-t04) | — | trips | ⏳ 🧑‍🔧 | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded |
-| 🔴 Large | **Total** | 6.5 h | 0 h (0 of 5 steps recorded) | 4.5 h agent + 0.25 h owner | 2 of 5 completed | | | | | |
+| 🟡 Medium | <a id="f-008-t07"></a>F-008-T07 — A private-notes field that is never shared | 1.5 h | 0 h | 1.5 h | Planned | [F-008-T06](#f-008-t06) | — | trips | ⏳ 🤖 | [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded |
+| 🔴 Large | **Total** | 8.25 h | 0 h (0 of 7 steps recorded) | 6.25 h agent + 0.25 h owner | 2 of 7 completed | | | | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -356,7 +358,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded. — |
+| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
