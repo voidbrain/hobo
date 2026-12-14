@@ -321,7 +321,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.25 h owner | [F-004-T03](#f-004-t03) | [F-009-T01](#f-009-t01) | ⏳ | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.25 h owner | [F-004-T03](#f-004-t03) | [F-009-T01](#f-009-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-008-T02 — PDF itinerary (Planned).
 
@@ -335,8 +335,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-004-T03](#f-004-t03) | [F-008-T05](#f-008-t05), [F-009-T01](#f-009-t01) | trips | 🤖 | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation |
 | 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — PDF itinerary | 2 h | 0 h | 2 h | Planned | [F-004-T03](#f-004-t03) | — | trips | ⏳ 🤖 | — |
-| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | 2.5 h | Planned | [F-004-T03](#f-004-t03) | [F-008-T05](#f-008-t05), [F-009-T01](#f-009-t01) | trips | ⏳ 🤖 | — |
 | 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-008-T04](#f-008-t04) | — | trips | ⏳ 🧑‍🔧 | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded |
 | 🔴 Large | **Total** | 6.5 h | 0 h (0 of 5 steps recorded) | 4.5 h agent + 0.25 h owner | 2 of 5 completed | | | | | |
 
@@ -356,7 +356,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded. — |
+| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
