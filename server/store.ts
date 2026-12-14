@@ -2,13 +2,16 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import type { Place, PlaceFields, PlacePatch } from '../src/app/core/place.ts';
 import { reassignPlaceTaxonomy, type TaxonomyChange } from '../src/app/core/place-taxonomy.ts';
-import type {
-  HoboSettings,
-  Trip,
-  TripDay,
-  TripEndpoint,
-  TripFields,
-  TripPatch,
+import {
+  activeVariant,
+  applyTripPatchToVariants,
+  firstVariant,
+  type HoboSettings,
+  type Trip,
+  type TripEndpoint,
+  type TripFields,
+  type TripPatch,
+  type TripVariant,
 } from '../src/app/core/trip.ts';
 import {
   nonNegativeWhole,
@@ -33,6 +36,8 @@ export interface PlaceStore extends LegCache {
   getTrip(id: string): Trip | undefined;
   createTrip(fields: TripFields): Trip;
   updateTrip(id: string, patch: TripPatch): Trip | undefined;
+  /** Replaces the variants and the active one of a trip; the caller validated them with the core helpers. */
+  setTripVariants(id: string, variants: TripVariant[], activeVariantId: string): Trip | undefined;
   removeTrip(id: string): boolean;
   unknownPlaceIds(ids: readonly string[]): string[];
   close(): void;
@@ -84,6 +89,12 @@ const MIGRATIONS = [
     updated_at TEXT NOT NULL,
     PRIMARY KEY (provider, profile, from_key, to_key)
   ) STRICT`,
+  // Variants (F-006-T01): `days` moves into a JSON list of variants; each existing trip keeps its plan as "Plan 1".
+  `ALTER TABLE trips ADD COLUMN variants TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE trips ADD COLUMN active_variant TEXT NOT NULL DEFAULT '';
+  UPDATE trips SET variants = json_array(json_object('id', lower(hex(randomblob(16))), 'name', 'Plan 1', 'days', json(days)));
+  UPDATE trips SET active_variant = json_extract(variants, '$[0].id');
+  ALTER TABLE trips DROP COLUMN days`,
 ];
 
 interface PlaceRow {
@@ -108,7 +119,8 @@ interface TripRow {
   end_date: string;
   from_point: string | null;
   to_point: string | null;
-  days: string;
+  variants: string;
+  active_variant: string;
   created_at: string;
   updated_at: string;
 }
@@ -157,17 +169,23 @@ const toPlaceParams = (p: Place) => ({
   updated_at: p.updatedAt,
 });
 
-const toTrip = (row: TripRow): Trip => ({
-  id: row.id,
-  name: row.name,
-  startDate: row.start_date,
-  endDate: row.end_date,
-  from: row.from_point === null ? null : (JSON.parse(row.from_point) as TripEndpoint),
-  to: row.to_point === null ? null : (JSON.parse(row.to_point) as TripEndpoint),
-  days: JSON.parse(row.days) as TripDay[],
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-});
+const toTrip = (row: TripRow): Trip => {
+  const variants = JSON.parse(row.variants) as TripVariant[];
+  const active = activeVariant(variants, row.active_variant);
+  return {
+    id: row.id,
+    name: row.name,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    from: row.from_point === null ? null : (JSON.parse(row.from_point) as TripEndpoint),
+    to: row.to_point === null ? null : (JSON.parse(row.to_point) as TripEndpoint),
+    days: active.days,
+    variants,
+    activeVariantId: active.id,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+};
 
 const toTripParams = (t: Trip) => ({
   id: t.id,
@@ -176,7 +194,8 @@ const toTripParams = (t: Trip) => ({
   end_date: t.endDate,
   from_point: t.from === null ? null : JSON.stringify(t.from),
   to_point: t.to === null ? null : JSON.stringify(t.to),
-  days: JSON.stringify(t.days),
+  variants: JSON.stringify(t.variants),
+  active_variant: t.activeVariantId,
   created_at: t.createdAt,
   updated_at: t.updatedAt,
 });
@@ -239,15 +258,15 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
   );
 
   const tripColumns =
-    'id, name, start_date, end_date, from_point, to_point, days, created_at, updated_at';
+    'id, name, start_date, end_date, from_point, to_point, variants, active_variant, created_at, updated_at';
   const listAllTrips = db.prepare(`SELECT ${tripColumns} FROM trips ORDER BY rowid`);
   const getOneTrip = db.prepare(`SELECT ${tripColumns} FROM trips WHERE id = ?`);
   const insertTrip = db.prepare(
-    `INSERT INTO trips (${tripColumns}) VALUES (:id, :name, :start_date, :end_date, :from_point, :to_point, :days, :created_at, :updated_at)`,
+    `INSERT INTO trips (${tripColumns}) VALUES (:id, :name, :start_date, :end_date, :from_point, :to_point, :variants, :active_variant, :created_at, :updated_at)`,
   );
   const replaceTrip = db.prepare(
     `UPDATE trips SET name = :name, start_date = :start_date, end_date = :end_date, from_point = :from_point,
-     to_point = :to_point, days = :days, updated_at = :updated_at
+     to_point = :to_point, variants = :variants, active_variant = :active_variant, updated_at = :updated_at
      WHERE id = :id AND created_at = :created_at`,
   );
   const deleteOneTrip = db.prepare('DELETE FROM trips WHERE id = ?');
@@ -342,16 +361,18 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
             const trip = toTrip(row);
             const nextFrom = stripPlaceFromEndpoint(trip.from, id);
             const nextTo = stripPlaceFromEndpoint(trip.to, id);
-            const stopPresent = trip.days.some((d) => d.stops.includes(id));
+            const stopPresent = trip.variants.some((v) => v.days.some((d) => d.stops.includes(id)));
             if (nextFrom !== trip.from || nextTo !== trip.to || stopPresent) {
+              const variants = trip.variants.map((v) => ({
+                ...v,
+                days: v.days.map((d) => ({ date: d.date, stops: d.stops.filter((s) => s !== id) })),
+              }));
               const cleaned: Trip = {
                 ...trip,
                 from: nextFrom,
                 to: nextTo,
-                days: trip.days.map((d) => ({
-                  date: d.date,
-                  stops: d.stops.filter((s) => s !== id),
-                })),
+                variants,
+                days: activeVariant(variants, trip.activeVariantId).days,
                 updatedAt: stamp,
               };
               replaceTrip.run(toTripParams(cleaned));
@@ -376,14 +397,50 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     getTrip,
     createTrip(fields) {
       const stamp = now();
-      const trip: Trip = { ...fields, id: randomUUID(), createdAt: stamp, updatedAt: stamp };
+      const first = firstVariant(randomUUID(), fields.days);
+      const trip: Trip = {
+        ...fields,
+        id: randomUUID(),
+        variants: [first],
+        activeVariantId: first.id,
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
       insertTrip.run(toTripParams(trip));
       return trip;
     },
     updateTrip(id, patch) {
       const current = getTrip(id);
       if (!current) return undefined;
-      const trip: Trip = { ...current, ...patch, id, updatedAt: now() };
+      const { days, ...rest } = patch;
+      const next = { ...current, ...rest };
+      const variants = applyTripPatchToVariants(current.variants, current.activeVariantId, {
+        startDate: next.startDate,
+        endDate: next.endDate,
+        datesChanged: 'startDate' in patch || 'endDate' in patch,
+        days,
+      });
+      const trip: Trip = {
+        ...next,
+        id,
+        variants,
+        days: activeVariant(variants, current.activeVariantId).days,
+        updatedAt: now(),
+      };
+      replaceTrip.run(toTripParams(trip));
+      return trip;
+    },
+    setTripVariants(id, variants, activeVariantId) {
+      const current = getTrip(id);
+      if (!current) return undefined;
+      const active = activeVariant(variants, activeVariantId);
+      const trip: Trip = {
+        ...current,
+        variants,
+        activeVariantId: active.id,
+        days: active.days,
+        updatedAt: now(),
+      };
       replaceTrip.run(toTripParams(trip));
       return trip;
     },

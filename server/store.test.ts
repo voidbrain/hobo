@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { validateNewPlace } from '../src/app/core/place.ts';
@@ -76,5 +77,32 @@ describe('place store', () => {
     const second = openPlaceStore(file);
     assert.deepEqual(second.list(), [place]);
     second.close();
+  });
+
+  it('moves the days of a trip saved before variants into its first variant (F-006-T01)', () => {
+    const file = join(dir, 'hobo.sqlite');
+    openPlaceStore(file).close();
+    // Put the trips table back as it was at schema version 3, with one invented trip.
+    const old = new DatabaseSync(file);
+    old.exec(`DROP TABLE trips;
+    CREATE TABLE trips (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL,
+      from_point TEXT, to_point TEXT, days TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    ) STRICT`);
+    const days = [{ date: '2026-09-01', stops: ['p-1'] }];
+    old
+      .prepare('INSERT INTO trips VALUES (?, ?, ?, ?, NULL, NULL, ?, ?, ?)')
+      .run('t-1', 'Old Loop', '2026-09-01', '2026-09-01', JSON.stringify(days), 'then', 'then');
+    old.exec('PRAGMA user_version = 3');
+    old.close();
+
+    const store = openPlaceStore(file);
+    const trip = store.getTrip('t-1')!;
+    assert.equal(trip.variants.length, 1);
+    assert.equal(trip.variants[0]!.name, 'Plan 1');
+    assert.equal(trip.activeVariantId, trip.variants[0]!.id);
+    assert.deepEqual(trip.days, days);
+    assert.deepEqual(trip.variants[0]!.days, days);
+    store.close();
   });
 });

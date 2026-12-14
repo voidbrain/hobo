@@ -31,11 +31,23 @@ export interface TripFields {
   days: TripDay[];
 }
 
-/** A stored trip with store-assigned identity and timestamps. */
+/** One named plan of a trip: its own stops per day. */
+export interface TripVariant {
+  id: string;
+  name: string;
+  days: TripDay[];
+}
+
+/**
+ * A stored trip with store-assigned identity and timestamps. `days` is the active variant's days,
+ * so readers of a single plan need not look at `variants`.
+ */
 export interface Trip extends TripFields {
   id: string;
   createdAt: string;
   updatedAt: string;
+  variants: TripVariant[];
+  activeVariantId: string;
 }
 
 export type TripPatch = Partial<TripFields>;
@@ -55,6 +67,7 @@ export const TRIP_LIMITS = {
   placeId: 128,
   maxDays: 366,
   stopsPerDay: 100,
+  variants: 20,
 } as const;
 
 const TRIP_KEYS = ['name', 'startDate', 'endDate', 'from', 'to', 'days'] as const;
@@ -160,15 +173,17 @@ export function moveTripStop(
   return addTripStop(removed, toDate, placeId, toIndex);
 }
 
-/** Distinct place IDs referenced by `from`, `to` and all `days[].stops` of a trip. */
-export function tripPlaceIds(trip: Pick<TripFields, 'from' | 'to' | 'days'>): string[] {
+/** Distinct place IDs referenced by `from`, `to` and the stops of `days` and of every variant. */
+export function tripPlaceIds(
+  trip: Pick<TripFields, 'from' | 'to' | 'days'> & { variants?: readonly TripVariant[] },
+): string[] {
   const out: string[] = [];
   const push = (id: string | null | undefined) => {
     if (id && !out.includes(id)) out.push(id);
   };
   push(trip.from?.placeId);
   push(trip.to?.placeId);
-  for (const day of trip.days) {
+  for (const day of [...trip.days, ...(trip.variants ?? []).flatMap((v) => v.days)]) {
     for (const stop of day.stops) push(stop);
   }
   return out;
@@ -274,6 +289,98 @@ function cloneEndpoint(ep: TripEndpoint | null): TripEndpoint | null {
         placeId: ep.placeId,
       }
     : null;
+}
+
+export const DEFAULT_VARIANT_NAME = 'Plan 1';
+
+/** A trip's first variant, holding the given days. */
+export function firstVariant(id: string, days: readonly TripDay[]): TripVariant {
+  return { id, name: DEFAULT_VARIANT_NAME, days: cloneDays(days) };
+}
+
+function cloneDays(days: readonly TripDay[]): TripDay[] {
+  return days.map((d) => ({ date: d.date, stops: [...d.stops] }));
+}
+
+/** The active variant, or the first one when `activeId` matches none. */
+export function activeVariant(variants: readonly TripVariant[], activeId: string): TripVariant {
+  return variants.find((v) => v.id === activeId) ?? variants[0];
+}
+
+/** Validates a variant name (trimmed, required, at most `TRIP_LIMITS.name` characters). */
+export function validateVariantName(input: unknown): Validation<string> {
+  const checked = checkName(input, 'name', TRIP_LIMITS.name);
+  return 'error' in checked
+    ? { ok: false, errors: [checked.error] }
+    : { ok: true, value: checked.value };
+}
+
+/**
+ * Appends a copy of variant `sourceId` under `newId`, named `name` or "<source name> copy".
+ * Returns `null` when the source is unknown or the trip is at `TRIP_LIMITS.variants`.
+ */
+export function duplicateVariant(
+  variants: readonly TripVariant[],
+  sourceId: string,
+  newId: string,
+  name?: string,
+): TripVariant[] | null {
+  const source = variants.find((v) => v.id === sourceId);
+  if (!source || variants.length >= TRIP_LIMITS.variants) return null;
+  const copy = { id: newId, name: name ?? `${source.name} copy`, days: cloneDays(source.days) };
+  return [...variants.map((v) => ({ ...v, days: cloneDays(v.days) })), copy];
+}
+
+/** Renames one variant; `null` when it does not exist. */
+export function renameVariant(
+  variants: readonly TripVariant[],
+  id: string,
+  name: string,
+): TripVariant[] | null {
+  if (!variants.some((v) => v.id === id)) return null;
+  return variants.map((v) => ({
+    ...v,
+    name: v.id === id ? name : v.name,
+    days: cloneDays(v.days),
+  }));
+}
+
+/**
+ * Removes one variant. The last variant cannot be removed (`null`, as for an unknown id); removing
+ * the active one makes the variant before it (or the first) active.
+ */
+export function removeVariant(
+  variants: readonly TripVariant[],
+  activeId: string,
+  id: string,
+): { variants: TripVariant[]; activeVariantId: string } | null {
+  const index = variants.findIndex((v) => v.id === id);
+  if (index < 0 || variants.length < 2) return null;
+  const rest = variants.filter((v) => v.id !== id).map((v) => ({ ...v, days: cloneDays(v.days) }));
+  const activeVariantId =
+    id === activeId ? rest[Math.max(0, index - 1)].id : activeVariant(rest, activeId).id;
+  return { variants: rest, activeVariantId };
+}
+
+/**
+ * Applies a trip update to the variants: `days` replaces the active variant's days, and when the
+ * trip's dates change every variant is reconciled to them (stops on kept dates stay).
+ */
+export function applyTripPatchToVariants(
+  variants: readonly TripVariant[],
+  activeId: string,
+  next: { startDate: string; endDate: string; datesChanged: boolean; days?: TripDay[] },
+): TripVariant[] {
+  const active = activeVariant(variants, activeId).id;
+  return variants.map((v) => {
+    const days =
+      v.id === active && next.days
+        ? cloneDays(next.days)
+        : next.datesChanged
+          ? reconcileTripDays(next.startDate, next.endDate, v.days)
+          : cloneDays(v.days);
+    return { id: v.id, name: v.name, days };
+  });
 }
 
 /** Validates a partial update to local settings (`{ home }`). */

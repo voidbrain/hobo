@@ -38,4 +38,28 @@ export class TripsApi {
   remove(id: string): Observable<void> {
     return this.http.delete<void>(`${TRIPS_BASE}/${encodeURIComponent(id)}`);
   }
+
+  /** Copies variant `fromVariantId` into a new variant of the trip; answers the updated trip. */
+  duplicateVariant(tripId: string, fromVariantId: string, name?: string): Observable<Trip> {
+    return this.http.post<Trip>(`${TRIPS_BASE}/${encodeURIComponent(tripId)}/variants`, {
+      from: fromVariantId,
+      ...(name === undefined ? {} : { name }),
+    });
+  }
+
+  renameVariant(tripId: string, variantId: string, name: string): Observable<Trip> {
+    return this.http.patch<Trip>(this.variantUrl(tripId, variantId), { name });
+  }
+
+  setActiveVariant(tripId: string, variantId: string): Observable<Trip> {
+    return this.http.patch<Trip>(this.variantUrl(tripId, variantId), { active: true });
+  }
+
+  removeVariant(tripId: string, variantId: string): Observable<Trip> {
+    return this.http.delete<Trip>(this.variantUrl(tripId, variantId));
+  }
+
+  private variantUrl(tripId: string, variantId: string): string {
+    return `${TRIPS_BASE}/${encodeURIComponent(tripId)}/variants/${encodeURIComponent(variantId)}`;
+  }
 }
