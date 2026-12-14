@@ -31,7 +31,8 @@ async function render(inputs: {
   const fixture = TestBed.createComponent(MapView);
   if (inputs.markers) fixture.componentRef.setInput('markers', inputs.markers);
   if (inputs.routes) fixture.componentRef.setInput('routes', inputs.routes);
-  if (inputs.centrePicker !== undefined) fixture.componentRef.setInput('centrePicker', inputs.centrePicker);
+  if (inputs.centrePicker !== undefined)
+    fixture.componentRef.setInput('centrePicker', inputs.centrePicker);
   await fixture.whenStable();
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
