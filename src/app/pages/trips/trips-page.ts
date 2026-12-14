@@ -1,12 +1,26 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { filterPlaces, taxonomyValues } from '../../core/place-taxonomy';
 import { addTripStop, moveTripStop, reconcileTripDays, removeTripStop } from '../../core/trip';
 import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../../core/trip';
 import type { Place } from '../../core/place';
+import { formatDistanceKm } from '../../core/route-totals';
+import { formatMinutes } from '../../core/time-spent';
 import { PlacesApi } from '../../data/places-api';
+import { MapsApi, MapsApiError } from '../../maps/maps-api';
+import { fetchTripLegs, legMemoKey, tripLegSpecs } from '../../maps/trip-legs';
+import type { LegMemo, TripLeg, TripLegSpec } from '../../maps/trip-legs';
 import { TripsApi } from '../../data/trips-api';
 
 interface TripEditorModel {
@@ -82,9 +96,42 @@ export class TripsPage {
   protected readonly error = signal('');
   protected readonly status = signal('');
   private readonly draggedStop = signal<{ date: string; index: number } | null>(null);
+  private readonly mapsApi = inject(MapsApi);
+  private readonly legMemo: LegMemo = new Map();
+  private legRun = 0;
+  protected readonly legs = signal<TripLeg[]>([]);
+  protected readonly legError = signal('');
+  /** True while legs are being asked for: a leg without metrics then reads as loading, not failed. */
+  protected readonly legsLoading = signal(false);
+  private readonly legSpecs = computed(() => {
+    if (!this.editorOpen()) return [];
+    const model = this.model();
+    return tripLegSpecs(
+      this.endpoint(model.fromChoice, model.fromCustomName),
+      this.endpoint(model.toChoice, model.toCustomName),
+      this.tripDays(),
+      this.places(),
+    );
+  });
 
   constructor() {
     void this.load();
+    effect(() => {
+      const specs = this.legSpecs();
+      untracked(() => void this.loadLegs(specs));
+    });
+  }
+
+  protected dayLegs(date: string): TripLeg[] {
+    return this.legs().filter((leg) => leg.day === date);
+  }
+
+  protected legText(leg: TripLeg): string {
+    return leg.metrics
+      ? `${formatDistanceKm(leg.metrics.distanceMetres)}, ${formatMinutes(leg.metrics.travelMinutes)}`
+      : this.legsLoading()
+        ? 'loading…'
+        : 'not available';
   }
 
   protected startNew(): void {
@@ -119,6 +166,7 @@ export class TripsPage {
   }
 
   protected cancel(): void {
+    this.legMemo.clear();
     this.editorOpen.set(false);
     this.editingId.set(null);
     this.error.set('');
@@ -299,6 +347,34 @@ export class TripsPage {
     if (!placeId) return;
     this.savedDays.set(moveTripStop(days, fromDate, fromIndex, toDate, toIndex));
     this.status.set(`${this.placeName(placeId)} moved to ${toDate}.`);
+  }
+
+  private async loadLegs(specs: readonly TripLegSpec[]): Promise<void> {
+    const run = ++this.legRun;
+    this.legs.set(
+      specs.map((spec) => ({ ...spec, metrics: this.legMemo.get(legMemoKey(spec)) ?? null })),
+    );
+    if (specs.length === 0) {
+      this.legError.set('');
+      this.legsLoading.set(false);
+      return;
+    }
+    this.legsLoading.set(true);
+    const { legs, failure } = await fetchTripLegs(
+      specs,
+      (request) => firstValueFrom(this.mapsApi.route(request)),
+      this.legMemo,
+    );
+    if (run !== this.legRun) return;
+    this.legsLoading.set(false);
+    this.legs.set(legs);
+    this.legError.set(
+      failure
+        ? failure instanceof MapsApiError
+          ? failure.userMessage
+          : 'Could not load legs.'
+        : '',
+    );
   }
 
   private async load(): Promise<void> {

@@ -241,9 +241,20 @@
             } @else {
               <p class="muted">No stops for this day.</p>
             }
+            @if (dayLegs(day.date).length) {
+              <ul class="day-legs" [attr.aria-label]="'Legs on ' + day.date">
+                @for (leg of dayLegs(day.date); track $index) {
+                  <li>{{ leg.fromName }} to {{ leg.toName }}: {{ legText(leg) }}</li>
+                }
+              </ul>
+            }
           </section>
         }
       </section>
+
+      @if (legError()) {
+        <p id="leg-error" role="alert">{{ legError() }}</p>
+      }
 
       <div class="form-actions">
         <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
