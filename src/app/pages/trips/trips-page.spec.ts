@@ -1,7 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
@@ -150,6 +150,27 @@ describe('TripsPage', () => {
     await fixture.whenStable();
     await nextTurn();
     expect(mapsApi.route).not.toHaveBeenCalled();
+  });
+
+  it('shows a leg as loading, not as failed, while its route is asked for', async () => {
+    const pending = new Subject<RouteResult>();
+    mapsApi.route.mockReturnValue(pending);
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')?.click();
+    fixture.detectChanges();
+    await nextTurn();
+    fixture.detectChanges();
+
+    expect(root.querySelector('.day-legs li')?.textContent).toContain('loading…');
+    pending.next({ distanceMetres: 12_500, travelMinutes: 75 } as RouteResult);
+    pending.complete();
+    await fixture.whenStable();
+    await nextTurn();
+    await fixture.whenStable();
+    expect(root.querySelector('.day-legs li')?.textContent).toContain('12.5 km');
   });
 
   it('says so when a leg cannot be fetched', async () => {

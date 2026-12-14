@@ -101,6 +101,8 @@ export class TripsPage {
   private legRun = 0;
   protected readonly legs = signal<TripLeg[]>([]);
   protected readonly legError = signal('');
+  /** True while legs are being asked for: a leg without metrics then reads as loading, not failed. */
+  protected readonly legsLoading = signal(false);
   private readonly legSpecs = computed(() => {
     if (!this.editorOpen()) return [];
     const model = this.model();
@@ -127,7 +129,9 @@ export class TripsPage {
   protected legText(leg: TripLeg): string {
     return leg.metrics
       ? `${formatDistanceKm(leg.metrics.distanceMetres)}, ${formatMinutes(leg.metrics.travelMinutes)}`
-      : 'not available';
+      : this.legsLoading()
+        ? 'loading…'
+        : 'not available';
   }
 
   protected startNew(): void {
@@ -162,6 +166,7 @@ export class TripsPage {
   }
 
   protected cancel(): void {
+    this.legMemo.clear();
     this.editorOpen.set(false);
     this.editingId.set(null);
     this.error.set('');
@@ -351,14 +356,17 @@ export class TripsPage {
     );
     if (specs.length === 0) {
       this.legError.set('');
+      this.legsLoading.set(false);
       return;
     }
+    this.legsLoading.set(true);
     const { legs, failure } = await fetchTripLegs(
       specs,
       (request) => firstValueFrom(this.mapsApi.route(request)),
       this.legMemo,
     );
     if (run !== this.legRun) return;
+    this.legsLoading.set(false);
     this.legs.set(legs);
     this.legError.set(
       failure
