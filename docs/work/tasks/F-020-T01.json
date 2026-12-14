@@ -75,6 +75,10 @@
     {
       "pr": 54,
       "note": "reconciliation sweep: implemented in part"
+    },
+    {
+      "pr": 58,
+      "note": "UI baseline moved to F-024-T02"
     }
   ],
   "relates": [

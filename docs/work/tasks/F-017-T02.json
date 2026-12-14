@@ -43,6 +43,10 @@
     {
       "pr": 16,
       "note": "plan"
+    },
+    {
+      "pr": 58,
+      "note": "CI e2e job"
     }
   ],
   "areas": [
