@@ -94,6 +94,16 @@ Map errors include `{ code, errors }` (`missing_key`, `invalid_key`, `quota_exce
 
 The map itself is `MapView` (`src/app/maps/map-view.ts`, F-007-T02): Leaflet with the provider's tile layer (OpenStreetMap, no key) and visible attribution. It takes markers and route lines as inputs, emits a wrapped coordinate on map click or from its keyboard-operable centre button, and calls no service; pages pass it the `geometry` of the legs `MapsApi` answered (cached legs included). Leaflet's stylesheet loads globally from `angular.json`.
 
+## MCP endpoint
+
+`POST /mcp` on the local service (`server/mcp.ts`, F-011-T01) is a read-only MCP server: JSON-RPC 2.0, one message per request, answering `initialize`, `ping`, `tools/list` and `tools/call` (a notification gets 202; GET gets 405). It has the same local-host and JSON content-type guards as `/api`, and no tool writes (write tools are F-018). A change to this table tells NERV's pack owner.
+
+| Tool | Arguments | Answer |
+|---|---|---|
+| `list_places` | `category?`, `tag?`, `query?` (text in the name) | places: `id`, `name`, `description`, `category`, `tags`, `location`, `timeSpent` (no images or notes) |
+| `get_trip` | `trip` (id or name; a name match ignores case and may be part of the name) | `id`, `name`, dates, `from`, `to`, active variant name, and per day the stops with their names; an unknown trip is an error that lists the trip names |
+| `trip_totals` | `trip` (id or name), `day?` (`YYYY-MM-DD`) | per day and `total`: `distanceMetres`, `travelMinutes`, `stayMinutes`, `totalMinutes`, `missingLegs`; legs come from the configured provider through the leg cache, and a leg it cannot route is counted in `missingLegs` and left out |
+
 ## Storage
 
 One SQLite file, `hobo.sqlite`, in WAL mode. The `places`, `settings`, `trips` and `leg_cache` tables are `STRICT`; list/object fields (`tags`, `images`, `from_point`, `to_point`, `days`, `geometry`) are JSON text. Schema changes are numbered migrations recorded in `PRAGMA user_version`: append one, never edit one.
