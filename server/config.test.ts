@@ -25,6 +25,7 @@ describe('server config', () => {
       osrmBaseUrl: null,
       osrmTimeoutMs: 10_000,
       legCacheMaxAgeDays: 30,
+      sharePort: null,
     });
   });
 
@@ -50,6 +51,7 @@ describe('server config', () => {
       osrmBaseUrl: null,
       osrmTimeoutMs: 10_000,
       legCacheMaxAgeDays: 30,
+      sharePort: null,
     });
     assert.deepEqual(
       loadConfig(dir, {
@@ -71,6 +73,7 @@ describe('server config', () => {
         osrmBaseUrl: null,
         osrmTimeoutMs: 10_000,
         legCacheMaxAgeDays: 7,
+        sharePort: null,
       },
     );
   });

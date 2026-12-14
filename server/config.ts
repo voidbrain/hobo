@@ -22,6 +22,8 @@ export interface ServerConfig {
   osrmTimeoutMs: number;
   /** Cached legs older than this are fetched again (default 30). */
   legCacheMaxAgeDays: number;
+  /** Port of the read-only share page (/s/<token>) that Tailscale Funnel exposes; null = no share page. */
+  sharePort: number | null;
 }
 
 const KEYS = [
@@ -35,6 +37,7 @@ const KEYS = [
   'osrmBaseUrl',
   'osrmTimeoutMs',
   'legCacheMaxAgeDays',
+  'sharePort',
 ] as const;
 
 function parseOptionalSecret(raw: unknown, name: string): string | null {
@@ -133,6 +136,10 @@ export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): S
     env['HOBO_LEG_CACHE_MAX_AGE_DAYS'] ?? local['legCacheMaxAgeDays'] ?? 30,
   );
 
+  const rawSharePort = env['HOBO_SHARE_PORT'] ?? local['sharePort'] ?? null;
+  const sharePort = rawSharePort === null || rawSharePort === '' ? null : Number(rawSharePort);
+  if (sharePort !== null && (!Number.isInteger(sharePort) || sharePort < 0 || sharePort > 65535))
+    throw new Error('sharePort must be 0 to 65535, or empty for no share page');
   if (typeof host !== 'string' || !host) throw new Error('host must be a host name');
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw new Error('port must be 0 to 65535');
@@ -159,5 +166,6 @@ export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): S
     osrmBaseUrl,
     osrmTimeoutMs,
     legCacheMaxAgeDays,
+    sharePort,
   };
 }

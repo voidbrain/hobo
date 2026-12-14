@@ -84,7 +84,8 @@ describe('place store', () => {
     openPlaceStore(file).close();
     // Put the trips table back as it was at schema version 3, with one invented trip.
     const old = new DatabaseSync(file);
-    old.exec(`DROP TABLE trips;
+    old.exec(`DROP TABLE shares;
+    DROP TABLE trips;
     CREATE TABLE trips (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL,
       from_point TEXT, to_point TEXT, days TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL

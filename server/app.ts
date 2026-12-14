@@ -29,6 +29,7 @@ import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
+import { shareHandler } from './share.ts';
 import { openPlaceStore, type PlaceStore } from './store.ts';
 
 const MAX_BODY = 1_000_000;
@@ -366,6 +367,44 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
         throw new HttpError(405, ['use GET, PATCH or DELETE']);
       }
 
+      const sharesMatch = /^\/api\/trips\/([^/]+)\/shares(?:\/([^/]+))?\/?$/.exec(path);
+      if (sharesMatch) {
+        const tripId = decodeSegment(sharesMatch[1], 'no such trip')!;
+        const token = decodeSegment(sharesMatch[2], 'no such share');
+        if (!store.getTrip(tripId)) throw new HttpError(404, ['no such trip']);
+        if (!token) {
+          if (req.method === 'GET') return send(res, 200, store.listShares(tripId));
+          if (req.method !== 'POST') throw new HttpError(405, ['use GET or POST']);
+          // Body: { expiresAt?: <future ISO 8601 time, or null for no expiry> }
+          const body = await readJson(req);
+          if (typeof body !== 'object' || body === null || Array.isArray(body))
+            throw new HttpError(400, ['a share request must be an object']);
+          const raw = body as Record<string, unknown>;
+          const extra = Object.keys(raw).filter((k) => k !== 'expiresAt');
+          if (extra.length)
+            throw new HttpError(
+              400,
+              extra.map((k) => `unknown field ${k}`),
+            );
+          let expiresAt: string | null = null;
+          if (raw['expiresAt'] !== undefined && raw['expiresAt'] !== null) {
+            const time =
+              typeof raw['expiresAt'] === 'string' ? new Date(raw['expiresAt']) : undefined;
+            if (!time || Number.isNaN(time.getTime()) || time.getTime() <= Date.now())
+              throw new HttpError(400, ['expiresAt must be a future date and time, or null']);
+            expiresAt = time.toISOString();
+          }
+          const share = store.createShare(tripId, expiresAt);
+          if (!share) throw new HttpError(404, ['no such trip']);
+          return send(res, 201, share);
+        }
+        if (req.method !== 'DELETE') throw new HttpError(405, ['use DELETE']);
+        const share = store.getShare(token);
+        if (!share || share.tripId !== tripId) throw new HttpError(404, ['no such share']);
+        store.revokeShare(token);
+        return send(res, 204);
+      }
+
       const variantsMatch = /^\/api\/trips\/([^/]+)\/variants(?:\/([^/]+))?\/?$/.exec(path);
       if (variantsMatch) {
         const tripId = decodeSegment(variantsMatch[1], 'no such trip')!;
@@ -484,6 +523,8 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
 
 export interface RunningServer {
   url: string;
+  /** The read-only share listener, when `sharePort` is set. */
+  shareUrl?: string;
   close(): Promise<void>;
 }
 
@@ -507,6 +548,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     osrmBaseUrl: config.osrmBaseUrl ?? null,
     osrmTimeoutMs: config.osrmTimeoutMs ?? DEFAULT_OSRM_TIMEOUT_MS,
     legCacheMaxAgeDays: config.legCacheMaxAgeDays ?? DEFAULT_LEG_CACHE_MAX_AGE_DAYS,
+    sharePort: config.sharePort ?? null,
   };
   const mapProvider = createServerMapProvider(resolvedConfig, store, {
     openrouteservice: (cfg) =>
@@ -523,23 +565,44 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
         timeoutMs: cfg.osrmTimeoutMs,
       }),
   });
-  const server = createServer(placesHandler(store, join(config.dataDir, 'images'), mapProvider));
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(config.port, config.host, resolve);
-  });
+  const imagesDir = join(config.dataDir, 'images');
+  const server = createServer(placesHandler(store, imagesDir, mapProvider));
+  // The share page has its own listener, so Funnel can expose it (and only it) without the editing API.
+  const shareServer =
+    resolvedConfig.sharePort === null ? undefined : createServer(shareHandler(store, imagesDir));
+  const listen = (s: typeof server, port: number) =>
+    new Promise<void>((resolve, reject) => {
+      s.once('error', reject);
+      s.listen(port, config.host, resolve);
+    });
+  await listen(server, config.port);
+  if (shareServer) {
+    try {
+      await listen(shareServer, resolvedConfig.sharePort!);
+    } catch (error) {
+      server.close();
+      store.close();
+      throw error;
+    }
+  }
   const { port } = server.address() as AddressInfo;
   const host = config.host.includes(':') ? `[${config.host}]` : config.host;
+  const closeOne = (s: typeof server) =>
+    new Promise<void>((resolve, reject) => {
+      s.closeAllConnections();
+      s.close((error) => (error ? reject(error) : resolve()));
+    });
   return {
     url: `http://${host}:${port}`,
-    close: () =>
-      new Promise<void>((resolve, reject) => {
-        server.closeAllConnections();
-        server.close((error) => {
-          store.close();
-          if (error) reject(error);
-          else resolve();
-        });
-      }),
+    shareUrl: shareServer
+      ? `http://${host}:${(shareServer.address() as AddressInfo).port}`
+      : undefined,
+    close: async () => {
+      try {
+        await Promise.all([closeOne(server), ...(shareServer ? [closeOne(shareServer)] : [])]);
+      } finally {
+        store.close();
+      }
+    },
   };
 }
