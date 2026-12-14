@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 1 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 4 | 2 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -232,6 +232,78 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-003
+
+**Place images cannot be added or seen in the app: the image component and upload call are wired to no page**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: #55 merged, PR and main CI green (19a83bd, e2e job included); owner check not required (agent look in browser recorded).
+
+| | |
+|---|---|
+| **Issue** | F-002 requires images on a place (F-002.md Check: images are stored locally with GPS metadata stripped) and F-002-T03 (Attach images to a place; thumbnails) closed on #7. The server side works (POST and GET /api/places/:id/images, sanitizeImage), but PlaceImages (src/app/pages/places/place-images.ts, selector hobo-place-images) and PlacesApi.uploadImage (src/app/data/places-api.ts) are used only by their own spec: places-page.html has no image markup, so the owner cannot attach or see an image. check:conventions finds no unused export because the spec imports them. A second clue for the fix: the upload handler reads the place before awaiting the body and saves images from that copy (server/app.ts, POST /api/places/:id/images), so two uploads to one place at once can drop one reference and leave its file orphaned; uploading several chosen files one after another avoids it. Found by the full audit of 2026-12-14 |
+| **Reproduce** | grep -c -i image src/app/pages/places/places-page.html prints 0; grep -rn 'filesChosen\\\|uploadImage' src/app outside the spec files finds only their definitions |
+| **Check** | A failing places-page spec first: editing a place shows hobo-place-images; choosing files uploads each (in turn) and shows its thumbnail; removing one deletes it. Then the wiring, and an agent look in a browser at light and dark. Concurrent uploads either run one after another in the client or the server re-reads the place after the body, with a test |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: #55 merged, PR and main CI green (19a83bd, e2e job included); owner check not required (agent look in browser recorded). 2026-12-14: opened by the full audit (docs/audits/2026-12-14-full.md), PR #53; first step B-003-T01. 2026-12-14: B-003-T01 implemented: photos wired into the place editor (uploads in turn), the server re-reads the place after the body, browser test `npm run e2e`; the missing Bricks part is 🧱 Bricks:F-063. Design review (fresh context): no blocker; file input reset, focus after Remove and the error colour fixed; `e2e/` is outside typecheck, format:check and CI, for F-017-T02 with the CI wiring.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-015
+
+**Full audit and audit enforcement**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: #56 merged, CI green on main 19a83bd; audit.enforce true, check:audits and check:freshness pass.
+
+| | |
+|---|---|
+| **Issue** | Hobo has only a scoped audit (2026-11-25, which checked all eight areas), so no report of kind `full` exists and `audit.enforce` is off. The 2026-11-26 cross-project audit (coordinator, docs/audits/2026-11-26-cross-project.md, proposal 16) proposes a full audit, then enforcement. |
+| **Reproduce** | `docs/audits/2026-11-25-baseline.audit.json` has `"kind": "scoped"`; `.harness.json` has `"audit": {"enforce": false}`. |
+| **Check** | A report with manifest `kind: full` passes `npm run check:audits`, and `audit.enforce` is true. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: #56 merged, CI green on main 19a83bd; audit.enforce true, check:audits and check:freshness pass. 2026-11-26: step plan adopted with the record. The owner accepted all 17 cross-project audit proposals in chat on 2026-11-26 ("accept all 17 proposals"); this is proposal 16: F-015-T01, F-015-T02. PR [#13](https://github.com/voidbrain/hobo/pull/13). PR / evidence: [#13](https://github.com/voidbrain/hobo/pull/13)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
 
 </details>
 
