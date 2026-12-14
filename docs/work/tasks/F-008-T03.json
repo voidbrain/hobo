@@ -39,5 +39,11 @@
   "category": "owner-check",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 68,
+      "note": "owner decision recorded"
+    }
   ]
 }
