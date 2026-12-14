@@ -82,4 +82,4 @@ Records-only closing sweep [#59](https://github.com/voidbrain/hobo/pull/59): clo
 
 ## 2026-12-14 — main `acd26b2`
 
-Closing sweep, records only: PRs #62–#69 merged on green CI. Closed F-025 and steps F-006-T01, F-007-T05, F-008-T01. Kept implemented: F-004-T02 and F-004-T03 (component tests only; the browser screenshot is F-004-T04), F-020-T01.
+Closing sweep, records only ([#75](https://github.com/voidbrain/hobo/pull/75)): PRs #62–#69 merged on green CI. Closed F-025 and steps F-006-T01, F-007-T05, F-008-T01. Kept implemented: F-004-T02 and F-004-T03 (component tests only; the browser screenshot is F-004-T04), F-020-T01.
