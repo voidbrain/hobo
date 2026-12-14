@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-027-T01",
+  "parent": "F-027",
+  "title": "Owner approves the trip editor mock",
+  "goal": "The redesign is built only after the owner's yes",
+  "status": "planned",
+  "acceptance": [
+    "Owner looks at docs/design/trip-editor-v2/mock-1440-light.png, mock-1440-dark.png, mock-phone-light.png and mock-phone-dark.png and says yes or what to change in chat"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0
+  },
+  "category": "owner",
+  "areas": [
+    "bricks-adoption"
+  ]
+}

@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--color-bg:#f7f4ee;--color-surface:#fff;--color-text:#1f2a30;--color-muted:#5b6970;--color-accent:#1d6f72;--color-accent-contrast:#fff;--color-border:#d9d3c7;--color-danger:#b3261e;--space-1:.25rem;--space-2:.5rem;--space-3:1rem;--space-4:1.5rem;--space-5:2rem;--radius:.5rem;--tint:#eef5f4}
+@media (prefers-color-scheme:dark){:root{--color-bg:#12191c;--color-surface:#1b2428;--color-text:#e8eef0;--color-muted:#9aabb2;--color-accent:#5bb8b5;--color-accent-contrast:#0c1416;--color-border:#2e3a3f;--color-danger:#ff8a80;--tint:#212d31}}
+*{box-sizing:border-box}body{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem system-ui,-apple-system,sans-serif}
+.bar{display:flex;align-items:center;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border);background:var(--color-surface)}
+.brand{color:var(--color-accent);font-size:1.5rem;font-weight:700}.bar nav{margin-left:auto;display:flex;gap:var(--space-3)}.bar nav a{color:var(--color-accent)}
+main{max-width:1200px;margin:0 auto;padding:var(--space-4)}h1{margin:0 0 .25rem}.muted{color:var(--color-muted);font-size:.875rem;margin:0}
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius);padding:var(--space-3);margin-top:var(--space-3)}
+.card>h2{font-size:1rem;margin:0 0 var(--space-2)}
+.grid{display:grid;gap:var(--space-3)}.g3{grid-template-columns:2fr 1fr 1fr}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:720px){.g3,.g2,.summary{grid-template-columns:1fr!important}main{padding:var(--space-3)}.map{height:320px!important}.bar{padding:var(--space-3)}}
+label.f{display:grid;gap:var(--space-1);font-size:.875rem;color:var(--color-muted)}
+.in{height:2.5rem;padding:0 .75rem;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font:inherit;display:flex;align-items:center;justify-content:space-between}
+.btn{height:2.25rem;padding:0 .9rem;border:1px solid var(--color-accent);border-radius:var(--radius);background:transparent;color:var(--color-accent);font:inherit;display:inline-flex;align-items:center;gap:.4rem}
+.btn.p{background:var(--color-accent);color:var(--color-accent-contrast)}
+.ib{width:2rem;height:2rem;border:0;border-radius:var(--radius);background:transparent;color:var(--color-text);display:inline-grid;place-items:center}.ib:hover{background:var(--tint)}
+.ib svg,.hd svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.day{margin-top:var(--space-3)}.day h3{margin:0 0 var(--space-2);font-size:.95rem;display:flex;justify-content:space-between}
+.stop{display:flex;align-items:center;gap:var(--space-2);padding:.4rem .5rem;border:1px solid var(--color-border);border-radius:var(--radius);margin-bottom:var(--space-1);background:var(--color-surface)}
+.stop .n{flex:1}.stop .d{color:var(--color-muted);font-size:.875rem}.hd{color:var(--color-muted);cursor:grab;display:grid;place-items:center;width:1.5rem}
+.leg{margin:0 0 var(--space-1) 2.2rem;color:var(--color-muted);font-size:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+.summary{display:grid;grid-template-columns:minmax(16rem,1fr) 2fr;gap:var(--space-3);align-items:start}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-top:var(--space-3)}
+.stat{background:var(--tint);border:1px solid var(--color-border);border-radius:var(--radius);padding:.6rem .75rem}.stat b{display:block;font-size:1.25rem}.stat span{color:var(--color-muted);font-size:.8rem}
+.map{height:520px;border:1px solid var(--color-border);border-radius:var(--radius);background:var(--tint);position:relative;overflow:hidden}
+.map svg{width:100%;height:100%}.actions{display:flex;justify-content:space-between;margin-top:var(--space-3)}
+.days label{margin-right:var(--space-3);display:inline-flex;gap:.4rem;align-items:center}
+.tag{position:static;margin:8px auto;width:fit-content;font-size:11px;color:var(--color-muted);background:var(--color-surface);border:1px solid var(--color-border);padding:2px 6px;border-radius:4px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 7h12M10 7V5h4v2M8 7l1 12h6l1-12"/></symbol>
+<symbol id="grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol></defs></svg>
+<header class="bar"><span class="brand">Hobo</span><nav><a>Places</a><a>Trips</a></nav></header>
+<main>
+<h1>Trips</h1><p class="muted">Build trips from your saved places.</p>
+<form onsubmit="return false">
+<section class="card"><h2>Trip</h2>
+ <div class="grid g3"><label class="f">Name<div class="in">Coast Loop</div></label><label class="f">Start date<div class="in">02/12/2026</div></label><label class="f">End date<div class="in">03/12/2026</div></label></div>
+ <div class="grid g2" style="margin-top:var(--space-3)"><label class="f">From<div class="in">Home (Harbour Base) <span>⌄</span></div></label><label class="f">To<div class="in">Home (Harbour Base) <span>⌄</span></div></label></div>
+</section>
+<section class="card"><h2>Stops</h2>
+ <div class="grid g3" style="grid-template-columns:1fr 2fr 1fr 1fr">
+  <label class="f">Add to day<div class="in">2026-12-02 <span>⌄</span></div></label><label class="f">Search places<div class="in"></div></label><label class="f">Category<div class="in">All <span>⌄</span></div></label><label class="f">Tag<div class="in">All <span>⌄</span></div></label></div>
+ <div class="chips"><button class="btn">+ Harbour</button><button class="btn">+ Ridge View</button><span class="muted" style="align-self:center">or</span><div class="in" style="width:14rem;color:var(--color-muted)">New place by name</div><button class="btn">Create and add</button></div>
+ <div class="day"><h3>2026-12-02 <span class="muted">1 stop</span></h3>
+  <div class="stop"><span class="hd"><svg><use href="#grip"/></svg></span><span class="n">Harbour</span><span class="d">1 h on site</span>
+   <button class="ib" aria-label="Move Harbour up"><svg><use href="#up"/></svg></button><button class="ib" aria-label="Move Harbour down"><svg><use href="#down"/></svg></button><button class="ib" aria-label="Move Harbour to another day"><svg><use href="#cal"/></svg></button><button class="ib" aria-label="Remove Harbour" style="color:var(--color-danger)"><svg><use href="#x"/></svg></button></div>
+  <p class="leg">Harbour Base to Harbour: 12.5 km, 1 h 15 min</p></div>
+ <div class="day"><h3>2026-12-03 <span class="muted">1 stop</span></h3>
+  <div class="stop"><span class="hd"><svg><use href="#grip"/></svg></span><span class="n">Ridge View</span><span class="d">1 h on site</span>
+   <button class="ib" aria-label="Move up"><svg><use href="#up"/></svg></button><button class="ib" aria-label="Move down"><svg><use href="#down"/></svg></button><button class="ib" aria-label="Move to another day"><svg><use href="#cal"/></svg></button><button class="ib" aria-label="Remove" style="color:var(--color-danger)"><svg><use href="#x"/></svg></button></div>
+  <p class="leg">Harbour to Ridge View: 12.5 km, 1 h 15 min · Ridge View to Harbour Base: 12.5 km, 1 h 15 min</p></div>
+</section>
+<section class="card"><h2>Summary</h2>
+ <div class="summary"><div>
+  <div class="days"><span class="muted">Days to show (none ticked: whole trip)</span><div style="margin-top:var(--space-2)"><label><input type="checkbox" checked> 2026-12-02</label><label><input type="checkbox"> 2026-12-03</label><button class="btn">Whole trip</button></div></div>
+  <div class="stats"><div class="stat"><span>Distance</span><b>12.5 km</b></div><div class="stat"><span>Travel time</span><b>1 h 15 min</b></div><div class="stat"><span>Time on site</span><b>2 h</b></div><div class="stat"><span>Total</span><b>3 h 15 min</b></div></div></div>
+  <div class="map"><svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice"><path d="M0 380 C200 330 300 450 520 330 S740 260 800 200" stroke="var(--color-border)" stroke-width="18" fill="none"/><path d="M200 520 L420 300 L610 190" stroke="var(--color-accent)" stroke-width="5" fill="none"/><circle cx="200" cy="505" r="8" fill="var(--color-accent)"/><circle cx="610" cy="190" r="8" fill="var(--color-accent)"/></svg></div>
+ </div>
+</section>
+<div class="actions"><button class="btn p">Save trip</button><button class="btn">Cancel</button></div>
+</form></main>
+<div class="tag">MOCK, not built · bx-input/select/form-field, bx-icon-button, bx-sortable-list, bx-stat</div>
+</body></html>

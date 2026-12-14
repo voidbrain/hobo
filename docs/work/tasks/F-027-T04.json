@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-027-T04",
+  "parent": "F-027",
+  "title": "Summary on bx-stat tiles beside a larger map",
+  "goal": "The Summary reads as designed and the map has room",
+  "status": "planned",
+  "acceptance": [
+    "Totals are bx-stat tiles; the map is at least 520 px high on desktop and 320 px on a phone; the e2e layout spec (B-005) still passes; screenshots beside the mock"
+  ],
+  "dependsOn": [
+    "F-027-T03"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "bricks-adoption"
+  ]
+}
