@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "Read-only share link",
   "goal": "Someone else can view a trip",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The mechanism from F-008-T03 (Owner in chat 2026-12-14: \"A. Funnel link\"): a read-only share page at /s/<token>, the only path Funnel exposes; the editing app and its API stay tailnet-only",
     "Each share has its own unguessable token (at least 128 random bits); the owner can revoke it and give it an expiry; a revoked, expired or unknown token gets the same 404",
@@ -50,5 +50,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 76,
+      "note": "implementation"
+    }
   ]
 }

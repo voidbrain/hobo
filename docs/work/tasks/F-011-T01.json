@@ -4,7 +4,7 @@
   "parent": "F-011",
   "title": "MCP endpoint in the local service",
   "goal": "NERV can query places, trips and totals",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "MCP tools: list_places, get_trip, trip_totals (read-only), on the local service",
     "End-to-end test listing and calling the tools with invented data; tool table in docs/DESIGN.md"
@@ -49,5 +49,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 77,
+      "note": "implemented; awaiting CI"
+    }
   ]
 }
