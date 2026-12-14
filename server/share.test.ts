@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -85,6 +85,8 @@ describe('read-only share link (F-008-T04)', () => {
           name: 'Ridge Weekend',
           startDate: '2026-09-05',
           endDate: '2026-09-05',
+          from: { name: 'Home Street 1', location: { lat: 45.4321, lng: 12.3456 }, placeId: null },
+          to: { name: 'Home Street 1', location: { lat: 45.4321, lng: 12.3456 }, placeId: null },
         }),
       })
     ).json()) as Trip;
@@ -108,6 +110,10 @@ describe('read-only share link (F-008-T04)', () => {
     assert.match(html, /Ridge Weekend/);
     assert.match(html, /Lookout &#60;Hill&#62;/);
     assert.doesNotMatch(html, /private note|33\.86|151\.21/);
+    assert.doesNotMatch(html, /Home Street|45\.43|12\.34/, 'no start or end point');
+    const head = await pub(`/s/${share.token}`, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
     assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
   });
 
@@ -124,6 +130,13 @@ describe('read-only share link (F-008-T04)', () => {
     assert.equal((await pub('/api/trips')).status, 404);
     assert.equal((await pub('/api/places')).status, 404);
     assert.equal((await pub('/')).status, 404);
+    assert.equal(
+      (await pub(`/api/trips/${tripId}/shares`)).status,
+      404,
+      'share management is not public',
+    );
+    const create = await pub(`/api/trips/${tripId}/shares`, { method: 'POST', body: '{}' });
+    assert.equal(create.status, 404);
     // The editing handler has no /s route.
     assert.equal((await fetch(`${server.url}/s/${share.token}`)).status, 404);
     assert.equal((await owner(`/api/trips/${tripId}`)).status, 200);
@@ -182,5 +195,15 @@ describe('read-only share link (F-008-T04)', () => {
     writeFileSync(join(dataDir, 'images', 'other.png'), pngWithGps());
     assert.equal((await pub(`/s/${share.token}/img/other.png`)).status, 404);
     assert.equal((await pub(`/s/${share.token}/img/..%2Fhobo.sqlite`)).status, 404);
+    assert.equal((await pub(`/s/${share.token}/img/%ZZ`)).status, 404);
+    assert.equal((await pub(`/s/${share.token}/img/.hidden.png`)).status, 404);
+  });
+
+  it('does not follow a symlink in the images folder out of it', async () => {
+    writeFileSync(join(root, 'outside.png'), pngWithGps());
+    rmSync(join(dataDir, 'images', 'old.png'));
+    symlinkSync(join(root, 'outside.png'), join(dataDir, 'images', 'old.png'));
+    const share = await makeShare();
+    assert.equal((await pub(`/s/${share.token}/img/old.png`)).status, 404);
   });
 });
