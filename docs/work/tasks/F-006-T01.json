@@ -46,5 +46,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 66,
+      "note": "implemented; awaiting CI"
+    }
   ]
 }
