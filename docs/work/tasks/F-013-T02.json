@@ -4,7 +4,7 @@
   "parent": "F-013",
   "title": "Nominatim or Photon geocoding provider",
   "goal": "Place search without a key",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Geocode and autocomplete behind the adapter in `server/`",
     "Recorded-fixture tests",
@@ -46,5 +46,6 @@
   "category": "code",
   "areas": [
     "later"
-  ]
+  ],
+  "prs": []
 }
