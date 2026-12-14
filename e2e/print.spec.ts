@@ -23,7 +23,12 @@ test('the printed itinerary shows days, stops, legs and totals, and no editing c
   );
   const harbour = await (
     await request.post('/api/places', {
-      data: { name: 'Harbour', location: { lat: 45.5, lng: 12.4 }, timeSpent: '2h' },
+      data: {
+        name: 'Harbour',
+        location: { lat: 45.5, lng: 12.4 },
+        timeSpent: '2h',
+        privateNotes: 'Spare key under the blue pot',
+      },
     })
   ).json();
   const start = await (
@@ -79,6 +84,8 @@ test('the printed itinerary shows days, stops, legs and totals, and no editing c
   ]) {
     await expect(page.locator(hidden).first()).toBeHidden();
   }
+  // F-008-T07: a place's private notes are never printed.
+  await expect(page.locator('body')).not.toContainText('Spare key');
   if (shots) {
     await page.pdf({ path: `${shots}/trip-itinerary.pdf`, format: 'A4' });
     await page.screenshot({ path: `${shots}/trip-itinerary-print.png`, fullPage: true });
