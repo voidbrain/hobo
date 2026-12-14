@@ -554,7 +554,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Variant tabs and comparison | 2 h | 0 h | 2 h | Planned | [F-004-T03](#f-004-t03) | — | trips | — |
+| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Variant tabs and comparison | 2 h | 0 h | 2 h | Planned | [F-004-T03](#f-004-t03) | — | trips | [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03 |
 | 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
@@ -572,7 +572,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-006-T01: [PR #66](https://github.com/voidbrain/hobo/pull/66) implemented; awaiting CI. — |
+| PR / evidence | Steps: F-006-T01: [PR #66](https://github.com/voidbrain/hobo/pull/66) implemented; awaiting CI · F-006-T02: [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
