@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 5 | 2 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 2 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -340,6 +340,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-025
+
+**Reconcile Harness 14.1.0 -> 14.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: PR #63 merged, green CI; check-harness matches v14.2.0.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.0 (2026-12-14) is a minor: the copied docs/agents/skills.md gains "Adopted external skills" (modern-web-guidance pinned to 1.0.4, telemetry off) and tools/behaviour.mjs a grader fix. This repository is on 14.1.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: PR #63 merged, green CI; check-harness matches v14.2.0. 2026-12-14: opened; first step F-025-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
