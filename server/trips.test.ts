@@ -284,4 +284,145 @@ describe('trips and settings API (F-003-T01)', () => {
     const after = (await (await call(`/api/trips/${trip.id}`)).json()) as Trip;
     assert.deepEqual([after.from, after.to], [endpoint, endpoint]);
   });
+
+  describe('variants (F-006-T01)', () => {
+    const errorsOf = async (res: Response) => ((await res.json()) as { errors: string[] }).errors;
+    const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) });
+
+    const createTrip = async (stops: string[] = []) =>
+      (await (
+        await call('/api/trips', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: 'Dune Circuit',
+            startDate: '2026-08-01',
+            endDate: '2026-08-02',
+            days: [
+              { date: '2026-08-01', stops },
+              { date: '2026-08-02', stops: [] },
+            ],
+          }),
+        })
+      ).json()) as Trip;
+
+    it('gives a new trip one active variant holding its days', async () => {
+      const trip = await createTrip();
+      assert.equal(trip.variants.length, 1);
+      assert.equal(trip.variants[0]!.name, 'Plan 1');
+      assert.equal(trip.activeVariantId, trip.variants[0]!.id);
+      assert.deepEqual(trip.variants[0]!.days, trip.days);
+    });
+
+    it('duplicates, renames, activates and deletes variants, and keeps them across a restart', async () => {
+      const place = (await (
+        await call('/api/places', { method: 'POST', body: JSON.stringify({ name: 'Salt Flat' }) })
+      ).json()) as Place;
+      const trip = await createTrip([place.id]);
+      const base = `/api/trips/${trip.id}/variants`;
+      const first = trip.variants[0]!.id;
+
+      const dupRes = await call(base, json('POST', { from: first }));
+      assert.equal(dupRes.status, 201);
+      const duplicated = (await dupRes.json()) as Trip;
+      assert.deepEqual(
+        duplicated.variants.map((v) => v.name),
+        ['Plan 1', 'Plan 1 copy'],
+      );
+      const copy = duplicated.variants[1]!;
+      assert.equal(dupRes.headers.get('location'), `${base}/${copy.id}`);
+      assert.deepEqual(copy.days, duplicated.variants[0]!.days);
+      assert.equal(duplicated.activeVariantId, first, 'a copy does not become active');
+
+      const renamed = (await (
+        await call(`${base}/${copy.id}`, json('PATCH', { name: ' Wet weather ', active: true }))
+      ).json()) as Trip;
+      assert.equal(renamed.variants[1]!.name, 'Wet weather');
+      assert.equal(renamed.activeVariantId, copy.id);
+
+      // Edits land in the active variant only.
+      const edited = (await (
+        await call(`/api/trips/${trip.id}`, {
+          ...json('PATCH', {
+            days: [
+              { date: '2026-08-01', stops: [] },
+              { date: '2026-08-02', stops: [place.id] },
+            ],
+          }),
+        })
+      ).json()) as Trip;
+      assert.deepEqual(edited.days[1]!.stops, [place.id]);
+      assert.deepEqual(edited.variants[0]!.days[0]!.stops, [place.id]);
+      assert.deepEqual(edited.variants[1]!.days[1]!.stops, [place.id]);
+
+      // A date change reconciles every variant.
+      const longer = (await (
+        await call(`/api/trips/${trip.id}`, json('PATCH', { endDate: '2026-08-03' }))
+      ).json()) as Trip;
+      assert.deepEqual(
+        longer.variants.map((v) => v.days.length),
+        [3, 3],
+      );
+
+      await server.close();
+      server = await startServer({ host: '127.0.0.1', port: 0, dataDir });
+      assert.deepEqual(await (await call(`/api/trips/${trip.id}`)).json(), longer);
+
+      // A place used only by a non-active variant still blocks deletion.
+      await call(`${base}/${first}`, json('PATCH', { active: true }));
+      await call(
+        `/api/trips/${trip.id}`,
+        json('PATCH', {
+          days: [
+            { date: '2026-08-01', stops: [] },
+            { date: '2026-08-02', stops: [] },
+            { date: '2026-08-03', stops: [] },
+          ],
+        }),
+      );
+      assert.equal((await call(`/api/places/${place.id}`, { method: 'DELETE' })).status, 409);
+
+      const deleted = await call(`${base}/${first}`, { method: 'DELETE' });
+      assert.equal(deleted.status, 200);
+      const afterDelete = (await deleted.json()) as Trip;
+      assert.deepEqual(
+        afterDelete.variants.map((v) => v.id),
+        [copy.id],
+      );
+      assert.equal(afterDelete.activeVariantId, copy.id);
+      assert.deepEqual(afterDelete.days, afterDelete.variants[0]!.days);
+
+      const last = await call(`${base}/${copy.id}`, { method: 'DELETE' });
+      assert.equal(last.status, 409);
+      assert.deepEqual(await errorsOf(last), ['a trip keeps at least one variant']);
+    });
+
+    it('answers invalid variant requests with 400, 404, 405 and 409', async () => {
+      const trip = await createTrip();
+      const base = `/api/trips/${trip.id}/variants`;
+      const first = trip.variants[0]!.id;
+
+      assert.equal((await call(base, json('POST', { from: 'nope' }))).status, 404);
+      assert.equal((await call(base, json('POST', {}))).status, 400);
+      assert.equal((await call(base, json('POST', { from: first, name: '  ' }))).status, 400);
+      assert.equal((await call(base, json('POST', { from: first, colour: 'red' }))).status, 400);
+      assert.equal((await call(base, json('POST', [first]))).status, 400);
+      assert.equal((await call(base)).status, 405);
+      assert.equal((await call(`${base}/${first}`)).status, 405);
+      assert.equal((await call(`${base}/nope`, json('PATCH', { name: 'x' }))).status, 404);
+      assert.equal((await call(`${base}/${first}`, json('PATCH', { active: false }))).status, 400);
+      assert.equal((await call(`${base}/${first}`, json('PATCH', { name: 3 }))).status, 400);
+      assert.equal((await call(`${base}/${first}`, json('PATCH', { days: [] }))).status, 400);
+      assert.equal(
+        (await call(`/api/trips/nope/variants`, json('POST', { from: first }))).status,
+        404,
+      );
+
+      for (let i = 1; i < 20; i++) {
+        assert.equal((await call(base, json('POST', { from: first }))).status, 201);
+      }
+      const over = await call(base, json('POST', { from: first }));
+      assert.equal(over.status, 409);
+      assert.deepEqual(await errorsOf(over), ['a trip holds at most 20 variants']);
+    });
+  });
 });

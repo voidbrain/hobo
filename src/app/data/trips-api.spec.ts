@@ -16,6 +16,17 @@ const trip: Trip = {
     { date: '2026-09-01', stops: ['p-1'] },
     { date: '2026-09-02', stops: [] },
   ],
+  variants: [
+    {
+      id: 'v-1',
+      name: 'Plan 1',
+      days: [
+        { date: '2026-09-01', stops: ['p-1'] },
+        { date: '2026-09-02', stops: [] },
+      ],
+    },
+  ],
+  activeVariantId: 'v-1',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
@@ -75,5 +86,34 @@ describe('TripsApi', () => {
       { ...trip, name: 'Coast Loop Extended' },
       'removed',
     ]);
+  });
+
+  it('duplicates, renames, activates and removes variants through the local server', () => {
+    const seen: unknown[] = [];
+
+    api.duplicateVariant('t 1', 'v-1', 'Rainy day').subscribe((v) => seen.push(v));
+    const dup = http.expectOne({ method: 'POST', url: '/api/trips/t%201/variants' });
+    expect(dup.request.body).toEqual({ from: 'v-1', name: 'Rainy day' });
+    dup.flush(trip);
+
+    api.duplicateVariant('t-1', 'v-1').subscribe((v) => seen.push(v));
+    const dupDefault = http.expectOne({ method: 'POST', url: '/api/trips/t-1/variants' });
+    expect(dupDefault.request.body).toEqual({ from: 'v-1' });
+    dupDefault.flush(trip);
+
+    api.renameVariant('t-1', 'v 2', 'Sunny').subscribe((v) => seen.push(v));
+    const rename = http.expectOne({ method: 'PATCH', url: '/api/trips/t-1/variants/v%202' });
+    expect(rename.request.body).toEqual({ name: 'Sunny' });
+    rename.flush(trip);
+
+    api.setActiveVariant('t-1', 'v-2').subscribe((v) => seen.push(v));
+    const activate = http.expectOne({ method: 'PATCH', url: '/api/trips/t-1/variants/v-2' });
+    expect(activate.request.body).toEqual({ active: true });
+    activate.flush(trip);
+
+    api.removeVariant('t-1', 'v-2').subscribe((v) => seen.push(v));
+    http.expectOne({ method: 'DELETE', url: '/api/trips/t-1/variants/v-2' }).flush(trip);
+
+    expect(seen).toEqual([trip, trip, trip, trip, trip]);
   });
 });
