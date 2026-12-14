@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-027-T03",
+  "parent": "F-027",
+  "title": "Rebuild the trip editor form and stops list on Bricks",
+  "goal": "Plain controls and the per-stop text buttons are gone",
+  "status": "planned",
+  "acceptance": [
+    "Failing page spec and e2e first. Form column (Trip card, Stops card) with Bricks fields; each stop a sortable item with compact icon buttons and accessible names (\"Move Harbour up\", \"Move Harbour down\", \"Move Harbour to another day\", \"Remove Harbour\") and drag to reorder; existing page specs still pass; real screenshots at 1440 and phone width, light and dark, beside the mock"
+  ],
+  "dependsOn": [
+    "F-027-T01",
+    "F-010-T02"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "bricks-adoption"
+  ],
+  "prs": [
+    {
+      "pr": 82,
+      "note": "recorded"
+    }
+  ]
+}
