@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T11:21:43.250Z",
+  "reviewed": "2026-12-14T17:46:21.582Z",
   "policy": "c50cdd8a8ec26a97b4f7468a9afa31723943db2d9260b2c1a50fd84c878f925e",
   "inputs": {
     "AGENTS.md": "835f5fdaf6eba2e561cc7024a6fb7a41888d440174fad2ba8408ac2be8ea70dd",
     "docs/BACKLOG-RULES.md": "d397252419c45b8edc6630611b5245afdf150b9263b0856dbcbf35e4b96e0609",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
-    "docs/agents/areas.md": "89805512de4fd12c6273e46cb4aef9a558fe9d4fa5a512f11a8f3d1b34a88aea",
+    "docs/agents/areas.md": "aac881427631098dc7ca2eed937048802ce21b9b9983e5e80807055f462bab29",
     "docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
     "docs/agents/audit.md": "b9f48b2ba0da30fbcc6d20acc4d253cc93274f155e95e05a8e122d6618f6f415",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
@@ -121,6 +121,12 @@
       "disposition": "no-change",
       "target": "docs/agents/skills.md",
       "evidence": "F-025-T01: Harness 14.1.0 -> 14.2.0 copied docs/agents/skills.md (Adopted external skills: modern-web-guidance pinned 1.0.4, telemetry off) and tools/behaviour.mjs (grader fix) byte for byte; no project rule changes."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "docs/agents/areas.md",
+      "evidence": "2026-12-14 (F-011-T01, #77): the NERV integration area note now names server/mcp.ts and the DESIGN.md MCP table; a factual update of the area, no rule changed, reviewed."
     }
   ]
 }
