@@ -86,6 +86,7 @@ export class PlacesPage {
     return id ? (this.places().find((place) => place.id === id) ?? null) : null;
   });
   protected readonly placesTitle = viewChild<ElementRef<HTMLElement>>('placesTitle');
+  protected readonly photosTitle = viewChild<ElementRef<HTMLElement>>('photosTitle');
   protected readonly error = signal('');
   protected readonly placeStatus = signal('');
   protected readonly model = signal<PlaceFormValue>(emptyForm());
@@ -209,6 +210,8 @@ export class PlacesPage {
             : saved,
         ),
       );
+      // The pressed Remove button is gone: keep keyboard focus in the Photos section.
+      this.photosTitle()?.nativeElement.focus();
     } catch {
       this.imagesError.set('Could not remove the photo. Try again.');
     } finally {

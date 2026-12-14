@@ -238,6 +238,24 @@ describe('PlacesPage', () => {
     ).toEqual([`/api/places/place-1/images/${second}`]);
   });
 
+  it('keeps keyboard focus in the Photos section after a photo is removed (B-003)', async () => {
+    api.list.mockReturnValueOnce(
+      of([{ ...place, images: ['11111111-1111-1111-1111-111111111111.png'] }]),
+    );
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
+    await fixture.whenStable();
+
+    root.querySelector<HTMLButtonElement>('hobo-place-images .remove')?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('photos-title');
+    root.remove();
+  });
+
   it('reports a failed photo upload and keeps the place open (B-003)', async () => {
     api.uploadImage.mockReturnValueOnce(throwError(() => new Error('offline')));
     const fixture = TestBed.createComponent(PlacesPage);

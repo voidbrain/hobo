@@ -110,7 +110,7 @@
       </section>
 
       <section class="place-photos" aria-labelledby="photos-title">
-        <h3 id="photos-title">Photos</h3>
+        <h3 #photosTitle id="photos-title" tabindex="-1">Photos</h3>
         @if (editingPlace(); as place) {
           <hobo-place-images
             [placeId]="place.id"
