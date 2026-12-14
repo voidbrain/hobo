@@ -2,6 +2,7 @@ import type { Place } from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
 import type { Trip } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
+import { MapProviderError } from './map-adapter.ts';
 import type { PlaceStore } from './store.ts';
 
 // A read-only MCP server (F-011-T01) over the local service: JSON-RPC 2.0 on POST /mcp, one message per request.
@@ -24,6 +25,12 @@ const fail = (message: string): ToolResult => ({
   content: [{ type: 'text', text: message }],
   isError: true,
 });
+
+/** Legs routed at once by one trip_totals call, so one call cannot flood the provider (F-011-T04). */
+const ROUTE_CONCURRENCY = 4;
+
+/** A tool argument of the wrong type or shape: the call answers with its message. */
+class ArgumentError extends Error {}
 
 export const MCP_TOOLS = [
   {
@@ -72,7 +79,9 @@ export const MCP_TOOLS = [
 
 function text(args: Record<string, unknown>, key: string): string | undefined {
   const value = args[key];
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') throw new ArgumentError(`${key} must be a string`);
+  return value.trim() || undefined;
 }
 
 function findTrip(store: PlaceStore, ref: string | undefined): Trip | string {
@@ -80,10 +89,13 @@ function findTrip(store: PlaceStore, ref: string | undefined): Trip | string {
   const trips = store.listTrips();
   const lower = ref.toLocaleLowerCase();
   const found =
-    trips.find((t) => t.id === ref) ??
-    trips.find((t) => t.name.toLocaleLowerCase() === lower) ??
-    trips.find((t) => t.name.toLocaleLowerCase().includes(lower));
+    trips.find((t) => t.id === ref) ?? trips.find((t) => t.name.toLocaleLowerCase() === lower);
   if (found) return found;
+  const partial = trips.filter((t) => t.name.toLocaleLowerCase().includes(lower));
+  if (partial.length === 1) return partial[0]!;
+  if (partial.length > 1) {
+    return `${ref} matches several trips: ${partial.map((t) => t.name).join(', ')}. Give the full name or the id`;
+  }
   const names = trips.map((t) => t.name).join(', ');
   return `no such trip: ${ref}. Trips: ${names || 'none yet'}`;
 }
@@ -133,16 +145,30 @@ interface Leg {
   metrics: { distanceMetres: number; travelMinutes: number } | null;
 }
 
+/** Runs `work` on every item, at most `limit` at a time. */
+async function eachLimited<T>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<void>,
+) {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) await work(items[next++]!);
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
+
 /**
  * The legs from the trip's start through each day's stops to its end, as the Trips page draws them:
- * a point with no location is skipped and the closing leg belongs to the last day. The service's
- * cached provider answers each leg, so a repeated question does not spend the quota again.
+ * a point with no location is skipped and the closing leg belongs to the last day. With `day`, only
+ * that day's legs are routed. A point pair is asked for once, at most ROUTE_CONCURRENCY at a time, and
+ * the service's cached provider answers each, so a repeated question does not spend the quota again.
  * (trip-legs.ts has extensionless imports Node cannot load, so the server keeps its own walk.)
  */
-async function tripLegs(trip: Trip, places: Place[], maps: MapProvider) {
+async function tripLegs(trip: Trip, places: Place[], maps: MapProvider, day: string | undefined) {
   const points: { day: string; point: MapPoint }[] = [];
-  const visit = (day: string, point: MapPoint | null | undefined) => {
-    if (point) points.push({ day, point });
+  const visit = (date: string, point: MapPoint | null | undefined) => {
+    if (point) points.push({ day: date, point });
   };
   const first = trip.days[0];
   if (first) visit(first.date, trip.from?.location);
@@ -151,23 +177,38 @@ async function tripLegs(trip: Trip, places: Place[], maps: MapProvider) {
   }
   const last = trip.days[trip.days.length - 1];
   if (last) visit(last.date, trip.to?.location);
+  const pairs = points
+    .slice(1)
+    .map(({ day: date, point }, i) => ({ day: date, from: points[i]!.point, to: point }))
+    .filter((pair) => !day || pair.day === day);
+  const key = (pair: { from: MapPoint; to: MapPoint }) =>
+    `${formatPointKey(pair.from)};${formatPointKey(pair.to)}`;
+  const routed = new Map<string, Leg['metrics']>();
+  const unique = new Map(pairs.map((pair) => [key(pair), pair]));
   let failure: unknown = null;
-  const legs: Leg[] = await Promise.all(
-    points.slice(1).map(async ({ day, point }, i): Promise<Leg> => {
-      const from = points[i]!.point;
-      if (formatPointKey(from) === formatPointKey(point)) {
-        return { day, metrics: { distanceMetres: 0, travelMinutes: 0 } };
-      }
-      try {
-        const { distanceMetres, travelMinutes } = await maps.route({ from, to: point });
-        return { day, metrics: { distanceMetres, travelMinutes } };
-      } catch (error) {
-        failure = error;
-        return { day, metrics: null };
-      }
-    }),
-  );
+  await eachLimited([...unique], ROUTE_CONCURRENCY, async ([k, { from, to }]) => {
+    if (formatPointKey(from) === formatPointKey(to)) {
+      routed.set(k, { distanceMetres: 0, travelMinutes: 0 });
+      return;
+    }
+    try {
+      const { distanceMetres, travelMinutes } = await maps.route({ from, to });
+      routed.set(k, { distanceMetres, travelMinutes });
+    } catch (error) {
+      failure ??= error;
+      routed.set(k, null);
+    }
+  });
+  const legs: Leg[] = pairs.map((pair) => ({ day: pair.day, metrics: routed.get(key(pair))! }));
   return { legs, failure };
+}
+
+/** What the provider said when a leg failed: its code and message, for the tool answer. */
+function providerError(failure: unknown): { code: string; message: string } | undefined {
+  if (failure === null) return undefined;
+  return failure instanceof MapProviderError
+    ? { code: failure.code, message: failure.userMessage }
+    : { code: 'upstream_error', message: 'The routing provider could not route a leg.' };
 }
 
 async function tripTotals(
@@ -178,12 +219,15 @@ async function tripTotals(
   const trip = findTrip(store, text(args, 'trip'));
   if (typeof trip === 'string') return fail(trip);
   const day = text(args, 'day');
+  if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    return fail('day must be a date as YYYY-MM-DD');
+  }
   if (day && !trip.days.some((d) => d.date === day)) {
     return fail(`${trip.name} has no day ${day}`);
   }
   if (!maps) return fail('routing is not configured on this service');
   const places: Place[] = store.list();
-  const { legs, failure } = await tripLegs(trip, places, maps);
+  const { legs, failure } = await tripLegs(trip, places, maps, day);
   const days = trip.days
     .filter((d) => !day || d.date === day)
     .map((d) => {
@@ -219,7 +263,7 @@ async function tripTotals(
       totalMinutes: travelMinutes + stayMinutes,
       missingLegs: sum('missingLegs'),
     },
-    note: failure ? 'some legs could not be routed; the totals leave them out' : undefined,
+    providerError: providerError(failure),
   });
 }
 
@@ -235,15 +279,20 @@ async function callTool(
     typeof rawArgs === 'object' && rawArgs !== null && !Array.isArray(rawArgs)
       ? (rawArgs as Record<string, unknown>)
       : {};
-  switch (p['name']) {
-    case 'list_places':
-      return listPlaces(store, args);
-    case 'get_trip':
-      return getTrip(store, args);
-    case 'trip_totals':
-      return tripTotals(store, maps, args);
-    default:
-      return { code: -32602, message: `unknown tool ${String(p['name'])}` };
+  try {
+    switch (p['name']) {
+      case 'list_places':
+        return listPlaces(store, args);
+      case 'get_trip':
+        return getTrip(store, args);
+      case 'trip_totals':
+        return await tripTotals(store, maps, args);
+      default:
+        return { code: -32602, message: `unknown tool ${String(p['name'])}` };
+    }
+  } catch (error) {
+    if (error instanceof ArgumentError) return fail(error.message);
+    throw error;
   }
 }
 

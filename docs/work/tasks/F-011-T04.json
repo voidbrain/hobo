@@ -4,7 +4,7 @@
   "parent": "F-011",
   "title": "MCP trip_totals: bounded, deduplicated leg routing and clear tool errors (review of F-011-T01)",
   "goal": "One MCP call cannot flood the routing provider, and a broken key or ambiguous trip name is reported",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "trip_totals with day routes only that day's legs; repeated point pairs are requested once and requests are capped in concurrency, as in src/app/maps/trip-legs.ts",
     "A provider error code (missing_key, invalid_key, quota_exceeded) reaches the tool answer instead of only missingLegs",
