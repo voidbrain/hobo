@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `e36879a`. Reconciliation sweep: PRs #48–#53 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 48 h agent + 2.5 h owner across 44 open steps of 19 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 48.25 h agent + 2.75 h owner across 45 open steps of 19 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -273,7 +273,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-024-t01"></a>F-024-T01 — Copy the changed files from v14.1.0, carry the adapted diffs, move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile |
-| 🟢 Small | <a id="f-024-t02"></a>F-024-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json | — | 0 h | 0.5 h | Planned | bricks-adoption | [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile |
+| 🟢 Small | <a id="f-024-t02"></a>F-024-T02 — Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json | — | 0 h | 0.5 h | Planned | bricks-adoption | [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile; [PR #58](https://github.com/voidbrain/hobo/pull/58) twin linked |
 | 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
 
 <details>
@@ -283,7 +283,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-024-T01: [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile · F-024-T02: [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile. — |
+| PR / evidence | Steps: F-024-T01: [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile · F-024-T02: [PR #57](https://github.com/voidbrain/hobo/pull/57) Harness v14.1.0 reconcile; [PR #58](https://github.com/voidbrain/hobo/pull/58) twin linked. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
@@ -714,7 +714,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 3.75 h agent + 0.25 h owner | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-017-T01 — Axe pass per main route with a seeded-violation fixture (Planned).
 
@@ -726,11 +726,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-017-t01"></a>F-017-T01 — Axe pass per main route with a seeded-violation fixture | 2.5 h | 0 h | 2.5 h | Planned | — | [F-017-T02](#f-017-t02) | maintenance | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan |
-| 🟢 Small | <a id="f-017-t02"></a>F-017-T02 — Run the axe pass in CI | 1 h | 0 h | 1 h | Planned | [F-017-T01](#f-017-t01) | — | maintenance | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Runner | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-017-t01"></a>F-017-T01 — Axe pass per main route with a seeded-violation fixture | 2.5 h | 0 h | 2.5 h | Planned | — | [F-017-T02](#f-017-t02) | — | maintenance | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan |
+| 🟢 Small | <a id="f-017-t02"></a>F-017-T02 — Run the browser suite, axe pass included, in CI | 1 h | 0 h | 1 h | Implemented; verification pending | [F-017-T01](#f-017-t01) | [F-017-T03](#f-017-t03) | — | maintenance | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan; [PR #58](https://github.com/voidbrain/hobo/pull/58) CI e2e job |
+| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Make the CI e2e job a required check | — | 0 h | 0.25 h agent + 0.25 h owner | Planned | [F-017-T02](#f-017-t02) | — | owner | maintenance | [PR #58](https://github.com/voidbrain/hobo/pull/58) recorded |
+| 🟡 Medium | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 3.75 h agent + 0.25 h owner | 0 of 3 completed | | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -739,7 +740,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-017-T01: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan · F-017-T02: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan. — |
+| PR / evidence | Steps: F-017-T01: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan · F-017-T02: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan; [PR #58](https://github.com/voidbrain/hobo/pull/58) CI e2e job · F-017-T03: [PR #58](https://github.com/voidbrain/hobo/pull/58) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -799,7 +800,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-140-T01` | — | 🤖 | — | — |
 
 💻 **→** Next: F-020-T01 — Reconcile to the current Harness release, with built backlog views (Implemented; verification pending).
 
@@ -813,7 +814,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Implemented; verification pending | `project-harness:F-139-T04`, `project-harness:F-140-T01` | — | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part |
+| 🟡 Medium | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Implemented; verification pending | `project-harness:F-140-T01` | — | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02 |
 | 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
 
 <details>
@@ -823,7 +824,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-020-T01: [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part. — |
+| PR / evidence | Steps: F-020-T01: [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-10 |
