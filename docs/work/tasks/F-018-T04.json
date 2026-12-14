@@ -7,10 +7,12 @@
   "status": "planned",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
-    "The place images view shows a credit line (author, licence, link to the source) under an image that has attribution; style guide tokens; Italian and English text"
+    "The place images view shows a credit line (author, licence, link to the source) under an image that has attribution; style guide tokens; Italian and English text",
+    "2026-12-14 (full audit): the place images view this credit goes under is not wired to any page yet; B-003-T01 wires it, so this step now depends on it too"
   ],
   "dependsOn": [
-    "F-018-T03"
+    "F-018-T03",
+    "B-003-T01"
   ],
   "resources": [
     "src/app/**",

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-003-T01",
+  "parent": "B-003",
+  "title": "Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser",
+  "goal": "Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser",
+  "status": "planned",
+  "acceptance": [
+    "A failing places-page spec first: editing a place shows hobo-place-images; choosing files uploads each (in turn) and shows its thumbnail; removing one deletes it. Then the wiring, and an agent look in a browser at light and dark. Concurrent uploads either run one after another in the client or the server re-reads the place after the body, with a test"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
