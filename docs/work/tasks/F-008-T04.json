@@ -6,13 +6,15 @@
   "goal": "Someone else can view a trip",
   "status": "planned",
   "acceptance": [
-    "The chosen mechanism; no editing; GPS stripped from shared images",
-    "Test that the shared view cannot change data"
+    "The mechanism from F-008-T03 (Owner in chat 2026-12-14: \"A. Funnel link\"): a read-only share page at /s/<token>, the only path Funnel exposes; the editing app and its API stay tailnet-only",
+    "Each share has its own unguessable token (at least 128 random bits); the owner can revoke it and give it an expiry; a revoked, expired or unknown token gets the same 404",
+    "Shared photos are served through server/images.ts with EXIF and GPS stripped",
+    "Tests: the share page cannot change data (no write route under /s), a revoked or expired token is refused, a shared photo carries no EXIF or GPS"
   ],
   "dependsOn": [
-    "F-008-T03",
     "F-003-T01",
-    "F-004-T03"
+    "F-004-T03",
+    "F-008-T03"
   ],
   "resources": [
     "src/app/pages/share/**",
