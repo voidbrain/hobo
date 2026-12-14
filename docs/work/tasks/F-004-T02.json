@@ -54,6 +54,10 @@
     {
       "pr": 67,
       "note": "implemented; started by a NERV API job"
+    },
+    {
+      "pr": 79,
+      "note": "closing sweep 2026-12-14"
     }
   ]
 }
