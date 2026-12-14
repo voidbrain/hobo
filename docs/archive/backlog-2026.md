@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 3 | 1 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -84,6 +85,153 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | Unit/integration · 2026-11-27 · #1 CI 45701898058 and #3 CI 45711964797 green; repository settings verified |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-14"></a>
+## Closed 2026-12-14
+
+### B-002
+
+**Open Dependabot and code-scanning alerts of 2026-12-13**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Fixed in #49 (lockfile: cross-spawn 7.1.2, css-what 8.1.0) on green CI; GitHub reads Dependabot #2–#7 fixed 2026-12-13, #44 and #45 closed, code-scanning #1 fixed 2026-12-13 by the Harness reconcile #51. Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | The coordinator's security-alerts entry on 2026-12-13 reads 4 Dependabot alerts (#2, #3, #4 cross-spawn < 7.1.1; #7 css-what < 8.1.0; transitive, dev) and 1 code-scanning alert (#1 js/regex-injection in the copied tools/work-usage.mjs:975, project-harness:B-142); Dependabot PRs #44 and #45 are open. |
+| **Reproduce** | gh api repos/voidbrain/hobo/dependabot/alerts?state=open and gh api repos/voidbrain/hobo/code-scanning/alerts?state=open |
+| **Check** | After the fix PR merges, the four Dependabot alerts read fixed and #44, #45 close; code-scanning #1 closes when the harness release with project-harness:B-142 is reconciled. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Fixed in #49 (lockfile: cross-spawn 7.1.2, css-what 8.1.0) on green CI; GitHub reads Dependabot #2–#7 fixed 2026-12-13, #44 and #45 closed, code-scanning #1 fixed 2026-12-13 by the Harness reconcile #51. Closed 2026-12-14 by the reconciliation sweep. 2026-12-13: opened; B-002-T01 implemented in [#49](https://github.com/voidbrain/hobo/pull/49): lockfile on cross-spawn 7.1.2 and css-what 8.1.0 (supersedes #44, #45); code-scanning #1 waits for the harness release with project-harness:B-142. No alert dismissed.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-016
+
+**Turn on the dormant procedure settings and prove the maintenance workflow runs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Steps T01–T05 closed on green CI (#14, #15, #23, #49); scheduled Maintenance runs passed 2026-12-05 to 2026-12-09. Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | The 2026-11-26 dormant-checks sweep (coordinator `docs/audits/2026-11-26-dormant-checks.md`, rows S1, S2, S3, S5, W1) found no periodic reviews (`reviews` unset), coverage regressions that only warn (`coverage.enforce` unset), work-usage measurement off, no `behaviour.runner`, and a daily maintenance workflow that had never run (the repository was created on 2026-11-25). |
+| **Reproduce** | `.harness.json` on `main` `fc67aa3`: no `reviews`, no `coverage.enforce`, `workUsage.enabled: false`, `behaviour` `{times: 3}`; `gh run list --workflow maintenance.yml`: no runs. |
+| **Check** | `.harness.json` sets `reviews` (token, architecture, skills at 30 days), `coverage.enforce: true` (switched on by F-016-T05 once a current baseline is on `main`: under enforce the check reads the baseline from `origin/main`, so the PR that refreshes it cannot enforce it), `workUsage.enabled: true` and `behaviour.runner`; the first architecture review with its outside-landscape comparison is `docs/reviews/architecture/2026-11-26.md`; CI passes with enforcement on (or a real drop is fixed or recorded); a manual maintenance run passed (run 45798434567, 2026-11-26), and F-016-T04 verifies a scheduled run on or after 2026-11-27. First token and skills reviews are in `docs/reviews/token/2026-11-27.md` and `docs/reviews/skills/2026-11-27.md` (F-016-T03). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Steps T01–T05 closed on green CI (#14, #15, #23, #49); scheduled Maintenance runs passed 2026-12-05 to 2026-12-09. Closed 2026-12-14 by the reconciliation sweep. 2026-12-13: F-016-T04 closed in [#49](https://github.com/voidbrain/hobo/pull/49): scheduled Maintenance freshness runs passed 2026-12-05 to 2026-12-09. 2026-11-27: F-016-T01 and F-016-T02 ([#14](https://github.com/voidbrain/hobo/pull/14), CI 45801540013) and F-016-T05 ([#15](https://github.com/voidbrain/hobo/pull/15), CI 45802414492) closed on green CI. F-016-T03's first token and skills reviews in [#23](https://github.com/voidbrain/hobo/pull/23) closed on green CI 45964356626. F-016-T04 remains planned: the scheduled `maintenance.yml` run 45879436183 passed on 2026-11-26, before its on-or-after-2026-11-27 acceptance date. 2026-11-26: F-016-T05 implemented in #15 after #14 merged: `coverage.enforce` true against the refreshed baseline on `main`. Earlier 2026-11-26: owner decisions in chat: "Accept all fixes", "coverage enforcement all", "work-usage all", and "ok" to the behaviour runner (Claude Code, `claude -p`). F-016-T01 (settings) and F-016-T02 (first architecture review) implemented; with enforcement on, the first CI run failed against the baseline of `e1647d0`: `src/app/` functions 95.8 % → 92.1 %, a real drop from code merged since then without matching tests (#14 changes no source; lines and branches rose slightly). Recorded here; the baseline is refreshed to `main` in #14 (lines 90.9 %, branches 82.9 %, functions 92.1 %) and F-016-T05 turns enforcement on once it is on `main`; maintenance workflow dispatched by hand, run [45798434567](https://github.com/voidbrain/hobo/actions/runs/45798434567) passed. No behaviour campaign was run (each run costs agent time; on demand). `work:pr` is not a script here yet (sweep T7): PR numbers are written by hand. Verification: Unit/integration · 2026-11-27 · F-016-T01 and F-016-T02 (#14 CI 45801540013), F-016-T05 (#15 CI 45802414492) and F-016-T03 (#23 CI 45964356626) green; F-016-T04 pending: no qualifying scheduled run yet PR / evidence: [#14](https://github.com/voidbrain/hobo/pull/14) (F-016-T01, F-016-T02, CI 45801540013); [#15](https://github.com/voidbrain/hobo/pull/15) (F-016-T05, CI 45802414492); [#23](https://github.com/voidbrain/hobo/pull/23) (F-016-T03, CI 45964356626); [#25](https://github.com/voidbrain/hobo/pull/25)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-022
+
+**Reconcile to 🦺 Harness 13.2.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Merged in #51 on green CI; check-harness matched v13.2.0. Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | Harness v13.2.0 (2026-12-14) changes copied tools (backlog-index tar from a file, merged-worktree warning, record-number clashes, work-items refusals) and three adapted backlog pages; this repository is on 13.1.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v13.2.0; CI's work-items check step has GH_TOKEN; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged in #51 on green CI; check-harness matched v13.2.0. Closed 2026-12-14 by the reconciliation sweep. 2026-12-13: opened; first step F-022-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-13 |
+| Verification | Pending |
+| Reviewed | 2026-12-13 |
+
+</details>
+
+---
+
+### F-023
+
+**Reconcile Harness v14.0.0 (archive check in CI)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-14: Merged in #52 on green CI; check-harness matches v14.0.0. Closed 2026-12-14 by the reconciliation sweep.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.0.0 (2026-12-14, with 13.2.1) is a major: check:tooling fails while a project carrying tools/archive-recap.mjs has no check:archive-recap CI step; the archive check refuses interleaved record blocks; copied tools changed and adapted pages gain the UI-library bullet and UI families. This repository is on 13.2.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness matches v14.0.0; CI runs check:archive-recap; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-14: Merged in #52 on green CI; check-harness matches v14.0.0. Closed 2026-12-14 by the reconciliation sweep. 2026-12-14: opened; first step F-023-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
