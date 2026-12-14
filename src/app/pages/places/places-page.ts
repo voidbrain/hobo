@@ -25,6 +25,7 @@ import { PlacesApi } from '../../data/places-api';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView, type MapMarker } from '../../maps/map-view';
+import { PlaceImages } from './place-images';
 
 interface PlaceFormValue {
   name: string;
@@ -46,7 +47,7 @@ const emptyForm = (): PlaceFormValue => ({
 
 @Component({
   selector: 'hobo-places-page',
-  imports: [FormField, MapView],
+  imports: [FormField, MapView, PlaceImages],
   templateUrl: './places-page.html',
   styleUrl: './places-page.scss',
 })
@@ -85,10 +86,13 @@ export class PlacesPage {
     return id ? (this.places().find((place) => place.id === id) ?? null) : null;
   });
   protected readonly placesTitle = viewChild<ElementRef<HTMLElement>>('placesTitle');
+  protected readonly photosTitle = viewChild<ElementRef<HTMLElement>>('photosTitle');
   protected readonly error = signal('');
   protected readonly placeStatus = signal('');
   protected readonly model = signal<PlaceFormValue>(emptyForm());
   protected readonly placeForm = form(this.model, (path) => required(path.name));
+  protected readonly imagesBusy = signal(false);
+  protected readonly imagesError = signal('');
   protected readonly location = signal<MapPoint | null>(null);
   protected readonly locationLabel = signal('');
   protected readonly locationQuery = signal('');
@@ -154,6 +158,7 @@ export class PlacesPage {
 
   protected edit(place: Place): void {
     this.error.set('');
+    this.imagesError.set('');
     this.placeStatus.set('');
     this.formOpen.set(true);
     this.editingId.set(place.id);
@@ -171,6 +176,51 @@ export class PlacesPage {
       notes: place.notes,
       timeSpent: place.timeSpent ?? '',
     });
+  }
+
+  /** Uploads the chosen files one after another, so each upload sees the images the previous one added. */
+  protected async addImages(placeId: string, files: File[]): Promise<void> {
+    this.imagesBusy.set(true);
+    this.imagesError.set('');
+    try {
+      for (const file of files) {
+        try {
+          this.replacePlace(await firstValueFrom(this.api.uploadImage(placeId, file)));
+        } catch {
+          this.imagesError.set(
+            `Could not add ${file.name}. Use a JPEG, PNG or WebP photo and try again.`,
+          );
+          return;
+        }
+      }
+    } finally {
+      this.imagesBusy.set(false);
+    }
+  }
+
+  protected async removeImage(placeId: string, name: string): Promise<void> {
+    this.imagesBusy.set(true);
+    this.imagesError.set('');
+    try {
+      await firstValueFrom(this.api.removeImage(placeId, name));
+      this.places.update((places) =>
+        places.map((saved) =>
+          saved.id === placeId
+            ? { ...saved, images: saved.images.filter((image) => image !== name) }
+            : saved,
+        ),
+      );
+      // The pressed Remove button is gone: keep keyboard focus in the Photos section.
+      this.photosTitle()?.nativeElement.focus();
+    } catch {
+      this.imagesError.set('Could not remove the photo. Try again.');
+    } finally {
+      this.imagesBusy.set(false);
+    }
+  }
+
+  private replacePlace(saved: Place): void {
+    this.places.update((places) => places.map((place) => (place.id === saved.id ? saved : place)));
   }
 
   protected cancel(): void {
