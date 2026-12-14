@@ -131,6 +131,22 @@ describe('trip export', () => {
 });
 
 describe('buildTripExport', () => {
+  it('never carries the private notes of a place, even with notes chosen (F-008-T07)', () => {
+    const secret = {
+      ...place('a', 'Alpha', { lat: 1, lng: 2 }),
+      notes: 'Open 9-17',
+      privateNotes: 'Spare key under the blue pot',
+    };
+    const built = buildTripExport(tripOf([['a']]), [secret]);
+    for (const out of [
+      toGpx(built, { includeNotes: true }),
+      toKml(built, { includeNotes: true }),
+    ]) {
+      expect(out).toContain('Open 9-17');
+      expect(out).not.toContain('Spare key');
+    }
+  });
+
   it('orders start, stops by day, then end, skipping places without a location', () => {
     const places = [
       place('a', 'Alpha', { lat: 1, lng: 2 }),
@@ -153,6 +169,7 @@ function place(id: string, name: string, location: Place['location']): Place {
     category: null,
     tags: [],
     notes: '',
+    privateNotes: '',
     location,
     timeSpent: null,
     createdAt: '2026-01-01T00:00:00.000Z',

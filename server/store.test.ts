@@ -82,9 +82,10 @@ describe('place store', () => {
   it('moves the days of a trip saved before variants into its first variant (F-006-T01)', () => {
     const file = join(dir, 'hobo.sqlite');
     openPlaceStore(file).close();
-    // Put the trips table back as it was at schema version 3, with one invented trip.
+    // Put the schema back as it was at version 3 (no private notes, F-008-T07), with one invented trip.
     const old = new DatabaseSync(file);
-    old.exec(`DROP TABLE shares;
+    old.exec(`ALTER TABLE places DROP COLUMN private_notes;
+    DROP TABLE shares;
     DROP TABLE trips;
     CREATE TABLE trips (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL,

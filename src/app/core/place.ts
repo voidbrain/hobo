@@ -12,6 +12,8 @@ export interface PlaceFields {
   category: string | null;
   tags: string[];
   notes: string;
+  /** The owner's own notes: never on a share page, in an export or in an MCP answer (F-008-T07). */
+  privateNotes: string;
   location: MapPoint | null;
   /** Time on site, queues and movement on site included; null until the owner decides. */
   timeSpent: TimeSpent | null;
@@ -53,6 +55,7 @@ const FIELDS: readonly (keyof PlaceFields)[] = [
   'category',
   'tags',
   'notes',
+  'privateNotes',
   'location',
   'timeSpent',
 ];
@@ -63,6 +66,7 @@ const EMPTY: Omit<PlaceFields, 'name'> = {
   category: null,
   tags: [],
   notes: '',
+  privateNotes: '',
   location: null,
   timeSpent: null,
 };
@@ -83,6 +87,7 @@ function checkField(key: keyof PlaceFields, value: unknown): Checked<PlaceFields
       return text(value, 'name', PLACE_LIMITS.name, true);
     case 'description':
     case 'notes':
+    case 'privateNotes':
       return text(value, key, PLACE_LIMITS.text);
     case 'category': {
       if (value === null) return { value: null };
