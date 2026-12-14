@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "F-008-T05",
+  "parent": "F-008",
+  "title": "Owner enables Tailscale Funnel for the share path",
+  "goal": "Share links open from outside the tailnet",
+  "status": "planned",
+  "acceptance": [
+    "On the base, with Hobo running on its port (default 4310): `tailscale funnel --bg --set-path /s http://127.0.0.1:4310/s`",
+    "Expected: `tailscale funnel status` lists `https://<base>.<tailnet>.ts.net/s` (Funnel on) proxying to `http://127.0.0.1:4310/s`, and nothing else; a share link opened on a phone off Wi-Fi and off the tailnet shows the trip read-only, and `https://<base>.<tailnet>.ts.net/` (the app) does not load",
+    "Funnel needs HTTPS certificates and the funnel attribute enabled for the tailnet in the Tailscale admin console; to stop sharing: `tailscale funnel --set-path /s off`"
+  ],
+  "dependsOn": [
+    "F-008-T04"
+  ],
+  "resources": [
+    "docs/work/records/F-008.md"
+  ],
+  "capabilities": [
+    "tailscale"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm test",
+    "npm run build",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Added 2026-12-14 from the owner decision: one command and a phone check. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "areas": [
+    "trips"
+  ]
+}
