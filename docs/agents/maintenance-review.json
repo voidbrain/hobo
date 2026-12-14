@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-13T23:39:49.570Z",
+  "reviewed": "2026-12-14T02:25:34.918Z",
   "policy": "c9570a34ab0c7e4f1274fe37802a6eff8e7edfb8266c98f0cec7119533729b2b",
   "inputs": {
-    "AGENTS.md": "e779acf45568b991728187bdec4e98dc5d75f1faedab379d09e8eab5ffc3d626",
+    "AGENTS.md": "835f5fdaf6eba2e561cc7024a6fb7a41888d440174fad2ba8408ac2be8ea70dd",
     "docs/BACKLOG-RULES.md": "362f2fce0babb65d1130aa3daae7e343e3ea7eb2585a1ae82180f26bdce6d823",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "89805512de4fd12c6273e46cb4aef9a558fe9d4fa5a512f11a8f3d1b34a88aea",
-    "docs/agents/audit.md": "8c070e6d0751f32b6371004552d320e77c82815726a8ad47d7ee26f59c5a0d8e",
+    "docs/agents/audit.md": "ac47fa8263c12ff7c741c13b50100ee54bff43696a432fc48c98d501428fdfeb",
     "docs/agents/change-impact.md": "dc1c473e274f76bd70a87ff57bbc53fc75dc75a35d121cf67baf163a2fd2e975",
     "docs/agents/coverage-guide.md": "3d539eb8beedfa101a5e47d9973cdf85dce197436fab2ab096f760e12d208106",
     "docs/agents/maintenance.md": "79aa7907fb54f3ef001b8a823dd9fadc560f32c6d6a686aa4b02c25a3b7928d4",
@@ -35,10 +35,10 @@
     "docs/backlog/ownership.md": "17680a87035d9324bcbeaf4d8f1fd6292ce2619fd9c791e2e9f7800108ed233a",
     "docs/backlog/records.md": "dad8a8564c11a213644fc2d89ce466fde7d456711785e4f619267c8bbdd82d67",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
-    "docs/backlog/steps.md": "13f566ae19e049bd1858719ca686ebcc5f23b55f99fbbe8e1520a9baf15b61ea",
+    "docs/backlog/steps.md": "a008d373685f8233b440d009290f4405addae7695e65cc23065d446ab93ba2e0",
     "tools/task-claims.mjs": "31ca11a11fbc489fe041f5afb59b330d7855d3519098002707f14628e22715f7",
     "tools/usage-launch.mjs": "51dea30282a89f7efa8fa0291679447d8f25a1b4b2aeb805173db603d093d6f5",
-    "tools/work-items.mjs": "fa58614aaad23070c0be8a8806dc48297e79353ff4d4c6fe55eb89d2b6687b74",
+    "tools/work-items.mjs": "9f7286104a272f40537e5cdd334d5f1dfe86c267318beb79978e897c6751198a",
     "tools/work-usage.mjs": "54c813415605b36b50628d00f121cc8598d113cb6e08434215a4a6c98d6d8385"
   },
   "measurements": {
@@ -95,28 +95,9 @@
   },
   "outcomes": [
     {
-      "kind": "rule",
-      "disposition": "implemented",
-      "target": "AGENTS.md",
-      "evidence": "2026-12-13 (F-020-T01, PR #47, owner \"ok harness all\"): reconcile v10.27.0 -> v13.1.1. Copied files byte for byte from the tag plus the 13.1.1 tools the stamp lacked; adapted files three-way merged from the v10.27.0 base, README and ci.yml conflicts resolved keeping project content; check-harness --strict matches v13.1.1."
-    },
-    {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "tools/work-items.mjs",
-      "evidence": "Built backlog views adopted (docs/BACKLOG.md out of git, backlog-views workflow copied, README links the published view); 19 records converted; B-001's stale Procedure cue set to No; F-002-T07 added for F-002's pending owner walkthrough; required checks wired in package.json and CI (deps:audit, SBOM, check:overlap, check:pr-record, check:conflict-markers, check:dependencies, check:queue, check:freshness)."
-    },
-    {
       "kind": "none",
-      "disposition": "backlog",
-      "target": "F-020",
-      "evidence": "The UI baseline waits on project-harness:F-139-T04 (planned, not in 13.1.1); the step stays open for it."
-    },
-    {
-      "kind": "tool",
-      "disposition": "implemented",
-      "target": "tools/work-items.mjs",
-      "evidence": "2026-12-14 (F-022-T01): Harness reconcile v13.1.1 -> v13.2.0: copied files byte-identical to the v13.2.0 tag (check-harness), template diffs carried into the adapted backlog pages, CI's work-items check gets GH_TOKEN (B-167). No project rule changed; no new friction evidence."
+      "disposition": "no-change",
+      "evidence": "Harness 14.0.0 reconcile: the changed inputs carry the template's diffs (AGENTS UI-library bullet, steps.md categories and marks, audit.md, angular.md); no project-owned rule, tool or skill change beyond the template"
     }
   ]
 }

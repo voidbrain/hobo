@@ -63,6 +63,16 @@ Bricks has no map component yet, so the map stays in `src/app/maps/` until `F-01
 
 - **Map view** (`hobo-map-view`, [`src/app/maps/map-view.ts`](../src/app/maps/map-view.ts)): Leaflet with OpenStreetMap tiles; the attribution stays visible. Inputs `markers` (`{ location, label }`), `routes` (one line per leg, the `geometry` from `/api/maps/route`), `tiles` and `label` (the region's accessible name); output `picked` emits a wrapped `{ lat, lng }` when the map is clicked or the keyboard-operable **Use map centre** button is activated after zoom level 10. Before that, the button announces that the user must zoom in to a local area. Route lines in `--color-accent`; markers are `--color-accent` dots with a `--color-surface` ring and the place name as tooltip; a visually hidden list reads the places out. A 1px `--color-border` frame with `--radius`, at least 16rem tall. It fits its view to the markers and lines.
 
+## UI families
+
+<!-- harness: a project with UI. One row per family of drawn things: a step or item, a group of them, a panel, a side panel or dialog, a table, a chart, a status mark. Name the one shared part that draws it (the shared library's part first, else this project's), its sizes or variants, and any project-local exception with its reason (also in the work's record). The audit's code area reads this list; a shared library keeps its own list, which consuming projects point at. A project without UI deletes this section. -->
+
+Shared parts follow the Bricks-ready contract above and move to 🧱 Bricks under F-010; Bricks keeps its own family list.
+
+| Family | Shared part | Sizes or variants | Local exceptions (reason) |
+|---|---|---|---|
+| Map | `hobo-map-view` (`src/app/maps/map-view.ts`) | markers, routes, tiles | Local: Bricks has no map component yet (F-010) |
+
 ## Accessibility
 
 - Every interactive element is reachable and operable by keyboard, with a visible focus and an accessible name.
