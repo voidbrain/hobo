@@ -44,5 +44,11 @@
   },
   "areas": [
     "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 56,
+      "note": "audit.enforce on"
+    }
   ]
 }
