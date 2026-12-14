@@ -99,15 +99,34 @@ describe('trip export', () => {
     expect(out).toContain('<name>ab</name>');
   });
 
+  it('drops lone surrogates and U+FFFE/U+FFFF, keeps paired emoji', () => {
+    const out = toGpx({ name: 'a\ud800b\udc00c\uffffd \u{1F600}', points: [] });
+    expect(out).toContain('<name>abcd \u{1F600}</name>');
+  });
+
+  it('writes coordinates in plain decimal, never an exponent', () => {
+    const tiny: TripExport = {
+      name: 'Tiny',
+      points: [{ name: "Ca' Nova", location: { lat: 0.0000001, lng: -5e-7 } }],
+    };
+    const gpx = toGpx(tiny);
+    expect(gpx).toContain('<wpt lat="0.0000001" lon="-0.0000005">');
+    expect(gpx).toContain('<name>Ca&apos; Nova</name>');
+    expect(gpx).not.toMatch(/\de-/);
+    expect(toKml(tiny)).toContain('<coordinates>-0.0000005,0.0000001,0</coordinates>');
+  });
+
   it('exports a trip with no points as an empty route', () => {
     const empty: TripExport = { name: 'Empty', points: [] };
     expect(toGpx(empty)).not.toContain('<wpt');
+    expect(toGpx(empty)).toContain('<rte>\n    <name>Empty</name>\n  </rte>');
     expect(toKml(empty)).not.toContain('<Placemark>');
   });
 
   it('writes no route line for a single point', () => {
     const one: TripExport = { name: 'One', points: [SAMPLE.points[0]] };
     expect(toKml(one)).not.toContain('LineString');
+    expect(toGpx(one).match(/<rtept /g)).toHaveLength(1);
   });
 });
 

@@ -1,11 +1,12 @@
 // Framework-free domain code: no Angular imports (eslint and check:conventions enforce it).
-import type { GeoPoint, Place } from './place';
+import type { MapPoint } from '../maps/map-provider';
+import type { Place } from './place';
 import type { Trip, TripEndpoint } from './trip';
 
 /** One named point of an exported trip. */
 export interface ExportPoint {
   name: string;
-  location: GeoPoint;
+  location: MapPoint;
   /** The owner's notes; written to a file only when `includeNotes` is chosen. */
   notes?: string;
 }
@@ -46,9 +47,17 @@ export function buildTripExport(trip: Trip, places: readonly Place[]): TripExpor
   };
 }
 
-// Control characters XML 1.0 forbids (tab, line feed and carriage return are allowed).
-// eslint-disable-next-line no-control-regex
-const XML_FORBIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g;
+// Characters XML 1.0 forbids: control characters (tab, line feed and carriage return are allowed),
+// U+FFFE, U+FFFF and surrogates that are not part of a pair.
+const XML_FORBIDDEN =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
+/** A coordinate in plain decimal (GPX's xsd:decimal has no exponent), at most 7 places (about 1 cm). */
+function coord(value: number): string {
+  const text = value.toFixed(7).replace(/\.?0+$/, '');
+  return text === '-0' ? '0' : text;
+}
 
 function xml(value: string): string {
   return value
@@ -68,7 +77,7 @@ function description(point: ExportPoint, options: ExportOptions, tag: string, pa
 /** GPX 1.1: one waypoint per point and one route through them in order. */
 export function toGpx(trip: TripExport, options: ExportOptions = {}): string {
   const wpt = (tag: string, point: ExportPoint, pad: string) =>
-    `${pad}<${tag} lat="${point.location.lat}" lon="${point.location.lng}">\n` +
+    `${pad}<${tag} lat="${coord(point.location.lat)}" lon="${coord(point.location.lng)}">\n` +
     `${pad}  <name>${xml(point.name)}</name>${description(point, options, 'desc', pad + '  ')}\n` +
     `${pad}</${tag}>\n`;
   return (
@@ -88,14 +97,14 @@ export function toKml(trip: TripExport, options: ExportOptions = {}): string {
     .map(
       (p) =>
         `    <Placemark>\n      <name>${xml(p.name)}</name>${description(p, options, 'description', '      ')}\n` +
-        `      <Point><coordinates>${p.location.lng},${p.location.lat},0</coordinates></Point>\n` +
+        `      <Point><coordinates>${coord(p.location.lng)},${coord(p.location.lat)},0</coordinates></Point>\n` +
         '    </Placemark>\n',
     )
     .join('');
   const line =
     trip.points.length >= 2
       ? '    <Placemark>\n      <name>Route</name>\n      <LineString>\n        <coordinates>' +
-        trip.points.map((p) => `${p.location.lng},${p.location.lat},0`).join(' ') +
+        trip.points.map((p) => `${coord(p.location.lng)},${coord(p.location.lat)},0`).join(' ') +
         '</coordinates>\n      </LineString>\n    </Placemark>\n'
       : '';
   return (
