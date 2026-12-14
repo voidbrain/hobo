@@ -4,9 +4,10 @@
   "parent": "F-017",
   "title": "Make the CI e2e job a required check",
   "goal": "A PR cannot merge while the browser suite fails",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "🧑 Owner (repository settings, ask-first): branch protection on main requires the e2e context next to check; steps in docs/manual-checks/required-e2e-check.md"
+    "🧑 Owner (repository settings, ask-first): branch protection on main requires the e2e context next to check; steps in docs/manual-checks/required-e2e-check.md",
+    "2026-12-14, closed: the owner ran the step (\"ok close hobo T03\", chat 2026-12-14); `gh api repos/voidbrain/hobo/branches/main/protection/required_status_checks -q .contexts` prints [\"check\",\"e2e\"], re-run by the agent the same day."
   ],
   "dependsOn": [
     "F-017-T02"
@@ -29,8 +30,11 @@
     "estimate": "0.25 h owner",
     "basis": "One gh command and a look at a PR. Estimated 2026-12-14. Not a measurement.",
     "reviewed": "2026-12-14",
-    "agentHours": 0.25,
-    "ownerHours": 0.25
+    "agentHours": 0,
+    "ownerHours": 0,
+    "ownerKind": "procedure",
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
   },
   "category": "owner-check",
   "prs": [
