@@ -1,5 +1,14 @@
 import { strict as assert } from 'node:assert';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -114,6 +123,45 @@ describe('backup and restore', () => {
       'hobo-backup-2026-01-04T00-00-00-000Z',
     ]);
     assert.ok(readFileSync(join(backups, readdirSync(backups)[0]!, 'hobo.sqlite')).length > 0);
+  });
+
+  it('a failed backup leaves no folder, so retention keeps the good ones', async () => {
+    const dataDir = join(root, 'data');
+    await read(dataDir, false);
+    const backups = join(root, 'backups');
+    createBackup(dataDir, backups, 1, () => new Date(Date.UTC(2026, 0, 1)));
+    mkdirSync(join(dataDir, 'images'), { recursive: true });
+    writeFileSync(join(dataDir, 'images', 'locked.png'), 'x');
+    chmodSync(join(dataDir, 'images', 'locked.png'), 0o000);
+    try {
+      assert.throws(() => createBackup(dataDir, backups, 1, () => new Date(Date.UTC(2026, 0, 2))));
+    } finally {
+      chmodSync(join(dataDir, 'images', 'locked.png'), 0o600);
+    }
+    assert.deepEqual(readdirSync(backups), ['hobo-backup-2026-01-01T00-00-00-000Z']);
+  });
+
+  it('restores only into a missing or empty folder', async () => {
+    const dataDir = join(root, 'data');
+    await read(dataDir, false);
+    const backup = createBackup(dataDir, join(root, 'backups'));
+    const used = join(root, 'used');
+    mkdirSync(used);
+    writeFileSync(join(used, 'hobo.sqlite-wal'), 'stale');
+    assert.throws(() => restoreBackup(backup, used), /not empty/);
+  });
+
+  it('the command refuses arguments it does not understand', () => {
+    const cli = join(import.meta.dirname, 'backup-cli.ts');
+    for (const args of [
+      ['restore', 'only-one'],
+      ['--keep=3', 'dir'],
+      ['a', 'b'],
+    ]) {
+      const run = spawnSync(process.execPath, [cli, ...args], { cwd: root, encoding: 'utf8' });
+      assert.equal(run.status, 2, args.join(' '));
+      assert.deepEqual(readdirSync(root), []);
+    }
   });
 
   it('refuses a missing database and a bad keep', () => {
