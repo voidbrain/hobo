@@ -44,6 +44,7 @@
     "days": 0,
     "baselineDays": 0.5
   },
+  "category": "code",
   "areas": [
     "bricks-adoption"
   ],

@@ -38,6 +38,7 @@
     "days": 0,
     "baselineDays": 0
   },
+  "category": "code",
   "prs": [
     {
       "pr": 15,

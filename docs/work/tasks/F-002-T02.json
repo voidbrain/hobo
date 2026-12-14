@@ -54,5 +54,6 @@
     "estimateAgentHours": 2.5,
     "days": 0,
     "baselineDays": 1.5
-  }
+  },
+  "category": "code"
 }

@@ -45,5 +45,6 @@
       "pr": 4,
       "note": "pure route totals in src/app/core/route-totals.ts"
     }
-  ]
+  ],
+  "category": "code"
 }

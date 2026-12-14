@@ -45,6 +45,7 @@
     "days": 1.5,
     "baselineDays": 1.5
   },
+  "category": "code",
   "areas": [
     "trips"
   ]
