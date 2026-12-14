@@ -863,6 +863,21 @@ describe('TripsPage', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Trip saved.');
     http.verify();
   });
+  it('never shows or prints the private notes of a place (F-008-T07)', async () => {
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    placesApi.list.mockReturnValueOnce(
+      of([{ ...harbour, privateNotes: 'Spare key under the blue pot' }, ridge]),
+    );
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+    await fixture.whenStable();
+
+    expect(root.textContent).toContain('Harbour');
+    expect(root.textContent).not.toContain('Spare key');
+  });
+
   it('prints the itinerary with its name, dates and ends (F-008-T02)', async () => {
     tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);

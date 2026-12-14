@@ -173,6 +173,33 @@ describe('PlacesPage', () => {
     });
   });
 
+  it('saves private notes from their own field, said never to be shared (F-008-T07)', async () => {
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('button')?.click();
+    await fixture.whenStable();
+
+    const type = (id: string, value: string) => {
+      const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    type('place-name', 'Lake Braies');
+    type('place-private-notes', 'Spare key under the blue pot');
+    expect(root.querySelector('label[for="place-private-notes"]')?.textContent).toContain(
+      'never shared',
+    );
+    root
+      .querySelector<HTMLFormElement>('#place-form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({ privateNotes: 'Spare key under the blue pot' }),
+    );
+  });
+
   it('requires a name before saving', async () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();

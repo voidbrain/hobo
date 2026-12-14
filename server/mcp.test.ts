@@ -69,6 +69,7 @@ describe('MCP endpoint (F-011-T01)', () => {
       tags: ['coast'],
       location: { lat: 45.22, lng: 9.25 },
       timeSpent: '2h',
+      privateNotes: 'Spare key under the blue pot',
     });
     await place({ name: 'Fern Cafe', category: 'food', tags: ['coffee'] });
     const trip = (await (
@@ -151,6 +152,18 @@ describe('MCP endpoint (F-011-T01)', () => {
 
     const bad = await callTool('trip_totals', { trip: trip.id, day: '2027-01-01' });
     assert.equal(bad.isError, true);
+  });
+
+  it('never answers the private notes of a place (F-008-T07)', async () => {
+    const { trip } = await seed();
+    for (const [tool, args] of [
+      ['list_places', {}],
+      ['get_trip', { trip: trip.id }],
+      ['trip_totals', { trip: trip.id }],
+    ] as const) {
+      const { text } = await callTool(tool, args);
+      assert.doesNotMatch(text, /Spare key|blue pot|privateNotes/, tool);
+    }
   });
 
   it('refuses unknown tools and methods, non-POST and non-JSON requests', async () => {
