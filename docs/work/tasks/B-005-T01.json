@@ -38,5 +38,12 @@
   ],
   "areas": [
     "trips"
+  ],
+  "relates": [
+    {
+      "step": "B-004-T01",
+      "kind": "distinct",
+      "why": "A different bug in a different file: the header links' gap (app.scss) versus the trip Summary's second column (trips-page.scss)."
+    }
   ]
 }
