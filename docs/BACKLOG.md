@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `19a83bd`. Reconciliation sweep: PRs #54–#58 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 44.25 h agent + 2.75 h owner across 41 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 44 h agent + 2.5 h owner across 40 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -631,7 +631,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.75 h agent + 0.25 h owner | — | — | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-017-T01 — Axe pass per main route with a seeded-violation fixture (Planned).
 
@@ -643,17 +643,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Runner | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-017-t01"></a>F-017-T01 — Axe pass per main route with a seeded-violation fixture | 2.5 h | 0 h | 2.5 h | Planned | — | maintenance | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan |
-| 🟢 Small | <a id="f-017-t03"></a>F-017-T03 — Make the CI e2e job a required check | — | 0 h | 0.25 h agent + 0.25 h owner | Planned | owner | maintenance | [PR #58](https://github.com/voidbrain/hobo/pull/58) recorded |
-| 🟡 Medium | **Total** | 3.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2.75 h agent + 0.25 h owner | 1 of 3 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟡 Medium | <a id="f-017-t01"></a>F-017-T01 — Axe pass per main route with a seeded-violation fixture | 2.5 h | 0 h | 2.5 h | Planned | maintenance | 🤖 | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan |
+| 🟡 Medium | **Total** | 3.75 h | 0 h (0 of 3 steps recorded) | 2.5 h | 2 of 3 completed | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-017-t02"></a>F-017-T02 — Run the browser suite, axe pass included, in CI | 1 h | 0 h | Completed | [PR #16](https://github.com/voidbrain/hobo/pull/16) plan; [PR #58](https://github.com/voidbrain/hobo/pull/58) CI e2e job |
+| — | <a id="f-017-t03"></a>F-017-T03 — Make the CI e2e job a required check | 0.25 h | 0 h | Completed | [PR #58](https://github.com/voidbrain/hobo/pull/58) recorded; [PR #60](https://github.com/voidbrain/hobo/pull/60) closed |
 
 </details>
 
@@ -664,7 +664,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-017-T01: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan · F-017-T02: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan; [PR #58](https://github.com/voidbrain/hobo/pull/58) CI e2e job · F-017-T03: [PR #58](https://github.com/voidbrain/hobo/pull/58) recorded. — |
+| PR / evidence | Steps: F-017-T01: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan · F-017-T02: [PR #16](https://github.com/voidbrain/hobo/pull/16) plan; [PR #58](https://github.com/voidbrain/hobo/pull/58) CI e2e job · F-017-T03: [PR #58](https://github.com/voidbrain/hobo/pull/58) recorded; [PR #60](https://github.com/voidbrain/hobo/pull/60) closed. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
