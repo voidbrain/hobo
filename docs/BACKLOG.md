@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 34.75 h agent + 2.25 h owner across 41 open steps of 18 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 35 h agent + 2.25 h owner across 42 open steps of 19 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -774,6 +774,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-026-T01: [PR #73](https://github.com/voidbrain/hobo/pull/73) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### <a id="f-028"></a>[✨ F-028](#top)
+
+**Reconcile Harness 14.2.1 -> 14.2.2**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-028-T01 — Copy the changed files from v14.2.2 and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.2 (2026-12-14) is a patch, released at agent speed: the copied tools/merge-when-green.mjs regenerates the archive recap in a merge train (B-177, which broke Bricks train #384) and, in an Angular project, tools/check-conventions.mjs skips files git ignores (B-176). This repository is on 14.2.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.2; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-028-t01"></a>F-028-T01 — Copy the changed files from v14.2.2 and move the stamp | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #85](https://github.com/voidbrain/hobo/pull/85) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-028-T01: [PR #85](https://github.com/voidbrain/hobo/pull/85) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
