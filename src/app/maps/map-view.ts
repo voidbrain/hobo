@@ -37,10 +37,12 @@ const MIN_LOCATION_PICK_ZOOM = 10;
   encapsulation: ViewEncapsulation.None,
   template: `
     <div #map class="hobo-map-view__map" role="region" [attr.aria-label]="label()"></div>
-    <button type="button" class="hobo-map-view__center" (click)="pickCenter()">
-      Use map centre
-    </button>
-    <p class="hobo-map-view__message" role="status" aria-live="polite">{{ centerMessage() }}</p>
+    @if (centrePicker()) {
+      <button type="button" class="hobo-map-view__center" (click)="pickCenter()">
+        Use map centre
+      </button>
+      <p class="hobo-map-view__message" role="status" aria-live="polite">{{ centerMessage() }}</p>
+    }
     @if (markers().length > 0) {
       <ol class="hobo-map-view__places" [attr.aria-label]="label() + ': places'">
         @for (marker of markers(); track $index) {
@@ -137,6 +139,8 @@ export class MapView {
   /** One line per leg, each the leg's `geometry` from `/api/maps/route`. */
   readonly routes = input<readonly (readonly MapPoint[])[]>([]);
   readonly tiles = input<TileLayerConfig>(DEFAULT_OSM_TILES);
+  /** Offers "Use map centre"; a map nobody picks a place on turns it off. */
+  readonly centrePicker = input(true);
   /** Coordinate picked by clicking the map. */
   readonly picked = output<MapPoint>();
   protected readonly centerMessage = signal('');

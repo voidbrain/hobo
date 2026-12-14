@@ -300,7 +300,12 @@
           </p>
         }
 
-        <hobo-map-view label="Trip route" [markers]="shownMarkers()" [routes]="shownRoutes()" />
+        <hobo-map-view
+          label="Trip route"
+          [markers]="shownMarkers()"
+          [routes]="shownRoutes()"
+          [centrePicker]="false"
+        />
       </section>
 
       <div class="form-actions">

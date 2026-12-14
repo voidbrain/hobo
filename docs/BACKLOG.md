@@ -115,9 +115,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route (Planned).
+💻 **→** Next: F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -129,7 +129,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-004-t04"></a>F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route | 1 h | 0 h | 1 h | Planned | trips | — |
+| 🟢 Small | <a id="f-004-t04"></a>F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route | 1 h | 0 h | 1 h | Implemented; verification pending | trips | [PR #80](https://github.com/voidbrain/hobo/pull/80) implemented; awaiting CI; screenshot with the owner |
 | 🟢 Small | **Total** | 6.5 h | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | |
 
 <details><summary>Done steps (3)</summary>
@@ -149,7 +149,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-004-T01: [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts · F-004-T02: [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job; [PR #79](https://github.com/voidbrain/hobo/pull/79) closing sweep 2026-12-14 · F-004-T03: [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward. — |
+| PR / evidence | Steps: F-004-T01: [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts · F-004-T02: [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job; [PR #79](https://github.com/voidbrain/hobo/pull/79) closing sweep 2026-12-14 · F-004-T03: [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward · F-004-T04: [PR #80](https://github.com/voidbrain/hobo/pull/80) implemented; awaiting CI; screenshot with the owner. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
