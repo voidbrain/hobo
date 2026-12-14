@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-027-T02",
+  "parent": "F-027",
+  "title": "Ask Bricks for what it lacks: an app-header nav and a stop row",
+  "goal": "Nothing is built locally that Bricks should own",
+  "status": "planned",
+  "acceptance": [
+    "Search the Bricks backlog first; record in Bricks a step for an app-header nav (brand left, links right with a gap) and check that `bx-sortable-list` items accept a trailing actions slot; cite the Bricks IDs here. The map stays local (F-010 family table)"
+  ],
+  "dependsOn": [
+    "F-027-T01"
+  ],
+  "resources": [
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0
+  },
+  "category": "docs",
+  "areas": [
+    "bricks-adoption"
+  ],
+  "prs": [
+    {
+      "pr": 82,
+      "note": "recorded"
+    }
+  ]
+}
