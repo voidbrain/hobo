@@ -4,7 +4,7 @@
   "parent": "F-019",
   "title": "Backup command and automated restore test for SQLite store and place images",
   "goal": "A single command snapshots Hobo's SQLite database consistently and archives place images, proven by a restore test",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Consistent SQLite snapshot (`VACUUM INTO` or SQLite backup API) plus place image directory archive with retention",
     "Automated test creates a backup, restores it into a clean directory, starts the server and verifies places, trips and images match"
@@ -41,6 +41,9 @@
     {
       "pr": 34,
       "note": "plan"
+    },
+    {
+      "pr": 72
     }
   ],
   "areas": [
