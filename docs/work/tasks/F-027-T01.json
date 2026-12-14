@@ -4,9 +4,10 @@
   "parent": "F-027",
   "title": "Owner approves the trip editor mock",
   "goal": "The redesign is built only after the owner's yes",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Owner looks at docs/design/trip-editor-v2/mock-1440-light.png, mock-1440-dark.png, mock-phone-light.png and mock-phone-dark.png and says yes or what to change in chat"
+    "Owner looks at docs/design/trip-editor-v2/mock-1440-light.png, mock-1440-dark.png, mock-phone-light.png and mock-phone-dark.png and says yes or what to change in chat",
+    "Closed 2026-12-14: owner in chat, \"ok hobo mock\", on the four PNGs in docs/design/trip-editor-v2/ (merged in #82). The build steps F-027-T03 and F-027-T04 stay behind F-010-T02, which waits on bricks:F-007-T03 (planned on 2026-12-14)."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,7 +26,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
     "reviewed": "2026-12-14",
     "agentHours": 0
