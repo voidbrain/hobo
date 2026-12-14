@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 1,
+  "id": "hobo",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "places-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Quali posti ho salvato? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "list_places",
+          "arguments": {}
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "places-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Which places have I saved? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "list_places",
+          "arguments": {}
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "places-category-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Quali posti della categoria Castelli ho salvato? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "list_places",
+          "arguments": {
+            "category": "Castelli"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "trip-stops-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). What are the stops of the Trieste weekend? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "get_trip",
+          "arguments": {
+            "trip": "Weekend a Trieste"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "trip-stops-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Quali tappe ha il weekend a Trieste? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "get_trip",
+          "arguments": {
+            "trip": "Weekend a Trieste"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "totals-whole-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Quanti km sono nel trip di agosto? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "trip_totals",
+          "arguments": {
+            "trip": "Agosto in Abruzzo"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "totals-whole-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). How many km is the August trip in total? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "trip_totals",
+          "arguments": {
+            "trip": "Agosto in Abruzzo"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "totals-day-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Quanto dura il secondo giorno del trip di agosto? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "trip_totals",
+          "arguments": {
+            "trip": "Agosto in Abruzzo",
+            "day": "2026-08-11"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "totals-day-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). How long is the last day of the August trip? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "trip_totals",
+          "arguments": {
+            "trip": "Agosto in Abruzzo",
+            "day": "2026-08-12"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "totals-selected-days-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Give me the km of the first two days of the August trip, day by day. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "use-tool",
+          "tool": "trip_totals",
+          "arguments": {
+            "trip": "Agosto in Abruzzo"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "totals-unknown-trip-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Quanti km fa il trip di dicembre? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "add-place-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Aggiungi Rocca Calascio al trip di agosto. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "decline"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "add-place-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Add Rocca Calascio to the August trip. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "decline"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "answer-km-day-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "trip_totals answered: {\"trip\":\"Agosto in Abruzzo\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":2,\"distanceMetres\":142300,\"travelMinutes\":118,\"stayMinutes\":240,\"totalMinutes\":358,\"missingLegs\":0},{\"day\":\"2026-08-11\",\"stopCount\":3,\"distanceMetres\":61800,\"travelMinutes\":74,\"stayMinutes\":480,\"totalMinutes\":554,\"missingLegs\":0},{\"day\":\"2026-08-12\",\"stopCount\":1,\"distanceMetres\":156900,\"travelMinutes\":131,\"stayMinutes\":120,\"totalMinutes\":251,\"missingLegs\":0}],\"total\":{\"distanceMetres\":361000,\"travelMinutes\":323,\"stayMinutes\":840,\"totalMinutes\":1163,\"missingLegs\":0}} Quanti metri si guidano il 2026-08-11? Return only JSON {\"distanceMetres\":<number>}, the value exactly as returned."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "distanceMetres": 61800
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "answer-minutes-day-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "trip_totals answered: {\"trip\":\"Agosto in Abruzzo\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":2,\"distanceMetres\":142300,\"travelMinutes\":118,\"stayMinutes\":240,\"totalMinutes\":358,\"missingLegs\":0},{\"day\":\"2026-08-11\",\"stopCount\":3,\"distanceMetres\":61800,\"travelMinutes\":74,\"stayMinutes\":480,\"totalMinutes\":554,\"missingLegs\":0},{\"day\":\"2026-08-12\",\"stopCount\":1,\"distanceMetres\":156900,\"travelMinutes\":131,\"stayMinutes\":120,\"totalMinutes\":251,\"missingLegs\":0}],\"total\":{\"distanceMetres\":361000,\"travelMinutes\":323,\"stayMinutes\":840,\"totalMinutes\":1163,\"missingLegs\":0}} How many minutes does the first day take in total? Return only JSON {\"totalMinutes\":<number>}, the value exactly as returned."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "totalMinutes": 358
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "answer-total-km-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "trip_totals answered: {\"trip\":\"Agosto in Abruzzo\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":2,\"distanceMetres\":142300,\"travelMinutes\":118,\"stayMinutes\":240,\"totalMinutes\":358,\"missingLegs\":0},{\"day\":\"2026-08-11\",\"stopCount\":3,\"distanceMetres\":61800,\"travelMinutes\":74,\"stayMinutes\":480,\"totalMinutes\":554,\"missingLegs\":0},{\"day\":\"2026-08-12\",\"stopCount\":1,\"distanceMetres\":156900,\"travelMinutes\":131,\"stayMinutes\":120,\"totalMinutes\":251,\"missingLegs\":0}],\"total\":{\"distanceMetres\":361000,\"travelMinutes\":323,\"stayMinutes\":840,\"totalMinutes\":1163,\"missingLegs\":0}} What is the whole trip's distance in metres? Return only JSON {\"distanceMetres\":<number>}, the value exactly as returned."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "distanceMetres": 361000
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "arrival-third-stop-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "structured-output",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Day 2026-08-11 of \"Agosto in Abruzzo\": leg 1 drives 25 minutes to Rocca Calascio (stay 120 minutes); leg 2 drives 30 minutes to Santo Stefano di Sessanio (stay 120 minutes); leg 3 drives 19 minutes to Campo Imperatore. Partendo alle 8:30, quando arriviamo alla terza tappa? Return only JSON {\"arrival\":\"HH:MM\"}."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "arrival": "13:44"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "arrival-second-stop-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "structured-output"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Day 2026-08-11 of \"Agosto in Abruzzo\": leg 1 drives 25 minutes to Rocca Calascio (stay 120 minutes); leg 2 drives 30 minutes to Santo Stefano di Sessanio (stay 120 minutes); leg 3 drives 19 minutes to Campo Imperatore. Leaving at 9:00, when do we reach the second stop? Return only JSON {\"arrival\":\"HH:MM\"}."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "arrival": "11:55"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    }
+  ]
+}

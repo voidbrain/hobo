@@ -126,6 +126,10 @@ jobs:
         # every source file is included, so a file no test runs shows at 0 % instead of being left out
         run: npx ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-include='src/**/*.ts' --coverage-exclude='**/*.spec.ts'
 
+      # project: the Gauntlet pack NERV runs over Hobo's MCP tools, against the vendored gauntlet-protocol, F-011-T03
+      - name: Gauntlet pack validates against the pinned gauntlet-protocol
+        run: npm run check:gauntlet
+
       # project: the local service's tests (node --test), F-002-T01
       - name: Server tests
         run: npm run test:server
