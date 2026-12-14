@@ -4,7 +4,7 @@
   "parent": "F-004",
   "title": "Legs through the adapter",
   "goal": "Each leg has real km and time",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Legs of a trip fetched through the adapter and its cache",
     "Per-leg km and time in the trip view; a changed stop refetches only its legs"
@@ -48,5 +48,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 67,
+      "note": "implemented; started by a NERV API job"
+    }
   ]
 }
