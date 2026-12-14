@@ -26,10 +26,13 @@ afterAll(() => {
 async function render(inputs: {
   markers?: readonly MapMarker[];
   routes?: readonly (readonly MapPoint[])[];
+  centrePicker?: boolean;
 }): Promise<{ fixture: ComponentFixture<MapView>; el: HTMLElement }> {
   const fixture = TestBed.createComponent(MapView);
   if (inputs.markers) fixture.componentRef.setInput('markers', inputs.markers);
   if (inputs.routes) fixture.componentRef.setInput('routes', inputs.routes);
+  if (inputs.centrePicker !== undefined)
+    fixture.componentRef.setInput('centrePicker', inputs.centrePicker);
   await fixture.whenStable();
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
@@ -86,6 +89,15 @@ describe('MapView (F-007-T02)', () => {
     expect(picked).toHaveLength(1);
     expect(Number.isFinite(picked[0]?.lat)).toBe(true);
     expect(Number.isFinite(picked[0]?.lng)).toBe(true);
+  });
+
+  it('shows the map-centre button by default and hides it, with its message, when centrePicker is off (F-004-T04)', async () => {
+    const withButton = await render({});
+    expect(withButton.el.querySelector('.hobo-map-view__center')).not.toBeNull();
+
+    const without = await render({ centrePicker: false });
+    expect(without.el.querySelector('.hobo-map-view__center')).toBeNull();
+    expect(without.el.querySelector('.hobo-map-view__message')).toBeNull();
   });
 
   it('emits the map centre when its keyboard-operable control is activated', async () => {

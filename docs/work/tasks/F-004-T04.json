@@ -4,7 +4,7 @@
   "parent": "F-004",
   "title": "Trip editor map without the map-centre picker; browser check of the summary and route",
   "goal": "The trip map offers no control that does nothing, and the summary and route are seen working in a browser",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "hobo-map-view can hide its \"Use map centre\" button and its message; the trip editor hides them, the places page keeps them",
     "A browser screenshot of the trip editor with a day ticked shows the totals and the drawn legs (invented data), attached to the PR for the owner"
@@ -46,5 +46,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 80,
+      "note": "implemented; awaiting CI; screenshot with the owner"
+    }
   ]
 }

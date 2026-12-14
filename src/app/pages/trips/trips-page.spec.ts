@@ -129,6 +129,18 @@ describe('TripsPage', () => {
     });
   });
 
+  it('the trip editor map has no "Use map centre" button (F-004-T04)', async () => {
+    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    const fixture = TestBed.createComponent(TripsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-trip')?.click();
+    await fixture.whenStable();
+
+    expect(root.querySelector('hobo-map-view')).not.toBeNull();
+    expect(root.querySelector('.hobo-map-view__center')).toBeNull();
+  });
+
   it('shows km and time per leg through the adapter, and asks again only for a new leg', async () => {
     tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
