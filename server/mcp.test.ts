@@ -161,3 +161,189 @@ describe('MCP endpoint (F-011-T01)', () => {
     assert.equal(plain.status, 415);
   });
 });
+
+// F-011-T04: bounded, deduplicated leg routing and clear tool errors (review of F-011-T01).
+describe('MCP trip_totals routing and errors (F-011-T04)', () => {
+  let dataDir: string;
+  let server: RunningServer;
+  let id = 0;
+  let fetches: string[];
+  let inFlight: number;
+  let maxInFlight: number;
+  /** A route request whose URL contains this text fails with a 500. */
+  let failOn: string | null;
+
+  const api = (path: string, body: unknown, method = 'POST') =>
+    fetch(server.url + path, {
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const callTool = async (name: string, args: unknown) => {
+    const res = await api('/mcp', {
+      jsonrpc: '2.0',
+      id: ++id,
+      method: 'tools/call',
+      params: { name, arguments: args },
+    });
+    const { result } = (await res.json()) as {
+      result: { isError?: boolean; content: { text: string }[] };
+    };
+    return { isError: result.isError === true, text: result.content[0]!.text };
+  };
+  const start = async (osrmBaseUrl: string | null) => {
+    dataDir = join(mkdtempSync(join(tmpdir(), 'hobo-mcp-')), 'data');
+    server = await startServer({
+      host: '127.0.0.1',
+      port: 0,
+      dataDir,
+      mapProvider: 'osrm',
+      osrmBaseUrl,
+      fetchImpl: async (input) => {
+        const url = String(input);
+        fetches.push(url);
+        inFlight++;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        inFlight--;
+        if (failOn && url.includes(failOn)) return new Response('{}', { status: 500 });
+        return new Response(routeFixture, { headers: { 'content-type': 'application/json' } });
+      },
+    });
+  };
+  const place = async (name: string, lat: number) =>
+    (await (await api('/api/places', { name, location: { lat, lng: 9.5 } })).json()) as Place;
+  const trip = async (name: string, days: { date: string; stops: string[] }[]) =>
+    (await (
+      await api('/api/trips', {
+        name,
+        startDate: days[0]!.date,
+        endDate: days[days.length - 1]!.date,
+        from: { name: 'Harbour Base', location: { lat: 45.1, lng: 9.1 } },
+        to: { name: 'Harbour Base', location: { lat: 45.1, lng: 9.1 } },
+        days,
+      })
+    ).json()) as Trip;
+
+  beforeEach(() => {
+    fetches = [];
+    inFlight = 0;
+    maxInFlight = 0;
+    failOn = null;
+  });
+  afterEach(async () => {
+    await server.close();
+    rmSync(join(dataDir, '..'), { recursive: true, force: true });
+  });
+
+  it('routes only the legs of the day asked for', async () => {
+    await start('http://osrm.test');
+    const a = await place('Pine Ridge', 45.3);
+    const b = await place('Salt Flats', 45.4);
+    const t = await trip('Ridge Run', [
+      { date: '2026-09-05', stops: [a.id] },
+      { date: '2026-09-06', stops: [b.id] },
+    ]);
+    const day2 = JSON.parse(
+      (await callTool('trip_totals', { trip: t.id, day: '2026-09-06' })).text,
+    );
+    // Day 2 has Pine Ridge → Salt Flats and Salt Flats → home; the leg from home is day 1's.
+    assert.equal(day2.total.distanceMetres, 2 * 21451);
+    assert.equal(fetches.length, 2);
+  });
+
+  it('asks once for a repeated point pair and caps the requests in flight', async () => {
+    await start('http://osrm.test');
+    const a = await place('Pine Ridge', 45.3);
+    const b = await place('Salt Flats', 45.4);
+    const more = await Promise.all(
+      ['C', 'D', 'E', 'F', 'G', 'H'].map((n, i) => place(`Stop ${n}`, 46 + i / 10)),
+    );
+    const t = await trip('Back And Forth', [
+      { date: '2026-09-05', stops: [a.id, b.id, a.id, b.id] },
+      { date: '2026-09-06', stops: more.map((p) => p.id) },
+    ]);
+    const whole = JSON.parse((await callTool('trip_totals', { trip: t.id })).text);
+    // Legs: home→A, A→B, B→A, A→B (again), B→C, C→D … G→H, H→home: 11 legs, 10 distinct pairs.
+    assert.equal(whole.total.missingLegs, 0);
+    assert.equal(whole.total.distanceMetres, 11 * 21451);
+    assert.equal(fetches.length, 10);
+    assert.ok(maxInFlight <= 4, `at most 4 requests at once, saw ${maxInFlight}`);
+  });
+
+  it('answers a second call from the leg cache', async () => {
+    await start('http://osrm.test');
+    const a = await place('Pine Ridge', 45.3);
+    const t = await trip('Ridge Run', [{ date: '2026-09-05', stops: [a.id] }]);
+    await callTool('trip_totals', { trip: t.id });
+    const first = fetches.length;
+    const again = JSON.parse((await callTool('trip_totals', { trip: t.id })).text);
+    assert.equal(again.total.distanceMetres, 2 * 21451);
+    assert.equal(fetches.length, first);
+  });
+
+  it('names the provider error when routing is not configured', async () => {
+    await start(null);
+    const a = await place('Pine Ridge', 45.3);
+    const t = await trip('Ridge Run', [{ date: '2026-09-05', stops: [a.id] }]);
+    const answer = JSON.parse((await callTool('trip_totals', { trip: t.id })).text);
+    assert.equal(answer.total.missingLegs, 2);
+    assert.equal(answer.providerError.code, 'missing_key');
+    assert.match(answer.providerError.message, /osrmBaseUrl/);
+  });
+
+  it('counts a failing leg as missing and says why', async () => {
+    await start('http://osrm.test');
+    const a = await place('Pine Ridge', 45.3);
+    const t = await trip('Ridge Run', [{ date: '2026-09-05', stops: [a.id] }]);
+    failOn = '9.100000,45.100000;9.500000,45.300000'; // home → Pine Ridge, as OSRM's lng,lat pairs
+    const answer = JSON.parse((await callTool('trip_totals', { trip: t.id })).text);
+    assert.equal(answer.total.missingLegs, 1);
+    assert.equal(answer.total.distanceMetres, 21451);
+    assert.equal(typeof answer.providerError.code, 'string');
+  });
+
+  it('refuses a part of a name that matches two trips, and lists them', async () => {
+    await start('http://osrm.test');
+    await trip('Coast Weekend', [{ date: '2026-09-05', stops: [] }]);
+    await trip('Coast Loop', [{ date: '2026-09-05', stops: [] }]);
+    const both = await callTool('get_trip', { trip: 'coast' });
+    assert.equal(both.isError, true);
+    assert.match(both.text, /Coast Weekend/);
+    assert.match(both.text, /Coast Loop/);
+    const exact = await callTool('get_trip', { trip: 'coast loop' });
+    assert.equal(exact.isError, false);
+  });
+
+  it('refuses wrong argument types and a day that is not YYYY-MM-DD', async () => {
+    await start('http://osrm.test');
+    const t = await trip('Ridge Run', [{ date: '2026-09-05', stops: [] }]);
+    const notText = await callTool('get_trip', { trip: 5 });
+    assert.equal(notText.isError, true);
+    assert.match(notText.text, /trip must be a string/);
+    const badFilter = await callTool('list_places', { category: ['food'] });
+    assert.equal(badFilter.isError, true);
+    assert.match(badFilter.text, /category must be a string/);
+    const badDay = await callTool('trip_totals', { trip: t.id, day: '5 Sept' });
+    assert.equal(badDay.isError, true);
+    assert.match(badDay.text, /day must be a date as YYYY-MM-DD/);
+  });
+
+  it('refuses a request for another host name on /mcp (421)', async () => {
+    await start('http://osrm.test');
+    const { request } = await import('node:http');
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = request(
+        server.url + '/mcp',
+        { method: 'POST', headers: { host: 'evil.example', 'content-type': 'application/json' } },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        },
+      );
+      req.on('error', reject);
+      req.end(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }));
+    });
+    assert.equal(status, 421);
+  });
+});
