@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 40.75 h agent + 2.25 h owner across 39 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 33 h agent + 2.25 h owner across 34 open steps of 17 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -59,57 +59,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-004"></a>[✨ F-004](#top)
-
-**Routing totals per leg, per day and per trip**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🔴 Large | 5 h | — | [F-005-T01](#f-005-t01), [F-006-T02](#f-006-t02), [F-008-T02](#f-008-t02), [F-008-T04](#f-008-t04), [F-011-T01](#f-011-t01) | 🤖 | — | — |
-
-💻 **→** Next: F-004-T02 — Legs through the adapter (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | For a trip, Hobo shows km and time per leg and in total, filtered by one day, several days or the whole trip. Time is A→B travel + time at B + B→C travel and so on; home and the end point have no stay. |
-| **Reproduce** | A trip with stops shows no distance or time. |
-| **Check** | Each leg shows km and travel time; each day and the selected days show km, travel time, time on site and total; the whole trip shows the same; numbers match a hand calculation on an invented trip. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-004-t02"></a>F-004-T02 — Legs through the adapter | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-004-T03](#f-004-t03), [F-005-T01](#f-005-t01), [F-011-T01](#f-011-t01) | trips | [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job |
-| 🟡 Medium | <a id="f-004-t03"></a>F-004-T03 — Day filter, summary and route on the map | 2 h | 0 h | 2 h | Implemented; verification pending | [F-004-T02](#f-004-t02) | [F-004-T04](#f-004-t04), [F-006-T02](#f-006-t02), [F-008-T02](#f-008-t02), [F-008-T04](#f-008-t04) | trips | [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward |
-| 🟢 Small | <a id="f-004-t04"></a>F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route | 1 h | 0 h | 1 h | Planned | [F-004-T03](#f-004-t03) | — | trips | — |
-| 🔴 Large | **Total** | 6.5 h | 0 h (0 of 4 steps recorded) | 5 h | 1 of 4 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-004-t01"></a>F-004-T01 — Pure totals | 1.5 h | 0 h | Completed | [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-004.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-004-T01: [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts · F-004-T02: [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job · F-004-T03: [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
 ### <a id="f-003"></a>[✨ F-003](#top)
 
 **Trips: dates, start and end, stops**
@@ -150,6 +99,57 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range.. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="f-004"></a>[✨ F-004](#top)
+
+**Routing totals per leg, per day and per trip**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route (Planned).
+
+| | |
+|---|---|
+| **Issue** | For a trip, Hobo shows km and time per leg and in total, filtered by one day, several days or the whole trip. Time is A→B travel + time at B + B→C travel and so on; home and the end point have no stay. |
+| **Reproduce** | A trip with stops shows no distance or time. |
+| **Check** | Each leg shows km and travel time; each day and the selected days show km, travel time, time on site and total; the whole trip shows the same; numbers match a hand calculation on an invented trip. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-004-t04"></a>F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route | 1 h | 0 h | 1 h | Planned | trips | — |
+| 🟢 Small | **Total** | 6.5 h | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-004-t01"></a>F-004-T01 — Pure totals | 1.5 h | 0 h | Completed | [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts |
+| — | <a id="f-004-t02"></a>F-004-T02 — Legs through the adapter | 2 h | 0 h | Completed | [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job; [PR #79](https://github.com/voidbrain/hobo/pull/79) closing sweep 2026-12-14 |
+| — | <a id="f-004-t03"></a>F-004-T03 — Day filter, summary and route on the map | 2 h | 0 h | Completed | [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-004.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-004-T01: [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts · F-004-T02: [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job; [PR #79](https://github.com/voidbrain/hobo/pull/79) closing sweep 2026-12-14 · F-004-T03: [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -321,7 +321,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.25 h owner | [F-004-T03](#f-004-t03) | [F-009-T01](#f-009-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 4.5 h agent + 0.25 h owner | — | [F-009-T01](#f-009-t01) | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-008-T02 — PDF itinerary (Planned).
 
@@ -335,8 +335,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-004-T03](#f-004-t03) | [F-008-T05](#f-008-t05), [F-009-T01](#f-009-t01) | trips | 🤖 | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation |
-| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — PDF itinerary | 2 h | 0 h | 2 h | Planned | [F-004-T03](#f-004-t03) | — | trips | ⏳ 🤖 | — |
+| 🟡 Medium | <a id="f-008-t02"></a>F-008-T02 — PDF itinerary | 2 h | 0 h | 2 h | Planned | — | — | trips | 🤖 | — |
+| 🟡 Medium | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-008-T05](#f-008-t05), [F-009-T01](#f-009-t01) | trips | 🤖 | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation |
 | 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-008-T04](#f-008-t04) | — | trips | ⏳ 🧑‍🔧 | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded |
 | 🔴 Large | **Total** | 6.5 h | 0 h (0 of 5 steps recorded) | 4.5 h agent + 0.25 h owner | 2 of 5 completed | | | | | |
 
@@ -373,7 +373,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 6.75 h | [F-004-T02](#f-004-t02) | [F-018-T01](#f-018-t01), [F-018-T05](#f-018-t05) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 6.75 h | — | [F-018-T01](#f-018-t01), [F-018-T05](#f-018-t05) | 🤖 | — | — |
 
 💻 **→** Next: F-011-T01 — MCP endpoint in the local service (Implemented; verification pending).
 
@@ -387,7 +387,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-011-t01"></a>F-011-T01 — MCP endpoint in the local service | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | [F-004-T02](#f-004-t02) | [F-011-T02](#f-011-t02), [F-011-T03](#f-011-t03), [F-011-T04](#f-011-t04), [F-018-T01](#f-018-t01) | trips | [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI |
+| 🟡 Medium | <a id="f-011-t01"></a>F-011-T01 — MCP endpoint in the local service | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-011-T02](#f-011-t02), [F-011-T03](#f-011-t03), [F-011-T04](#f-011-t04), [F-018-T01](#f-018-t01) | trips | [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI |
 | 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent connects Hobo to NERV and checks it from chat | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T01](#f-011-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
 | 🟡 Medium | <a id="f-011-t03"></a>F-011-T03 — Gauntlet cases for the MCP tools (hobo-v1), Italian and English | 1.75 h | 0 h | 1.75 h | Planned | [F-011-T01](#f-011-t01) | [F-018-T05](#f-018-t05) | trips | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan |
 | 🟡 Medium | <a id="f-011-t04"></a>F-011-T04 — MCP trip&#95;totals: bounded, deduplicated leg routing and clear tool errors (review of F-011-T01) | — | 0 h | 2 h | Planned | [F-011-T01](#f-011-t01) | — | trips | — |
@@ -452,15 +452,115 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-013"></a>[✨ F-013](#top)
+
+**Self-hosted routing and geocoding (later)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-013-T03 — Agent runs OSRM and Photon on the base (Planned).
+
+| | |
+|---|---|
+| **Issue** | Later, routing and the matrix come from a self-hosted OSRM, and geocoding from Nominatim or Photon, on the owner's base, to drop the API key and quota. |
+| **Reproduce** | — |
+| **Check** | OSRM and Nominatim or Photon providers implement the adapter, pass the same fixture tests as OpenRouteService, and the owner's base serves them. When F-013-T02 adds the Nominatim or Photon geocoder, compare it with openbando's `src/app/services/geo.service.ts` geocode and `coarserQueries` (`core/geo.ts:170`): if both would import the same client, propose a first `geo` package in blocks (the Nominatim client with its rate policy, query coarsening, `parseLatLon` and one point type with `lng`/`lon` settled) through a coordination record; otherwise record the reason (trigger from the F-012 verdict, owner "ok to all" 2026-11-26). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Agent runs OSRM and Photon on the base | 0.5 h | 0 h | 0.5 h | Planned | later | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
+| 🟢 Small | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 0.5 h | 2 of 3 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-013-t01"></a>F-013-T01 — OSRM provider | 2 h | 0 h | Completed | [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS |
+| — | <a id="f-013-t02"></a>F-013-T02 — Nominatim or Photon geocoding provider | 2 h | 0 h | Completed | [PR #70](https://github.com/voidbrain/hobo/pull/70) |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-013.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-013-T01: [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS · F-013-T02: [PR #70](https://github.com/voidbrain/hobo/pull/70) · F-013-T03: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### <a id="f-019"></a>[✨ F-019](#top)
+
+**Backup schedule, off-host copy and restore drill for Hobo server data**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h agent + 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-019-T02 — Scheduled local snapshot and off-host copy configuration (Planned).
+
+| | |
+|---|---|
+| **Issue** | Hobo stores places, trips, settings and locally saved place images in a Node 24 SQLite database and image directory under `server/data/` (`server/store.ts`, `server/images.ts`). Unlike `𖣂 nerv:F-062`, `🪴 Grover:F-026` and `🚁 FPVBuddy:F-016`, Hobo has no backup command, scheduled snapshot, off-host copy or restore drill; losing the host disk loses saved places, trips and place images. Found during the solution-wide backup inventory (`🚦 coordinator:F-021-T01`). |
+| **Reproduce** | Search `server/` and `package.json` for backup, snapshot or `VACUUM INTO`: none exists. |
+| **Check** | A consistent SQLite + place-images backup command with retention and an automated restore test (`F-019-T01`); an owner-chosen off-host copy destination and schedule (`F-019-T02`); and one owner restore drill onto a fresh directory proving places, trips and images come back intact (`F-019-T03`). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | 1 h | Planned | — | [F-019-T03](#f-019-t03) | maintenance | 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | [F-019-T02](#f-019-t02) | — | maintenance | ⏳ 🧑‍🔧 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟢 Small | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | Completed | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-019.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
 ### <a id="f-026"></a>[✨ F-026](#top)
 
 **Reconcile Harness 14.2.0 -> 14.2.1**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-026-T01 — Copy the changed files from v14.2.1 and move the stamp (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -470,10 +570,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-026-t01"></a>F-026-T01 — Copy the changed files from v14.2.1 and move the stamp | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #73](https://github.com/voidbrain/hobo/pull/73) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-026-t01"></a>F-026-T01 — Copy the changed files from v14.2.1 and move the stamp | — | 0 h | Completed | [PR #73](https://github.com/voidbrain/hobo/pull/73) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -499,7 +606,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | [F-004-T02](#f-004-t02) | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 4 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-005-T01 — Pure what-if evaluation (Planned).
 
@@ -513,7 +620,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
 |---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — Pure what-if evaluation | 1.5 h | 0 h | 1.5 h | Planned | [F-004-T02](#f-004-t02) | [F-005-T02](#f-005-t02) | trips |
+| 🟡 Medium | <a id="f-005-t01"></a>F-005-T01 — Pure what-if evaluation | 1.5 h | 0 h | 1.5 h | Planned | — | [F-005-T02](#f-005-t02) | trips |
 | 🟡 Medium | <a id="f-005-t02"></a>F-005-T02 — What-if panel | 2.5 h | 0 h | 2.5 h | Planned | [F-005-T01](#f-005-t01) | — | trips |
 | 🟡 Medium | **Total** | 4 h | 0 h (0 of 2 steps recorded) | 4 h | 0 of 2 completed | | | |
 
@@ -541,7 +648,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | [F-004-T03](#f-004-t03) | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-006-T02 — Variant tabs and comparison (Planned).
 
@@ -553,10 +660,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Variant tabs and comparison | 2 h | 0 h | 2 h | Planned | [F-004-T03](#f-004-t03) | — | trips | [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03 |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Variant tabs and comparison | 2 h | 0 h | 2 h | Planned | trips | [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03 |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -628,99 +735,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-013"></a>[✨ F-013](#top)
-
-**Self-hosted routing and geocoding (later)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-013-T02 — Nominatim or Photon geocoding provider (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Later, routing and the matrix come from a self-hosted OSRM, and geocoding from Nominatim or Photon, on the owner's base, to drop the API key and quota. |
-| **Reproduce** | — |
-| **Check** | OSRM and Nominatim or Photon providers implement the adapter, pass the same fixture tests as OpenRouteService, and the owner's base serves them. When F-013-T02 adds the Nominatim or Photon geocoder, compare it with openbando's `src/app/services/geo.service.ts` geocode and `coarserQueries` (`core/geo.ts:170`): if both would import the same client, propose a first `geo` package in blocks (the Nominatim client with its rate policy, query coarsening, `parseLatLon` and one point type with `lng`/`lon` settled) through a coordination record; otherwise record the reason (trigger from the F-012 verdict, owner "ok to all" 2026-11-26). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-013-t02"></a>F-013-T02 — Nominatim or Photon geocoding provider | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-013-T03](#f-013-t03) | later | [PR #70](https://github.com/voidbrain/hobo/pull/70) |
-| 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Agent runs OSRM and Photon on the base | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | later | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
-| 🟡 Medium | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 2.5 h | 1 of 3 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-013-t01"></a>F-013-T01 — OSRM provider | 2 h | 0 h | Completed | [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-013.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-013-T01: [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS · F-013-T02: [PR #70](https://github.com/voidbrain/hobo/pull/70) · F-013-T03: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-26 |
-
-</details>
-
----
-
-### <a id="f-019"></a>[✨ F-019](#top)
-
-**Backup schedule, off-host copy and restore drill for Hobo server data**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h agent + 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-019-T01 — Backup command and automated restore test for SQLite store and place images (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Hobo stores places, trips, settings and locally saved place images in a Node 24 SQLite database and image directory under `server/data/` (`server/store.ts`, `server/images.ts`). Unlike `𖣂 nerv:F-062`, `🪴 Grover:F-026` and `🚁 FPVBuddy:F-016`, Hobo has no backup command, scheduled snapshot, off-host copy or restore drill; losing the host disk loses saved places, trips and place images. Found during the solution-wide backup inventory (`🚦 coordinator:F-021-T01`). |
-| **Reproduce** | Search `server/` and `package.json` for backup, snapshot or `VACUUM INTO`: none exists. |
-| **Check** | A consistent SQLite + place-images backup command with retention and an automated restore test (`F-019-T01`); an owner-chosen off-host copy destination and schedule (`F-019-T02`); and one owner restore drill onto a fresh directory proving places, trips and images come back intact (`F-019-T03`). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-019-T02](#f-019-t02) | maintenance | 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) |
-| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | 1 h | Planned | [F-019-T01](#f-019-t01) | [F-019-T03](#f-019-t03) | maintenance | ⏳ 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | [F-019-T02](#f-019-t02) | — | maintenance | ⏳ 🧑‍🔧 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
-| 🟡 Medium | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2.5 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-019.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-02 |
-| Verification | Pending |
-| Reviewed | 2026-12-02 |
 
 </details>
 

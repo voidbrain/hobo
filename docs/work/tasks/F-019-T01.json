@@ -4,10 +4,11 @@
   "parent": "F-019",
   "title": "Backup command and automated restore test for SQLite store and place images",
   "goal": "A single command snapshots Hobo's SQLite database consistently and archives place images, proven by a restore test",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Consistent SQLite snapshot (`VACUUM INTO` or SQLite backup API) plus place image directory archive with retention",
-    "Automated test creates a backup, restores it into a clean directory, starts the server and verifies places, trips and images match"
+    "Automated test creates a backup, restores it into a clean directory, starts the server and verifies places, trips and images match",
+    "2026-12-14, closed (closing sweep): #34, #72 merged with every PR check green and no rerun or failed run on the final head; the PRs' files are still on main (1 test and 2 source files); main CI green on its first attempt in each of the last 30 runs since 2026-12-13 20:06"
   ],
   "dependsOn": [],
   "resources": [
@@ -30,9 +31,9 @@
   "effort": {
     "size": "medium",
     "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-02 at agent speed. Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-12-02",
-    "agentHours": 1.5,
+    "agentHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5
   },
