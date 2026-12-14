@@ -4,11 +4,12 @@
   "parent": "F-015",
   "title": "Next audit as kind full",
   "goal": "A full audit report with a valid manifest",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The next audit (due 2026-12-02, 7 days after the scoped baseline of 2026-11-25) is run as `kind: full` per docs/agents/audit.md: all eight areas checked, report and manifest in docs/audits/",
     "Actionable findings are recorded on the owning backlog",
-    "2026-12-14, implemented: docs/audits/2026-12-14-full.md and its kind full manifest on main e87ae53, all eight areas checked; check:audits lists every area fresh. Findings recorded: B-003 (place images wired to no page, with the upload race as a clue); F-018-T04 now depends on B-003-T01; F-020-T01 and B-002 stale states left to the next reconciliation"
+    "2026-12-14, implemented: docs/audits/2026-12-14-full.md and its kind full manifest on main e87ae53, all eight areas checked; check:audits lists every area fresh. Findings recorded: B-003 (place images wired to no page, with the upload race as a clue); F-018-T04 now depends on B-003-T01; F-020-T01 and B-002 stale states left to the next reconciliation",
+    "Closed 2026-12-14 (reconciliation sweep): merged in #53 on green CI; npm run check:audits on main e36879a lists every area fresh from docs/audits/2026-12-14-full.md."
   ],
   "dependsOn": [],
   "resources": [
@@ -33,7 +34,7 @@
     "estimate": "3 h agent",
     "basis": "Planned 2026-11-26 from cross-project audit proposal 16, accepted by the owner in chat 2026-11-26 (\"accept all 17 proposals\"). Not a measurement.",
     "reviewed": "2026-11-26",
-    "agentHours": 3,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,

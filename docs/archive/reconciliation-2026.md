@@ -59,3 +59,9 @@ Health sweep #48: PRs #31–#47 (15) merged with no failing check. Harness recon
 [#48](https://github.com/voidbrain/hobo/pull/48), records only, solution health sweep of 2026-12-13 on main `0b55518`: the CI of every PR merged since the previous entry was read (none failed); PRs named by no record until this entry, all records-only sweeps, reconciles, releases or dependency bumps: #33 (harness 10.26.0 reconcile), #40 (verify sweep), #41 (minimatch bump).
 
 Conversion check: the backlog built at 1345816 and at 0b55518 (after #47, records as JSON) compared per record: all 19 records present, no step lost its status, PRs or dependencies, every record PR reference is still in the JSON and prose sources.
+
+## 2026-12-14 — main `e36879a`
+
+PRs #48–#53 merged on green CI. #48: records-only health sweep, no record; #49: B-002, F-016; #50: F-021; #51: B-002, F-020, F-022; #52: F-020, F-023; #53: B-003, F-015, F-018.
+
+Records-only reconciliation sweep (this PR): closed F-015-T01, F-022-T01, F-023-T01 and B-002-T01 on their merged PRs and green CI; B-002 (every alert reads fixed), F-016 (all five steps closed, scheduled Maintenance runs passed), F-022 and F-023 close. F-020-T01 moves from planned to implemented on #47, #51 and #52; the UI baseline waits on project-harness:F-139-T04, audit.enforce is F-015-T02, docs/entities.json is not adopted yet. Left open: F-003, its owner walkthrough in docs/manual-checks/places-and-trips.md is still pending.
