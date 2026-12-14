@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "GPX and KML export",
   "goal": "A trip opens in navigation apps",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Pure serializers for GPX (waypoints and route) and KML",
     "Tests against sample files; no photos or notes unless chosen"
