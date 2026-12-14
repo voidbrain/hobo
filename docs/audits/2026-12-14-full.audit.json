@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-14T07:52:26.000Z",
+  "baseline": "e87ae53019bfce5f956bdc789d731158ae62ac84",
+  "report": "docs/audits/2026-12-14-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: lint, typecheck, check:conventions pass; no TODOs; PlaceImages and uploadImage used only by specs (finding 1)",
+      "limits": "Read by risk; map providers through their fixture tests"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: F-002 acceptance traced page to server; images unreachable from the page; upload saves from a stale copy (finding 2)",
+      "limits": "No browser session; no live provider"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: npm test: 108 client and 50 server tests pass; no skipped tests; coverage table read",
+      "limits": "No browser suite (F-017)"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: README commands match scripts; DESIGN image API matches server/app.ts; images described but not on the page",
+      "limits": "None"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: check-harness on v14.0.0 matches; check:rules, tooling, maintenance, backlog, integrations pass",
+      "limits": "Template content not reviewed"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: npm audit 0; no open code-scanning or Dependabot alert; Host, content-type, Sec-Fetch-Site and image path checks read; no key or real address in git",
+      "limits": "No penetration test; no live server"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: Main CI, Backlog views and 2026-12-14 Maintenance freshness green; build passes",
+      "limits": "Local app only by design"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-14-full.md: 23 active records read against merged PRs; B-003 opened; F-018-T04 depends on B-003-T01; F-020-T01 and B-002 stale states noted",
+      "limits": "Owner-held steps not re-checked with the owner"
+    }
+  },
+  "findings": [
+    {
+      "id": "hobo-2026-12-14-1",
+      "text": "Place images cannot be added or seen: the image component and upload call are wired to no page (B-003)",
+      "evidence": "src/app/pages/places/places-page.html"
+    },
+    {
+      "id": "hobo-2026-12-14-2",
+      "text": "Image upload builds the new list from a place read before the body: concurrent uploads can drop one (clue on B-003)",
+      "evidence": "server/app.ts"
+    },
+    {
+      "id": "hobo-2026-12-14-3",
+      "text": "F-020-T01 still planned although #42, #43, #46 and #47 merged its reconcile",
+      "evidence": "docs/work/tasks/F-020-T01.json"
+    },
+    {
+      "id": "hobo-2026-12-14-4",
+      "text": "B-002: code-scanning #1 fixed; no alert open",
+      "evidence": "docs/work/records/B-002.md"
+    }
+  ]
+}

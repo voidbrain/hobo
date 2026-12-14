@@ -3,7 +3,7 @@
 Current work ledger, reviewed 13 December 2026 against main `0b55518`. Health sweep #48: PRs #31–#47 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 49.25 h agent + 2.5 h owner across 45 open steps of 20 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 51.25 h agent + 2.5 h owner across 46 open steps of 20 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -104,6 +104,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="b-003"></a>[🐞 B-003](#top)
+
+**Place images cannot be added or seen in the app: the image component and upload call are wired to no page**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 2 h | — | [F-018-T04](#f-018-t04) | 🤖 | — | — |
+
+💻 **→** Next: B-003-T01 — Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser (Planned).
+
+| | |
+|---|---|
+| **Issue** | F-002 requires images on a place (F-002.md Check: images are stored locally with GPS metadata stripped) and F-002-T03 (Attach images to a place; thumbnails) closed on #7. The server side works (POST and GET /api/places/:id/images, sanitizeImage), but PlaceImages (src/app/pages/places/place-images.ts, selector hobo-place-images) and PlacesApi.uploadImage (src/app/data/places-api.ts) are used only by their own spec: places-page.html has no image markup, so the owner cannot attach or see an image. check:conventions finds no unused export because the spec imports them. A second clue for the fix: the upload handler reads the place before awaiting the body and saves images from that copy (server/app.ts, POST /api/places/:id/images), so two uploads to one place at once can drop one reference and leave its file orphaned; uploading several chosen files one after another avoids it. Found by the full audit of 2026-12-14 |
+| **Reproduce** | grep -c -i image src/app/pages/places/places-page.html prints 0; grep -rn 'filesChosen\\\|uploadImage' src/app outside the spec files finds only their definitions |
+| **Check** | A failing places-page spec first: editing a place shows hobo-place-images; choosing files uploads each (in turn) and shows its thumbnail; removing one deletes it. Then the wiring, and an agent look in a browser at light and dark. Concurrent uploads either run one after another in the client or the server re-reads the place after the body, with a test |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-003-t01"></a>B-003-T01 — Failing places-page spec, then wire hobo-place-images into the place editor (upload in turn, remove), and look at it in a browser | — | 0 h | 2 h | Planned | — | [F-018-T04](#f-018-t04) | trips | [PR #53](https://github.com/voidbrain/hobo/pull/53) recorded by the full audit |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-003.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-003-T01: [PR #53](https://github.com/voidbrain/hobo/pull/53) recorded by the full audit. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
@@ -759,7 +800,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-015-T01 — Next audit as kind full (Planned).
+💻 **→** Next: F-015-T01 — Next audit as kind full (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -769,11 +810,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-015-t01"></a>F-015-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Planned | — | [F-015-T02](#f-015-t02) | maintenance |
-| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-015-T01](#f-015-t01) | — | maintenance |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-015-t01"></a>F-015-T01 — Next audit as kind full | 3 h | 0 h | 3 h | Implemented; verification pending | — | [F-015-T02](#f-015-t02) | maintenance | [PR #53](https://github.com/voidbrain/hobo/pull/53) full audit |
+| 🟢 Small | <a id="f-015-t02"></a>F-015-T02 — Turn audit.enforce on | 0.5 h | 0 h | 0.5 h | Planned | [F-015-T01](#f-015-t01) | — | maintenance | — |
+| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 3.5 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -782,7 +823,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: F-015-T01: [PR #53](https://github.com/voidbrain/hobo/pull/53) full audit. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
@@ -925,7 +966,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | [F-011-T01](#f-011-t01), [F-011-T03](#f-011-t03) | — | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🔴 Large | 5 h | [F-011-T01](#f-011-t01), [B-003-T01](#b-003-t01), [F-011-T03](#f-011-t03) | — | ⏳ | — | — |
 
 💻 **→** Next: F-018-T01 — Write-tool contract in docs/DESIGN.md (Planned).
 
@@ -942,7 +983,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — Write-tool contract in docs/DESIGN.md | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T01](#f-011-t01) | [F-018-T02](#f-018-t02), [F-018-T03](#f-018-t03) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
 | 🟡 Medium | <a id="f-018-t02"></a>F-018-T02 — Find a place by name and add it to a trip | 1.5 h | 0 h | 1.5 h | Planned | [F-018-T01](#f-018-t01) | [F-018-T05](#f-018-t05) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
 | 🟡 Medium | <a id="f-018-t03"></a>F-018-T03 — Set a place's image with attribution | 1.5 h | 0 h | 1.5 h | Planned | [F-018-T01](#f-018-t01) | [F-018-T04](#f-018-t04), [F-018-T05](#f-018-t05) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
-| 🟢 Small | <a id="f-018-t04"></a>F-018-T04 — Show the image credit in the place gallery | 0.75 h | 0 h | 0.75 h | Planned | [F-018-T03](#f-018-t03) | — | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
+| 🟢 Small | <a id="f-018-t04"></a>F-018-T04 — Show the image credit in the place gallery | 0.75 h | 0 h | 0.75 h | Planned | [F-018-T03](#f-018-t03), [B-003-T01](#b-003-t01) | — | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #53](https://github.com/voidbrain/hobo/pull/53) dependency on B-003-T01 from the full audit |
 | 🟢 Small | <a id="f-018-t05"></a>F-018-T05 — hobo-v1 write cases, Italian and English | 0.75 h | 0 h | 0.75 h | Planned | [F-018-T02](#f-018-t02), [F-018-T03](#f-018-t03), [F-011-T03](#f-011-t03) | — | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
 | 🔴 Large | **Total** | 5 h | 0 h (0 of 5 steps recorded) | 5 h | 0 of 5 completed | | | | |
 
@@ -953,7 +994,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-018-T01: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T02: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T03: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T04: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T05: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan. — |
+| PR / evidence | Steps: F-018-T01: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T02: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T03: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T04: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #53](https://github.com/voidbrain/hobo/pull/53) dependency on B-003-T01 from the full audit · F-018-T05: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |
