@@ -127,8 +127,11 @@ export class TripsPage {
   protected readonly shownMarkers = computed<MapMarker[]>(() => {
     const markers = new Map<string, MapMarker>();
     for (const leg of this.shown().legs) {
-      markers.set(JSON.stringify(leg.from), { location: leg.from, label: leg.fromName });
-      markers.set(JSON.stringify(leg.to), { location: leg.to, label: leg.toName });
+      markers.set(JSON.stringify([leg.from, leg.fromName]), {
+        location: leg.from,
+        label: leg.fromName,
+      });
+      markers.set(JSON.stringify([leg.to, leg.toName]), { location: leg.to, label: leg.toName });
     }
     return [...markers.values()];
   });

@@ -292,7 +292,9 @@
             <dd>{{ duration(shown().totalMinutes) }}</dd>
           </div>
         </dl>
-        @if (shown().missingLegs && !legsLoading()) {
+        @if (legsLoading()) {
+          <p class="muted" id="summary-loading">Loading legs: the totals are partial.</p>
+        } @else if (shown().missingLegs) {
           <p class="muted" id="summary-missing">
             Legs with no distance: {{ shown().missingLegs }}. The totals leave them out.
           </p>

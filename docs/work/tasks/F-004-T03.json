@@ -4,7 +4,7 @@
   "parent": "F-004",
   "title": "Day filter, summary and route on the map",
   "goal": "The owner sees a day or the whole trip at a glance",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Filter by one day, several days or the whole trip",
     "Summary of km, travel time, time on site and total; the route drawn on the map"
