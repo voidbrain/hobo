@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "F-008-T06",
+  "parent": "F-008",
+  "title": "Share page shows a stop's notes",
+  "goal": "Owner 2026-12-14, \"hobo, public notes too\": the public share page shows each stop's notes",
+  "status": "implemented",
+  "acceptance": [
+    "A failing test first: the share page shows a stop's notes, escaped",
+    "Coordinates and the trip's start and end points stay off the page"
+  ],
+  "dependsOn": [
+    "F-008-T04"
+  ],
+  "resources": [
+    "server/share.ts",
+    "server/share.test.ts",
+    "docs/work/records/F-008.md"
+  ],
+  "capabilities": [
+    "typescript"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:server",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-14: one line in the renderer and a test. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 0.25,
+    "ownerHours": 0,
+    "baselineAgentHours": 0.25,
+    "estimateAgentHours": 0.25
+  },
+  "category": "code",
+  "areas": [
+    "trips"
+  ],
+  "prs": [
+    {
+      "pr": 78,
+      "note": "implemented"
+    }
+  ]
+}

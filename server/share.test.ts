@@ -67,7 +67,7 @@ describe('read-only share link (F-008-T04)', () => {
         body: JSON.stringify({
           name: 'Lookout <Hill>',
           description: 'A view.',
-          notes: 'private note',
+          notes: 'Park <behind> the gate',
           location: { lat: -33.86, lng: 151.21 },
         }),
       })
@@ -101,7 +101,7 @@ describe('read-only share link (F-008-T04)', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it('shows the trip with escaped text, and no notes or coordinates', async () => {
+  it('shows the trip with escaped text and its notes, and no coordinates', async () => {
     const share = await makeShare();
     assert.ok(Buffer.from(share.token, 'base64url').length >= 16);
     const res = await pub(`/s/${share.token}`);
@@ -109,7 +109,9 @@ describe('read-only share link (F-008-T04)', () => {
     const html = await res.text();
     assert.match(html, /Ridge Weekend/);
     assert.match(html, /Lookout &#60;Hill&#62;/);
-    assert.doesNotMatch(html, /private note|33\.86|151\.21/);
+    // Owner 2026-12-14: "hobo, public notes too" (F-008-T06).
+    assert.match(html, /Park &#60;behind&#62; the gate/);
+    assert.doesNotMatch(html, /33\.86|151\.21/);
     assert.doesNotMatch(html, /Home Street|45\.43|12\.34/, 'no start or end point');
     const head = await pub(`/s/${share.token}`, { method: 'HEAD' });
     assert.equal(head.status, 200);
