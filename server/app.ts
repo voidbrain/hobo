@@ -586,15 +586,16 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
   // The share page has its own listener, so Funnel can expose it (and only it) without the editing API.
   const shareServer =
     resolvedConfig.sharePort === null ? undefined : createServer(shareHandler(store, imagesDir));
-  const listen = (s: typeof server, port: number) =>
+  const listen = (s: typeof server, port: number, host: string) =>
     new Promise<void>((resolve, reject) => {
       s.once('error', reject);
-      s.listen(port, config.host, resolve);
+      s.listen(port, host, resolve);
     });
-  await listen(server, config.port);
+  await listen(server, config.port, config.host);
   if (shareServer) {
     try {
-      await listen(shareServer, resolvedConfig.sharePort!);
+      // Always loopback: Funnel forwards to 127.0.0.1, and nothing else should reach the share page directly.
+      await listen(shareServer, resolvedConfig.sharePort!, '127.0.0.1');
     } catch (error) {
       server.close();
       store.close();
@@ -611,7 +612,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
   return {
     url: `http://${host}:${port}`,
     shareUrl: shareServer
-      ? `http://${host}:${(shareServer.address() as AddressInfo).port}`
+      ? `http://127.0.0.1:${(shareServer.address() as AddressInfo).port}`
       : undefined,
     close: async () => {
       try {

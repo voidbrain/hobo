@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve, sep } from 'node:path';
 import type { Place } from '../src/app/core/place.ts';
@@ -127,6 +127,8 @@ export function shareHandler(
       if (!shown || !mime || !SAFE_IMAGE_NAME.test(name) || !file.startsWith(root + sep))
         return notFound(res);
       if (!existsSync(file)) return notFound(res);
+      // A symlink in the images folder must not lead outside it.
+      if (!realpathSync(file).startsWith(realpathSync(root) + sep)) return notFound(res);
       // Stripped again on the way out: a file stored before the upload rule, or edited on disk, never leaks.
       const clean = sanitizeImage(readFileSync(file));
       if (!clean.ok) return notFound(res);
