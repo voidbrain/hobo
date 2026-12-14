@@ -4,7 +4,7 @@
   "parent": "F-008",
   "title": "GPX and KML export",
   "goal": "A trip opens in navigation apps",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Pure serializers for GPX (waypoints and route) and KML",
     "Tests against sample files; no photos or notes unless chosen"
@@ -33,14 +33,14 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. Closed 2026-12-14.",
     "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "code",
