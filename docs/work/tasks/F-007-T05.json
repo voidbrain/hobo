@@ -4,7 +4,7 @@
   "parent": "F-007",
   "title": "One [lng, lat] pair parser and one point type for both routing providers",
   "goal": "The duplicated coordinate-pair parser is one function",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"ok to all\" (accepts proposals of the shared-asset review, coordinator:F-016-T06 and T08); same message: \"nerv and all modules will need to work with Italian\".",
     "`parseLngLatPair` is written twice, in server/ors-provider.ts:57 and server/osrm-provider.ts:55, and `GeoPoint` (src/app/core/place.ts:6) and `MapPoint` (src/app/maps/map-provider.ts:6) are two names for one shape; after this step there is one parser and one point type, with the providers' fixture tests unchanged (inside one project, so the coordinator's rule for shared code applies, not blocks)",
@@ -35,7 +35,7 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Two near-identical functions and two type names merged. Estimated 2026-11-26 at agent speed from the coordinator:F-016 shared-asset review. Not a measurement.",
     "reviewed": "2026-11-26",
     "agentHours": 0.5,
@@ -47,6 +47,10 @@
     {
       "pr": 17,
       "note": "plan"
+    },
+    {
+      "pr": 64,
+      "note": "implemented; awaiting CI"
     }
   ],
   "areas": [
