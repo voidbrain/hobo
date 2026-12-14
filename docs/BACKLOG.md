@@ -633,7 +633,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-013-T02 — Nominatim or Photon geocoding provider (Planned).
+💻 **→** Next: F-013-T02 — Nominatim or Photon geocoding provider (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -645,7 +645,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-013-t02"></a>F-013-T02 — Nominatim or Photon geocoding provider | 2 h | 0 h | 2 h | Planned | — | [F-013-T03](#f-013-t03) | later | — |
+| 🟡 Medium | <a id="f-013-t02"></a>F-013-T02 — Nominatim or Photon geocoding provider | 2 h | 0 h | 2 h | Implemented; verification pending | — | [F-013-T03](#f-013-t03) | later | [PR #70](https://github.com/voidbrain/hobo/pull/70) |
 | 🟢 Small | <a id="f-013-t03"></a>F-013-T03 — Agent runs OSRM and Photon on the base | 0.5 h | 0 h | 0.5 h | Planned | [F-013-T02](#f-013-t02) | — | later | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work |
 | 🟡 Medium | **Total** | 4.5 h | 0 h (0 of 3 steps recorded) | 2.5 h | 1 of 3 completed | | | | |
 
@@ -664,7 +664,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-013-T01: [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS · F-013-T03: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work. — |
+| PR / evidence | Steps: F-013-T01: [PR #11](https://github.com/voidbrain/hobo/pull/11) OSRM route and matrix behind the MapProvider adapter, config-only base URL, recorded-fixture contract shared with ORS · F-013-T02: [PR #70](https://github.com/voidbrain/hobo/pull/70) · F-013-T03: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -683,7 +683,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 2.5 h agent + 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
-💻 **→** Next: F-019-T01 — Backup command and automated restore test for SQLite store and place images (Planned).
+💻 **→** Next: F-019-T01 — Backup command and automated restore test for SQLite store and place images (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -695,7 +695,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | 1.5 h | Planned | — | [F-019-T02](#f-019-t02) | maintenance | 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟡 Medium | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | — | [F-019-T02](#f-019-t02) | maintenance | 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) |
 | 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | 1 h | Planned | [F-019-T01](#f-019-t01) | [F-019-T03](#f-019-t03) | maintenance | ⏳ 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
 | 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | [F-019-T02](#f-019-t02) | — | maintenance | ⏳ 🧑‍🔧 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
 | 🟡 Medium | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 2.5 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
@@ -707,7 +707,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. — |
+| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-02 |

@@ -79,3 +79,7 @@ Records-only closing sweep [#59](https://github.com/voidbrain/hobo/pull/59): clo
 ## 2026-12-14 — axe pass, F-017 closes (main `4de50f5`)
 
 [#62](https://github.com/voidbrain/hobo/pull/62): F-017-T01 adds the axe pass (`e2e/axe.spec.ts`) to the required e2e job: `/`, `/places`, `/trips` and the place form with its map, light and dark. The seeded unlabeled-input fixture failed the e2e job first (CI run 49271609604); the Leaflet attribution link was the one real finding, fixed with tokens. With F-017-T02 (#58) and F-017-T03 (#60) closed, F-017 closes and moves to the 2026 archive. Since the last header: #59 (closing sweep), #60 (F-017-T03) and #61 (step categories) merged on green CI.
+
+## 2026-12-14 — merge train #74
+
+Merge train #74: #70, #72, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.

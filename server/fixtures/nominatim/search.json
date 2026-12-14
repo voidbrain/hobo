@@ -1,0 +1,26 @@
+[
+  {
+    "place_id": 1001,
+    "lat": "45.1000000",
+    "lon": "9.1000000",
+    "display_name": "Harbour Quay, Portwind, Coast Shire, Inventedland",
+    "address": {
+      "road": "Harbour Quay",
+      "city": "Portwind",
+      "state": "Coast Shire",
+      "country": "Inventedland"
+    }
+  },
+  {
+    "place_id": 1002,
+    "lat": "45.2200000",
+    "lon": "9.2500000",
+    "display_name": "Clocktower Square, Millhaven, Inland Vale, Inventedland",
+    "address": {
+      "road": "Clocktower Square",
+      "town": "Millhaven",
+      "state": "Inland Vale",
+      "country": "Inventedland"
+    }
+  }
+]
