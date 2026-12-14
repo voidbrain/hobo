@@ -313,6 +313,20 @@ describe('trips and settings API (F-003-T01)', () => {
       assert.deepEqual(trip.variants[0]!.days, trip.days);
     });
 
+    it('two duplicates sent at once both land, and an empty update is refused', async () => {
+      const trip = await createTrip();
+      const base = `/api/trips/${trip.id}/variants`;
+      const first = trip.variants[0]!.id;
+      const [a, b] = await Promise.all([
+        call(base, json('POST', { from: first, name: 'Copy A' })),
+        call(base, json('POST', { from: first, name: 'Copy B' })),
+      ]);
+      assert.deepEqual([a.status, b.status], [201, 201]);
+      const stored = (await (await call(`/api/trips/${trip.id}`)).json()) as Trip;
+      assert.deepEqual(stored.variants.map((v) => v.name).sort(), ['Copy A', 'Copy B', 'Plan 1']);
+      assert.equal((await call(`${base}/${first}`, json('PATCH', {}))).status, 400);
+    });
+
     it('duplicates, renames, activates and deletes variants, and keeps them across a restart', async () => {
       const place = (await (
         await call('/api/places', { method: 'POST', body: JSON.stringify({ name: 'Salt Flat' }) })

@@ -370,6 +370,10 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
       if (variantsMatch) {
         const tripId = decodeSegment(variantsMatch[1], 'no such trip')!;
         const variantId = decodeSegment(variantsMatch[2], 'no such variant');
+        // The body is read before the trip: from here on everything is synchronous, so a request that arrives
+        // meanwhile cannot be overwritten by this one's older copy of the variants.
+        const body =
+          req.method === 'POST' || req.method === 'PATCH' ? await readJson(req) : undefined;
         const trip = store.getTrip(tripId);
         if (!trip) throw new HttpError(404, ['no such trip']);
         const saved = (variants: TripVariant[] | null, activeId: string, failure: string) => {
@@ -386,7 +390,6 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
         if (!variantId) {
           if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
           // Body: { from: <variant id to copy>, name?: <name of the copy> }
-          const body = await readJson(req);
           if (typeof body !== 'object' || body === null || Array.isArray(body))
             throw new HttpError(400, ['a variant request must be an object']);
           const raw = body as Record<string, unknown>;
@@ -420,7 +423,6 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
         knownVariant(variantId);
         if (req.method === 'PATCH') {
           // Body: { name?: <new name>, active?: true }
-          const body = await readJson(req);
           if (typeof body !== 'object' || body === null || Array.isArray(body))
             throw new HttpError(400, ['a variant update must be an object']);
           const raw = body as Record<string, unknown>;
@@ -435,6 +437,8 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
           }
           if ('active' in raw && raw['active'] !== true)
             errors.push('active can only be set to true');
+          if (!('name' in raw) && !('active' in raw))
+            errors.push('a variant update needs name or active');
           if (errors.length) throw new HttpError(400, errors);
           const variants =
             name === undefined ? trip.variants : renameVariant(trip.variants, variantId, name);
