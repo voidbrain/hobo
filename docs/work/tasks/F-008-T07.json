@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-008-T07",
+  "parent": "F-008",
+  "title": "A private-notes field that is never shared",
+  "goal": "Owner 2026-12-14, \"eventually consider private notes never shared\": a place gets a second notes field that no share page, export or MCP tool ever shows",
+  "status": "planned",
+  "acceptance": [
+    "A separate `privateNotes` field on a place, edited in the app next to the notes",
+    "A failing test first: the share page, GPX/KML/PDF exports and the MCP endpoint never include it",
+    "Its UI part starts in Bricks if it needs a new component"
+  ],
+  "dependsOn": [
+    "F-008-T06"
+  ],
+  "resources": [
+    "server/share.ts",
+    "server/share.test.ts",
+    "docs/work/records/F-008.md"
+  ],
+  "capabilities": [
+    "typescript",
+    "angular"
+  ],
+  "privacy": "Neutral, invented test data only; no owner places, home address, photos, routes or API keys in Git.",
+  "validation": [
+    "npm run check:fast",
+    "npm run test:server",
+    "npm run check:work"
+  ],
+  "escalation": [
+    "A material scope or effort increase goes to the owner"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-14: a model field, an editor field, and tests on every outward path. Not a measurement.",
+    "reviewed": "2026-12-14",
+    "agentHours": 1.5,
+    "ownerHours": 0,
+    "baselineAgentHours": 1.5,
+    "estimateAgentHours": 1.5
+  },
+  "category": "code",
+  "areas": [
+    "trips"
+  ],
+  "prs": []
+}
