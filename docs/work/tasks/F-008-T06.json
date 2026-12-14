@@ -43,5 +43,10 @@
   "areas": [
     "trips"
   ],
-  "prs": []
+  "prs": [
+    {
+      "pr": 78,
+      "note": "implemented"
+    }
+  ]
 }
