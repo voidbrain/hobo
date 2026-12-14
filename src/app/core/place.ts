@@ -1,12 +1,7 @@
 // Framework-free domain code: no Angular imports (eslint and check:conventions enforce it).
 // The server (server/) imports this file under Node's type stripping, so its only relative import is type-only.
+import type { MapPoint } from '../maps/map-provider';
 import type { TimeSpent } from './time-spent';
-
-/** A point on the map, in decimal degrees (WGS 84). */
-export interface GeoPoint {
-  lat: number;
-  lng: number;
-}
 
 /** What the owner records about a place. Only the name is required; the rest is filled in later. */
 export interface PlaceFields {
@@ -17,7 +12,7 @@ export interface PlaceFields {
   category: string | null;
   tags: string[];
   notes: string;
-  location: GeoPoint | null;
+  location: MapPoint | null;
   /** Time on site, queues and movement on site included; null until the owner decides. */
   timeSpent: TimeSpent | null;
 }

@@ -7,6 +7,7 @@ import {
   createMemoryLegCache,
   formatPointKey,
   legCacheKey,
+  parseLngLatPair,
   toLegCacheColumns,
   validateGeocodeRequest,
   validateMatrixRequest,
@@ -21,6 +22,15 @@ import {
 const NORTHGATE: MapPoint = { lat: 45.1234564, lng: 9.6543214 };
 const RIVERFORD: MapPoint = { lat: 45.223456, lng: 9.754321 };
 const OAKRIDGE: MapPoint = { lat: 45.323456, lng: 9.854321 };
+
+describe('parseLngLatPair (F-007-T05)', () => {
+  it('reads [lng, lat] and rejects a malformed pair', () => {
+    expect(parseLngLatPair([9.6543214, 45.1234564, 80])).toEqual(NORTHGATE);
+    for (const pair of [null, [], [9.6], ['9.6', '45.1'], [9.6, 91], [181, 45.1], [NaN, 45.1]]) {
+      expect(parseLngLatPair(pair)).toBeNull();
+    }
+  });
+});
 
 function makeStubProvider(overrides: Partial<MapProvider> = {}) {
   const route = vi.fn<MapProvider['route']>(async (req) => ({

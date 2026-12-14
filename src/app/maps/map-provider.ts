@@ -8,6 +8,15 @@ export interface MapPoint {
   readonly lng: number;
 }
 
+/** A GeoJSON `[lng, lat, …]` pair as a point; null unless both are finite numbers in range. */
+export function parseLngLatPair(raw: unknown): MapPoint | null {
+  if (!Array.isArray(raw) || raw.length < 2) return null;
+  const [lng, lat] = raw as unknown[];
+  if (typeof lat !== 'number' || !Number.isFinite(lat) || lat < -90 || lat > 90) return null;
+  if (typeof lng !== 'number' || !Number.isFinite(lng) || lng < -180 || lng > 180) return null;
+  return { lat, lng };
+}
+
 export const TRAVEL_PROFILES = ['driving-car', 'cycling-regular', 'foot-walking'] as const;
 export type TravelProfile = (typeof TRAVEL_PROFILES)[number];
 export const DEFAULT_TRAVEL_PROFILE: TravelProfile = 'driving-car';
