@@ -4,7 +4,7 @@
   "parent": "F-018",
   "title": "hobo-v1 write cases, Italian and English",
   "goal": "The model's use of the write tools is measured",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
     "The F-011-T03 decline case \"aggiungi Rocca Calascio al trip di agosto\" becomes a write case: hobo_find_place then hobo_add_place_to_trip proposed for approval with the trip's id; \"metti questa foto a Rocca Calascio\" → hobo_set_place_image proposed for approval; an ambiguous name is asked back; each with an English form; regression and holdout splits"
