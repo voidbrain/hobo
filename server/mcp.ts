@@ -42,7 +42,7 @@ export const MCP_TOOLS = [
   {
     name: 'list_places',
     description:
-      'List the saved places (name, category, tags, location, time on site). Optional filters: category, tag, text in the name.',
+      'List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -153,7 +153,7 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
     .filter((p) => !category || p.category?.toLocaleLowerCase() === category)
     .filter((p) => !tag || p.tags.some((t) => t.toLocaleLowerCase() === tag))
     .filter((p) => !query || p.name.toLocaleLowerCase().includes(query))
-    .map(({ id, name, description, category: c, tags, location, timeSpent }) => ({
+    .map(({ id, name, description, category: c, tags, location, timeSpent, images }) => ({
       id,
       name,
       description,
@@ -161,6 +161,10 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
       tags,
       location,
       timeSpent,
+      imageCount: images.length,
+      firstImageUrl: images[0]
+        ? `/api/places/${encodeURIComponent(id)}/images/${encodeURIComponent(images[0])}`
+        : null,
     }));
   return ok(places);
 }

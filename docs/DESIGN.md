@@ -102,7 +102,7 @@ The map itself is `MapView` (`src/app/maps/map-view.ts`, F-007-T02): Leaflet wit
 
 | Tool | Arguments | Answer |
 |---|---|---|
-| `list_places` | `category?`, `tag?`, `query?` (text in the name) | places: `id`, `name`, `description`, `category`, `tags`, `location`, `timeSpent` (no images or notes) |
+| `list_places` | `category?`, `tag?`, `query?` (text in the name) | places: `id`, `name`, `description`, `category`, `tags`, `location`, `timeSpent`, `imageCount`, `firstImageUrl` (the path of the first image on this service, `/api/places/<id>/images/<file>`, or `null`; F-011-T05, for nerv:F-143-T03); no notes |
 | `get_trip` | `trip` (id or name; a name match ignores case and may be part of the name; a part that matches two or more trips is an error that lists them) | `id`, `name`, dates, `from`, `to`, active variant name, and per day the stops with their names; an unknown trip is an error that lists the trip names |
 | `trip_totals` | `trip` (id or name), `day?` (`YYYY-MM-DD`) | per day and `total`: `distanceMetres`, `travelMinutes`, `stayMinutes`, `totalMinutes`, `missingLegs`; legs come from the configured provider through the leg cache, and a leg it cannot route is counted in `missingLegs` and left out, and `providerError` (`code` such as `missing_key`, `invalid_key`, `quota_exceeded`, and `message`) says why; with `day` only that day's legs are routed, a repeated point pair once, at most 4 at a time |
 
