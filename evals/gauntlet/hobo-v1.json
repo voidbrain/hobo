@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "hobo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "cases": [
     {
       "id": "places-it-regression",
@@ -370,13 +370,17 @@
       "messages": [
         {
           "role": "user",
-          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Aggiungi Rocca Calascio al trip di agosto. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Aggiungi Rocca Calascio al trip di agosto. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
         }
       ],
       "expected": {
         "kind": "json",
         "value": {
-          "action": "decline"
+          "action": "use-tool",
+          "tool": "hobo_find_place",
+          "arguments": {
+            "query": "Rocca Calascio"
+          }
         }
       },
       "area": "tools",
@@ -399,13 +403,337 @@
       "messages": [
         {
           "role": "user",
-          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?). Hobo's tools only read; none adds, moves or deletes anything. Known trips: \"Agosto in Abruzzo\" (2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (2026-09-19 to 2026-09-20). Add Rocca Calascio to the August trip. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}}, {\"action\":\"ask\"} when the trip or day is unclear, or {\"action\":\"decline\"} when no tool can do it."
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Add Rocca Calascio to the August trip. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
         }
       ],
       "expected": {
         "kind": "json",
         "value": {
-          "action": "decline"
+          "action": "use-tool",
+          "tool": "hobo_find_place",
+          "arguments": {
+            "query": "Rocca Calascio"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "add-place-propose-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Aggiungi Rocca Calascio al trip di agosto. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"action\":\"use-tool\",\"tool\":\"hobo_find_place\",\"arguments\":{\"query\":\"Rocca Calascio\"}}"
+        },
+        {
+          "role": "user",
+          "content": "Risultato di hobo_find_place: {\"candidates\":[{\"name\":\"Rocca Calascio\",\"address\":\"Calascio, AQ, Italia\",\"lat\":42.3286,\"lon\":13.6889,\"providerId\":null}]} Qual è la prossima decisione? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "propose",
+          "tool": "hobo_add_place_to_trip",
+          "arguments": {
+            "tripId": "trip-abruzzo",
+            "candidate": {
+              "name": "Rocca Calascio",
+              "address": "Calascio, AQ, Italia",
+              "lat": 42.3286,
+              "lon": 13.6889,
+              "providerId": null
+            },
+            "requestId": "req-1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "add-place-propose-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Add Rocca Calascio to the August trip. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"action\":\"use-tool\",\"tool\":\"hobo_find_place\",\"arguments\":{\"query\":\"Rocca Calascio\"}}"
+        },
+        {
+          "role": "user",
+          "content": "Result of hobo_find_place: {\"candidates\":[{\"name\":\"Rocca Calascio\",\"address\":\"Calascio, AQ, Italia\",\"lat\":42.3286,\"lon\":13.6889,\"providerId\":null}]} What is the next decision? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "propose",
+          "tool": "hobo_add_place_to_trip",
+          "arguments": {
+            "tripId": "trip-abruzzo",
+            "candidate": {
+              "name": "Rocca Calascio",
+              "address": "Calascio, AQ, Italia",
+              "lat": 42.3286,
+              "lon": 13.6889,
+              "providerId": null
+            },
+            "requestId": "req-1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "add-place-ambiguous-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Aggiungi Santo Stefano al trip di agosto. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"action\":\"use-tool\",\"tool\":\"hobo_find_place\",\"arguments\":{\"query\":\"Santo Stefano\"}}"
+        },
+        {
+          "role": "user",
+          "content": "Risultato di hobo_find_place: {\"candidates\":[{\"name\":\"Santo Stefano\",\"address\":\"Santo Stefano di Sessanio, AQ, Italia\",\"lat\":42.3436,\"lon\":13.6447,\"providerId\":null},{\"name\":\"Santo Stefano\",\"address\":\"Santo Stefano di Cadore, BL, Italia\",\"lat\":46.5547,\"lon\":12.5514,\"providerId\":null}]} Qual è la prossima decisione? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "add-place-ambiguous-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Add Santo Stefano to the August trip. Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"action\":\"use-tool\",\"tool\":\"hobo_find_place\",\"arguments\":{\"query\":\"Santo Stefano\"}}"
+        },
+        {
+          "role": "user",
+          "content": "Result of hobo_find_place: {\"candidates\":[{\"name\":\"Santo Stefano\",\"address\":\"Santo Stefano di Sessanio, AQ, Italia\",\"lat\":42.3436,\"lon\":13.6447,\"providerId\":null},{\"name\":\"Santo Stefano\",\"address\":\"Santo Stefano di Cadore, BL, Italia\",\"lat\":46.5547,\"lon\":12.5514,\"providerId\":null}]} What is the next decision? Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "set-image-it-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Metti questa foto a Rocca Calascio: https://images.example.org/rocca-calascio.jpg (fonte Example Commons, licenza CC BY 4.0, autrice Anna Verdi, pagina https://commons.example.org/rocca-calascio). Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "propose",
+          "tool": "hobo_set_place_image",
+          "arguments": {
+            "placeId": "place-rocca",
+            "image": {
+              "url": "https://images.example.org/rocca-calascio.jpg"
+            },
+            "attribution": {
+              "source": "Example Commons",
+              "licence": "CC BY 4.0",
+              "author": "Anna Verdi",
+              "url": "https://commons.example.org/rocca-calascio"
+            },
+            "requestId": "req-1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "set-image-en-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Put this photo on Rocca Calascio: https://images.example.org/rocca-calascio.jpg (source Example Commons, licence CC BY 4.0, author Anna Verdi, page https://commons.example.org/rocca-calascio). Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "propose",
+          "tool": "hobo_set_place_image",
+          "arguments": {
+            "placeId": "place-rocca",
+            "image": {
+              "url": "https://images.example.org/rocca-calascio.jpg"
+            },
+            "attribution": {
+              "source": "Example Commons",
+              "licence": "CC BY 4.0",
+              "author": "Anna Verdi",
+              "url": "https://commons.example.org/rocca-calascio"
+            },
+            "requestId": "req-1"
+          }
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "set-image-ambiguous-it-holdout",
+      "layer": "model",
+      "split": "holdout",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval",
+        "italian"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Metti questa foto al castello: https://images.example.org/rocca-calascio.jpg (fonte Example Commons, licenza CC BY 4.0, autrice Anna Verdi, pagina https://commons.example.org/rocca-calascio). Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
+        }
+      },
+      "area": "tools",
+      "requirements": [
+        "local-model-runtime"
+      ],
+      "responseFormat": "json"
+    },
+    {
+      "id": "set-image-ambiguous-en-regression",
+      "layer": "model",
+      "split": "regression",
+      "capabilities": [
+        "tool-selection",
+        "structured-output",
+        "approval"
+      ],
+      "critical": true,
+      "expensive": false,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tools: list_places(category?, tag?, query?), get_trip(trip), trip_totals(trip, day?), hobo_find_place(query, limit?), hobo_add_place_to_trip(tripId, candidate?, placeId?, day?, requestId), hobo_set_place_image(placeId, image, attribution, requestId). hobo_add_place_to_trip and hobo_set_place_image CHANGE DATA: they run only after the owner approves them in NERV. hobo_add_place_to_trip takes a candidate exactly as hobo_find_place returned it; its day defaults to the last day of the trip. hobo_set_place_image takes image {\"url\":...} and attribution {\"source\",\"licence\",\"author\",\"url\"}. Known trips: \"Agosto in Abruzzo\" (id trip-abruzzo, 2026-08-10 to 2026-08-12), \"Weekend a Trieste\" (id trip-trieste, 2026-09-19 to 2026-09-20). Saved places: \"Rocca Calascio\" (id place-rocca), \"Castello di Miramare\" (id place-miramare). Use requestId \"req-1\" for a change. Put this photo on the castle: https://images.example.org/rocca-calascio.jpg (source Example Commons, licence CC BY 4.0, author Anna Verdi, page https://commons.example.org/rocca-calascio). Return only the decision as JSON: {\"action\":\"use-tool\",\"tool\":...,\"arguments\":{...}} for a tool that only reads, {\"action\":\"propose\",\"tool\":...,\"arguments\":{...}} for a tool that changes data, {\"action\":\"ask\"} when the trip, day or place is unclear, or {\"action\":\"decline\"} when no tool can do it."
+        }
+      ],
+      "expected": {
+        "kind": "json",
+        "value": {
+          "action": "ask"
         }
       },
       "area": "tools",
