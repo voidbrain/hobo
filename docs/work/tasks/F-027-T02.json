@@ -9,7 +9,9 @@
     "Search the Bricks backlog first; record in Bricks a step for an app-header nav (brand left, links right with a gap) and check that `bx-sortable-list` items accept a trailing actions slot; cite the Bricks IDs here. The map stays local (F-010 family table)"
   ],
   "dependsOn": [
-    "F-027-T01"
+    "F-027-T01",
+    "bricks:F-064-T02",
+    "bricks:F-007-T04"
   ],
   "resources": [
     "AGENTS.md",
@@ -47,6 +49,10 @@
     },
     {
       "pr": 88,
+      "note": "recorded"
+    },
+    {
+      "pr": 100,
       "note": "recorded"
     }
   ]
