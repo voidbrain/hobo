@@ -35,6 +35,8 @@ import { shareHandler } from './share.ts';
 import { openPlaceStore, type PlaceStore } from './store.ts';
 
 const MAX_BODY = 1_000_000;
+// hobo_set_place_image may carry a 5 MB image as base64 (F-018-T03): a larger body on /mcp only.
+const MAX_MCP_BODY = 7_000_000;
 // The service answers only to local host names, so a web page cannot reach it through DNS rebinding.
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAFE_IMAGE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
@@ -66,7 +68,7 @@ function send(
 }
 
 // A JSON content type forces a browser to preflight a cross-site request, which this service never allows.
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readJson(req: IncomingMessage, maxBody = MAX_BODY): Promise<unknown> {
   if (!/^application\/json\b/i.test(req.headers['content-type'] ?? ''))
     throw new HttpError(415, ['send JSON with content-type application/json']);
   const chunks: Buffer[] = [];
@@ -74,9 +76,9 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
   // An oversized body is read to its end but not kept, so the client gets the 413 instead of a broken pipe.
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size <= MAX_BODY) chunks.push(chunk);
+    if (size <= maxBody) chunks.push(chunk);
   }
-  if (size > MAX_BODY) throw new HttpError(413, [`the body is larger than ${MAX_BODY} bytes`]);
+  if (size > maxBody) throw new HttpError(413, [`the body is larger than ${maxBody} bytes`]);
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
@@ -137,6 +139,7 @@ function resolveImageFile(imagesDir: string, name: string): string {
 function unlinkIfUnreferenced(store: PlaceStore, imagesDir: string | undefined, names: string[]) {
   if (!imagesDir || names.length === 0) return;
   const stillReferenced = new Set(store.list().flatMap((p) => p.images));
+  store.removeImageAttributions(names.filter((name) => !stillReferenced.has(name)));
   for (const name of names) {
     if (stillReferenced.has(name) || !SAFE_IMAGE_NAME.test(name)) continue;
     const file = resolve(imagesDir, name);
@@ -172,7 +175,9 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
 
       if (/^\/mcp\/?$/.test(path)) {
         if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
-        const reply = await handleMcpMessage(await readJson(req), store, maps);
+        const reply = await handleMcpMessage(await readJson(req, MAX_MCP_BODY), store, maps, {
+          imagesDir,
+        });
         return reply === undefined ? send(res, 202) : send(res, 200, reply);
       }
 

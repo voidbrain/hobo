@@ -1,11 +1,17 @@
-import type { Place } from '../src/app/core/place.ts';
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PLACE_LIMITS, type Place } from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
 import type { Trip } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
+import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
+import { MAX_IMAGE_BYTES, sanitizeImage } from './images.ts';
 import { MapProviderError } from './map-adapter.ts';
-import type { PlaceStore } from './store.ts';
+import type { ImageAttribution, PlaceStore } from './store.ts';
 
-// A read-only MCP server (F-011-T01) over the local service: JSON-RPC 2.0 on POST /mcp, one message per request.
+// An MCP server (F-011-T01) over the local service: JSON-RPC 2.0 on POST /mcp, one message per request.
+// Read tools, and the write tools of the F-018-T01 contract (docs/DESIGN.md, "Write tools").
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'hobo', version: '0.1.0' };
 
@@ -75,7 +81,45 @@ export const MCP_TOOLS = [
     },
     annotations: { readOnlyHint: true },
   },
+  {
+    name: 'hobo_set_place_image',
+    description:
+      'CHANGES DATA: adds an image to a saved place, with its attribution. Give the image as base64 bytes or as an https URL the service fetches (JPEG, PNG or WebP, at most 5 MB). A repeated requestId returns the first answer and writes nothing.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        placeId: { type: 'string', description: 'The id of a saved place' },
+        image: {
+          type: 'object',
+          description: 'Exactly one of base64 (the bytes) or url (https:)',
+          properties: { base64: { type: 'string' }, url: { type: 'string' } },
+          additionalProperties: false,
+        },
+        attribution: {
+          type: 'object',
+          properties: {
+            source: { type: 'string', description: '1 to 100 characters' },
+            licence: { type: 'string', description: '1 to 100 characters' },
+            author: { type: 'string', description: 'At most 200 characters' },
+            url: { type: 'string', description: 'An https: link, or empty for your own image' },
+          },
+          required: ['source', 'licence', 'author', 'url'],
+          additionalProperties: false,
+        },
+        requestId: { type: 'string', description: '1 to 100 characters, one per intended change' },
+      },
+      required: ['placeId', 'image', 'attribution', 'requestId'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+  },
 ];
+
+/** What the write tools need besides the store; `fetchImage` is replaced in tests. */
+export interface McpWriteOptions {
+  imagesDir?: string;
+  fetchImage?: (url: string) => Promise<ImageFetchResult>;
+}
 
 function text(args: Record<string, unknown>, key: string): string | undefined {
   const value = args[key];
@@ -267,9 +311,118 @@ async function tripTotals(
   });
 }
 
+function record(args: Record<string, unknown>, key: string): Record<string, unknown> {
+  const value = args[key];
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    throw new ArgumentError(`${key}: give an object`);
+  return value as Record<string, unknown>;
+}
+
+/** A string field of 0 or `min` to `max` characters, named with its path in the refusal. */
+function field(
+  args: Record<string, unknown>,
+  key: string,
+  path: string,
+  min: number,
+  max: number,
+): string {
+  const value = args[key];
+  if (typeof value !== 'string') throw new ArgumentError(`${path}: give a string`);
+  const trimmed = value.trim();
+  if (trimmed.length < min || trimmed.length > max)
+    throw new ArgumentError(`${path}: ${min} to ${max} characters`);
+  return trimmed;
+}
+
+function attributionOf(args: Record<string, unknown>): ImageAttribution {
+  const given = record(args, 'attribution');
+  const unknown = Object.keys(given).find(
+    (k) => !['source', 'licence', 'author', 'url'].includes(k),
+  );
+  if (unknown) throw new ArgumentError(`attribution.${unknown}: not a field of attribution`);
+  const url = field(given, 'url', 'attribution.url', 0, 2000);
+  if (url) {
+    let parsed: URL | undefined;
+    try {
+      parsed = new URL(url);
+    } catch {
+      parsed = undefined;
+    }
+    if (parsed?.protocol !== 'https:')
+      throw new ArgumentError('attribution.url: an https: link, or empty for your own image');
+  }
+  return {
+    source: field(given, 'source', 'attribution.source', 1, 100),
+    licence: field(given, 'licence', 'attribution.licence', 1, 100),
+    author: field(given, 'author', 'attribution.author', 0, 200),
+    url,
+  };
+}
+
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+
+async function setPlaceImage(
+  store: PlaceStore,
+  options: McpWriteOptions,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
+  const tool = 'hobo_set_place_image';
+  const requestId = field(args, 'requestId', 'requestId', 1, 100);
+  const first = store.requestAnswer(tool, requestId);
+  if (first !== undefined) return ok(first);
+  const placeId = field(args, 'placeId', 'placeId', 1, 200);
+  const place = store.get(placeId);
+  if (!place) return fail('placeId: no saved place has this id');
+  if (place.images.length >= PLACE_LIMITS.images)
+    return fail(`placeId: the place already has ${PLACE_LIMITS.images} images`);
+  const image = record(args, 'image');
+  const attribution = attributionOf(args);
+  const unknown = Object.keys(image).find((k) => k !== 'base64' && k !== 'url');
+  if (unknown) return fail(`image.${unknown}: give base64 or url`);
+  if ('base64' in image && 'url' in image) return fail('image: give base64 or url, not both');
+  if (!options.imagesDir) return fail('image: images are not stored on this service');
+
+  let bytes: Buffer;
+  if ('base64' in image) {
+    if (typeof image['base64'] !== 'string') return fail('image.base64: give a string');
+    const encoded = image['base64'].replace(/\s/g, '');
+    if (!BASE64.test(encoded) || encoded.length % 4 !== 0)
+      return fail('image.base64: not valid base64');
+    if ((encoded.length / 4) * 3 > MAX_IMAGE_BYTES + 2)
+      return fail(`image: larger than ${MAX_IMAGE_BYTES} bytes`);
+    bytes = Buffer.from(encoded, 'base64');
+  } else if ('url' in image) {
+    if (typeof image['url'] !== 'string') return fail('image.url: give a string');
+    const fetched = await (options.fetchImage ?? fetchPublicImage)(image['url'].trim());
+    if (!fetched.ok) return fail(fetched.error);
+    bytes = fetched.bytes;
+  } else return fail('image: give base64 or url');
+
+  const sanitized = sanitizeImage(bytes);
+  if (!sanitized.ok) {
+    if (sanitized.status === 415) return fail('image: not a JPEG, PNG or WebP image');
+    if (sanitized.status === 413) return fail(`image: larger than ${MAX_IMAGE_BYTES} bytes`);
+    return fail(`image: ${sanitized.error}`);
+  }
+  // A URL fetch awaited: the same requestId may have finished meanwhile, or the place filled up.
+  const again = store.requestAnswer(tool, requestId);
+  if (again !== undefined) return ok(again);
+  const current = store.get(placeId);
+  if (!current) return fail('placeId: no saved place has this id');
+  if (current.images.length >= PLACE_LIMITS.images)
+    return fail(`placeId: the place already has ${PLACE_LIMITS.images} images`);
+  const stored = `${randomUUID()}.${sanitized.ext}`;
+  mkdirSync(options.imagesDir, { recursive: true });
+  writeFileSync(join(options.imagesDir, stored), sanitized.data);
+  const answer = { placeId, image: stored, attribution };
+  store.addAttributedImage(placeId, stored, attribution, { tool, requestId, answer });
+  return ok(answer);
+}
+
 async function callTool(
   store: PlaceStore,
   maps: MapProvider | undefined,
+  options: McpWriteOptions,
   params: unknown,
 ): Promise<ToolResult | { code: number; message: string }> {
   const p =
@@ -287,6 +440,8 @@ async function callTool(
         return getTrip(store, args);
       case 'trip_totals':
         return await tripTotals(store, maps, args);
+      case 'hobo_set_place_image':
+        return await setPlaceImage(store, options, args);
       default:
         return { code: -32602, message: `unknown tool ${String(p['name'])}` };
     }
@@ -301,6 +456,7 @@ export async function handleMcpMessage(
   message: unknown,
   store: PlaceStore,
   maps?: MapProvider,
+  options: McpWriteOptions = {},
 ): Promise<unknown> {
   const reply = (id: unknown, body: object) => ({ jsonrpc: '2.0', id, ...body });
   if (typeof message !== 'object' || message === null || Array.isArray(message)) {
@@ -327,7 +483,7 @@ export async function handleMcpMessage(
     case 'tools/list':
       return reply(id, { result: { tools: MCP_TOOLS } });
     case 'tools/call': {
-      const result = await callTool(store, maps, params);
+      const result = await callTool(store, maps, options, params);
       return 'code' in result ? reply(id, { error: result }) : reply(id, { result });
     }
     default:

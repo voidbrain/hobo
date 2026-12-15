@@ -97,7 +97,7 @@ The map itself is `MapView` (`src/app/maps/map-view.ts`, F-007-T02): Leaflet wit
 
 ## MCP endpoint
 
-`POST /mcp` on the local service (`server/mcp.ts`, F-011-T01) is a read-only MCP server: JSON-RPC 2.0, one message per request, answering `initialize`, `ping`, `tools/list` and `tools/call` (a notification gets 202; GET gets 405). An argument of the wrong type, or a `day` not `YYYY-MM-DD`, is refused with a message. It has the same local-host and JSON content-type guards as `/api`, and no tool writes (write tools are F-018). A change to this table tells NERV's pack owner.
+`POST /mcp` on the local service (`server/mcp.ts`, F-011-T01) is an MCP server: JSON-RPC 2.0, one message per request, answering `initialize`, `ping`, `tools/list` and `tools/call` (a notification gets 202; GET gets 405). An argument of the wrong type, or a `day` not `YYYY-MM-DD`, is refused with a message. It has the same local-host and JSON content-type guards as `/api`, and the tools in this table only read; the write tools follow the contract below (F-018). A change to this table tells NERV's pack owner.
 
 | Tool | Arguments | Answer |
 |---|---|---|
@@ -121,10 +121,11 @@ Written before code: F-018-T02 builds `hobo_find_place` and `hobo_add_place_to_t
 - **Idempotent by `requestId`:** a string of 1 to 100 characters the caller chooses per intended change. The service keeps each write tool's first answer by `requestId`; a repeated `requestId` returns that first answer and writes nothing, whatever the other arguments say.
 - **Refusals name the field:** an invalid call writes nothing and answers a tool error (`isError: true`) whose text starts with the field, for example `day: 2026-09-01 is not a day of Agosto in Abruzzo (2026-08-10 to 2026-08-14)`, `placeId: no saved place has this id`, `image: give base64 or url, not both`, `image: not a JPEG, PNG or WebP image`. An unknown or ambiguous `tripId` lists the trip names, as `get_trip` does. A provider failure in `hobo_find_place` answers `providerError` as `trip_totals` does.
 - Same guards as the read tools: local host names only, JSON bodies only; base64 images count against a 7 MB body limit on `/mcp` only.
+- **Built (F-018-T03):** `hobo_set_place_image` (`server/mcp.ts`). A `url` is fetched by `server/image-fetch.ts`: `https:` only, no user name in the link, at most 3 redirects each checked again, 10 s for the whole fetch, nothing kept past 5 MB; every address the host name resolves to must be public (no private, loopback, link-local, CGNAT, documentation, multicast or IPv4-mapped range), checked inside the connection's own lookup so the address checked is the one connected to, and an address literal is checked before any request. The attribution goes to `image_attributions` with the file name and leaves with the image; the answer is kept in `write_requests` (only a call that wrote: a refused call may be sent again with the same `requestId`).
 
 ## Storage
 
-One SQLite file, `hobo.sqlite`, in WAL mode. The `places`, `settings`, `trips` and `leg_cache` tables are `STRICT`; list/object fields (`tags`, `images`, `from_point`, `to_point`, `days`, `geometry`) are JSON text. Schema changes are numbered migrations recorded in `PRAGMA user_version`: append one, never edit one.
+One SQLite file, `hobo.sqlite`, in WAL mode. The `places`, `settings`, `trips` and `leg_cache` tables are `STRICT`, as are `shares`, `image_attributions` (an image's source, licence, author and link, by file name, F-018-T03) and `write_requests` (a write tool's first answer by `requestId`); list/object fields (`tags`, `images`, `from_point`, `to_point`, `days`, `geometry`) are JSON text. Schema changes are numbered migrations recorded in `PRAGMA user_version`: append one, never edit one.
 
 ## Backup
 
