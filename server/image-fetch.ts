@@ -20,6 +20,7 @@ for (const [net, prefix] of [
   ['172.16.0.0', 12],
   ['192.0.0.0', 24],
   ['192.0.2.0', 24],
+  ['192.88.99.0', 24],
   ['192.168.0.0', 16],
   ['198.18.0.0', 15],
   ['198.51.100.0', 24],
@@ -29,14 +30,17 @@ for (const [net, prefix] of [
 ] as const)
   NOT_PUBLIC_V4.addSubnet(net, prefix, 'ipv4');
 for (const [net, prefix] of [
-  ['::', 128],
-  ['::1', 128],
+  ['::', 96],
   ['::ffff:0:0', 96],
   ['64:ff9b::', 96],
+  ['64:ff9b:1::', 48],
   ['100::', 64],
+  ['2001::', 32],
   ['2001:db8::', 32],
+  ['2002::', 16],
   ['fc00::', 7],
   ['fe80::', 10],
+  ['fec0::', 10],
   ['ff00::', 8],
 ] as const)
   NOT_PUBLIC_V6.addSubnet(net, prefix, 'ipv6');
@@ -120,11 +124,9 @@ function fetchOnce(
   const lookup: LookupFunction = (hostname, lookupOptions, cb) => {
     resolve(hostname, (error, addresses) => {
       if (error) return cb(error, '', 4);
-      const blocked = addresses.find((a) => !isPublicAddress(a.address));
-      if (blocked || addresses.length === 0) {
-        const refusal = new FetchRefusal(
-          `image.url: ${hostname} resolves to ${blocked?.address ?? 'no address'}, not a public address`,
-        );
+      // The refusal names the host only: the resolved address would tell the caller about the network.
+      if (addresses.length === 0 || addresses.some((a) => !isPublicAddress(a.address))) {
+        const refusal = new FetchRefusal(`image.url: ${hostname} is not a public address`);
         return cb(refusal as NodeJS.ErrnoException, '', 4);
       }
       if (lookupOptions.all) return (cb as unknown as LookupAllCallback)(null, addresses);

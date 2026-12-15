@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLACE_LIMITS, type Place } from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
@@ -413,9 +413,15 @@ async function setPlaceImage(
     return fail(`placeId: the place already has ${PLACE_LIMITS.images} images`);
   const stored = `${randomUUID()}.${sanitized.ext}`;
   mkdirSync(options.imagesDir, { recursive: true });
-  writeFileSync(join(options.imagesDir, stored), sanitized.data);
+  const file = join(options.imagesDir, stored);
+  writeFileSync(file, sanitized.data);
   const answer = { placeId, image: stored, attribution };
-  store.addAttributedImage(placeId, stored, attribution, { tool, requestId, answer });
+  try {
+    store.addAttributedImage(placeId, stored, attribution, { tool, requestId, answer });
+  } catch (error) {
+    rmSync(file, { force: true });
+    throw error;
+  }
   return ok(answer);
 }
 
