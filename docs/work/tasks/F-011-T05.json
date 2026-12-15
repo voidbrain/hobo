@@ -4,7 +4,7 @@
   "parent": "F-011",
   "title": "list_places tells whether a place has an image (imageCount, first image URL)",
   "goal": "NERV F-143-T03 can tell from list_places whether a place has an image",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "list_places returns for each place imageCount (number) and the first image URL (null when none), read-only and still validated; the tool description names the fields",
     "An MCP test over invented places: one with two images, one with none, and the filters (category, tag, query) unchanged; the need is cited as nerv:F-143-T03 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)"
