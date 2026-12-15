@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { Place, PlaceFields, PlacePatch } from '../core/place';
+import type { ImageAttribution, Place, PlaceFields, PlacePatch } from '../core/place';
 import type { TaxonomyKind } from '../core/place-taxonomy';
 
 const BASE = '/api/places';
@@ -45,6 +45,13 @@ export class PlacesApi {
     return this.http.post<Place>(`${BASE}/${encodeURIComponent(placeId)}/images`, data, {
       headers: { 'content-type': type },
     });
+  }
+
+  /** The credits of a place's images that have one, by image file name (F-018-T04). */
+  imageCredits(placeId: string): Observable<Record<string, ImageAttribution>> {
+    return this.http.get<Record<string, ImageAttribution>>(
+      `${BASE}/${encodeURIComponent(placeId)}/attributions`,
+    );
   }
 
   removeImage(placeId: string, imageName: string): Observable<void> {

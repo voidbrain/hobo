@@ -156,6 +156,32 @@ describe('hobo_set_place_image (F-018-T03)', () => {
       assert.deepEqual(after.images, []);
     });
 
+    it("lists a place's image credits for the gallery (F-018-T04)", async () => {
+      const place = await castle();
+      const { text } = await call({
+        placeId: place.id,
+        image: { base64: png().toString('base64') },
+        attribution: ATTRIBUTION,
+        requestId: 'r-credits',
+      });
+      const image = (JSON.parse(text) as { image: string }).image;
+      const uploaded = await fetch(`${server.url}/api/places/${place.id}/images`, {
+        method: 'POST',
+        headers: { 'content-type': 'image/png' },
+        body: png(),
+      });
+      assert.equal(uploaded.status, 201);
+
+      const credits = await fetch(`${server.url}/api/places/${place.id}/attributions`);
+      assert.equal(credits.status, 200);
+      assert.deepEqual(await credits.json(), { [image]: ATTRIBUTION });
+
+      const unknown = await fetch(`${server.url}/api/places/no-such-place/attributions`);
+      assert.equal(unknown.status, 404);
+      const wrongMethod = await post(`/api/places/${place.id}/attributions`, {});
+      assert.equal(wrongMethod.status, 405);
+    });
+
     it('drops the attribution when the image leaves its place', async () => {
       const place = await castle();
       const { text } = await call({
