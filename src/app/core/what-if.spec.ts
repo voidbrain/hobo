@@ -1,5 +1,5 @@
 import { type LegMetrics, type RoutePlan, legKey } from './route-totals';
-import { applyWhatIf, evaluateWhatIf } from './what-if';
+import { applyWhatIf, evaluateWhatIf, whatIfDays } from './what-if';
 
 describe('what-if evaluation (F-005-T01)', () => {
   const saved: RoutePlan = {
@@ -87,5 +87,32 @@ describe('what-if evaluation (F-005-T01)', () => {
 
   it('keeps the plan as it is when nothing changes', () => {
     expect(applyWhatIf(saved, {})).toEqual(saved);
+  });
+});
+
+describe('what-if on the editor days (F-005-T02)', () => {
+  const days = [
+    { date: '2026-08-01', stops: ['a', 'b', 'c'] },
+    { date: '2026-08-02', stops: ['d'] },
+  ];
+
+  it('reorders and leaves out stops without changing the days it was given', () => {
+    const before = structuredClone(days);
+    const result = whatIfDays(days, {
+      order: new Map([['2026-08-01', ['c', 'a', 'b']]]),
+      omit: new Set(['a', 'd']),
+    });
+
+    expect(result).toEqual([
+      { date: '2026-08-01', stops: ['c', 'b'] },
+      { date: '2026-08-02', stops: [] },
+    ]);
+    expect(days).toEqual(before);
+  });
+
+  it('refuses an order that no longer matches the day', () => {
+    expect(() => whatIfDays(days, { order: new Map([['2026-08-01', ['a', 'b']]]) })).toThrow(
+      RangeError,
+    );
   });
 });

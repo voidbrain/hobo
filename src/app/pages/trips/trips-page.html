@@ -375,6 +375,127 @@
         />
       </section>
 
+      <section id="what-if" class="what-if" aria-labelledby="what-if-title">
+        <h3 id="what-if-title">What if</h3>
+        @if (whatIf(); as scratch) {
+          @if (whatIfTotals(); as totals) {
+            <p class="muted">
+              Reorder or leave out stops here. The plan stays as it is until you apply.
+            </p>
+            @for (day of tripDays(); track day.date) {
+              @if (scratch.order.get(day.date)?.length) {
+                <fieldset class="what-if-day">
+                  <legend>{{ day.date }}</legend>
+                  <ol>
+                    @for (
+                      placeId of scratch.order.get(day.date);
+                      track $index;
+                      let stopIndex = $index, last = $last
+                    ) {
+                      <li class="what-if-stop">
+                        <label>
+                          <input
+                            type="checkbox"
+                            [checked]="!scratch.omit.has(placeId)"
+                            (change)="toggleWhatIfStop(placeId, $event)"
+                          />
+                          Keep {{ placeName(placeId) }}
+                        </label>
+                        <div class="stop-actions">
+                          <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="stopIndex === 0"
+                            (click)="moveWhatIfStop(day.date, stopIndex, -1)"
+                          >
+                            Move {{ placeName(placeId) }} earlier
+                          </button>
+                          <button
+                            type="button"
+                            class="secondary"
+                            [disabled]="last"
+                            (click)="moveWhatIfStop(day.date, stopIndex, 1)"
+                          >
+                            Move {{ placeName(placeId) }} later
+                          </button>
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                </fieldset>
+              }
+            }
+            <table id="what-if-comparison" class="variant-comparison">
+              <caption>
+                This plan and the what-if, whole trip
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Distance</th>
+                  <th scope="col">Travel time</th>
+                  <th scope="col">Time on site</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (
+                  row of [
+                    { name: 'This plan', totals: totals.plan },
+                    { name: 'What-if', totals: totals.whatIf },
+                  ];
+                  track row.name
+                ) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    <td>{{ km(row.totals.distanceMetres) }}</td>
+                    <td>{{ duration(row.totals.travelMinutes) }}</td>
+                    <td>{{ duration(row.totals.stayMinutes) }}</td>
+                    <td>{{ duration(row.totals.totalMinutes) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (totals.whatIf.missingLegs) {
+              <p class="muted" id="what-if-missing">
+                Legs with no distance yet: {{ totals.whatIf.missingLegs }}. The what-if totals leave
+                them out.
+              </p>
+            }
+            <div class="what-if-actions">
+              <button id="apply-what-if" type="button" (click)="applyWhatIf()">
+                Apply what-if
+              </button>
+              <button
+                id="discard-what-if"
+                type="button"
+                class="secondary"
+                (click)="discardWhatIf()"
+              >
+                Discard what-if
+              </button>
+            </div>
+          } @else {
+            <p id="what-if-stale" class="muted">
+              The stops changed after the what-if started. Discard it and start again.
+            </p>
+            <button id="discard-what-if" type="button" class="secondary" (click)="discardWhatIf()">
+              Discard what-if
+            </button>
+          }
+        } @else {
+          <button
+            id="start-what-if"
+            type="button"
+            class="secondary"
+            [disabled]="!hasStops()"
+            (click)="startWhatIf()"
+          >
+            Try another order or fewer stops
+          </button>
+        }
+      </section>
+
       <div class="form-actions">
         <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
         <button type="button" class="secondary" (click)="cancel()">Cancel</button>

@@ -8,6 +8,7 @@ import {
   type TripRouteTotals,
   computeTripTotals,
 } from './route-totals';
+import type { TripDay } from './trip';
 
 /** A scratch change to a saved plan: a new stop order on some days, and stops left out. */
 export interface WhatIfChange {
@@ -68,4 +69,20 @@ export function evaluateWhatIf(
     points.add(leg.to);
   }
   return { plan: scenario, totals, missingLegs: totals.missingLegs, matrixPoints: [...points] };
+}
+
+/** The scenario on the trip editor's days (F-005-T02): stays do not change km or time, so none are carried. */
+export function whatIfDays(days: readonly TripDay[], change: WhatIfChange): TripDay[] {
+  const plan = applyWhatIf(
+    {
+      from: '',
+      to: '',
+      days: days.map((day) => ({
+        day: day.date,
+        stops: day.stops.map((placeId) => ({ placeId, stayMinutes: 0 })),
+      })),
+    },
+    change,
+  );
+  return plan.days.map((day) => ({ date: day.day, stops: day.stops.map((stop) => stop.placeId) }));
 }
