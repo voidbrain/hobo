@@ -125,3 +125,9 @@ Written before code: F-018-T02 builds `hobo_find_place` and `hobo_add_place_to_t
 ## Storage
 
 One SQLite file, `hobo.sqlite`, in WAL mode. The `places`, `settings`, `trips` and `leg_cache` tables are `STRICT`; list/object fields (`tags`, `images`, `from_point`, `to_point`, `days`, `geometry`) are JSON text. Schema changes are numbered migrations recorded in `PRAGMA user_version`: append one, never edit one.
+
+## Backup
+
+`npm run backup -- <backupDir> [--keep N]` writes `hobo-backup-<time>/` (a `VACUUM INTO` snapshot of `hobo.sqlite`, safe while the service runs, and the place images), written under a temporary name and kept to the newest 7 by default; `npm run backup -- restore <backup> <cleanDataDir>` copies one back into an empty folder (F-019-T01, `server/backup.ts`).
+
+The schedule (F-019-T02) is a template, installed by hand on the host that runs Hobo: [`server/schedule/hobo-backup.sh`](../server/schedule/hobo-backup.sh) takes the backup with retention, then mirrors the backup folder with `rsync -a --delete` to `HOBO_BACKUP_OFFHOST`, so the off-host copy keeps the same backups and never a partial one. It refuses to run without a destination. `hobo-backup.plist.example` (launchd) and `hobo-backup.service.example` with `hobo-backup.timer.example` (systemd) run it at 03:30 every day. Each `__PLACEHOLDER__` (the checkout, the node folder, the backup folder, the destination) is filled in on the host and never committed. The destination is the owner's choice: an `rsync` target over SSH, for example a host on the tailnet, so the copy travels encrypted and only the owner's devices reach it.
