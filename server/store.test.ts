@@ -85,6 +85,8 @@ describe('place store', () => {
     // Put the schema back as it was at version 3 (no private notes, F-008-T07), with one invented trip.
     const old = new DatabaseSync(file);
     old.exec(`ALTER TABLE places DROP COLUMN private_notes;
+    DROP TABLE image_attributions;
+    DROP TABLE write_requests;
     DROP TABLE shares;
     DROP TABLE trips;
     CREATE TABLE trips (

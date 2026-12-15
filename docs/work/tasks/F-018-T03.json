@@ -4,7 +4,7 @@
   "parent": "F-018",
   "title": "Set a place's image with attribution",
   "goal": "NERV can save an accepted image to a place, with its source and licence",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
     "hobo_set_place_image accepts base64 bytes or an https URL; a URL is fetched by Hobo with a public-address check (no private, loopback or link-local targets), a timeout and the 5 MB limit; both go through server/images.ts (type by magic bytes, metadata stripped)",
@@ -45,6 +45,10 @@
     {
       "pr": 19,
       "note": "plan"
+    },
+    {
+      "pr": 88,
+      "note": "implemented"
     }
   ],
   "areas": [
