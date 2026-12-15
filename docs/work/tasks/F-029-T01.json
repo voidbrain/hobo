@@ -4,10 +4,11 @@
   "parent": "F-029",
   "title": "Copy the changed files from v14.4.0 and move the stamp",
   "goal": "Copy the changed files from v14.4.0 and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.4.0; checks and CI green",
-    "2026-12-15, implemented: 14.2.2 -> 14.4.0; check-harness --strict matches v14.4.0. Copied byte for byte from the tag: tools/check-conventions.mjs, tools/check-freshness.mjs, tools/ci-status.mjs, tools/guard.mjs, tools/merge-when-green.mjs, tools/new.mjs; adapted: the AGENTS.md push-guard line and the docs/agents/angular.md public-API sentence carried over; no .claude/settings.json guard hook, so the 14.3.0 Agent|Task matcher does not apply; .harness.json version moved; maintenance review recorded (AGENTS.md, an input, changed)"
+    "2026-12-15, implemented: 14.2.2 -> 14.4.0; check-harness --strict matches v14.4.0. Copied byte for byte from the tag: tools/check-conventions.mjs, tools/check-freshness.mjs, tools/ci-status.mjs, tools/guard.mjs, tools/merge-when-green.mjs, tools/new.mjs; adapted: the AGENTS.md push-guard line and the docs/agents/angular.md public-API sentence carried over; no .claude/settings.json guard hook, so the 14.3.0 Agent|Task matcher does not apply; .harness.json version moved; maintenance review recorded (AGENTS.md, an input, changed)",
+    "2026-12-15, closed (on the 14.5.0 reconcile branch): #94 merged 2026-12-15 with every PR check green (5/5); main's .harness.json is at 14.4.0; main CI green on the merge commit 12414345"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-15.",
     "reviewed": "2026-12-15",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
