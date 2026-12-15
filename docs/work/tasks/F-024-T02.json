@@ -44,6 +44,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": 99,
+      "note": "queue HB: skipped, Bricks need recorded"
     }
   ],
   "areas": [
