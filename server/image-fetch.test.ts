@@ -70,6 +70,14 @@ describe('image URL fetch guard (F-018-T03)', () => {
       'fe80::1',
       'fd00::1',
       '::ffff:7f00:1',
+      // Review of #88: IPv4-compatible, 6to4, local NAT64, Teredo, site-local and the 6to4 relay anycast.
+      '::7f00:1',
+      '::127.0.0.1',
+      '2002:7f00:1::1',
+      '64:ff9b:1::1',
+      '2001:0:4136:e378::1',
+      'fec0::1',
+      '192.88.99.1',
       'not-an-address',
     ])
       assert.equal(isPublicAddress(a), false, a);
@@ -105,7 +113,7 @@ describe('image URL fetch guard (F-018-T03)', () => {
     });
     assert.deepEqual(answer, {
       ok: false,
-      error: 'image.url: intranet.example resolves to 192.168.1.20, not a public address',
+      error: 'image.url: intranet.example is not a public address',
     });
   });
 

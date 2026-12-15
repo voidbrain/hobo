@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -277,6 +277,32 @@ describe('hobo_set_place_image (F-018-T03)', () => {
         ],
       ];
       for (const [args, text] of cases) assert.deepEqual(await call(args), { isError: true, text });
+      assert.deepEqual(store.get(p.id)!.images, []);
+    });
+
+    it('removes the written file when the store write fails', async () => {
+      const p = place();
+      const real = store;
+      store = {
+        ...real,
+        addAttributedImage: () => {
+          throw new Error('invented store failure');
+        },
+      };
+      try {
+        await assert.rejects(
+          call({
+            placeId: p.id,
+            image: { base64: png().toString('base64') },
+            attribution: ATTRIBUTION,
+            requestId: 'fail-1',
+          }),
+          /invented store failure/,
+        );
+      } finally {
+        store = real;
+      }
+      assert.deepEqual(readdirSync(join(dataDir, 'images')), []);
       assert.deepEqual(store.get(p.id)!.images, []);
     });
 
