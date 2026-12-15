@@ -97,6 +97,17 @@ function formatUtcDate(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/**
+ * The custom start or end typed in the trip editor: while its name is the stored point's, it keeps that
+ * point's location, so a custom point written elsewhere (MCP, /api/trips, an older home) still routes (B-006).
+ */
+export function customEndpoint(name: string, stored: TripEndpoint | null): TripEndpoint {
+  const trimmed = name.trim();
+  return stored?.name === trimmed
+    ? { ...stored }
+    : { name: trimmed, location: null, placeId: null };
+}
+
 /** Every `YYYY-MM-DD` calendar date from `startDate` through `endDate` inclusive, or `[]` when invalid. */
 export function datesBetween(startDate: string, endDate: string): string[] {
   const start = parseIsoDateUtc(startDate);

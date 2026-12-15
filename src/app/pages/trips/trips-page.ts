@@ -12,7 +12,13 @@ import {
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { filterPlaces, taxonomyValues } from '../../core/place-taxonomy';
-import { addTripStop, moveTripStop, reconcileTripDays, removeTripStop } from '../../core/trip';
+import {
+  addTripStop,
+  customEndpoint,
+  moveTripStop,
+  reconcileTripDays,
+  removeTripStop,
+} from '../../core/trip';
 import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../../core/trip';
 import type { Place } from '../../core/place';
 import { formatDistanceKm } from '../../core/route-totals';
@@ -118,8 +124,8 @@ export class TripsPage {
     if (!this.editorOpen()) return [];
     const model = this.model();
     return tripLegSpecs(
-      this.endpoint(model.fromChoice, model.fromCustomName),
-      this.endpoint(model.toChoice, model.toCustomName),
+      this.endpoint(model.fromChoice, model.fromCustomName, 'from'),
+      this.endpoint(model.toChoice, model.toCustomName, 'to'),
       this.tripDays(),
       this.places(),
     );
@@ -149,8 +155,8 @@ export class TripsPage {
     const model = this.model();
     const name = (endpoint: TripEndpoint | null) => endpoint?.name || 'not set';
     return {
-      from: name(this.endpoint(model.fromChoice, model.fromCustomName)),
-      to: name(this.endpoint(model.toChoice, model.toCustomName)),
+      from: name(this.endpoint(model.fromChoice, model.fromCustomName, 'from')),
+      to: name(this.endpoint(model.toChoice, model.toCustomName, 'to')),
     };
   });
   /** The saved trip being edited; null for a new trip. */
@@ -164,8 +170,8 @@ export class TripsPage {
   private readonly variantPlans = computed(() => {
     if (!this.editorOpen()) return [];
     const model = this.model();
-    const from = this.endpoint(model.fromChoice, model.fromCustomName);
-    const to = this.endpoint(model.toChoice, model.toCustomName);
+    const from = this.endpoint(model.fromChoice, model.fromCustomName, 'from');
+    const to = this.endpoint(model.toChoice, model.toCustomName, 'to');
     const active = this.editingTrip()?.activeVariantId;
     return this.variants().map((variant) => {
       const days =
@@ -210,8 +216,8 @@ export class TripsPage {
     if (!days) return [];
     const model = this.model();
     return tripLegSpecs(
-      this.endpoint(model.fromChoice, model.fromCustomName),
-      this.endpoint(model.toChoice, model.toCustomName),
+      this.endpoint(model.fromChoice, model.fromCustomName, 'from'),
+      this.endpoint(model.toChoice, model.toCustomName, 'to'),
       days,
       this.places(),
     );
@@ -512,8 +518,8 @@ export class TripsPage {
         name: model.name.trim(),
         startDate: model.startDate,
         endDate: model.endDate,
-        from: this.endpoint(model.fromChoice, model.fromCustomName),
-        to: this.endpoint(model.toChoice, model.toCustomName),
+        from: this.endpoint(model.fromChoice, model.fromCustomName, 'from'),
+        to: this.endpoint(model.toChoice, model.toCustomName, 'to'),
         days: this.tripDays(),
       };
       this.error.set('');
@@ -581,10 +587,10 @@ export class TripsPage {
     this.variantLegsVersion.update((version) => version + 1);
   }
 
-  private endpoint(choice: string, customName: string): TripEndpoint | null {
+  private endpoint(choice: string, customName: string, side: 'from' | 'to'): TripEndpoint | null {
     if (choice === 'home') return this.settings().home;
     if (choice === 'none') return null;
-    if (choice === 'custom') return { name: customName.trim(), location: null, placeId: null };
+    if (choice === 'custom') return customEndpoint(customName, this.editingTrip()?.[side] ?? null);
     const placeId = choice.slice('place:'.length);
     const place = this.places().find((candidate) => candidate.id === placeId)!;
     return { name: place.name, location: place.location, placeId: place.id };

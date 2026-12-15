@@ -1,5 +1,6 @@
 import {
   addTripStop,
+  customEndpoint,
   datesBetween,
   moveTripStop,
   reconcileTripDays,
@@ -183,5 +184,23 @@ describe('trip domain model and pure helpers (F-003-T01)', () => {
         ],
       },
     });
+  });
+});
+
+describe('customEndpoint (B-006)', () => {
+  const stored: TripEndpoint = {
+    name: 'Harbour Base',
+    location: { lat: 45.4, lng: 12.3 },
+    placeId: null,
+  };
+
+  it('keeps the stored location while the name is unchanged', () => {
+    expect(customEndpoint(' Harbour Base ', stored)).toEqual(stored);
+  });
+
+  it('is a point with no location once renamed, or with nothing stored', () => {
+    const bare = { name: 'Trailhead', location: null, placeId: null };
+    expect(customEndpoint('Trailhead', stored)).toEqual(bare);
+    expect(customEndpoint('Trailhead', null)).toEqual(bare);
   });
 });
