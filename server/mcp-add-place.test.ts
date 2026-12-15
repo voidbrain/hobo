@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import type { Place } from '../src/app/core/place.ts';
 import type { Trip } from '../src/app/core/trip.ts';
 import { startServer, type RunningServer } from './app.ts';
+import { handleMcpMessage } from './mcp.ts';
+import { openPlaceStore } from './store.ts';
+import type { MapProvider } from '../src/app/maps/map-provider.ts';
 
 // Invented places and trips only (AGENTS.md Privacy); place search answers from the Nominatim fixture.
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -215,5 +218,125 @@ describe('hobo_find_place and hobo_add_place_to_trip (F-018-T02)', () => {
     );
     const later = await call('hobo_add_place_to_trip', { tripId, candidate, requestId: 'r1' });
     assert.equal(later.isError, false, later.text);
+  });
+  it('refuses an unknown argument by name, so a misspelled day never lands on the last day', async () => {
+    const { id: tripId } = await trip();
+    const candidate = { name: 'Harbour Quay', lat: 45.1, lon: 9.1 };
+    assert.deepEqual(
+      await call('hobo_add_place_to_trip', {
+        tripId,
+        candidate,
+        dya: '2026-08-10',
+        requestId: 'r-typo',
+      }),
+      { isError: true, text: 'dya: not an argument of hobo_add_place_to_trip' },
+    );
+    assert.deepEqual(await call('hobo_find_place', { query: 'Quay', limt: 2 }), {
+      isError: true,
+      text: 'limt: not an argument of hobo_find_place',
+    });
+    assert.deepEqual(await places(), []);
+  });
+
+  it('refuses every wrong argument with its field', async () => {
+    const { id: tripId } = await trip();
+    const candidate = { name: 'Harbour Quay', lat: 45.1, lon: 9.1 };
+    const add = (args: object) =>
+      call('hobo_add_place_to_trip', { tripId, candidate, requestId: 'r-bad', ...args });
+    const refused = (text: string) => ({ isError: true, text });
+
+    assert.deepEqual(await call('hobo_find_place', { query: 7 }), refused('query: give a string'));
+    assert.deepEqual(
+      await call('hobo_find_place', { query: 'q'.repeat(201) }),
+      refused('query: 1 to 200 characters'),
+    );
+    assert.deepEqual(await add({ tripId: 3 }), refused('tripId: give a string'));
+    assert.deepEqual(await add({ day: 20260810 }), refused('day: give a string'));
+    assert.deepEqual(
+      await add({ candidate: 'Harbour Quay' }),
+      refused('candidate: give an object'),
+    );
+    assert.deepEqual(
+      await add({ candidate: { ...candidate, colour: 'red' } }),
+      refused('candidate.colour: not a field of candidate'),
+    );
+    assert.deepEqual(
+      await add({ candidate: JSON.parse('{"name":"Quay","lat":1,"lon":1,"__proto__":{"x":1}}') }),
+      refused('candidate.__proto__: not a field of candidate'),
+    );
+    assert.deepEqual(
+      await add({ candidate: { ...candidate, lon: -180.5 } }),
+      refused('candidate.lon: a number from -180 to 180'),
+    );
+    assert.deepEqual(
+      await add({ candidate: { ...candidate, name: 'n'.repeat(201) } }),
+      refused('candidate.name: 1 to 200 characters'),
+    );
+    assert.deepEqual(
+      await add({ requestId: 'r'.repeat(101) }),
+      refused('requestId: 1 to 100 characters'),
+    );
+    assert.deepEqual(
+      await add({ candidate: { ...candidate, address: 5 } }),
+      refused('candidate.address: give a string'),
+    );
+    assert.deepEqual(
+      await add({ candidate: { ...candidate, providerId: 5 } }),
+      refused('candidate.providerId: give a string'),
+    );
+    assert.deepEqual(await places(), []);
+  });
+
+  it('refuses a day that already has 100 stops', async () => {
+    const lodge = (await (await post('/api/places', { name: 'Pine Lodge' })).json()) as Place;
+    const full = (await (
+      await post('/api/trips', {
+        name: 'Full Day',
+        startDate: '2026-08-10',
+        endDate: '2026-08-10',
+        days: [{ date: '2026-08-10', stops: Array.from({ length: 100 }, () => lodge.id) }],
+      })
+    ).json()) as Trip;
+    assert.equal(full.days[0]!.stops.length, 100);
+    assert.deepEqual(
+      await call('hobo_add_place_to_trip', {
+        tripId: full.id,
+        placeId: lodge.id,
+        requestId: 'r-full',
+      }),
+      { isError: true, text: 'day: 2026-08-10 already has 100 stops' },
+    );
+  });
+});
+
+describe('hobo_find_place when the place search throws (F-018-T02)', () => {
+  it('says the place search failed, not a routing failure', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hobo-find-fail-'));
+    const store = openPlaceStore(join(dir, 'hobo.sqlite'));
+    const maps = {
+      geocode: async () => {
+        throw new Error('socket closed');
+      },
+    } as unknown as MapProvider;
+    try {
+      const reply = (await handleMcpMessage(
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'hobo_find_place', arguments: { query: 'Harbour Quay' } },
+        },
+        store,
+        maps,
+      )) as { result: { isError?: boolean; content: { text: string }[] } };
+      assert.equal(reply.result.isError, undefined);
+      assert.deepEqual(JSON.parse(reply.result.content[0]!.text), {
+        candidates: [],
+        providerError: { code: 'upstream_error', message: 'The place search failed.' },
+      });
+    } finally {
+      store.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
