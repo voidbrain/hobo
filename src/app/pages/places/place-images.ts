@@ -1,6 +1,11 @@
 import { Component, input, output } from '@angular/core';
+import type { ImageAttribution } from '../../core/place';
 
-/** Place photo picker and thumbnail strip. Tokens only; data flows via inputs and outputs. */
+/**
+ * Place photo picker and thumbnail strip. Tokens only; data flows via inputs and outputs.
+ * An image with a credit shows it under the thumbnail: author, licence and source, linked when
+ * it has a link (F-018-T04). The line is the credit's own words, so it reads the same in Italian and English.
+ */
 @Component({
   selector: 'hobo-place-images',
   template: `
@@ -32,6 +37,16 @@ import { Component, input, output } from '@angular/core';
                 height="90"
                 loading="lazy"
               />
+              @if (credits()[name]; as credit) {
+                <p class="credit">
+                  {{ byline(credit) }} ·
+                  @if (credit.url) {
+                    <a [href]="credit.url">{{ credit.source }}</a>
+                  } @else {
+                    {{ credit.source }}
+                  }
+                </p>
+              }
               <button
                 type="button"
                 class="remove"
@@ -88,6 +103,16 @@ import { Component, input, output } from '@angular/core';
       object-fit: cover;
       border-radius: var(--radius);
     }
+    .credit {
+      margin: 0;
+      max-inline-size: 120px;
+      overflow-wrap: anywhere;
+      font-size: var(--font-size-small);
+      color: var(--color-muted);
+    }
+    .credit a {
+      color: var(--color-accent);
+    }
     .remove {
       padding: var(--space-1) var(--space-2);
       border: 1px solid var(--color-border);
@@ -104,10 +129,16 @@ export class PlaceImages {
   readonly placeId = input.required<string>();
   readonly placeName = input.required<string>();
   readonly images = input<readonly string[]>([]);
+  /** Credits by image file name; an image without one shows none. */
+  readonly credits = input<Readonly<Record<string, ImageAttribution>>>({});
   readonly busy = input(false);
   readonly error = input<string>('');
   readonly filesChosen = output<File[]>();
   readonly imageRemoved = output<string>();
+
+  protected byline(credit: ImageAttribution): string {
+    return [credit.author, credit.licence].filter((part) => part !== '').join(' · ');
+  }
 
   protected imageSrc(name: string): string {
     return `/api/places/${encodeURIComponent(this.placeId())}/images/${encodeURIComponent(name)}`;

@@ -4,7 +4,7 @@
   "parent": "F-018",
   "title": "Show the image credit in the place gallery",
   "goal": "An image saved with attribution shows its source and licence",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
     "The place images view shows a credit line (author, licence, link to the source) under an image that has attribution; style guide tokens; Italian and English text",
