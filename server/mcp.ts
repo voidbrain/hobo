@@ -1,9 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLACE_LIMITS, type ImageAttribution, type Place } from '../src/app/core/place.ts';
+import {
+  PLACE_LIMITS,
+  type ImageAttribution,
+  type Place,
+  type PlaceFields,
+} from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
-import type { Trip } from '../src/app/core/trip.ts';
+import { TRIP_LIMITS, type Trip } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
 import { MAX_IMAGE_BYTES, sanitizeImage } from './images.ts';
@@ -80,6 +85,50 @@ export const MCP_TOOLS = [
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'hobo_find_place',
+    description:
+      'Find a place by name with the geocoding provider: candidates with name, address, lat, lon and providerId. Several candidates mean the name is ambiguous: ask which one. None is an empty list.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'The place name, 1 to 200 characters' },
+        limit: { type: 'integer', description: '1 to 10, default 5' },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'hobo_add_place_to_trip',
+    description:
+      'CHANGES DATA: appends a place to one day of a trip (the active plan). Give exactly one of candidate (as hobo_find_place returned it: it becomes a new saved place) or placeId (a saved place). day defaults to the last day of the trip. A repeated requestId returns the first answer and writes nothing.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tripId: { type: 'string', description: 'Trip id or name' },
+        candidate: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            lat: { type: 'number' },
+            lon: { type: 'number' },
+            address: { type: 'string' },
+            providerId: { type: ['string', 'null'] },
+          },
+          required: ['name', 'lat', 'lon'],
+          additionalProperties: false,
+        },
+        placeId: { type: 'string', description: 'The id of a saved place' },
+        day: { type: 'string', description: 'A day of the trip, YYYY-MM-DD' },
+        requestId: { type: 'string', description: '1 to 100 characters, one per intended change' },
+      },
+      required: ['tripId', 'requestId'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   },
   {
     name: 'hobo_set_place_image',
@@ -251,12 +300,15 @@ async function tripLegs(trip: Trip, places: Place[], maps: MapProvider, day: str
   return { legs, failure };
 }
 
-/** What the provider said when a leg failed: its code and message, for the tool answer. */
-function providerError(failure: unknown): { code: string; message: string } | undefined {
+/** What the provider said when a call failed: its code and message, for the tool answer. */
+function providerError(
+  failure: unknown,
+  fallback = 'The routing provider could not route a leg.',
+): { code: string; message: string } | undefined {
   if (failure === null) return undefined;
   return failure instanceof MapProviderError
     ? { code: failure.code, message: failure.userMessage }
-    : { code: 'upstream_error', message: 'The routing provider could not route a leg.' };
+    : { code: 'upstream_error', message: fallback };
 }
 
 async function tripTotals(
@@ -429,6 +481,106 @@ async function setPlaceImage(
   return ok(answer);
 }
 
+const MAX_FIND_LIMIT = 10;
+
+/** Refuses an argument the tool's schema does not name (additionalProperties: false). */
+function onlyKnown(args: Record<string, unknown>, tool: string, known: readonly string[]) {
+  const unknown = Object.keys(args).find((k) => !known.includes(k));
+  if (unknown) throw new ArgumentError(`${unknown}: not an argument of ${tool}`);
+}
+
+async function findPlace(
+  maps: MapProvider | undefined,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
+  onlyKnown(args, 'hobo_find_place', ['query', 'limit']);
+  const query = field(args, 'query', 'query', 1, 200);
+  const limit = args['limit'] ?? 5;
+  if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > MAX_FIND_LIMIT)
+    return fail(`limit: a whole number from 1 to ${MAX_FIND_LIMIT}`);
+  if (!maps) return fail('query: geocoding is not configured on this service');
+  try {
+    const found = await maps.geocode({ query, limit });
+    const candidates = found.slice(0, limit).map((c) => ({
+      name: c.label.split(',')[0]!.trim() || c.label,
+      address: c.label,
+      lat: c.location.lat,
+      lon: c.location.lng,
+      // GeocodeCandidate carries no provider id yet; the field stays in the answer for the contract.
+      providerId: null,
+    }));
+    return ok({ candidates });
+  } catch (error) {
+    return ok({
+      candidates: [],
+      providerError: providerError(error, 'The place search failed.'),
+    });
+  }
+}
+
+function coordinate(args: Record<string, unknown>, key: 'lat' | 'lon', limit: number): number {
+  const value = args[key];
+  if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > limit)
+    throw new ArgumentError(`candidate.${key}: a number from -${limit} to ${limit}`);
+  return value;
+}
+
+/** A hobo_find_place candidate as the fields of a new place: its name and location. */
+function candidateFields(args: Record<string, unknown>): PlaceFields {
+  const given = record(args, 'candidate');
+  const unknown = Object.keys(given).find(
+    (k) => !['name', 'lat', 'lon', 'address', 'providerId'].includes(k),
+  );
+  if (unknown) throw new ArgumentError(`candidate.${unknown}: not a field of candidate`);
+  if (given['address'] !== undefined) field(given, 'address', 'candidate.address', 0, 500);
+  if (given['providerId'] !== undefined && given['providerId'] !== null)
+    field(given, 'providerId', 'candidate.providerId', 0, 200);
+  return {
+    name: field(given, 'name', 'candidate.name', 1, PLACE_LIMITS.name),
+    description: '',
+    images: [],
+    category: null,
+    tags: [],
+    notes: '',
+    privateNotes: '',
+    location: { lat: coordinate(given, 'lat', 90), lng: coordinate(given, 'lon', 180) },
+    timeSpent: null,
+  };
+}
+
+function addPlaceToTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
+  const tool = 'hobo_add_place_to_trip';
+  onlyKnown(args, tool, ['tripId', 'candidate', 'placeId', 'day', 'requestId']);
+  const requestId = field(args, 'requestId', 'requestId', 1, 100);
+  const first = store.requestAnswer(tool, requestId);
+  if (first !== undefined) return ok(first);
+  const tripRef = typeof args['tripId'] === 'string' ? args['tripId'].trim() : undefined;
+  if (args['tripId'] !== undefined && typeof args['tripId'] !== 'string')
+    return fail('tripId: give a string');
+  const trip = findTrip(store, tripRef);
+  if (typeof trip === 'string') return fail(`tripId: ${trip}`);
+  const hasCandidate = args['candidate'] !== undefined;
+  const hasPlaceId = args['placeId'] !== undefined;
+  if (hasCandidate && hasPlaceId) return fail('candidate: give candidate or placeId, not both');
+  if (!hasCandidate && !hasPlaceId) return fail('placeId: give candidate or placeId');
+  let place: { placeId: string } | { fields: PlaceFields };
+  if (hasPlaceId) {
+    const placeId = field(args, 'placeId', 'placeId', 1, 200);
+    if (!store.get(placeId)) return fail('placeId: no saved place has this id');
+    place = { placeId };
+  } else place = { fields: candidateFields(args) };
+  const day = args['day'] === undefined ? trip.days.at(-1)?.date : field(args, 'day', 'day', 1, 10);
+  const span = `${trip.name} (${trip.startDate} to ${trip.endDate})`;
+  if (!day) return fail(`day: ${span} has no days`);
+  const target = trip.days.find((d) => d.date === day);
+  if (!target) return fail(`day: ${day} is not a day of ${span}`);
+  if (target.stops.length >= TRIP_LIMITS.stopsPerDay)
+    return fail(`day: ${day} already has ${TRIP_LIMITS.stopsPerDay} stops`);
+  const answer = store.addStopToTrip(trip.id, day, place, { tool, requestId });
+  if (!answer) return fail('tripId: the trip or the place is gone');
+  return ok(answer);
+}
+
 async function callTool(
   store: PlaceStore,
   maps: MapProvider | undefined,
@@ -450,6 +602,10 @@ async function callTool(
         return getTrip(store, args);
       case 'trip_totals':
         return await tripTotals(store, maps, args);
+      case 'hobo_find_place':
+        return await findPlace(maps, args);
+      case 'hobo_add_place_to_trip':
+        return addPlaceToTrip(store, args);
       case 'hobo_set_place_image':
         return await setPlaceImage(store, options, args);
       default:

@@ -4,7 +4,7 @@
   "parent": "F-011",
   "title": "Agent connects Hobo to NERV and checks it from chat",
   "goal": "The integration works end to end",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Register the Hobo MCP server in NERV",
     "Ask NERV for the totals of an invented trip and get the same numbers as the app",
@@ -48,6 +48,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": 102,
+      "note": "agent check done"
     }
   ]
 }
