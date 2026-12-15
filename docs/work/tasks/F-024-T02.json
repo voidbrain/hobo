@@ -7,7 +7,8 @@
   "status": "planned",
   "acceptance": [
     "Once the installed @voidbrain/bricks ships ui-roles.json (🧱 Bricks:F-062-T01, Bricks#338, not on npm on 2026-12-14): conventions.uiRoles is node_modules/@voidbrain/bricks/ui-roles.json; node tools/check-conventions.mjs --baseline writes docs/ui-baseline.json from that day's counts; .harness.json records conventions.uiReconciled { version, total } (no previous at the first); check:conventions and check:freshness pass",
-    "2026-12-14: twin of F-020-T01's UI-baseline part (merged from #57 without a link); this step owns it now. The 2026-12-10 counts F-020-T01 names were never written; the baseline takes the counts of the day it runs."
+    "2026-12-14: twin of F-020-T01's UI-baseline part (merged from #57 without a link); this step owns it now. The 2026-12-10 counts F-020-T01 names were never written; the baseline takes the counts of the day it runs.",
+    "2026-12-15 (queue HB, branch queue/hb-1215): skipped, Bricks need. @voidbrain/bricks 0.34.0 (latest on npm) ships no ui-roles.json and 🧱 Bricks:F-062-T01 is still planned (Bricks#338 only recorded it); Hobo does not depend on @voidbrain/bricks yet, so the step also needs that dependency added. Start once a Bricks release ships ui-roles.json."
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": 99,
+      "note": "queue HB: skipped, Bricks need recorded"
     }
   ],
   "areas": [
