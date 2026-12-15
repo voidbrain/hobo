@@ -4,7 +4,7 @@
   "parent": "B-006",
   "title": "Keep a custom endpoint's stored location in the trip editor",
   "goal": "Keep a custom endpoint's stored location in the trip editor",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "A failing test first: a stored custom endpoint with a location keeps it in the editor's legs and totals and after Save, so the app and trip_totals give the same numbers."
   ],
@@ -34,6 +34,10 @@
     {
       "pr": 102,
       "note": "record"
+    },
+    {
+      "pr": 104,
+      "note": "failing e2e test, then the fix"
     }
   ],
   "areas": [
