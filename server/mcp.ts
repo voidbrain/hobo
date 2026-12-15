@@ -1,14 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLACE_LIMITS, type Place } from '../src/app/core/place.ts';
+import { PLACE_LIMITS, type ImageAttribution, type Place } from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
 import type { Trip } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
 import { MAX_IMAGE_BYTES, sanitizeImage } from './images.ts';
 import { MapProviderError } from './map-adapter.ts';
-import type { ImageAttribution, PlaceStore } from './store.ts';
+import type { PlaceStore } from './store.ts';
 
 // An MCP server (F-011-T01) over the local service: JSON-RPC 2.0 on POST /mcp, one message per request.
 // Read tools, and the write tools of the F-018-T01 contract (docs/DESIGN.md, "Write tools").

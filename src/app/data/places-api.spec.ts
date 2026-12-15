@@ -89,4 +89,19 @@ describe('PlacesApi', () => {
       'img-removed',
     ]);
   });
+
+  it("reads a place's image credits (F-018-T04)", () => {
+    const credit = {
+      source: 'Invented Archive',
+      licence: 'CC BY 4.0',
+      author: 'A. Person',
+      url: '',
+    };
+    let seen: unknown;
+    api.imageCredits('p 1').subscribe((v) => (seen = v));
+    http
+      .expectOne({ method: 'GET', url: '/api/places/p%201/attributions' })
+      .flush({ 'img.png': credit });
+    expect(seen).toEqual({ 'img.png': credit });
+  });
 });

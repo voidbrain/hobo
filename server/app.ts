@@ -3,7 +3,12 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from '
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve, sep } from 'node:path';
-import { PLACE_LIMITS, validateNewPlace, validatePlacePatch } from '../src/app/core/place.ts';
+import {
+  PLACE_LIMITS,
+  validateNewPlace,
+  validatePlacePatch,
+  type ImageAttribution,
+} from '../src/app/core/place.ts';
 import { validateTaxonomyChange } from '../src/app/core/place-taxonomy.ts';
 import {
   duplicateVariant,
@@ -229,6 +234,20 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
           return send(res, 200, await maps.autocomplete(checked.value));
         }
         throw new HttpError(404, ['no such path']);
+      }
+
+      // The credits of a place's images, by file name, for the gallery (F-018-T04).
+      const creditsMatch = /^\/api\/places\/([^/]+)\/attributions\/?$/.exec(path);
+      if (creditsMatch) {
+        if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
+        const place = store.get(decodeSegment(creditsMatch[1], 'no such place')!);
+        if (!place) throw new HttpError(404, ['no such place']);
+        const credits: Record<string, ImageAttribution> = {};
+        for (const image of place.images) {
+          const attribution = store.imageAttribution(image);
+          if (attribution) credits[image] = attribution;
+        }
+        return send(res, 200, credits);
       }
 
       const imageMatch = /^\/api\/places\/([^/]+)\/images(?:\/([^/]+))?\/?$/.exec(path);

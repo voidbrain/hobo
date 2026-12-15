@@ -46,6 +46,7 @@ The store adds `id` (a UUID), `createdAt` and `updatedAt` (ISO timestamps). Vali
 | `POST /api/places/:id/images` | raw JPEG, PNG or WebP bytes (`<= 5 MB`) | 201 with updated place (content-sniffed by magic bytes & container structure, EXIF/GPS/XMP/comments stripped, saved under `<dataDir>/images/<uuid>.<ext>`); 400, 404, 413 (refused from `Content-Length` before the body is read) or 415 |
 | `GET /api/places/:id/images/:name` | | 200 with `nosniff` and `default-src 'none'` CSP, or 404 |
 | `DELETE /api/places/:id/images/:name` | | 204 or 404 |
+| `GET /api/places/:id/attributions` | | 200 with `{ <image name>: { source, licence, author, url } }` for the place's images that have a credit (F-018-T04; set by `hobo_set_place_image`), or 404 |
 
 Errors are `{ "errors": [ ... ] }`. Other answers: 405 (method), 413 (body too large), 415 (not JSON), 421 (not a local host name).
 

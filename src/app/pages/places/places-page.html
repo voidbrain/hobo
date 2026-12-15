@@ -133,6 +133,7 @@
             [placeId]="place.id"
             [placeName]="place.name"
             [images]="place.images"
+            [credits]="imageCredits()"
             [busy]="imagesBusy()"
             [error]="imagesError()"
             (filesChosen)="addImages(place.id, $event)"

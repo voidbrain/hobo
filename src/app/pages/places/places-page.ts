@@ -12,7 +12,7 @@ import {
   switchMap,
   timer,
 } from 'rxjs';
-import type { Place, PlaceFields, PlacePatch } from '../../core/place';
+import type { ImageAttribution, Place, PlaceFields, PlacePatch } from '../../core/place';
 import {
   filterPlaces,
   groupPlaces,
@@ -95,6 +95,7 @@ export class PlacesPage {
   protected readonly placeForm = form(this.model, (path) => required(path.name));
   protected readonly imagesBusy = signal(false);
   protected readonly imagesError = signal('');
+  protected readonly imageCredits = signal<Readonly<Record<string, ImageAttribution>>>({});
   protected readonly location = signal<MapPoint | null>(null);
   protected readonly locationLabel = signal('');
   protected readonly locationQuery = signal('');
@@ -164,6 +165,8 @@ export class PlacesPage {
     this.placeStatus.set('');
     this.formOpen.set(true);
     this.editingId.set(place.id);
+    this.imageCredits.set({});
+    void this.loadImageCredits(place.id);
     this.location.set(place.location);
     this.locationLabel.set(place.name);
     this.locationQuery.set('');
@@ -179,6 +182,16 @@ export class PlacesPage {
       privateNotes: place.privateNotes,
       timeSpent: place.timeSpent ?? '',
     });
+  }
+
+  /** A failed read leaves the photos without credits; the photos themselves still show. */
+  private async loadImageCredits(placeId: string): Promise<void> {
+    try {
+      const credits = await firstValueFrom(this.api.imageCredits(placeId));
+      if (this.editingId() === placeId) this.imageCredits.set(credits);
+    } catch {
+      return;
+    }
   }
 
   /** Uploads the chosen files one after another, so each upload sees the images the previous one added. */

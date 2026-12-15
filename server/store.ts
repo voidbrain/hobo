@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import type { Place, PlaceFields, PlacePatch } from '../src/app/core/place.ts';
+import type { ImageAttribution, Place, PlaceFields, PlacePatch } from '../src/app/core/place.ts';
 import { reassignPlaceTaxonomy, type TaxonomyChange } from '../src/app/core/place-taxonomy.ts';
 import {
   activeVariant,
@@ -29,14 +29,6 @@ export interface Share {
   createdAt: string;
   expiresAt: string | null;
   revokedAt: string | null;
-}
-
-/** Where a place image came from (F-018-T03): `url` is an https: link, or empty for the owner's own image. */
-export interface ImageAttribution {
-  source: string;
-  licence: string;
-  author: string;
-  url: string;
 }
 
 /** A write tool's first answer, kept by its requestId so a repeat writes nothing (F-018-T01 contract). */
