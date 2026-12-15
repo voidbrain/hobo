@@ -99,10 +99,17 @@ describe('MCP endpoint (F-011-T01)', () => {
     const tools = result.tools;
     assert.deepEqual(
       tools.map((t) => t.name),
-      ['list_places', 'get_trip', 'trip_totals', 'hobo_set_place_image'],
+      [
+        'list_places',
+        'get_trip',
+        'trip_totals',
+        'hobo_find_place',
+        'hobo_add_place_to_trip',
+        'hobo_set_place_image',
+      ],
     );
-    assert.ok(tools.slice(0, 3).every((t) => t.annotations.readOnlyHint));
-    assert.equal(tools[3]!.annotations.readOnlyHint, false);
+    assert.ok(tools.slice(0, 4).every((t) => t.annotations.readOnlyHint));
+    assert.ok(tools.slice(4).every((t) => t.annotations.readOnlyHint === false));
   });
 
   it('lists places, with filters', async () => {
