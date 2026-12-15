@@ -110,7 +110,7 @@ describe('TripsPage', () => {
     create: vi.fn(() => of(ridge)),
   };
 
-  const mapsApi = { route: vi.fn() };
+  const mapsApi = { route: vi.fn(), matrix: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -1026,6 +1026,119 @@ describe('TripsPage', () => {
         ['Plan 1', '25 km', '2 h 30 min', '0 min', '2 h 30 min'],
         ['Plan 2', '0 km', '0 min', '0 min', '0 min'],
       ]);
+    });
+  });
+
+  describe('what-if (F-005-T02)', () => {
+    const located = { ...ridge, location: { lat: 45.6, lng: 12.5 } };
+
+    const openEditor = async () => {
+      mapsApi.route.mockImplementation((request: { from: MapPoint; to: MapPoint }) =>
+        of({
+          provider: 'test',
+          profile: 'driving-car',
+          from: request.from,
+          to: request.to,
+          distanceMetres: 10_000,
+          travelMinutes: 15,
+          geometry: [request.from, request.to],
+        } as RouteResult),
+      );
+      mapsApi.matrix.mockImplementation((request: { points: MapPoint[] }) =>
+        of({
+          provider: 'test',
+          profile: 'driving-car',
+          points: request.points,
+          cells: request.points.flatMap((_, fromIndex) =>
+            request.points.map((__, toIndex) => ({
+              fromIndex,
+              toIndex,
+              distanceMetres: 10_000,
+              travelMinutes: 15,
+            })),
+          ),
+        }),
+      );
+      placesApi.list.mockReturnValue(of([harbour, located]));
+      tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+      await settle(fixture);
+      root.querySelector<HTMLButtonElement>('#start-what-if')!.click();
+      await settle(fixture);
+      return { fixture, root };
+    };
+    const settle = async (fixture: { whenStable: () => Promise<unknown> }) => {
+      await fixture.whenStable();
+      await nextTurn();
+      await fixture.whenStable();
+    };
+    const rows = (root: HTMLElement) =>
+      [...root.querySelectorAll('#what-if-comparison tbody tr')].map((row) =>
+        [...row.children].map((cell) => cell.textContent!.trim()).join(' | '),
+      );
+    const stops = (root: HTMLElement) =>
+      [...root.querySelectorAll('.trip-stop')].map((stop) => stop.getAttribute('data-stop-id'));
+
+    it('compares a scratch copy with fewer stops against the plan, fetching only the new leg', async () => {
+      const { fixture, root } = await openEditor();
+      expect(mapsApi.route).toHaveBeenCalledTimes(3);
+      expect(rows(root)).toEqual([
+        'This plan | 30 km | 45 min | 0 min | 45 min',
+        'What-if | 30 km | 45 min | 0 min | 45 min',
+      ]);
+
+      expect(mapsApi.matrix).not.toHaveBeenCalled();
+      mapsApi.route.mockClear();
+      root.querySelector<HTMLInputElement>('.what-if-stop input')!.click();
+      await settle(fixture);
+
+      // Home -> Ridge View is the one leg the plan does not have: one matrix call, no route call.
+      expect(mapsApi.route).not.toHaveBeenCalled();
+      expect(mapsApi.matrix).toHaveBeenCalledTimes(1);
+      expect(mapsApi.matrix.mock.calls[0]![0].points).toEqual([home.location, located.location]);
+      expect(rows(root)).toEqual([
+        'This plan | 30 km | 45 min | 0 min | 45 min',
+        'What-if | 20 km | 30 min | 0 min | 30 min',
+      ]);
+      expect(stops(root)).toEqual([harbour.id, located.id]);
+    });
+
+    it('applies a new order to the editor without saving the trip', async () => {
+      const { fixture, root } = await openEditor();
+      root.querySelectorAll<HTMLButtonElement>('.what-if-stop .stop-actions button')[1]!.click();
+      await settle(fixture);
+      expect(stops(root)).toEqual([harbour.id, located.id]);
+
+      root.querySelector<HTMLButtonElement>('#apply-what-if')!.click();
+      await settle(fixture);
+
+      expect(stops(root)).toEqual([located.id, harbour.id]);
+      expect(root.querySelector('#what-if-comparison')).toBeNull();
+      expect(root.querySelector('[role="status"]')?.textContent).toContain('What-if applied');
+      expect(tripsApi.update).not.toHaveBeenCalled();
+    });
+
+    it('discards the scratch copy and leaves the plan as it was', async () => {
+      const { fixture, root } = await openEditor();
+      root.querySelector<HTMLInputElement>('.what-if-stop input')!.click();
+      await settle(fixture);
+      root.querySelector<HTMLButtonElement>('#discard-what-if')!.click();
+      await settle(fixture);
+
+      expect(stops(root)).toEqual([harbour.id, located.id]);
+      expect(root.querySelector('#start-what-if')).not.toBeNull();
+    });
+
+    it('asks to start again when the stops change under the what-if', async () => {
+      const { fixture, root } = await openEditor();
+      root.querySelector<HTMLButtonElement>('.trip-stop .stop-actions button:last-child')!.click();
+      await settle(fixture);
+
+      expect(root.querySelector('#what-if-stale')).not.toBeNull();
+      expect(root.querySelector('#apply-what-if')).toBeNull();
     });
   });
 });

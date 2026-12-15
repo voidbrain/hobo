@@ -4,7 +4,7 @@
   "parent": "F-019",
   "title": "Scheduled local snapshot and off-host copy configuration",
   "goal": "Backups run on a schedule and copy off the host where Hobo runs",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Scheduled job (launchd/systemd template) runs the backup command with retention and copies encrypted or tailnet-scoped snapshots off-host",
     "Documented in docs/DESIGN.md without committing host paths or credentials"
@@ -44,6 +44,10 @@
     {
       "pr": 34,
       "note": "plan"
+    },
+    {
+      "pr": 87,
+      "note": "recorded"
     }
   ],
   "areas": [

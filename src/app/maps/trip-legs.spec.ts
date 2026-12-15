@@ -1,8 +1,9 @@
 import type { Place } from '../core/place';
 import type { TripEndpoint } from '../core/trip';
 import { createMemoryLegCache, cachedMapProvider, type MapProvider } from './map-provider';
-import type { RouteResult } from './map-provider';
+import type { MatrixRequest, MatrixResult, RouteResult } from './map-provider';
 import {
+  fetchMatrixLegs,
   fetchTripLegs,
   summarizeTripLegs,
   tripLegSpecs,
@@ -161,5 +162,42 @@ describe('summarizeTripLegs', () => {
       missingLegs: 1,
       legs: [legs[2]],
     });
+  });
+});
+
+describe('fetchMatrixLegs (F-005-T02)', () => {
+  it('asks one matrix call for the legs neither memo has, over their distinct points', async () => {
+    const specs = tripLegSpecs(home, home, [{ date: 'd1', stops: ['a', 'b', 'c'] }], places);
+    const known: LegMemo = new Map();
+    await fetchTripLegs(specs.slice(0, 1), async (r) => answer(r), known);
+    const matrix = vi.fn(
+      async (request: MatrixRequest): Promise<MatrixResult> =>
+        ({
+          points: request.points,
+          cells: request.points.flatMap((from, fromIndex) =>
+            request.points.map((to, toIndex) => ({
+              fromIndex,
+              toIndex,
+              ...answer({ from, to }),
+            })),
+          ),
+        }) as unknown as MatrixResult,
+    );
+    const memo: LegMemo = new Map();
+
+    await fetchMatrixLegs(specs, matrix, known, memo);
+
+    expect(matrix).toHaveBeenCalledTimes(1);
+    // Base -> a is known: the matrix covers a, b, c and Base once each.
+    expect(matrix.mock.calls[0]![0].points.map((point) => point.lat)).toEqual([
+      45.1, 45.2, 45.3, 45,
+    ]);
+    expect(memo.size).toBe(3);
+    expect([...memo.values()].map((leg) => leg.metrics.distanceMetres)).toEqual([
+      10_000, 10_000, 30_000,
+    ]);
+
+    await fetchMatrixLegs(specs, matrix, known, memo);
+    expect(matrix).toHaveBeenCalledTimes(1);
   });
 });

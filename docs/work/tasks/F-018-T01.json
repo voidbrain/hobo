@@ -4,7 +4,7 @@
   "parent": "F-018",
   "title": "Write-tool contract in docs/DESIGN.md",
   "goal": "The write tools, their arguments, idempotency and refusals are written before code",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
     "docs/DESIGN.md, NERV section: hobo_find_place (read-only: name → geocoded candidates with name, address, lat, lon, provider id), hobo_add_place_to_trip (tripId, a candidate or an existing placeId, optional day, requestId) and hobo_set_place_image (placeId, image as base64 bytes or an https URL, attribution {source, licence, author, url}, requestId)",
@@ -44,6 +44,10 @@
     {
       "pr": 19,
       "note": "plan"
+    },
+    {
+      "pr": 87,
+      "note": "recorded"
     }
   ],
   "areas": [
