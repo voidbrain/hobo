@@ -45,5 +45,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 87,
+      "note": "recorded"
+    }
   ]
 }
