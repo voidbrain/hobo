@@ -30,6 +30,14 @@ export type PlacePatch = Partial<PlaceFields>;
 
 export type Validation<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
+/** Where a place image came from (F-018-T03): `url` is an https: link, or empty for the owner's own image. */
+export interface ImageAttribution {
+  source: string;
+  licence: string;
+  author: string;
+  url: string;
+}
+
 export const PLACE_LIMITS = {
   name: 200,
   category: 100,

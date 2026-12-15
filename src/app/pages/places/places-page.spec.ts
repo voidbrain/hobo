@@ -6,7 +6,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { afterEach } from 'vitest';
 import autocompleteFixture from '../../../../server/fixtures/ors/geocode-autocomplete.json';
 import { PlacesApi } from '../../data/places-api';
-import type { Place } from '../../core/place';
+import type { ImageAttribution, Place } from '../../core/place';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView } from '../../maps/map-view';
@@ -46,6 +46,7 @@ describe('PlacesPage', () => {
     reassignTaxonomy: vi.fn(() => of([] as Place[])),
     uploadImage: vi.fn((_id: string, _data: Blob) => of(place)),
     removeImage: vi.fn((_id: string, _name: string) => of(undefined)),
+    imageCredits: vi.fn((_id: string) => of({} as Record<string, ImageAttribution>)),
   };
 
   afterEach(() => vi.restoreAllMocks());
@@ -265,6 +266,33 @@ describe('PlacesPage', () => {
     expect(
       [...root.querySelectorAll('hobo-place-images img')].map((img) => img.getAttribute('src')),
     ).toEqual([`/api/places/place-1/images/${second}`]);
+  });
+
+  it("shows the credits of the edited place's photos (F-018-T04)", async () => {
+    const image = '33333333-3333-3333-3333-333333333333.jpg';
+    api.list.mockReturnValueOnce(of([{ ...place, images: [image] }]));
+    api.imageCredits.mockReturnValueOnce(
+      of({
+        [image]: {
+          source: 'Invented Commons',
+          licence: 'CC BY 4.0',
+          author: 'Invented Photographer',
+          url: 'https://images.example/castle',
+        },
+      }),
+    );
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
+    await fixture.whenStable();
+
+    expect(api.imageCredits).toHaveBeenCalledWith('place-1');
+    const credit = root.querySelector('hobo-place-images .credit');
+    expect(credit?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Invented Photographer · CC BY 4.0 · Invented Commons',
+    );
+    expect(credit?.querySelector('a')?.getAttribute('href')).toBe('https://images.example/castle');
   });
 
   it('keeps keyboard focus in the Photos section after a photo is removed (B-003)', async () => {

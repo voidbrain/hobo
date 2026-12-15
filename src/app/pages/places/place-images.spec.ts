@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { ImageAttribution } from '../../core/place';
 import { PlaceImages } from './place-images';
 
 @Component({
@@ -9,6 +10,7 @@ import { PlaceImages } from './place-images';
       placeId="p-1"
       placeName="Lantern Hill"
       [images]="images()"
+      [credits]="credits()"
       [error]="error()"
       (filesChosen)="chosen.set($event)"
       (imageRemoved)="removed.set($event)"
@@ -17,6 +19,7 @@ import { PlaceImages } from './place-images';
 })
 class Host {
   readonly images = signal<readonly string[]>(['11111111-1111-1111-1111-111111111111.jpg']);
+  readonly credits = signal<Readonly<Record<string, ImageAttribution>>>({});
   readonly error = signal('');
   readonly chosen = signal<File[]>([]);
   readonly removed = signal('');
@@ -79,5 +82,35 @@ describe('PlaceImages (F-002-T03)', () => {
     Object.defineProperty(fileInput, 'files', { value: [] });
     fileInput.dispatchEvent(new Event('change'));
     expect(fixture.componentInstance.chosen()).toEqual([]);
+  });
+
+  it('shows the credit under an image that has one, linked to its source (F-018-T04)', async () => {
+    const fixture = TestBed.createComponent(Host);
+    const [linked, plain, none] = ['a.jpg', 'b.png', 'c.webp'];
+    fixture.componentInstance.images.set([linked, plain, none]);
+    fixture.componentInstance.credits.set({
+      [linked]: {
+        source: 'Invented Commons',
+        licence: 'CC BY-SA 4.0',
+        author: 'Invented Photographer',
+        url: 'https://images.example/hill',
+      },
+      [plain]: { source: 'Own photo', licence: 'All rights reserved', author: '', url: '' },
+    });
+    await fixture.whenStable();
+
+    const items = [...(fixture.nativeElement as HTMLElement).querySelectorAll('li.item')];
+    const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(text(items[0]!.querySelector('.credit'))).toBe(
+      'Invented Photographer · CC BY-SA 4.0 · Invented Commons',
+    );
+    const link = items[0]!.querySelector<HTMLAnchorElement>('.credit a');
+    expect(link?.getAttribute('href')).toBe('https://images.example/hill');
+    expect(link?.textContent?.trim()).toBe('Invented Commons');
+
+    expect(text(items[1]!.querySelector('.credit'))).toBe('All rights reserved · Own photo');
+    expect(items[1]!.querySelector('.credit a')).toBeNull();
+
+    expect(items[2]!.querySelector('.credit')).toBeNull();
   });
 });
