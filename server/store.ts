@@ -31,6 +31,21 @@ export interface Share {
   revokedAt: string | null;
 }
 
+/** Where a place image came from (F-018-T03): `url` is an https: link, or empty for the owner's own image. */
+export interface ImageAttribution {
+  source: string;
+  licence: string;
+  author: string;
+  url: string;
+}
+
+/** A write tool's first answer, kept by its requestId so a repeat writes nothing (F-018-T01 contract). */
+export interface WriteRequest {
+  tool: string;
+  requestId: string;
+  answer: unknown;
+}
+
 /** Places, trips, settings and leg cache on the owner's machine. Input is validated by the caller. */
 export interface PlaceStore extends LegCache {
   list(): Place[];
@@ -55,6 +70,18 @@ export interface PlaceStore extends LegCache {
   /** Revokes a share; false when it is unknown. Revoking twice keeps the first time. */
   revokeShare(token: string): boolean;
   unknownPlaceIds(ids: readonly string[]): string[];
+  /** The first answer of a write tool for this requestId, if it ran. */
+  requestAnswer(tool: string, requestId: string): unknown;
+  /** Appends an image to a place with its attribution and keeps the request's answer, in one transaction. */
+  addAttributedImage(
+    placeId: string,
+    image: string,
+    attribution: ImageAttribution,
+    request: WriteRequest,
+  ): Place | undefined;
+  imageAttribution(image: string): ImageAttribution | undefined;
+  /** Drops the attribution of images that left their place. */
+  removeImageAttributions(images: readonly string[]): void;
   close(): void;
 }
 
@@ -120,6 +147,23 @@ const MIGRATIONS = [
   ) STRICT`,
   // Private notes, never shared (F-008-T07).
   `ALTER TABLE places ADD COLUMN private_notes TEXT NOT NULL DEFAULT ''`,
+  // Image attribution and write-tool answers by requestId (F-018-T03).
+  `CREATE TABLE image_attributions (
+    image TEXT PRIMARY KEY,
+    place_id TEXT NOT NULL,
+    source TEXT NOT NULL,
+    licence TEXT NOT NULL,
+    author TEXT NOT NULL,
+    url TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE write_requests (
+    tool TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (tool, request_id)
+  ) STRICT`,
 ];
 
 interface PlaceRow {
@@ -343,6 +387,20 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     'UPDATE shares SET revoked_at = ? WHERE token = ? AND revoked_at IS NULL',
   );
   const deleteTripShares = db.prepare('DELETE FROM shares WHERE trip_id = ?');
+  const getAnswer = db.prepare(
+    'SELECT answer FROM write_requests WHERE tool = ? AND request_id = ?',
+  );
+  const insertAnswer = db.prepare(
+    'INSERT INTO write_requests (tool, request_id, answer, created_at) VALUES (?, ?, ?, ?)',
+  );
+  const getAttribution = db.prepare(
+    'SELECT source, licence, author, url FROM image_attributions WHERE image = ?',
+  );
+  const insertAttribution = db.prepare(
+    `INSERT INTO image_attributions (image, place_id, source, licence, author, url, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  );
+  const deleteAttribution = db.prepare('DELETE FROM image_attributions WHERE image = ?');
   const getShare = (token: string) => {
     const row = getOneShare.get(token) as ShareRow | undefined;
     return row && toShare(row);
@@ -521,6 +579,38 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
       return getShare(token) !== undefined;
     },
     unknownPlaceIds: (ids) => ids.filter((id) => !hasPlace.get(id)),
+    requestAnswer(tool, requestId) {
+      const row = getAnswer.get(tool, requestId) as { answer: string } | undefined;
+      return row && (JSON.parse(row.answer) as unknown);
+    },
+    addAttributedImage(placeId, image, attribution, request) {
+      db.exec('BEGIN');
+      try {
+        const current = get(placeId);
+        if (!current) {
+          db.exec('ROLLBACK');
+          return undefined;
+        }
+        const stamp = now();
+        const place: Place = { ...current, images: [...current.images, image], updatedAt: stamp };
+        replacePlace.run(toPlaceParams(place));
+        const { source, licence, author, url } = attribution;
+        insertAttribution.run(image, placeId, source, licence, author, url, stamp);
+        insertAnswer.run(request.tool, request.requestId, JSON.stringify(request.answer), stamp);
+        db.exec('COMMIT');
+        return place;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+    imageAttribution(image) {
+      const row = getAttribution.get(image) as ImageAttribution | undefined;
+      return row && { source: row.source, licence: row.licence, author: row.author, url: row.url };
+    },
+    removeImageAttributions(images) {
+      for (const image of images) deleteAttribution.run(image);
+    },
     getLeg,
     putLeg(entry) {
       const cols = toLegCacheColumns(entry.provider, entry.profile, entry.from, entry.to);

@@ -88,7 +88,7 @@ describe('MCP endpoint (F-011-T01)', () => {
     return { lighthouse, trip };
   }
 
-  it('answers the handshake and lists the three read-only tools', async () => {
+  it('answers the handshake and lists the read tools, then the write tool (F-018-T03)', async () => {
     const init = await rpc('initialize', { protocolVersion: '2025-06-18' });
     assert.equal(init.result.protocolVersion, '2025-06-18');
     assert.deepEqual(init.result.capabilities, { tools: {} });
@@ -99,9 +99,10 @@ describe('MCP endpoint (F-011-T01)', () => {
     const tools = result.tools;
     assert.deepEqual(
       tools.map((t) => t.name),
-      ['list_places', 'get_trip', 'trip_totals'],
+      ['list_places', 'get_trip', 'trip_totals', 'hobo_set_place_image'],
     );
-    assert.ok(tools.every((t) => t.annotations.readOnlyHint));
+    assert.ok(tools.slice(0, 3).every((t) => t.annotations.readOnlyHint));
+    assert.equal(tools[3]!.annotations.readOnlyHint, false);
   });
 
   it('lists places, with filters', async () => {
