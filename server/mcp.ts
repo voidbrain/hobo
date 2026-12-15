@@ -300,12 +300,15 @@ async function tripLegs(trip: Trip, places: Place[], maps: MapProvider, day: str
   return { legs, failure };
 }
 
-/** What the provider said when a leg failed: its code and message, for the tool answer. */
-function providerError(failure: unknown): { code: string; message: string } | undefined {
+/** What the provider said when a call failed: its code and message, for the tool answer. */
+function providerError(
+  failure: unknown,
+  fallback = 'The routing provider could not route a leg.',
+): { code: string; message: string } | undefined {
   if (failure === null) return undefined;
   return failure instanceof MapProviderError
     ? { code: failure.code, message: failure.userMessage }
-    : { code: 'upstream_error', message: 'The routing provider could not route a leg.' };
+    : { code: 'upstream_error', message: fallback };
 }
 
 async function tripTotals(
@@ -480,10 +483,17 @@ async function setPlaceImage(
 
 const MAX_FIND_LIMIT = 10;
 
+/** Refuses an argument the tool's schema does not name (additionalProperties: false). */
+function onlyKnown(args: Record<string, unknown>, tool: string, known: readonly string[]) {
+  const unknown = Object.keys(args).find((k) => !known.includes(k));
+  if (unknown) throw new ArgumentError(`${unknown}: not an argument of ${tool}`);
+}
+
 async function findPlace(
   maps: MapProvider | undefined,
   args: Record<string, unknown>,
 ): Promise<ToolResult> {
+  onlyKnown(args, 'hobo_find_place', ['query', 'limit']);
   const query = field(args, 'query', 'query', 1, 200);
   const limit = args['limit'] ?? 5;
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > MAX_FIND_LIMIT)
@@ -501,7 +511,10 @@ async function findPlace(
     }));
     return ok({ candidates });
   } catch (error) {
-    return ok({ candidates: [], providerError: providerError(error) });
+    return ok({
+      candidates: [],
+      providerError: providerError(error, 'The place search failed.'),
+    });
   }
 }
 
@@ -537,6 +550,7 @@ function candidateFields(args: Record<string, unknown>): PlaceFields {
 
 function addPlaceToTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
   const tool = 'hobo_add_place_to_trip';
+  onlyKnown(args, tool, ['tripId', 'candidate', 'placeId', 'day', 'requestId']);
   const requestId = field(args, 'requestId', 'requestId', 1, 100);
   const first = store.requestAnswer(tool, requestId);
   if (first !== undefined) return ok(first);
