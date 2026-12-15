@@ -118,6 +118,42 @@ describe('MCP endpoint (F-011-T01)', () => {
     assert.equal(named.length, 1);
   });
 
+  it('says how many images a place has and links the first (F-011-T05, for nerv:F-143-T03)', async () => {
+    const post = async (fields: object) =>
+      (await (await api('/api/places', fields)).json()) as Place;
+    const tower = await post({
+      name: 'Bell Tower',
+      category: 'sight',
+      tags: ['town'],
+      images: ['first-view.png', 'second-view.jpg'],
+    });
+    await post({ name: 'Moss Bakery', category: 'food', tags: ['town'] });
+    type Listed = { name: string; imageCount: number; firstImageUrl: string | null };
+    const list = async (args: object) =>
+      (JSON.parse((await callTool('list_places', args)).text) as Listed[]).map(
+        ({ name, imageCount, firstImageUrl }) => ({ name, imageCount, firstImageUrl }),
+      );
+    const towerRow = {
+      name: 'Bell Tower',
+      imageCount: 2,
+      firstImageUrl: `/api/places/${tower.id}/images/first-view.png`,
+    };
+    const bakeryRow = { name: 'Moss Bakery', imageCount: 0, firstImageUrl: null };
+    const byName = (a: Listed, b: Listed) => a.name.localeCompare(b.name);
+    assert.deepEqual((await list({})).sort(byName), [towerRow, bakeryRow]);
+    assert.deepEqual(await list({ category: 'food' }), [bakeryRow]);
+    assert.deepEqual((await list({ tag: 'town' })).sort(byName), [towerRow, bakeryRow]);
+    assert.deepEqual(await list({ query: 'bell' }), [towerRow]);
+    assert.equal((await callTool('list_places', { tag: 3 })).isError, true);
+
+    const { result } = await rpc('tools/list');
+    const described = (result.tools as unknown as { name: string; description: string }[]).find(
+      (t) => t.name === 'list_places',
+    )!.description;
+    assert.match(described, /imageCount/);
+    assert.match(described, /firstImageUrl/);
+  });
+
   it('gets a trip by name or id, and says which trips exist when it is not found', async () => {
     const { trip } = await seed();
     const byName = JSON.parse((await callTool('get_trip', { trip: 'coast weekend' })).text);
