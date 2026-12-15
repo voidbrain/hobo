@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-14T17:46:37.310Z",
+  "reviewed": "2026-12-15T08:34:30.441Z",
   "policy": "c50cdd8a8ec26a97b4f7468a9afa31723943db2d9260b2c1a50fd84c878f925e",
   "inputs": {
-    "AGENTS.md": "835f5fdaf6eba2e561cc7024a6fb7a41888d440174fad2ba8408ac2be8ea70dd",
+    "AGENTS.md": "e24cf458fbdf58947375c8a956fa9368640ee286acf1e6a0cc7cc6ba288e4be5",
     "docs/BACKLOG-RULES.md": "d397252419c45b8edc6630611b5245afdf150b9263b0856dbcbf35e4b96e0609",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "aac881427631098dc7ca2eed937048802ce21b9b9983e5e80807055f462bab29",
@@ -133,6 +133,12 @@
       "disposition": "no-change",
       "target": "docs/agents/areas.md",
       "evidence": "2026-12-14 (F-011-T01, #77): the NERV integration area note now names server/mcp.ts and the DESIGN.md MCP table; a factual update of the area, no rule changed, reviewed."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "AGENTS.md",
+      "evidence": "F-029-T01: Harness 14.2.2 -> 14.4.0 copied tools/guard.mjs, tools/new.mjs, tools/ci-status.mjs, tools/check-freshness.mjs, tools/merge-when-green.mjs and tools/check-conventions.mjs byte for byte and carried the template's AGENTS.md push-guard sentence and the angular.md public-API sentence; no project rule changes."
     }
   ]
 }
