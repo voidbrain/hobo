@@ -38,6 +38,15 @@ export interface WriteRequest {
   answer: unknown;
 }
 
+/** What hobo_add_place_to_trip answers (docs/DESIGN.md, "Write tools"). */
+export interface AddedStop {
+  tripId: string;
+  placeId: string;
+  placeCreated: boolean;
+  day: string;
+  position: number;
+}
+
 /** Places, trips, settings and leg cache on the owner's machine. Input is validated by the caller. */
 export interface PlaceStore extends LegCache {
   list(): Place[];
@@ -71,6 +80,17 @@ export interface PlaceStore extends LegCache {
     attribution: ImageAttribution,
     request: WriteRequest,
   ): Place | undefined;
+  /**
+   * Appends a stop to one day of a trip's active plan, first creating the place when `place` is new
+   * fields, and keeps the request's answer, in one transaction (F-018-T02). Undefined when the trip or
+   * the saved place is gone; the caller checked the day and the day's room.
+   */
+  addStopToTrip(
+    tripId: string,
+    day: string,
+    place: { placeId: string } | { fields: PlaceFields },
+    request: { tool: string; requestId: string },
+  ): AddedStop | undefined;
   imageAttribution(image: string): ImageAttribution | undefined;
   /** Drops the attribution of images that left their place. */
   removeImageAttributions(images: readonly string[]): void;
@@ -413,6 +433,28 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     return row && toTrip(row);
   };
 
+  const updateTrip = (id: string, patch: TripPatch): Trip | undefined => {
+    const current = getTrip(id);
+    if (!current) return undefined;
+    const { days, ...rest } = patch;
+    const next = { ...current, ...rest };
+    const variants = applyTripPatchToVariants(current.variants, current.activeVariantId, {
+      startDate: next.startDate,
+      endDate: next.endDate,
+      datesChanged: 'startDate' in patch || 'endDate' in patch,
+      days,
+    });
+    const trip: Trip = {
+      ...next,
+      id,
+      variants,
+      days: activeVariant(variants, current.activeVariantId).days,
+      updatedAt: now(),
+    };
+    replaceTrip.run(toTripParams(trip));
+    return trip;
+  };
+
   const getLeg: LegCache['getLeg'] = (provider, profile, from, to) => {
     const cols = toLegCacheColumns(provider, profile, from, to);
     const row = getOneLeg.get(cols.provider, cols.profile, cols.fromKey, cols.toKey) as
@@ -517,27 +559,7 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
       insertTrip.run(toTripParams(trip));
       return trip;
     },
-    updateTrip(id, patch) {
-      const current = getTrip(id);
-      if (!current) return undefined;
-      const { days, ...rest } = patch;
-      const next = { ...current, ...rest };
-      const variants = applyTripPatchToVariants(current.variants, current.activeVariantId, {
-        startDate: next.startDate,
-        endDate: next.endDate,
-        datesChanged: 'startDate' in patch || 'endDate' in patch,
-        days,
-      });
-      const trip: Trip = {
-        ...next,
-        id,
-        variants,
-        days: activeVariant(variants, current.activeVariantId).days,
-        updatedAt: now(),
-      };
-      replaceTrip.run(toTripParams(trip));
-      return trip;
-    },
+    updateTrip,
     setTripVariants(id, variants, activeVariantId) {
       const current = getTrip(id);
       if (!current) return undefined;
@@ -591,6 +613,43 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
         insertAnswer.run(request.tool, request.requestId, JSON.stringify(request.answer), stamp);
         db.exec('COMMIT');
         return place;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+    addStopToTrip(tripId, day, place, request) {
+      db.exec('BEGIN');
+      try {
+        const trip = getTrip(tripId);
+        const saved = 'placeId' in place ? get(place.placeId) : undefined;
+        if (!trip || ('placeId' in place && !saved)) {
+          db.exec('ROLLBACK');
+          return undefined;
+        }
+        const stamp = now();
+        let placeId = saved?.id;
+        if (!placeId) {
+          const fields = (place as { fields: PlaceFields }).fields;
+          placeId = randomUUID();
+          insertPlace.run(
+            toPlaceParams({ ...fields, id: placeId, createdAt: stamp, updatedAt: stamp }),
+          );
+        }
+        const days = trip.days.map((d) =>
+          d.date === day ? { ...d, stops: [...d.stops, placeId] } : d,
+        );
+        const updated = updateTrip(tripId, { days })!;
+        const answer: AddedStop = {
+          tripId,
+          placeId,
+          placeCreated: !saved,
+          day,
+          position: updated.days.find((d) => d.date === day)!.stops.length,
+        };
+        insertAnswer.run(request.tool, request.requestId, JSON.stringify(answer), stamp);
+        db.exec('COMMIT');
+        return answer;
       } catch (error) {
         db.exec('ROLLBACK');
         throw error;
