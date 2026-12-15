@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-011-T05",
+  "parent": "F-011",
+  "title": "list_places tells whether a place has an image (imageCount, first image URL)",
+  "goal": "NERV F-143-T03 can tell from list_places whether a place has an image",
+  "status": "planned",
+  "acceptance": [
+    "list_places returns for each place imageCount (number) and the first image URL (null when none), read-only and still validated; the tool description names the fields",
+    "An MCP test over invented places: one with two images, one with none, and the filters (category, tag, query) unchanged; the need is cited as nerv:F-143-T03 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-15",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
