@@ -1024,9 +1024,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-006-T01 — Keep a custom endpoint's stored location in the trip editor (Planned).
+💻 **→** Next: B-006-T01 — Keep a custom endpoint's stored location in the trip editor (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -1038,7 +1038,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-006-t01"></a>B-006-T01 — Keep a custom endpoint's stored location in the trip editor | — | 0 h | 1.5 h | Planned | trips | [PR #102](https://github.com/voidbrain/hobo/pull/102) record |
+| 🟡 Medium | <a id="b-006-t01"></a>B-006-T01 — Keep a custom endpoint's stored location in the trip editor | — | 0 h | 1.5 h | Implemented; verification pending | trips | [PR #102](https://github.com/voidbrain/hobo/pull/102) record; [PR #104](https://github.com/voidbrain/hobo/pull/104) failing e2e test, then the fix |
 | 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
 
 <details>
@@ -1048,7 +1048,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-006-T01: [PR #102](https://github.com/voidbrain/hobo/pull/102) record. — |
+| PR / evidence | Steps: B-006-T01: [PR #102](https://github.com/voidbrain/hobo/pull/102) record; [PR #104](https://github.com/voidbrain/hobo/pull/104) failing e2e test, then the fix. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-15 |
