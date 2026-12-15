@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 37 h agent + 2.25 h owner across 43 open steps of 19 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 38.5 h agent + 2.25 h owner across 44 open steps of 19 features and 4 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -264,7 +264,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | [F-010-T02](#f-010-t02) | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0 h | [F-010-T02](#f-010-t02), `bricks:F-064-T02`, `bricks:F-007-T04` | — | ⏳ | — | — |
 
 💻 **→** Next: F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row (Planned).
 
@@ -278,7 +278,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-027-t02"></a>F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row | — | 0 h | 0 h | Planned | — | — | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded |
+| 🟢 Small | <a id="f-027-t02"></a>F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row | — | 0 h | 0 h | Planned | `bricks:F-064-T02`, `bricks:F-007-T04` | — | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded; [PR #100](https://github.com/voidbrain/hobo/pull/100) recorded |
 | 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Rebuild the trip editor form and stops list on Bricks | — | 0 h | 0 h | Planned | [F-010-T02](#f-010-t02) | [F-027-T04](#f-027-t04) | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
 | 🟢 Small | <a id="f-027-t04"></a>F-027-T04 — Summary on bx-stat tiles beside a larger map | — | 0 h | 0 h | Planned | [F-027-T03](#f-027-t03) | — | bricks-adoption | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
 | 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 1 of 4 completed | | | | |
@@ -298,12 +298,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-027-T01: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #83](https://github.com/voidbrain/hobo/pull/83) owner approval recorded · F-027-T02: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded · F-027-T03: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T04: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded. — |
+| PR / evidence | Steps: F-027-T01: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #83](https://github.com/voidbrain/hobo/pull/83) owner approval recorded · F-027-T02: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded; [PR #100](https://github.com/voidbrain/hobo/pull/100) recorded · F-027-T03: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T04: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
 | Verification | Pending |
-| Reviewed | 2026-12-14 |
+| Reviewed | 2026-12-15 |
 
 </details>
 
@@ -475,7 +475,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟣 Very large | 8.75 h | — | [F-018-T01](#f-018-t01), [F-018-T05](#f-018-t05) | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟣 Very large | 8.75 h | — | [F-018-T01](#f-018-t01), [F-018-T05](#f-018-t05) | 🤖 | — | — |
 
 💻 **→** Next: F-011-T01 — MCP endpoint in the local service (Implemented; verification pending).
 
@@ -490,10 +490,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-011-t01"></a>F-011-T01 — MCP endpoint in the local service | 2.5 h | 0 h | 2.5 h | Implemented; verification pending | — | [F-011-T02](#f-011-t02), [F-011-T03](#f-011-t03), [F-011-T04](#f-011-t04), [F-018-T01](#f-018-t01) | trips | [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI |
+| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent connects Hobo to NERV and checks it from chat | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-011-T01](#f-011-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #102](https://github.com/voidbrain/hobo/pull/102) agent check done |
 | 🟡 Medium | <a id="f-011-t03"></a>F-011-T03 — Gauntlet cases for the MCP tools (hobo-v1), Italian and English | 1.75 h | 0 h | 1.75 h | Implemented; verification pending | [F-011-T01](#f-011-t01) | [F-018-T05](#f-018-t05) | trips | [PR #17](https://github.com/voidbrain/hobo/pull/17) plan; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded |
 | 🟡 Medium | <a id="f-011-t04"></a>F-011-T04 — MCP trip&#95;totals: bounded, deduplicated leg routing and clear tool errors (review of F-011-T01) | — | 0 h | 2 h | Implemented; verification pending | [F-011-T01](#f-011-t01) | — | trips | [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded |
 | 🟡 Medium | <a id="f-011-t05"></a>F-011-T05 — list&#95;places tells whether a place has an image (imageCount, first image URL) | — | 0 h | 2 h | Implemented; verification pending | — | — | trips | [PR #92](https://github.com/voidbrain/hobo/pull/92) recorded |
-| 🟢 Small | <a id="f-011-t02"></a>F-011-T02 — Agent connects Hobo to NERV and checks it from chat | 0.5 h | 0 h | 0.5 h | Planned | [F-011-T01](#f-011-t01) | — | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded |
 | 🟣 Very large | **Total** | 4.75 h (3 of 5 steps) | 0 h (0 of 5 steps recorded) | 8.75 h | 0 of 5 completed | | | | |
 
 <details>
@@ -503,7 +503,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-011-T01: [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI · F-011-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded · F-011-T03: [PR #17](https://github.com/voidbrain/hobo/pull/17) plan; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded · F-011-T04: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded · F-011-T05: [PR #92](https://github.com/voidbrain/hobo/pull/92) recorded. — |
+| PR / evidence | Steps: F-011-T01: [PR #77](https://github.com/voidbrain/hobo/pull/77) implemented; awaiting CI · F-011-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #102](https://github.com/voidbrain/hobo/pull/102) agent check done · F-011-T03: [PR #17](https://github.com/voidbrain/hobo/pull/17) plan; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded · F-011-T04: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded · F-011-T05: [PR #92](https://github.com/voidbrain/hobo/pull/92) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -1018,6 +1018,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-006"></a>[🐞 B-006](#top)
+
+**Trip editor drops the location of a custom start or end point**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-006-T01 — Keep a custom endpoint's stored location in the trip editor (Planned).
+
+| | |
+|---|---|
+| **Issue** | A trip whose start or end point has a location but matches neither the current home nor a saved place (seen with a trip written through /api/trips; a home changed after the trip was made likely too) opens in the editor as a custom name with no location: the editor's totals leave out that leg while MCP trip_totals counts it, and saving the trip would erase the location. |
+| **Reproduce** | Seen 2026-12-15 (queue OA, checking F-011-T02, invented data): a trip written through `POST /api/trips` with `from`/`to` `{ "name": "Harbour Base", "location": {…} }` and no `placeId`: the editor's Summary gave 59 km, 1 h 7 min (no leg to or from Harbour Base) while `trip_totals` gave 100.758 km, 127 min. `TripsPage.endpoint` returns `location: null` for the custom choice, so Save would also write the location away (read from the code, not run). Not tried: a home changed after the trip was made, which should reach the same custom choice. |
+| **Check** | A failing test first: a stored custom endpoint with a location keeps it in the editor's legs and totals and after Save, so the app and trip_totals give the same numbers. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="b-006-t01"></a>B-006-T01 — Keep a custom endpoint's stored location in the trip editor | — | 0 h | 1.5 h | Planned | trips | [PR #102](https://github.com/voidbrain/hobo/pull/102) record |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-006.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-006-T01: [PR #102](https://github.com/voidbrain/hobo/pull/102) record. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
 ### <a id="f-005"></a>[✨ F-005](#top)
 
 **What-if: compare another order or set of stops**
@@ -1171,9 +1212,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-018-t01"></a>F-018-T01 — Write-tool contract in docs/DESIGN.md | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | [F-011-T01](#f-011-t01) | [F-018-T02](#f-018-t02), [F-018-T03](#f-018-t03) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded |
+| 🟡 Medium | <a id="f-018-t02"></a>F-018-T02 — Find a place by name and add it to a trip | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | [F-018-T05](#f-018-t05) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #101](https://github.com/voidbrain/hobo/pull/101) implementation |
 | 🟡 Medium | <a id="f-018-t03"></a>F-018-T03 — Set a place's image with attribution | 1.5 h | 0 h | 1.5 h | Implemented; verification pending | [F-018-T01](#f-018-t01) | [F-018-T04](#f-018-t04), [F-018-T05](#f-018-t05) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #88](https://github.com/voidbrain/hobo/pull/88) implemented |
 | 🟢 Small | <a id="f-018-t04"></a>F-018-T04 — Show the image credit in the place gallery | 0.75 h | 0 h | 0.75 h | Implemented; verification pending | [F-018-T03](#f-018-t03) | — | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #53](https://github.com/voidbrain/hobo/pull/53) dependency on B-003-T01 from the full audit; [PR #89](https://github.com/voidbrain/hobo/pull/89) queue BH: implemented |
-| 🟡 Medium | <a id="f-018-t02"></a>F-018-T02 — Find a place by name and add it to a trip | 1.5 h | 0 h | 1.5 h | Planned | [F-018-T01](#f-018-t01) | [F-018-T05](#f-018-t05) | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
 | 🟢 Small | <a id="f-018-t05"></a>F-018-T05 — hobo-v1 write cases, Italian and English | 0.75 h | 0 h | 0.75 h | Planned | [F-018-T02](#f-018-t02), [F-018-T03](#f-018-t03), [F-011-T03](#f-011-t03) | — | trips | [PR #19](https://github.com/voidbrain/hobo/pull/19) plan |
 | 🔴 Large | **Total** | 5 h | 0 h (0 of 5 steps recorded) | 5 h | 0 of 5 completed | | | | |
 
@@ -1184,7 +1225,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-018-T01: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded · F-018-T02: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan · F-018-T03: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #88](https://github.com/voidbrain/hobo/pull/88) implemented · F-018-T04: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #53](https://github.com/voidbrain/hobo/pull/53) dependency on B-003-T01 from the full audit; [PR #89](https://github.com/voidbrain/hobo/pull/89) queue BH: implemented · F-018-T05: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan. — |
+| PR / evidence | Steps: F-018-T01: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded · F-018-T02: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #101](https://github.com/voidbrain/hobo/pull/101) implementation · F-018-T03: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #88](https://github.com/voidbrain/hobo/pull/88) implemented · F-018-T04: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan; [PR #53](https://github.com/voidbrain/hobo/pull/53) dependency on B-003-T01 from the full audit; [PR #89](https://github.com/voidbrain/hobo/pull/89) queue BH: implemented · F-018-T05: [PR #19](https://github.com/voidbrain/hobo/pull/19) plan. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-26 |

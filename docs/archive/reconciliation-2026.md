@@ -98,3 +98,7 @@ Merge train #93: #89, #91, merged together from main and tested by one CI run; e
 ## 2026-12-15 — merge train #95
 
 Merge train #95: #92, #94, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
+
+## 2026-12-15 — merge train #103
+
+Merge train #103: #101, #102, #100, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
