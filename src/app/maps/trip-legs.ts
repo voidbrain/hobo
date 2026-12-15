@@ -3,7 +3,14 @@ import type { LegMetrics } from '../core/route-totals';
 import type { Place } from '../core/place';
 import { timeSpentMinutes } from '../core/time-spent';
 import type { TripDay, TripEndpoint } from '../core/trip';
-import { formatPointKey, type MapPoint, type RouteRequest, type RouteResult } from './map-provider';
+import {
+  formatPointKey,
+  type MapPoint,
+  type MatrixRequest,
+  type MatrixResult,
+  type RouteRequest,
+  type RouteResult,
+} from './map-provider';
 
 /** One leg between two located points of a trip, on the day it is driven. */
 export interface TripLegSpec {
@@ -112,6 +119,49 @@ export async function fetchTripLegs(
     legs: specs.map((spec) => memoLeg(spec, memo)),
     failure,
   };
+}
+
+export type MatrixFetcher = (request: MatrixRequest) => Promise<MatrixResult>;
+
+/**
+ * Metrics of the legs neither `known` nor `memo` has, from one matrix request over their distinct
+ * points (F-005-T02), stored in `memo` without route lines. A leg between identical points is zero.
+ */
+export async function fetchMatrixLegs(
+  specs: readonly TripLegSpec[],
+  matrix: MatrixFetcher,
+  known: LegMemo,
+  memo: LegMemo,
+): Promise<void> {
+  const points: MapPoint[] = [];
+  const indexes = new Map<string, number>();
+  const indexOf = (point: MapPoint) => {
+    const key = formatPointKey(point);
+    if (!indexes.has(key)) {
+      indexes.set(key, points.length);
+      points.push(point);
+    }
+    return indexes.get(key)!;
+  };
+  const wanted = new Map<string, { from: number; to: number }>();
+  for (const spec of specs) {
+    const key = legMemoKey(spec);
+    if (known.has(key) || memo.has(key) || wanted.has(key)) continue;
+    if (formatPointKey(spec.from) === formatPointKey(spec.to)) {
+      memo.set(key, { metrics: { distanceMetres: 0, travelMinutes: 0 }, geometry: [] });
+    } else {
+      wanted.set(key, { from: indexOf(spec.from), to: indexOf(spec.to) });
+    }
+  }
+  if (wanted.size === 0) return;
+  const { cells } = await matrix({ points });
+  for (const [key, pair] of wanted) {
+    const cell = cells.find((c) => c.fromIndex === pair.from && c.toIndex === pair.to);
+    if (cell) {
+      const { distanceMetres, travelMinutes } = cell;
+      memo.set(key, { metrics: { distanceMetres, travelMinutes }, geometry: [] });
+    }
+  }
 }
 
 export interface DaysSummary {

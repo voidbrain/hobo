@@ -17,11 +17,18 @@ import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../.
 import type { Place } from '../../core/place';
 import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
+import { whatIfDays } from '../../core/what-if';
 import { PlacesApi } from '../../data/places-api';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView } from '../../maps/map-view';
 import type { MapMarker } from '../../maps/map-view';
-import { fetchTripLegs, memoLeg, summarizeTripLegs, tripLegSpecs } from '../../maps/trip-legs';
+import {
+  fetchMatrixLegs,
+  fetchTripLegs,
+  memoLeg,
+  summarizeTripLegs,
+  tripLegSpecs,
+} from '../../maps/trip-legs';
 import type { LegMemo, TripLeg, TripLegSpec } from '../../maps/trip-legs';
 import { TripsApi } from '../../data/trips-api';
 
@@ -100,6 +107,8 @@ export class TripsPage {
   private readonly draggedStop = signal<{ date: string; index: number } | null>(null);
   private readonly mapsApi = inject(MapsApi);
   private readonly legMemo: LegMemo = new Map();
+  /** What-if legs from the matrix call, with no route lines, kept apart from the plan's legs. */
+  private readonly whatIfMemo: LegMemo = new Map();
   private legRun = 0;
   protected readonly legs = signal<TripLeg[]>([]);
   protected readonly legError = signal('');
@@ -181,6 +190,51 @@ export class TripsPage {
       ),
     }));
   });
+  protected readonly hasStops = computed(() => this.tripDays().some((day) => day.stops.length));
+  /** What-if scratch (F-005-T02): each day's stop order and the stops left out; null when closed. */
+  protected readonly whatIf = signal<{ order: Map<string, string[]>; omit: Set<string> } | null>(
+    null,
+  );
+  /** The scratch as days, or null when the editor's stops changed under it. */
+  protected readonly whatIfScenario = computed(() => {
+    const scratch = this.whatIf();
+    if (!scratch) return null;
+    try {
+      return whatIfDays(this.tripDays(), scratch);
+    } catch {
+      return null;
+    }
+  });
+  private readonly whatIfSpecs = computed(() => {
+    const days = this.whatIfScenario();
+    if (!days) return [];
+    const model = this.model();
+    return tripLegSpecs(
+      this.endpoint(model.fromChoice, model.fromCustomName),
+      this.endpoint(model.toChoice, model.toCustomName),
+      days,
+      this.places(),
+    );
+  });
+  /** Whole-trip totals of the editor's plan and of the what-if, side by side. */
+  protected readonly whatIfTotals = computed(() => {
+    const days = this.whatIfScenario();
+    if (!days) return null;
+    this.variantLegsVersion();
+    this.legs();
+    return {
+      plan: summarizeTripLegs(this.legs(), this.tripDays(), this.places(), []),
+      whatIf: summarizeTripLegs(
+        this.whatIfSpecs().map((spec) => {
+          const leg = memoLeg(spec, this.legMemo);
+          return leg.metrics ? leg : memoLeg(spec, this.whatIfMemo);
+        }),
+        days,
+        this.places(),
+        [],
+      ),
+    };
+  });
   protected readonly shownRoutes = computed(() =>
     this.shown()
       .legs.map((leg) => leg.geometry)
@@ -197,6 +251,11 @@ export class TripsPage {
       const plans = this.variantPlans();
       if (plans.length < 2) return;
       untracked(() => void this.loadVariantLegs(plans.flatMap((plan) => plan.specs)));
+    });
+    effect(() => {
+      const specs = this.whatIfSpecs();
+      if (specs.length === 0) return;
+      untracked(() => void this.loadWhatIfLegs(specs));
     });
   }
 
@@ -243,6 +302,45 @@ export class TripsPage {
     tabs[next]!.focus();
   }
 
+  /** Opens a scratch copy of the stops; the plan changes only when it is applied. */
+  protected startWhatIf(): void {
+    const order = new Map(this.tripDays().map((day) => [day.date, [...day.stops]]));
+    this.whatIf.set({ order, omit: new Set() });
+  }
+
+  protected moveWhatIfStop(date: string, index: number, offset: -1 | 1): void {
+    const scratch = this.whatIf();
+    const stops = scratch?.order.get(date);
+    const target = index + offset;
+    if (!scratch || !stops || target < 0 || target >= stops.length) return;
+    const moved = [...stops];
+    [moved[index], moved[target]] = [moved[target]!, moved[index]!];
+    this.whatIf.set({ order: new Map(scratch.order).set(date, moved), omit: scratch.omit });
+  }
+
+  protected toggleWhatIfStop(placeId: string, event: Event): void {
+    const scratch = this.whatIf();
+    if (!scratch) return;
+    const omit = new Set(scratch.omit);
+    if ((event.target as HTMLInputElement).checked) omit.delete(placeId);
+    else omit.add(placeId);
+    this.whatIf.set({ order: scratch.order, omit });
+  }
+
+  /** Puts the what-if into the editor; Save trip keeps it. */
+  protected applyWhatIf(): void {
+    const days = this.whatIfScenario();
+    if (!days) return;
+    this.savedDays.set(days);
+    this.whatIf.set(null);
+    this.status.set('What-if applied. Save the trip to keep it.');
+  }
+
+  protected discardWhatIf(): void {
+    this.whatIf.set(null);
+    this.status.set('What-if discarded. The plan is unchanged.');
+  }
+
   protected toggleShownDay(date: string, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.shownDays.update((days) =>
@@ -280,6 +378,7 @@ export class TripsPage {
   }
 
   protected startNew(): void {
+    this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');
     this.status.set('');
@@ -292,6 +391,7 @@ export class TripsPage {
   }
 
   protected editTrip(trip: Trip): void {
+    this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');
     this.status.set('');
@@ -314,6 +414,7 @@ export class TripsPage {
 
   protected cancel(): void {
     this.legMemo.clear();
+    this.whatIfMemo.clear();
     this.editorOpen.set(false);
     this.editingId.set(null);
     this.error.set('');
@@ -462,6 +563,21 @@ export class TripsPage {
       (request) => firstValueFrom(this.mapsApi.route(request)),
       this.legMemo,
     );
+    this.variantLegsVersion.update((version) => version + 1);
+  }
+
+  /** The legs neither memo has, in one matrix call; on failure they stay missing in the totals. */
+  private async loadWhatIfLegs(specs: readonly TripLegSpec[]): Promise<void> {
+    try {
+      await fetchMatrixLegs(
+        specs,
+        (request) => firstValueFrom(this.mapsApi.matrix(request)),
+        this.legMemo,
+        this.whatIfMemo,
+      );
+    } catch {
+      return;
+    }
     this.variantLegsVersion.update((version) => version + 1);
   }
 

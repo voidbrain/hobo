@@ -4,7 +4,7 @@
   "parent": "F-005",
   "title": "What-if panel",
   "goal": "The owner compares and chooses",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Scratch copy: reorder and toggle stops",
     "Side-by-side km and time against the saved plan; apply or discard"
@@ -45,5 +45,11 @@
   "category": "code",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 87,
+      "note": "recorded"
+    }
   ]
 }
