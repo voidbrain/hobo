@@ -4,10 +4,11 @@
   "parent": "F-005",
   "title": "What-if panel",
   "goal": "The owner compares and chooses",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Scratch copy: reorder and toggle stops",
-    "Side-by-side km and time against the saved plan; apply or discard"
+    "Side-by-side km and time against the saved plan; apply or discard",
+    "2026-12-16, closed (closing sweep): #87 merged 2026-12-15 on green CI (first attempt); the what-if panel (6d18beb) is in src/app/pages/trips/trips-page.html, a routed page; validation is check:fast, npm test, build and check:work"
   ],
   "dependsOn": [
     "F-005-T01"
@@ -33,13 +34,13 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent, 1.5 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1.5 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2.5,
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1.5 focused day(s). Not a measurement. No actual: closed by the 2026-12-16 sweep, which cannot tell when the step started.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5,
-    "days": 1.5,
+    "days": 0,
     "baselineDays": 1.5
   },
   "category": "code",
@@ -50,6 +51,10 @@
     {
       "pr": 87,
       "note": "recorded"
+    },
+    {
+      "pr": 111,
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }

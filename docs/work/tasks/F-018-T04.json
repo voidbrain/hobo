@@ -4,11 +4,12 @@
   "parent": "F-018",
   "title": "Show the image credit in the place gallery",
   "goal": "An image saved with attribution shows its source and licence",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
     "The place images view shows a credit line (author, licence, link to the source) under an image that has attribution; style guide tokens; Italian and English text",
-    "2026-12-14 (full audit): the place images view this credit goes under is not wired to any page yet; B-003-T01 wires it, so this step now depends on it too"
+    "2026-12-14 (full audit): the place images view this credit goes under is not wired to any page yet; B-003-T01 wires it, so this step now depends on it too",
+    "2026-12-16, closed (closing sweep): #89 merged 2026-12-15 on green CI (first attempt); the 2026-12-14 blocker is gone: B-003-T01, which wires hobo-place-images into the place editor, is closed"
   ],
   "dependsOn": [
     "F-018-T03",
@@ -36,9 +37,9 @@
   "effort": {
     "size": "small",
     "estimate": "0.75 h agent",
-    "basis": "Estimated 2026-11-26: one credit line in the existing gallery component. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 0.75,
+    "basis": "Estimated 2026-11-26: one credit line in the existing gallery component. Not a measurement. No actual: closed by the 2026-12-16 sweep, which cannot tell when the step started.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "baselineAgentHours": 0.75,
     "estimateAgentHours": 0.75
   },
@@ -55,6 +56,10 @@
     {
       "pr": 89,
       "note": "queue BH: implemented"
+    },
+    {
+      "pr": 111,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [

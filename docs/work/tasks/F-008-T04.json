@@ -4,12 +4,13 @@
   "parent": "F-008",
   "title": "Read-only share link",
   "goal": "Someone else can view a trip",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The mechanism from F-008-T03 (Owner in chat 2026-12-14: \"A. Funnel link\"): a read-only share page at /s/<token>, the only path Funnel exposes; the editing app and its API stay tailnet-only",
     "Each share has its own unguessable token (at least 128 random bits); the owner can revoke it and give it an expiry; a revoked, expired or unknown token gets the same 404",
     "Shared photos are served through server/images.ts with EXIF and GPS stripped",
-    "Tests: the share page cannot change data (no write route under /s), a revoked or expired token is refused, a shared photo carries no EXIF or GPS"
+    "Tests: the share page cannot change data (no write route under /s), a revoked or expired token is refused, a shared photo carries no EXIF or GPS",
+    "2026-12-16, closed (closing sweep): #76 merged 2026-12-14 on green CI (first attempt), security reviewed; server/share.ts has tests in share.test.ts, and server/main.ts starts the share listener (\"Share page (read-only, for Funnel)\"). The Funnel exposure itself is host configuration, not part of this step's tests"
   ],
   "dependsOn": [
     "F-003-T01",
@@ -38,13 +39,13 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent, 1.5 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1.5 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2.5,
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1.5 focused day(s). Not a measurement. No actual: closed by the 2026-12-16 sweep, which cannot tell when the step started.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5,
-    "days": 1.5,
+    "days": 0,
     "baselineDays": 1.5
   },
   "category": "code",
@@ -55,6 +56,10 @@
     {
       "pr": 76,
       "note": "implementation"
+    },
+    {
+      "pr": 111,
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }
