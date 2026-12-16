@@ -4,10 +4,11 @@
   "parent": "F-011",
   "title": "list_places tells whether a place has an image (imageCount, first image URL)",
   "goal": "NERV F-143-T03 can tell from list_places whether a place has an image",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "list_places returns for each place imageCount (number) and the first image URL (null when none), read-only and still validated; the tool description names the fields",
-    "An MCP test over invented places: one with two images, one with none, and the filters (category, tag, query) unchanged; the need is cited as nerv:F-143-T03 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)"
+    "An MCP test over invented places: one with two images, one with none, and the filters (category, tag, query) unchanged; the need is cited as nerv:F-143-T03 (found by NERV 2026-12-15, branch queue/nx-1215, ba25a1971)",
+    "2026-12-16, closed (closing sweep): #92 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: server/mcp.test.ts \"says how many images a place has\""
   ],
   "dependsOn": [],
   "resources": [
@@ -26,15 +27,21 @@
   "effort": {
     "size": "medium",
     "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-15",
-    "agentHours": 2
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "days": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 92,
       "note": "recorded"
+    },
+    {
+      "pr": 107,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [
