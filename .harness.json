@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.8.0",
+  "version": "14.8.1",
   "stacks": [
     "core",
     "angular"
@@ -84,7 +84,6 @@
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
-    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md",
     "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md"
   },
   "forked": {},
@@ -184,7 +183,8 @@
     ".prettierignore": "core/prettierignore.txt",
     ".prettierrc": "angular/.prettierrc",
     ".vscode/extensions.json": "angular/.vscode/extensions.json",
-    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md"
+    "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md",
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md"
   },
   "ciStatus": {
     "workflow": "CI",
