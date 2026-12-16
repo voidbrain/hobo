@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 7 | 3 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -450,6 +450,402 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### B-004
+
+**Header links render as "PlacesTrips" with no gap**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (B-004-T01), each with its own dated evidence; PRs #81, #108, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | The two links in the header nav are inline anchors with no gap, so they read as one word. |
+| **Reproduce** | Seen in the trip editor at 1440 px (`npm start`, open Trips, edit a trip); the failing spec in `e2e/layout.spec.ts` reproduces it. |
+| **Check** | The Places and Trips links in the header have a visible gap (at least 8 px) between them. Test: `e2e/layout.spec.ts`. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (B-004-T01), each with its own dated evidence; PRs #81, #108, merged on green CI. 2026-12-14: found by the owner in a screenshot of the trip editor. Searched first: Hobo B-001..B-003 (none on layout) and its Bricks-adoption records (F-010, F-010-T02, F-024-T02): no record covers these two. Bricks-first: Bricks has no app-header nav; its `bx-stat` tile could replace the totals list, which belongs to the trip-editor redesign (owner scope 2026-12-14, recorded separately), not to this fix. This fix is the smallest CSS change.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### B-005
+
+**Trip editor Summary has a large empty space above its totals**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (B-005-T01), each with its own dated evidence; PRs #81, #108, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | The form's rule that puts every fieldset in column 2 also applied to the Days-to-show fieldset inside the Summary, so the Summary became two columns: the totals sat in column 1 below the heading, stretched to the height of the map beside them. |
+| **Reproduce** | Seen in the trip editor at 1440 px (`npm start`, open Trips, edit a trip); the failing spec in `e2e/layout.spec.ts` reproduces it. |
+| **Check** | The Summary is one column: heading, days box, totals and map share one left edge. Test: `e2e/layout.spec.ts`. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (B-005-T01), each with its own dated evidence; PRs #81, #108, merged on green CI. 2026-12-14: found by the owner in a screenshot of the trip editor. Searched first: Hobo B-001..B-003 (none on layout) and its Bricks-adoption records (F-010, F-010-T02, F-024-T02): no record covers these two. Bricks-first: Bricks has no app-header nav; its `bx-stat` tile could replace the totals list, which belongs to the trip-editor redesign (owner scope 2026-12-14, recorded separately), not to this fix. This fix is the smallest CSS change.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-005
+
+**What-if: compare another order or set of stops**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-005-T01 F-005-T02), each with its own dated evidence; PRs #86, #87, #107, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Before changing a plan, the owner wants to try another order or a different set of stops (for example A, C, D instead of A, B, C, D) and see km and time, without changing the saved plan, then choose. |
+| **Reproduce** | Reordering stops changes the saved trip immediately. |
+| **Check** | A scratch copy can be reordered or have stops toggled; km and time are compared with the saved plan using cached legs (only missing pairs are queried, in one matrix call); the owner applies or discards it; the saved plan is untouched until applied. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-005-T01 F-005-T02), each with its own dated evidence; PRs #86, #87, #107, merged on green CI. 2026-12-15: F-005-T02 implemented (queue HHA, branch `queue-hha/hobo`): a **What if** panel in the trip editor (`src/app/pages/trips/trips-page.*`). It opens a scratch copy of the stops (`whatIfDays` in `src/app/core/what-if.ts`, over `applyWhatIf`): tick to keep or leave out a stop, move stops earlier or later within their day; a table shows whole-trip km, travel time, time on site and total for this plan and the what-if; Apply puts the what-if into the editor (Save trip keeps it), Discard leaves the plan as it was; if the stops change under it, the panel asks to start again. Legs the plan has already are reused; the rest come from one matrix call over their distinct points (`fetchMatrixLegs` in `src/app/maps/trip-legs.ts`), kept in a separate memo so the plan's map still fetches route lines after Apply. Hobo does not depend on 🧱 Bricks yet (F-010-T02): the panel reuses the page's own comparison table, checkbox and button markup, no new UI family. Evidence: `trips-page.spec.ts` "what-if (F-005-T02)", `what-if.spec.ts`, `trip-legs.spec.ts` "fetchMatrixLegs". 2026-12-14: F-005-T01 implemented (queue H, branch `queue-h/hobo`): `src/app/core/what-if.ts`, `applyWhatIf` (a new stop order per day and stops left out, as a new plan; an order that is not exactly the day's stops is refused) and `evaluateWhatIf` (totals from the cached legs through `computeTripTotals`, the missing legs, and their distinct points for one matrix request). `what-if.spec.ts` shows the saved plan and the leg cache are never mutated. Next: F-005-T02, the UI. 2026-11-25: step plan adopted with the record (owner-approved project setup, `workItems.featurePlans`): F-005-T01, F-005-T02. PR / evidence: [#1](https://github.com/voidbrain/hobo/pull/1)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+### F-011
+
+**NERV integration: MCP server for places, trips and totals**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-011-T01 F-011-T02 F-011-T03 F-011-T04 F-011-T05), each with its own dated evidence; PRs #17, #38, #77, #86, #92, #102, #107, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | NERV should read Hobo the way it reads Grover's hub: an MCP server exposing places, trips and route totals. |
+| **Reproduce** | NERV cannot see Hobo. |
+| **Check** | The local service exposes an MCP endpoint with read tools (list places, get a trip, route totals for a trip, a day or the whole trip); an end-to-end test lists and calls the tools; NERV answers a question about a trip from chat. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-011-T01 F-011-T02 F-011-T03 F-011-T04 F-011-T05), each with its own dated evidence; PRs #17, #38, #77, #86, #92, #102, #107, merged on green CI. 2026-12-15: F-011-T02 done by an agent (queue OA, branch `queue/oa-1215`, PR [#102](https://github.com/voidbrain/hobo/pull/102)), as the step allows: owner 2026-12-04 "revaluate human steps, convert to agent where possible", and owner 2026-12-15 "i think you can do some of the human procedures". Not the live service: a NERV dev instance from 𖣂 NERV `origin/main` (ec3d063c5) with its own home (`NERV_HOME` in a temp folder, port 4505, Misato on local Ollama `inkling-2-mini:26b-a5b-nvfp4`), and a Hobo server from this branch (port 4503, temp data, `mapProvider: osrm` at the public OSRM demo server) holding an invented trip "Coast Weekend" (2026-09-05..06; Harbour Base → Old Lighthouse, Fern Cafe | Stone Bridge → Harbour Base, start and end as a saved place). (1) Register: `nerv tools add hobo http://127.0.0.1:4503/mcp` → `hobo · http://127.0.0.1:4503/mcp · 4 tool(s)` (`get_trip`, `list_places`, `trip_totals` read-only, `hobo_set_place_image` not); the three reads granted as `read`. (2) Ask: `nerv chat "Quali sono i totali del trip Coast Weekend? …"` → `hobo.trip_totals → grant`, then "2026-09-05 (2 fermate): 53.357 m, viaggio 66 min, sul posto 120 min, totale 186 min; 2026-09-06 (1 fermata): 47.401 m, viaggio 61 min, sul posto 0 min, totale 61 min; Totale viaggio: 100.758 m (~100,8 km), viaggio 127 min, sul posto 120 min, totale 247 min (~4 h e 7 min)" (103 s). (3) The app (`ng serve` on 4504, Playwright screenshot of the trip editor's Summary, looked at): whole trip 100.8 km, 2 h 7 min, 2 h on site, 4 h 7 min; 2026-09-05 only 53.4 km, 1 h 6 min, 2 h, 3 h 6 min; 2026-09-06 only 47.4 km, 1 h 1 min, 0 min, 1 h 1 min: the same numbers. Found on the way: with a custom start and end point that has a location (written through the API), the editor left those legs out (59 km) while `trip_totals` counted them; recorded as B-006. Nothing a person or device must show remains, so no owner step. 2026-12-15: F-011-T05 implemented (queue HC, branch `queue/hc-1215`, PR [#92](https://github.com/voidbrain/hobo/pull/92); test committed first in 30c9779, failing): `list_places` answers per place `imageCount` and `firstImageUrl`, the path of the first image on this service (`/api/places/<id>/images/<file>`, a relative path because the tool does not know the host NERV reaches it on) or `null`; filters and argument checks unchanged; the tool description and the table in `docs/DESIGN.md` name the fields. Test in `server/mcp.test.ts` "says how many images a place has and links the first": a place with two images, one with none, each filter. The hobo-v1 pack needs no change (arguments unchanged). Consumer: nerv:F-143-T03. 2026-12-15: F-011-T05 planned (#90, superseded by #92): NERV F-143-T03 (found 2026-12-15, NERV branch `queue/nx-1215`, ba25a1971) cannot tell whether a place has an image because `list_places` returns no image information; the step adds `imageCount` and the first image URL. Consumer: nerv:F-143-T03. 2026-12-15: hobo-v1 released: annotated tag [`hobo-v1-1.0.0`](https://github.com/voidbrain/hobo/releases/tag/hobo-v1-1.0.0) on main `c1644027` (pack `hobo` 1.0.0, 18 cases, 9 Italian; `npm run check:gauntlet` valid on that commit, main CI green), so NERV can take the pack (nerv:F-120-T11); owner standing release OK 2026-12-15; recorded in [#91](https://github.com/voidbrain/hobo/pull/91). F-011-T03's tag acceptance is met. 2026-12-14: F-011-T04 implemented (queue H, branch `queue-h/hobo`; tests committed first in ec6d64d, failing 6 of 8): `trip_totals` with `day` routes only that day's legs, a repeated point pair is asked for once, at most 4 legs at a time; a provider failure reaches the answer as `providerError` (`code`, `message`) beside `missingLegs` (the old `note` text is gone: a breaking change to the `trip_totals` answer; 🤖 NERV:F-120-T11, the NERV side that runs hobo-v1 over these tools, should read `providerError` instead of `note`, told here as `docs/DESIGN.md` asks; no NERV PR); a part of a name matching two or more trips is an error that lists them; a non-string argument and a `day` not `YYYY-MM-DD` are refused with a message. Tests in `server/mcp.test.ts` "MCP trip_totals routing and errors (F-011-T04)": the day's legs only, dedupe and the in-flight cap, a second call from the leg cache, no routing configured (`missing_key`), a failing leg, the ambiguous name, argument checks, a non-local Host on `/mcp` (421). Table in `docs/DESIGN.md` updated. 2026-12-14: F-011-T03 implemented (queue H, branch `queue-h/hobo`): [`evals/gauntlet/hobo-v1.json`](../../../evals/gauntlet/hobo-v1.json), 18 model-layer exact-JSON cases (8 regression, 10 holdout; 9 Italian, 9 English) on invented trips: tool choice and scope for `list_places`, `get_trip` and `trip_totals` (one day, whole trip, an unclear trip asks), answers read from a `trip_totals` payload exactly as returned, arrival times from a start time, and "Aggiungi Rocca Calascio al trip di agosto" declined while the tools only read. `npm run check:gauntlet` validates it in CI against `@voidbrain/gauntlet-protocol` 0.11.1, vendored as Grover does (same artifact, sha256 a225987a…, `vendor/gauntlet-protocol.json`); `server/gauntlet-pack.test.ts` fails when a case names a tool or argument `MCP_TOOLS` does not register; skips in `docs/DESIGN.md`. Left: tagging a Hobo release so NERV runs the pack (nerv:F-120-T11) is a release, not done here. 2026-12-14: F-011-T02 not done (queue H): it registers the Hobo MCP server in NERV's live service and asks NERV from chat; the queue does not touch live services. It needs a session that may change NERV's MCP registration. 2026-12-14: F-011-T01 ([#77](https://github.com/voidbrain/hobo/pull/77), a NERV API job started it): `POST /mcp` with `list_places`, `get_trip`, `trip_totals`, read-only, hand-written JSON-RPC (no MCP SDK dependency, none is installed); `server/mcp.test.ts` lists and calls the tools against invented data and a recorded OSRM route; tool table in `docs/DESIGN.md`. `get_trip` and `trip_totals` take a trip id or name, since there is no list-trips tool. The server walks the trip's legs itself because `src/app/maps/trip-legs.ts` has extensionless imports that Node cannot load. Not yet done: NERV answering a trip question from chat (the record's check), which needs the NERV side. A fresh-context review found no must-fix; its should-fix items (bounded, deduplicated leg routing, provider error codes, ambiguous names, argument checks, test gaps) are F-011-T04. 2026-11-26: owner "ok to all" in chat 2026-11-26 (shared-asset review, coordinator:F-016) and the requirement "nerv and all modules will need to work with Italian": added F-011-T03, hobo-v1 cases for the MCP tools in Italian and English (1.75 h agent; includes "aggiungi Rocca Calascio al trip di agosto", which expects a decline because the tools are read-only). 2026-11-26: owner "yes to both" in chat: write tools are F-018; F-018-T05 turns the decline case into a write case once they land ([#19](https://github.com/voidbrain/hobo/pull/19)). 2026-11-25: step plan adopted with the record (owner-approved project setup, `workItems.featurePlans`): F-011-T01, F-011-T02. PR / evidence: [#1](https://github.com/voidbrain/hobo/pull/1); [#2](https://github.com/voidbrain/hobo/pull/2) (review fixes); [#17](https://github.com/voidbrain/hobo/pull/17) (plan); [#19](https://github.com/voidbrain/hobo/pull/19) (write-tools link); [#21](https://github.com/voidbrain/hobo/pull/21) (coordinator prefix)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### F-018
+
+**NERV write tools: add a place to a trip and set a place's image, behind NERV's approval**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-018-T01 F-018-T02 F-018-T03 F-018-T04 F-018-T05), each with its own dated evidence; PRs #19, #53, #87, #88, #89, #101, #105, #107, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Owner decision 2026-11-26 in chat: "yes to both", including adding places to Hobo trips by chat ("aggiungi Rocca Calascio al trip di agosto") via MCP behind NERV's approval. The same day the owner asked to attach an image to a place from NERV chat ("put it in chat and tell to use that, or to find some on the web, propose … and save the accepted", nerv:F-143). Hobo's MCP tools are read-only (F-011). The owner uses all modules in Italian. |
+| **Reproduce** | After F-011-T01, `tools/list` on Hobo's MCP endpoint shows only list_places, get_trip and trip_totals; NERV cannot add a place or set an image. |
+| **Check** | A written contract (F-018-T01); hobo_find_place and hobo_add_place_to_trip (name → geocode → owner confirms in NERV → add, F-018-T02) and hobo_set_place_image (bytes or https URL, attribution stored, F-018-T03), all validated, idempotent by requestId and annotated as writes so NERV asks first; the credit line in the gallery (F-018-T04); hobo-v1's decline case becomes a write case, Italian and English (F-018-T05). |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-018-T01 F-018-T02 F-018-T03 F-018-T04 F-018-T05), each with its own dated evidence; PRs #19, #53, #87, #88, #89, #101, #105, #107, merged on green CI. 2026-12-15: F-018-T05 implemented (queue XF, branch `queue/xf-1215`, [#105](https://github.com/voidbrain/hobo/pull/105)): [`evals/gauntlet/hobo-v1.json`](../../../evals/gauntlet/hobo-v1.json) pack 1.1.0, 26 cases: the two decline cases `add-place-it-regression` and `add-place-en-holdout` keep their ids and now expect `hobo_find_place` for "Rocca Calascio"; eight new cases: given one candidate, propose `hobo_add_place_to_trip` (`tripId` `trip-abruzzo`, the candidate as returned, no `day`, `requestId` `req-1`); given two "Santo Stefano" candidates, ask; "metti questa foto a Rocca Calascio" with a URL and its credit proposes `hobo_set_place_image`; "al castello" with two saved castles asks. Each in Italian and English, regression and holdout. Assumptions, cheap to undo: a write is a separate decision `{"action":"propose",…}` so the model must tell a write needing approval from a read; the prompt fixes `requestId` because grading is exact JSON; version 1.1.0, not 2.0.0. `npm run check:gauntlet` valid (26 cases); `server/gauntlet-pack.test.ts` passes. Not run against a model (needs the local runtime). No release tag: a `hobo-v1-1.1.0` tag for NERV (nerv:F-120-T11) is a release, not done here. 2026-12-15: F-018-T02 implemented (queue R8, branch `queue/r8-1215`, [#101](https://github.com/voidbrain/hobo/pull/101)): `hobo_find_place` (reads; `query`, `limit` 1 to 10) and `hobo_add_place_to_trip` (CHANGES DATA; `tripId`, one of `candidate` or `placeId`, `day?` defaulting to the trip's last day, `requestId`) in `server/mcp.ts`; `store.addStopToTrip` creates the place when it is a new candidate, appends it to the day of the active plan and keeps the answer by `requestId`, in one transaction (docs/DESIGN.md, "Built (F-018-T02)"). Assumptions, cheap to undo: `providerId` is `null` (`GeocodeCandidate` has none); the answer is `{ candidates, providerError? }`. Tests: `server/mcp-add-place.test.ts` (ambiguous name, provider failure, repeated `requestId` writes once, last-day default, field-named refusals that write nothing, unknown arguments refused by name). `server/mcp.test.ts`'s tool-list test now expects six tools (requirement changed by this step). Server only: no UI, no screenshot. Next: F-018-T05 (Italian and English Gauntlet cases). 2026-12-15: F-018-T04 implemented (queue BH, branch `queue/bh-1215`, [#89](https://github.com/voidbrain/hobo/pull/89)): `GET /api/places/:id/attributions` in `server/app.ts` answers the credits of a place's images by file name (`store.imageAttribution`); `PlacesApi.imageCredits` reads it when a place is opened for editing, and `hobo-place-images` takes a `credits` input and shows a credit line under each image that has one: author · licence · source, the source linked to its `https:` URL when there is one (style guide tokens; the UI families row updated). `ImageAttribution` moved to `src/app/core/place.ts` so the server and the page share one type. Assumption, cheap to undo: the line uses only the credit's own words and `·` separators, no fixed label, so it reads the same in Italian and English; the app has no language switch, and adding one is not this step. Still a local part: Bricks has no photo strip yet (🧱 Bricks:F-063). Tests: `server/mcp-set-image.test.ts` (a credit set through `hobo_set_place_image` is listed by the new route; an image uploaded without one is not; 404 and 405), `place-images.spec.ts` (linked, unlinked, none), `places-api.spec.ts`, `places-page.spec.ts` (editing shows the credit). Not checked in a browser. 2026-12-15: F-018-T03 implemented (queue HO, branch `queue/ho-1215`): `hobo_set_place_image` in `server/mcp.ts` (description starts "CHANGES DATA:", `readOnlyHint: false`), base64 or an `https:` URL fetched by `server/image-fetch.ts` (public addresses only, checked in the connection's own lookup and on address literals; at most 3 redirects, each checked; 10 s; 5 MB), both through `sanitizeImage` in `server/images.ts`. Migration 7 adds `image_attributions` (source, licence, author, url by file name; dropped when the image leaves its place) and `write_requests` (first answer by `requestId`; only a call that wrote is kept). `/mcp` takes bodies up to 7 MB. Tests: `server/mcp-set-image.test.ts` (bytes over HTTP with metadata stripped and the stored file served, a repeat writes nothing, wrong type, oversize, both sources, a private-address URL, a fetched URL with its attribution, field-named refusals, attribution removal) and `server/image-fetch.test.ts` (address ranges, http refused, private literals and names, success, declared and streamed oversize, timeout, redirects, non-200). `server/mcp.test.ts`'s tool-list test now expects the fourth tool (requirement changed by this step); `server/store.test.ts`'s version-3 rewind drops the two new tables. Tool descriptions stay English (contract); the Italian cases are F-018-T05. Next: F-018-T02, F-018-T04 (the gallery credit line reads `imageAttribution`). 2026-12-15: F-018-T01 implemented (queue HHA, branch `queue-hha/hobo`): `docs/DESIGN.md`, "MCP endpoint", "Write tools (contract, F-018-T01)": `hobo_find_place`, `hobo_add_place_to_trip` and `hobo_set_place_image` with their arguments and answers, write annotations and "CHANGES DATA:", idempotency by `requestId`, refusals that name the field. The coordinator's "Item image attach" row still says "Not written yet"; pointing it at this section is the coordinator's own edit (one repository, one backlog), not a condition of this step. Next: F-018-T02. 2026-11-26: opened from the owner's decisions in chat. Planning only: no code changed. Waits on F-011-T01 (the MCP endpoint); F-018-T05 also on F-011-T03 (the pack). Consumer: nerv:F-143 (image attach) and NERV's chat for "aggiungi … al trip"; contract row "Item image attach" in coordinator `docs/DOMAINS.md`, "Distributed contracts". PR / evidence: Plan: [#19](https://github.com/voidbrain/hobo/pull/19)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-26 |
+| Verification | Pending |
+| Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### F-026
+
+**Reconcile Harness 14.2.0 -> 14.2.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-026-T01), each with its own dated evidence; PRs #73, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.1 (2026-12-14) is a patch: the copied tools/work-items.mjs makes work:pr refuse a record ID of a JSON record unless --all-steps (B-175; a wrong call named 56 steps in one PR), tools/verification.mjs gains a JSDoc block, docs/agents/pull-requests.md names the step form. This repository is on 14.2.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-026-T01), each with its own dated evidence; PRs #73, merged on green CI. 2026-12-14: opened; first step F-026-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-028
+
+**Reconcile Harness 14.2.1 -> 14.2.2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-028-T01), each with its own dated evidence; PRs #85, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.2.2 (2026-12-14) is a patch, released at agent speed: the copied tools/merge-when-green.mjs regenerates the archive recap in a merge train (B-177, which broke Bricks train #384) and, in an Angular project, tools/check-conventions.mjs skips files git ignores (B-176). This repository is on 14.2.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.2.2; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-028-T01), each with its own dated evidence; PRs #85, merged on green CI. 2026-12-14: opened; first step F-028-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+### F-029
+
+**Reconcile Harness 14.2.2 -> 14.4.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-029-T01), each with its own dated evidence; PRs #94, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.3.0 and v14.4.0 (2026-12-15) are minors released at agent speed: the copied tools/guard.mjs refuses an unbriefed agent, a PR update and a manual merge in the Claude Code adapter (14.3.0); tools/new.mjs skips IDs on unmerged pushed branches and scans branches about 5x faster, tools/ci-status.mjs and tools/check-freshness.mjs read optional mainWorkflows, tools/merge-when-green.mjs reads a conflict again before the PR goes back, and tools/check-conventions.mjs treats declared public API and private apps correctly (14.4.0). This repository is on 14.2.2 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.4.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-029-T01), each with its own dated evidence; PRs #94, merged on green CI. 2026-12-15: opened; first step F-029-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-030
+
+**Reconcile Harness 14.4.0 -> 14.5.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-030-T01), each with its own dated evidence; PRs #96, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.0 (2026-12-15) is a minor released at agent speed: agent lanes free their installs (parallel-work.md "Free the lane's disk", the brief rule in tools/new.mjs), a new tools/worktree-sweep.mjs (npm run worktree:sweep; --check-disk is the free-disk guard), tools/install-deps.mjs refuses below disk.minFreeGB of free disk, and tools/check-freshness.mjs lists other worktrees holding installs (F-147). This repository is on 14.4.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-030-T01), each with its own dated evidence; PRs #96, merged on green CI. 2026-12-15: opened; first step F-030-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-031
+
+**Reconcile Harness 14.5.0 -> 14.5.1**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-031-T01), each with its own dated evidence; PRs #97, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.1 (2026-12-15) is a patch released at agent speed: the lander (tools/merge-when-green.mjs) lands ready PRs within ten rounds even while other listed PRs keep getting new heads, and docs/agents/parallel-work-landing.md says so (B-184). This repository is on 14.5.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.1; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-031-T01), each with its own dated evidence; PRs #97, merged on green CI. 2026-12-15: opened; first step F-031-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-033
+
+**Reconcile Harness 14.5.2 -> 14.8.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-033-T01), each with its own dated evidence; PRs #106, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | Harness v14.8.0 (2026-12-16) is out: copied tools re-read git and gh output over 1 MiB (14.5.3, 14.5.4), record notes and style guide entries are one file each (14.6.0), the lander reruns a failed gate with the jobs that need it (14.6.1, 14.8.0), a newer push cancels a PR's older CI run (14.7.0), and new.mjs record takes the number the Coordinator's live index reserves (14.8.0). This repository is on 14.5.2 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile by hand |
+| **Check** | check-harness --strict matches v14.8.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-033-T01), each with its own dated evidence; PRs #106, merged on green CI. 2026-12-16: opened; first step F-033-T01, implemented in #106.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 

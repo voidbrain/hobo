@@ -4,10 +4,11 @@
   "parent": "F-033",
   "title": "Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp",
   "goal": "Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.8.0; checks and CI green",
-    "2026-12-16, implemented: 14.5.2 -> 14.8.0; check-harness --strict matches v14.8.0. Copied byte for byte from the tag: tools/behaviour.mjs, check-backlog.mjs, check-conflict-markers.mjs, check-freshness.mjs, check-harness.mjs, check-pr-record.mjs, check-source-sizes.mjs, coverage-table.mjs, merge-backlog.mjs, merge-when-green.mjs, new.mjs, overlap.mjs, reconcile-draft.mjs, reconcile-preview.mjs, verification.mjs, work-items.mjs, worktree-sweep.mjs, docs/agents/parallel-work.md and docs/agents/procedures.md; docs/backlog/records-json.md and docs/agents/parallel-work-tasks.md (the records and tasks text that parallel-work.md now links, moved unchanged in the template) added to copied and to the maintenance inputs. Reconciled by hand, project text kept: AGENTS.md (style guide read with npm run new -- style-guide), docs/BACKLOG-RULES.md (note fragments in the index), docs/STYLE-GUIDE.md (Components harness comment and the style-entries line after the existing Map view entry, which stays inline; Keeping it in step names the entry file), docs/backlog/records.md (Records kept as JSON moved to records-json.md, stub kept), .github/workflows/ci.yml (concurrency block, F-149-T02). liveIndex.repo set to hobo (the Coordinator's live index runs on this machine; .solution.json names the repository hobo): new.mjs record asks reserve_id, else falls back to the checkout. Skipped: lander.gateJobs (ci.yml has no gate job: e2e needs check without if: always()); tools/solution.mjs (coordinator only). No reader of ## Notes or records/ in src, server or e2e (14.6.0 check). UI baseline stays with F-024-T02. Maintenance review recorded."
+    "2026-12-16, implemented: 14.5.2 -> 14.8.0; check-harness --strict matches v14.8.0. Copied byte for byte from the tag: tools/behaviour.mjs, check-backlog.mjs, check-conflict-markers.mjs, check-freshness.mjs, check-harness.mjs, check-pr-record.mjs, check-source-sizes.mjs, coverage-table.mjs, merge-backlog.mjs, merge-when-green.mjs, new.mjs, overlap.mjs, reconcile-draft.mjs, reconcile-preview.mjs, verification.mjs, work-items.mjs, worktree-sweep.mjs, docs/agents/parallel-work.md and docs/agents/procedures.md; docs/backlog/records-json.md and docs/agents/parallel-work-tasks.md (the records and tasks text that parallel-work.md now links, moved unchanged in the template) added to copied and to the maintenance inputs. Reconciled by hand, project text kept: AGENTS.md (style guide read with npm run new -- style-guide), docs/BACKLOG-RULES.md (note fragments in the index), docs/STYLE-GUIDE.md (Components harness comment and the style-entries line after the existing Map view entry, which stays inline; Keeping it in step names the entry file), docs/backlog/records.md (Records kept as JSON moved to records-json.md, stub kept), .github/workflows/ci.yml (concurrency block, F-149-T02). liveIndex.repo set to hobo (the Coordinator's live index runs on this machine; .solution.json names the repository hobo): new.mjs record asks reserve_id, else falls back to the checkout. Skipped: lander.gateJobs (ci.yml has no gate job: e2e needs check without if: always()); tools/solution.mjs (coordinator only). No reader of ## Notes or records/ in src, server or e2e (14.6.0 check). UI baseline stays with F-024-T02. Maintenance review recorded.",
+    "2026-12-16, closed (closing sweep): #106 merged 2026-12-16 on green CI (first attempt); a later reconcile moved the stamp to 14.8.1, and in this sweep all 76 copied files in .harness.json compare byte-identical with project-harness tag v14.8.1"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,9 +27,9 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-16 at agent speed. Not a measurement. No actual: closed by the 2026-12-16 sweep, which cannot tell when the step started.",
     "reviewed": "2026-12-16",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
