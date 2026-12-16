@@ -4,10 +4,11 @@
   "parent": "F-011",
   "title": "MCP endpoint in the local service",
   "goal": "NERV can query places, trips and totals",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "MCP tools: list_places, get_trip, trip_totals (read-only), on the local service",
-    "End-to-end test listing and calling the tools with invented data; tool table in docs/DESIGN.md"
+    "End-to-end test listing and calling the tools with invented data; tool table in docs/DESIGN.md",
+    "2026-12-16, closed (closing sweep): #77 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: server/mcp.test.ts"
   ],
   "dependsOn": [
     "F-002-T01",
@@ -37,13 +38,13 @@
   "effort": {
     "size": "medium",
     "estimate": "2.5 h agent, 1.5 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1.5 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2.5,
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1.5 focused day(s). Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2.5,
     "estimateAgentHours": 2.5,
-    "days": 1.5,
+    "days": 0,
     "baselineDays": 1.5
   },
   "category": "code",
@@ -54,6 +55,10 @@
     {
       "pr": 77,
       "note": "implemented; awaiting CI"
+    },
+    {
+      "pr": "SWEEP",
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }

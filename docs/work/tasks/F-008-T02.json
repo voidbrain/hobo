@@ -4,10 +4,11 @@
   "parent": "F-008",
   "title": "PDF itinerary",
   "goal": "A trip can be printed",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Print stylesheet or generated PDF: days, stops, legs, totals",
-    "Checked in the browser print preview"
+    "Checked in the browser print preview",
+    "2026-12-16, closed (closing sweep): #86 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: e2e/print.spec.ts"
   ],
   "dependsOn": [
     "F-004-T03"
@@ -34,13 +35,13 @@
   "effort": {
     "size": "medium",
     "estimate": "2 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "code",
@@ -51,6 +52,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": "SWEEP",
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }

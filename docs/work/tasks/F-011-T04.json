@@ -4,12 +4,13 @@
   "parent": "F-011",
   "title": "MCP trip_totals: bounded, deduplicated leg routing and clear tool errors (review of F-011-T01)",
   "goal": "One MCP call cannot flood the routing provider, and a broken key or ambiguous trip name is reported",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "trip_totals with day routes only that day's legs; repeated point pairs are requested once and requests are capped in concurrency, as in src/app/maps/trip-legs.ts",
     "A provider error code (missing_key, invalid_key, quota_exceeded) reaches the tool answer instead of only missingLegs",
     "A part-of-name trip match with two or more trips is an error that lists the matches; wrong argument types and a day not YYYY-MM-DD are refused with a message",
-    "Tests: non-local Host on /mcp (421), trip_totals with no routing configured, a failing leg, a second call answered from the cache; failing tests first"
+    "Tests: non-local Host on /mcp (421), trip_totals with no routing configured, a failing leg, a second call answered from the cache; failing tests first",
+    "2026-12-16, closed (closing sweep): #86 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: server/mcp.test.ts"
   ],
   "dependsOn": [
     "F-011-T01"
@@ -30,15 +31,21 @@
   "effort": {
     "size": "medium",
     "estimate": "2 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 2
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "days": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": "SWEEP",
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [

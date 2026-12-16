@@ -4,10 +4,11 @@
   "parent": "F-008",
   "title": "Share page shows a stop's notes",
   "goal": "Owner 2026-12-14, \"hobo, public notes too\": the public share page shows each stop's notes",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: the share page shows a stop's notes, escaped",
-    "Coordinates and the trip's start and end points stay off the page"
+    "Coordinates and the trip's start and end points stay off the page",
+    "2026-12-16, closed (closing sweep): #78 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: server/share.test.ts \"shows the trip with escaped text and its notes, and no coordinates\""
   ],
   "dependsOn": [
     "F-008-T04"
@@ -32,12 +33,13 @@
   "effort": {
     "size": "small",
     "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-14: one line in the renderer and a test. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 0.25,
+    "basis": "Estimated 2026-12-14: one line in the renderer and a test. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 0.25,
-    "estimateAgentHours": 0.25
+    "estimateAgentHours": 0.25,
+    "days": 0
   },
   "category": "code",
   "areas": [
@@ -47,6 +49,10 @@
     {
       "pr": 78,
       "note": "implemented"
+    },
+    {
+      "pr": "SWEEP",
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }

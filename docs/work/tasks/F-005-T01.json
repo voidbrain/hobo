@@ -4,10 +4,11 @@
   "parent": "F-005",
   "title": "Pure what-if evaluation",
   "goal": "Any order or subset can be scored cheaply",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Evaluate an order or subset from cached legs; collect missing pairs for one matrix request",
-    "Tests show the saved plan is never mutated"
+    "Tests show the saved plan is never mutated",
+    "2026-12-16, closed (closing sweep): #86 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: src/app/core/what-if.spec.ts (saved plan never mutated)"
   ],
   "dependsOn": [
     "F-004-T02"
@@ -34,13 +35,13 @@
   "effort": {
     "size": "medium",
     "estimate": "1.5 h agent, 1 d",
-    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 1.5,
+    "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1.5,
     "estimateAgentHours": 1.5,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "evaluation",
@@ -51,6 +52,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": "SWEEP",
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }
