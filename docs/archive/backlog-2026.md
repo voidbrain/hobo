@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 16 | 5 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -846,6 +846,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-16 |
 | Verification | Pending |
 | Reviewed | 2026-12-16 |
+
+</details>
+
+---
+
+### F-006
+
+**Variants: tabs per trip for A/B testing**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-006-T01 F-006-T02), each with its own dated evidence; PRs #66, #71, #86, #110, merged on green CI.
+
+| | |
+|---|---|
+| **Issue** | A trip can hold several variants, shown as tabs, to compare alternative plans. |
+| **Reproduce** | A trip has one plan only. |
+| **Check** | A variant can be created by duplicating the current one, renamed and deleted; tabs switch between them; totals of the variants can be compared side by side. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: Closing sweep 2026-12-16: every step closed (F-006-T01 F-006-T02), each with its own dated evidence; PRs #66, #71, #86, #110, merged on green CI. 2026-12-14: F-006-T02 implemented (queue H, branch `queue-h/hobo`): editing a saved trip shows a Plans tab list (one tab per variant, `aria-selected`, roving tabindex, arrow keys, Home and End move focus, Enter or click activates through `setActiveVariant`) whose panel is the stops by day, a "Copy this plan" button (`duplicateVariant`), and in the Summary a table of each plan's whole-trip distance, travel time, time on site and total, from the shared leg memo (the other plans' legs are fetched once). Switching or copying is refused while the current plan has unsaved stop changes. Local exception: the tabs are hand-built because Hobo does not depend on Bricks yet (F-010-T02); recorded in the style guide's UI families table. Evidence: `trips-page.spec.ts` "plans (F-006-T02)", 6 tests. Not checked in a browser or with a screenshot; the F-027 redesign will restyle the editor. 2026-11-25: step plan adopted with the record (owner-approved project setup, `workItems.featurePlans`): F-006-T01, F-006-T02. 2026-12-14: a NERV API job for F-006-T02 (`coding/f-006-t02-69572e7d`) made no code: the step waits on F-004-T03 (day filter and summary, [#69](https://github.com/voidbrain/hobo/pull/69)), whose per-variant totals the comparison shows. Next: rerun F-006-T02 once #69 lands (noted in [#71](https://github.com/voidbrain/hobo/pull/71)). 2026-12-14: F-006-T01 implemented in #66 (started by a NERV API job; review: concurrent variant requests no longer lose a change, an empty variant update is refused). A trip holds `variants` (id, name, days) and an `activeVariantId`; `Trip.days` stays the active variant's days, so route totals and the trips page are unchanged. API: `POST /api/trips/:id/variants` (duplicate), `PATCH` (rename, activate) and `DELETE /api/trips/:id/variants/:variantId`; the last variant cannot be deleted, at most 20 per trip. Schema migration 4 moves each saved trip's days into its first variant, "Plan 1". Edits to `days` go to the active variant; a date change reconciles all variants. No UI yet (F-006-T02). PR / evidence: [#1](https://github.com/voidbrain/hobo/pull/1)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
 
 </details>
 
