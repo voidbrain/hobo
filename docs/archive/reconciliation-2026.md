@@ -112,3 +112,9 @@ Detail: PRs #62-#106 merged on green PR CI; main CI green on every run since 202
 ## 2026-12-16 - Harness 14.8.1
 
 Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #109): tools/work-items.mjs copied from the v14.8.1 tag; .harness.json lists records-json.md as adapted and parallel-work-tasks.md as copied. Maintenance review recorded; check-harness --strict matches v14.8.1.
+
+## 2026-12-16 — main `9b0d68a`
+
+Closing sweep #111, records only, after derived-closing #110: 5 steps closed and 12 records archived.
+
+Closed: F-005-T02, F-008-T04, F-011-T03, F-018-T04, F-033-T01. Archived: B-004, B-005, F-005, F-006, F-011, F-018, F-026, F-028, F-029, F-030, F-031, F-033. B-001-T02 (live providers) and F-020-T01 (docs/entities.json) stay implemented; F-004-T04 waits on the owner.

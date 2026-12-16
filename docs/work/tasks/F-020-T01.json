@@ -82,6 +82,10 @@
     {
       "pr": 58,
       "note": "UI baseline moved to F-024-T02"
+    },
+    {
+      "pr": 111,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "relates": [
