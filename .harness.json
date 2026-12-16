@@ -84,7 +84,8 @@
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
-    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md"
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md",
+    "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md"
   },
   "forked": {},
   "liveIndex": {
@@ -227,6 +228,7 @@
       "docs/agents/parallel-work-queues.md",
       "docs/agents/parallel-work-landing.md",
       "docs/agents/parallel-work-plans.md",
+      "docs/agents/parallel-work-tasks.md",
       "docs/agents/architecture-review.md",
       "docs/agents/procedures.md",
       "tools/work-items.mjs",
