@@ -3,7 +3,7 @@
 Current work ledger, reviewed 14 December 2026 against main `4de50f5`. Reconciliation sweep: PRs #54–#62 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 38.5 h agent + 2.25 h owner across 44 open steps of 19 features and 4 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 39 h agent + 2.25 h owner across 45 open steps of 20 features and 4 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -1013,6 +1013,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-15 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-033"></a>[✨ F-033](#top)
+
+**Reconcile Harness 14.5.2 -> 14.8.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-033-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.8.0 (2026-12-16) is out: copied tools re-read git and gh output over 1 MiB (14.5.3, 14.5.4), record notes and style guide entries are one file each (14.6.0), the lander reruns a failed gate with the jobs that need it (14.6.1, 14.8.0), a newer push cancels a PR's older CI run (14.7.0), and new.mjs record takes the number the Coordinator's live index reserves (14.8.0). This repository is on 14.5.2 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted files to reconcile by hand |
+| **Check** | check-harness --strict matches v14.8.0; checks and CI green |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-033-t01"></a>F-033-T01 — Copy the changed files from v14.8.0, reconcile the adapted ones and move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #106](https://github.com/voidbrain/hobo/pull/106) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-033.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-033-T01: [PR #106](https://github.com/voidbrain/hobo/pull/106) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-16 |
+| Verification | Pending |
+| Reviewed | 2026-12-16 |
 
 </details>
 

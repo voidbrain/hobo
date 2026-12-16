@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.5.2",
+  "version": "14.8.0",
   "stacks": [
     "core",
     "angular"
@@ -83,9 +83,14 @@
     ".github/workflows/backlog-views.yml": "core/.github/workflows/backlog-views.yml",
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
-    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md"
+    "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md",
+    "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md"
   },
   "forked": {},
+  "liveIndex": {
+    "repo": "hobo"
+  },
   "freshness": {
     "auditDays": 7,
     "backlogPRs": 10,
@@ -200,6 +205,7 @@
       "docs/backlog/ordering.md",
       "docs/backlog/ownership.md",
       "docs/backlog/records.md",
+      "docs/backlog/records-json.md",
       "docs/backlog/human-action.md",
       "docs/backlog/review.md",
       "docs/backlog/ledger-header.md",
@@ -222,6 +228,7 @@
       "docs/agents/parallel-work-queues.md",
       "docs/agents/parallel-work-landing.md",
       "docs/agents/parallel-work-plans.md",
+      "docs/agents/parallel-work-tasks.md",
       "docs/agents/architecture-review.md",
       "docs/agents/procedures.md",
       "tools/work-items.mjs",

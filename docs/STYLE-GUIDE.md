@@ -52,6 +52,8 @@ Scale `--space-1` 0.25rem, `--space-2` 0.5rem, `--space-3` 1rem, `--space-4` 1.5
 
 ## Components
 
+<!-- harness: one short entry per shared component: what it is for, its source file, its variants, what not to do. Each entry is a file of its own, docs/style-guide/entries/<slug>.md holding one list item (`npm run new -- style-entry --name N --text T`), so parallel PRs that add or change entries do not edit the same file; they show at the line below in name order, and `npm run new -- style-guide` prints the guide with them. Split a long one into docs/style-guide/<Component>.md. -->
+
 Shared UI components live in [`src/app/shared/`](../src/app/shared/README.md) and follow the **Bricks-ready contract** (`F-010-T01`) so they can move to 🧱 bricks (`@voidbrain/bricks`, tracked in `F-010`) without edits:
 
 - **Inputs and outputs only:** data enters via Angular signal `input()` / `model()` and leaves via `output()` (plus content projection where needed). No app services injected.
@@ -62,6 +64,10 @@ Shared UI components live in [`src/app/shared/`](../src/app/shared/README.md) an
 Bricks has no map component yet, so the map stays in `src/app/maps/` until `F-010` moves shared pieces.
 
 - **Map view** (`hobo-map-view`, [`src/app/maps/map-view.ts`](../src/app/maps/map-view.ts)): Leaflet with OpenStreetMap tiles; the attribution stays visible, on `--color-surface` in `--color-text` with underlined `--color-accent` links, so it passes axe in light and dark (F-017-T01). Inputs `markers` (`{ location, label }`), `routes` (one line per leg, the `geometry` from `/api/maps/route`), `tiles` and `label` (the region's accessible name); output `picked` emits a wrapped `{ lat, lng }` when the map is clicked or the keyboard-operable **Use map centre** button is activated after zoom level 10. Before that, the button announces that the user must zoom in to a local area. Route lines in `--color-accent`; markers are `--color-accent` dots with a `--color-surface` ring and the place name as tooltip; a visually hidden list reads the places out. A 1px `--color-border` frame with `--radius`, at least 16rem tall. It fits its view to the markers and lines.
+
+Component entries live one per file in `docs/style-guide/entries/`; `npm run new -- style-guide` prints this guide with them in place of the line below.
+
+<!-- style-entries -->
 
 ## UI families
 
@@ -94,4 +100,4 @@ Static assets live in `public/`. Place photos are the owner's data and stay out 
 
 ## Keeping it in step
 
-A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR. A design doc that disagrees with the code becomes a backlog record.
+A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR (a component: its entry file under `docs/style-guide/entries/`). A design doc that disagrees with the code becomes a backlog record.
