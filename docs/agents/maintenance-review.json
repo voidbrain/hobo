@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-15T12:08:27.985Z",
-  "policy": "c50cdd8a8ec26a97b4f7468a9afa31723943db2d9260b2c1a50fd84c878f925e",
+  "reviewed": "2026-12-16T00:26:52.069Z",
+  "policy": "594a9cacb7e8ee92031c56dfc6856db128d0a555d64711a27565b135f36a4847",
   "inputs": {
-    "AGENTS.md": "e24cf458fbdf58947375c8a956fa9368640ee286acf1e6a0cc7cc6ba288e4be5",
-    "docs/BACKLOG-RULES.md": "d397252419c45b8edc6630611b5245afdf150b9263b0856dbcbf35e4b96e0609",
+    "AGENTS.md": "9654d3f8cb2ae3e2eba18505282c4b1d395a69628f3dc44d9b9d090b62489600",
+    "docs/BACKLOG-RULES.md": "6493b832c717f8d024e46d0d5c6cbb159b2aaf86663c20895b60927335111b12",
     "docs/agents/architecture-review.md": "510f31a98b5d3baf8ea2a86609588c81d67b55c49918f70e9aeb05c9d9b9af5b",
     "docs/agents/areas.md": "aac881427631098dc7ca2eed937048802ce21b9b9983e5e80807055f462bab29",
     "docs/agents/audit-outputs.md": "72ce9e97cd1942c876b2f0aec23f1b5bdc613b332e48e6f5fca82a1ada0b5d4d",
@@ -16,8 +16,8 @@
     "docs/agents/parallel-work-landing.md": "dda2b7b76751564219811839832cf72eae0031ad54853cb247d518e96c1fae6e",
     "docs/agents/parallel-work-plans.md": "d171d89ec5431668ff770e5fcb0098ad518da6289a0d12a56aafdae60930d567",
     "docs/agents/parallel-work-queues.md": "81ea54d09382d9efd68af429e021a6ba0019527100fa69bb8570c3b3826f4fed",
-    "docs/agents/parallel-work.md": "576a9067719a44ffbeccfc6a2df07d4cc63ea2819328987b1db49c817c2ad013",
-    "docs/agents/procedures.md": "b368b36afa6302ca2ed48ff16cfa884a0a260e9804ef5f0dd5577ab4d7d06c92",
+    "docs/agents/parallel-work.md": "d45e6b845d97d63df84412e3f084bba93a7ea8b1de5ab374db6f8f900a33a629",
+    "docs/agents/procedures.md": "01b236507a63e53a9419e8bfd9cd658f56f6020755a5c8f799ca8323b7cddf54",
     "docs/agents/prompt-caching.md": "3b8962bd4f2f713d5730e999e65338ebdd90347ee09dffbd9c8da98e2405a21e",
     "docs/agents/rule-review.md": "e6e554032dcf934aed5ffc609aa1c1e4bf43a46a9da598562c6c8374bafe09cd",
     "docs/agents/skills-discovery.md": "ad322a2b93f2dc1b8f27d0b052248d57c050ca852077589ba889447577357057",
@@ -36,13 +36,14 @@
     "docs/backlog/ordering.md": "35ec769581d2b76853238f098133b7300ae9260cab518b3915aa5b451cf20c42",
     "docs/backlog/outcomes.md": "c6f1d8e4ac3afd85e6d90ac7cef8ae39fba765b13c821522fb005edd2b5b88e4",
     "docs/backlog/ownership.md": "17680a87035d9324bcbeaf4d8f1fd6292ce2619fd9c791e2e9f7800108ed233a",
-    "docs/backlog/records.md": "dad8a8564c11a213644fc2d89ce466fde7d456711785e4f619267c8bbdd82d67",
+    "docs/backlog/records-json.md": "087495426ed6cee4bb8c3577b70014c38c53bd8ae48656f534b1a63e1cee6ca4",
+    "docs/backlog/records.md": "7b89a65d554d5d9130fb7ee892925b253c8e8152e6e58cf8a9f67bae23cccd7c",
     "docs/backlog/review.md": "9f492461b0b4162000926ccbefe01d8c43572bf9ad000bfbf7bbfbb5e7f61244",
     "docs/backlog/step-fields.md": "b6e31d9eab0ca16969f18e0a0b2143a3abe94a9f0a7e0db06c43ff8660d826c0",
     "docs/backlog/steps.md": "2932359c4ec6f3c6551576d7336c1d865f703d3b7ba8be5f3ef80b91a6be3ea6",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "558ac66a2f70c1eb260b5a0dc54b01c2d52036518189a414a9136cec3088c568",
+    "tools/work-items.mjs": "1cd55ff4f8f22c9a69354c3e81a220f328733f1af766f528b3e283fd40f74602",
     "tools/work-usage.mjs": "dce1d86985bebe45ab0885608d76ef5cf9d0d15e422e52c9939991383d58df20"
   },
   "measurements": {
@@ -157,6 +158,12 @@
       "disposition": "no-change",
       "target": "tools/work-items.mjs",
       "evidence": "F-032-T01: Harness 14.5.1 -> 14.5.2 copied tools/archive-recap.mjs, tools/backlog-dependencies.mjs, tools/backlog-queue.mjs, tools/check-audits.mjs, tools/code-map.mjs, tools/friction.mjs, tools/maintenance.mjs, tools/new.mjs, tools/overlap.mjs, tools/reconcile-preview.mjs, tools/task-claims.mjs, tools/usage-launch.mjs, tools/verification.mjs, tools/work-items.mjs and tools/work-usage.mjs byte for byte (they compare real paths, so a start through a symlinked path no longer exits 0 silently, B-186); no project rule changes."
+    },
+    {
+      "kind": "none",
+      "disposition": "no-change",
+      "target": "docs/backlog/records-json.md",
+      "evidence": "F-033-T01: Harness 14.5.2 -> 14.8.0 copied 17 tools and docs/agents/parallel-work.md, procedures.md byte for byte, added docs/backlog/records-json.md (moved unchanged from records.md, F-148), carried the template's note-fragment and style-entry wording into AGENTS.md, BACKLOG-RULES.md, STYLE-GUIDE.md and records.md, and the CI concurrency block; liveIndex.repo set to hobo; no project rule changes."
     }
   ]
 }
