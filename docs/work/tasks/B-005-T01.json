@@ -4,9 +4,10 @@
   "parent": "B-005",
   "title": "Failing layout spec, then a one-column Summary",
   "goal": "Summary is one column (B-005)",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "Failing e2e/layout.spec.ts first (committed), then the CSS fix; real before and after screenshots in the PR. 2026-12-14, implemented."
+    "Failing e2e/layout.spec.ts first (committed), then the CSS fix; real before and after screenshots in the PR. 2026-12-14, implemented.",
+    "2026-12-16, closed (QA4, branch queue/qa4-1216): real before and after screenshots taken with HOBO_SHOT_DIR (before = the parent of 21aa50b, after = main; the spec fails before, passes after), viewed and committed in docs/acceptance/B-005-T01/ (summary and editor). Invented data."
   ],
   "dependsOn": [],
   "resources": [
