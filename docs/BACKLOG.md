@@ -3,7 +3,7 @@
 Current work ledger, reviewed 16 December 2026 against main `33aa958`. Closing sweep: PRs #62–#106 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 20.75 h agent + 2.25 h owner across 29 open steps of 19 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 17.75 h agent + 2.25 h owner across 27 open steps of 18 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -565,6 +565,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-006"></a>[✨ F-006](#top)
+
+**Variants: tabs per trip for A/B testing**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | A trip can hold several variants, shown as tabs, to compare alternative plans. |
+| **Reproduce** | A trip has one plan only. |
+| **Check** | A variant can be created by duplicating the current one, renamed and deleted; tabs switch between them; totals of the variants can be compared side by side. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-006-t01"></a>F-006-T01 — Variant model | 1.5 h | 0 h | Completed | [PR #66](https://github.com/voidbrain/hobo/pull/66) implemented; awaiting CI |
+| — | <a id="f-006-t02"></a>F-006-T02 — Variant tabs and comparison | 2 h | 0 h | Completed | [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #110](https://github.com/voidbrain/hobo/pull/110) derived closing 2026-12-16 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-006.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-006-T01: [PR #66](https://github.com/voidbrain/hobo/pull/66) implemented; awaiting CI · F-006-T02: [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #110](https://github.com/voidbrain/hobo/pull/110) derived closing 2026-12-16. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
 ### <a id="f-009"></a>[✨ F-009](#top)
 
 **Multi-user editing (deferred)**
@@ -703,56 +752,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-26 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
-
-</details>
-
----
-
-### <a id="f-019"></a>[✨ F-019](#top)
-
-**Backup schedule, off-host copy and restore drill for Hobo server data**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h agent + 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
-
-💻 **→** Next: F-019-T02 — Scheduled local snapshot and off-host copy configuration (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Hobo stores places, trips, settings and locally saved place images in a Node 24 SQLite database and image directory under `server/data/` (`server/store.ts`, `server/images.ts`). Unlike `𖣂 nerv:F-062`, `🪴 Grover:F-026` and `🚁 FPVBuddy:F-016`, Hobo has no backup command, scheduled snapshot, off-host copy or restore drill; losing the host disk loses saved places, trips and place images. Found during the solution-wide backup inventory (`🚦 coordinator:F-021-T01`). |
-| **Reproduce** | Search `server/` and `package.json` for backup, snapshot or `VACUUM INTO`: none exists. |
-| **Check** | A consistent SQLite + place-images backup command with retention and an automated restore test (`F-019-T01`); an owner-chosen off-host copy destination and schedule (`F-019-T02`); and one owner restore drill onto a fresh directory proving places, trips and images come back intact (`F-019-T03`). |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | 1 h | Implemented; verification pending | — | [F-019-T03](#f-019-t03) | maintenance | 🤖 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded |
-| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | [F-019-T02](#f-019-t02) | — | maintenance | ⏳ 🧑‍🔧 | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
-| 🟢 Small | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 1 h agent + 0.5 h owner | 1 of 3 completed | | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | Completed | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-019.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-02 |
-| Verification | Pending |
-| Reviewed | 2026-12-02 |
 
 </details>
 
@@ -1088,55 +1087,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-006"></a>[✨ F-006](#top)
-
-**Variants: tabs per trip for A/B testing**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-006-T02 — Variant tabs and comparison (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A trip can hold several variants, shown as tabs, to compare alternative plans. |
-| **Reproduce** | A trip has one plan only. |
-| **Check** | A variant can be created by duplicating the current one, renamed and deleted; tabs switch between them; totals of the variants can be compared side by side. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-006-t02"></a>F-006-T02 — Variant tabs and comparison | 2 h | 0 h | 2 h | Implemented; verification pending | trips | [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-006-t01"></a>F-006-T01 — Variant model | 1.5 h | 0 h | Completed | [PR #66](https://github.com/voidbrain/hobo/pull/66) implemented; awaiting CI |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-006.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-006-T01: [PR #66](https://github.com/voidbrain/hobo/pull/66) implemented; awaiting CI · F-006-T02: [PR #71](https://github.com/voidbrain/hobo/pull/71) API job made no code; waits on F-004-T03; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
-
-</details>
-
----
-
 ### <a id="f-011"></a>[✨ F-011](#top)
 
 **NERV integration: MCP server for places, trips and totals**
@@ -1225,6 +1175,56 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### <a id="f-019"></a>[✨ F-019](#top)
+
+**Backup schedule, off-host copy and restore drill for Hobo server data**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h owner | — | — | — | 🧑‍🔧 | — |
+
+🧑 **→** Next: [🧑‍🔧](DESIGN.md#backup) F-019-T03 — Owner: run one restore drill from an off-host Hobo backup (Planned).
+
+| | |
+|---|---|
+| **Issue** | Hobo stores places, trips, settings and locally saved place images in a Node 24 SQLite database and image directory under `server/data/` (`server/store.ts`, `server/images.ts`). Unlike `𖣂 nerv:F-062`, `🪴 Grover:F-026` and `🚁 FPVBuddy:F-016`, Hobo has no backup command, scheduled snapshot, off-host copy or restore drill; losing the host disk loses saved places, trips and place images. Found during the solution-wide backup inventory (`🚦 coordinator:F-021-T01`). |
+| **Reproduce** | Search `server/` and `package.json` for backup, snapshot or `VACUUM INTO`: none exists. |
+| **Check** | A consistent SQLite + place-images backup command with retention and an automated restore test (`F-019-T01`); an owner-chosen off-host copy destination and schedule (`F-019-T02`); and one owner restore drill onto a fresh directory proving places, trips and images come back intact (`F-019-T03`). |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-019-t03"></a>F-019-T03 — Owner: run one restore drill from an off-host Hobo backup | — | 0 h | 0.5 h owner | Planned | maintenance | [🧑‍🔧](DESIGN.md#backup) | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan |
+| 🟢 Small | **Total** | 2.5 h (2 of 3 steps) | 0 h (0 of 3 steps recorded) | 0.5 h owner | 2 of 3 completed | | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-019-t01"></a>F-019-T01 — Backup command and automated restore test for SQLite store and place images | 1.5 h | 0 h | Completed | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) |
+| — | <a id="f-019-t02"></a>F-019-T02 — Scheduled local snapshot and off-host copy configuration | 1 h | 0 h | Completed | [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded; [PR #110](https://github.com/voidbrain/hobo/pull/110) derived closing 2026-12-16 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-019.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-019-T01: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #72](https://github.com/voidbrain/hobo/pull/72) · F-019-T02: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan; [PR #87](https://github.com/voidbrain/hobo/pull/87) recorded; [PR #110](https://github.com/voidbrain/hobo/pull/110) derived closing 2026-12-16 · F-019-T03: [PR #34](https://github.com/voidbrain/hobo/pull/34) plan. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-02 |
+| Verification | Pending |
+| Reviewed | 2026-12-02 |
 
 </details>
 
