@@ -4,12 +4,13 @@
   "parent": "F-018",
   "title": "Write-tool contract in docs/DESIGN.md",
   "goal": "The write tools, their arguments, idempotency and refusals are written before code",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Owner decision 2026-11-26 in chat: \"yes to both\": adding places to Hobo trips by chat (\"aggiungi Rocca Calascio al trip di agosto\") via MCP behind NERV's approval; and the owner's idea the same day to set an image on a Hobo place from NERV chat (nerv:F-143). Italian is required for every model-facing feature.",
     "docs/DESIGN.md, NERV section: hobo_find_place (read-only: name → geocoded candidates with name, address, lat, lon, provider id), hobo_add_place_to_trip (tripId, a candidate or an existing placeId, optional day, requestId) and hobo_set_place_image (placeId, image as base64 bytes or an https URL, attribution {source, licence, author, url}, requestId)",
     "Both write tools are annotated readOnlyHint false and say \"CHANGES DATA\" so NERV's gate asks the owner first; a repeated requestId returns the first result and writes nothing; validation errors name the field",
-    "The contract row \"Item image attach\" in coordinator docs/DOMAINS.md points here"
+    "The contract row \"Item image attach\" in coordinator docs/DOMAINS.md points here",
+    "2026-12-16, closed (closing sweep): #87 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: docs/DESIGN.md \"Write tools (contract, F-018-T01)\""
   ],
   "dependsOn": [
     "F-011-T01"
@@ -33,11 +34,13 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-11-26 at agent speed: one contract section next to F-011-T01's read-tool table. Not a measurement.",
-    "reviewed": "2026-11-26",
-    "agentHours": 0.5,
+    "basis": "Estimated 2026-11-26 at agent speed: one contract section next to F-011-T01's read-tool table. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "baselineAgentHours": 0.5,
-    "estimateAgentHours": 0.5
+    "estimateAgentHours": 0.5,
+    "ownerHours": 0,
+    "days": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +51,10 @@
     {
       "pr": 87,
       "note": "recorded"
+    },
+    {
+      "pr": 107,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [

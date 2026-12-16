@@ -4,11 +4,12 @@
   "parent": "F-008",
   "title": "A private-notes field that is never shared",
   "goal": "Owner 2026-12-14, \"eventually consider private notes never shared\": a place gets a second notes field that no share page, export or MCP tool ever shows",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A separate `privateNotes` field on a place, edited in the app next to the notes",
     "A failing test first: the share page, GPX/KML/PDF exports and the MCP endpoint never include it",
-    "Its UI part starts in Bricks if it needs a new component"
+    "Its UI part starts in Bricks if it needs a new component",
+    "2026-12-16, closed (closing sweep): #86 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: server/share.test.ts \"never shows the private notes of a place\", server/mcp.test.ts, src/app/core/trip-export.spec.ts"
   ],
   "dependsOn": [
     "F-008-T06"
@@ -34,12 +35,13 @@
   "effort": {
     "size": "small",
     "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-14: a model field, an editor field, and tests on every outward path. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1.5,
+    "basis": "Estimated 2026-12-14: a model field, an editor field, and tests on every outward path. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1.5,
-    "estimateAgentHours": 1.5
+    "estimateAgentHours": 1.5,
+    "days": 0
   },
   "category": "code",
   "areas": [
@@ -53,6 +55,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": 107,
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }

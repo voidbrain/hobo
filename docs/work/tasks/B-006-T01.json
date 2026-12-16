@@ -4,9 +4,10 @@
   "parent": "B-006",
   "title": "Keep a custom endpoint's stored location in the trip editor",
   "goal": "Keep a custom endpoint's stored location in the trip editor",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A failing test first: a stored custom endpoint with a location keeps it in the editor's legs and totals and after Save, so the app and trip_totals give the same numbers."
+    "A failing test first: a stored custom endpoint with a location keeps it in the editor's legs and totals and after Save, so the app and trip_totals give the same numbers.",
+    "2026-12-16, closed (closing sweep): #104 merged with every PR check green and no rerun or failed run in the last 100 runs; main CI green; evidence on main: e2e/custom-endpoint.spec.ts (failing first, 35f08ff)"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,9 +26,11 @@
   "effort": {
     "size": "medium",
     "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-15",
-    "agentHours": 1.5
+    "basis": "Estimated 2026-12-15 at agent speed. Not a measurement. Closed 2026-12-16.",
+    "reviewed": "2026-12-16",
+    "agentHours": 0,
+    "ownerHours": 0,
+    "days": 0
   },
   "category": "code",
   "prs": [
@@ -38,6 +41,10 @@
     {
       "pr": 104,
       "note": "failing e2e test, then the fix"
+    },
+    {
+      "pr": 107,
+      "note": "closing sweep 2026-12-16"
     }
   ],
   "areas": [

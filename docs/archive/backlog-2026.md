@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 6 | 2 |
+| [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 7 | 3 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
 
@@ -376,6 +376,80 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+## Closed 2026-12-16
+
+### B-006
+
+**Trip editor drops the location of a custom start or end point**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #102, #104 merged on green CI; e2e/custom-endpoint.spec.ts failing first (35f08ff); closing sweep #107, main CI green.
+
+| | |
+|---|---|
+| **Issue** | A trip whose start or end point has a location but matches neither the current home nor a saved place (seen with a trip written through /api/trips; a home changed after the trip was made likely too) opens in the editor as a custom name with no location: the editor's totals leave out that leg while MCP trip_totals counts it, and saving the trip would erase the location. |
+| **Reproduce** | Seen 2026-12-15 (queue OA, checking F-011-T02, invented data): a trip written through `POST /api/trips` with `from`/`to` `{ "name": "Harbour Base", "location": {…} }` and no `placeId`: the editor's Summary gave 59 km, 1 h 7 min (no leg to or from Harbour Base) while `trip_totals` gave 100.758 km, 127 min. `TripsPage.endpoint` returns `location: null` for the custom choice, so Save would also write the location away (read from the code, not run). Not tried: a home changed after the trip was made, which should reach the same custom choice. |
+| **Check** | A failing test first: a stored custom endpoint with a location keeps it in the editor's legs and totals and after Save, so the app and trip_totals give the same numbers. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #102, #104 merged on green CI; e2e/custom-endpoint.spec.ts failing first (35f08ff); closing sweep #107, main CI green. 2026-12-15: opened in [#102](https://github.com/voidbrain/hobo/pull/102); first step B-006-T01. 2026-12-15: B-006-T01 implemented in [#104](https://github.com/voidbrain/hobo/pull/104): `e2e/custom-endpoint.spec.ts` crosses editor, Save, store and `trip_totals`; the editor keeps a custom point's stored location while its name is unchanged.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### F-032
+
+**Reconcile Harness 14.5.1 -> 14.5.2**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-16: #98 merged on green CI; closing sweep #107; check-harness --strict matched v14.5.2 (stamp now 14.8.0).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.5.2 (2026-12-15) is a patch released at agent speed: 15 copied tools (archive-recap, backlog-dependencies, backlog-queue, check-audits, code-map, friction, maintenance, new, overlap, reconcile-preview, task-claims, usage-launch, verification, work-items, work-usage) compared import.meta.url with argv[1] without realpath, so started through a symlinked path they printed nothing and exited 0; they now compare real paths (B-186). This repository is on 14.5.1 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update |
+| **Check** | check-harness --strict matches v14.5.2; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-16: #98 merged on green CI; closing sweep #107; check-harness --strict matched v14.5.2 (stamp now 14.8.0). 2026-12-15: opened; first step F-032-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-15 |
+| Verification | Pending |
+| Reviewed | 2026-12-15 |
 
 </details>
 

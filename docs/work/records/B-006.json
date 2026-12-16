@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-006",
-  "kind": "bug",
-  "title": "Trip editor drops the location of a custom start or end point",
-  "priority": "P3",
-  "opened": "2026-12-15",
-  "reviewed": "2026-12-15"
-}
