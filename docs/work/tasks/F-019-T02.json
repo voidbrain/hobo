@@ -4,10 +4,11 @@
   "parent": "F-019",
   "title": "Scheduled local snapshot and off-host copy configuration",
   "goal": "Backups run on a schedule and copy off the host where Hobo runs",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Scheduled job (launchd/systemd template) runs the backup command with retention and copies encrypted or tailnet-scoped snapshots off-host",
-    "Documented in docs/DESIGN.md without committing host paths or credentials"
+    "Documented in docs/DESIGN.md without committing host paths or credentials",
+    "2026-12-16, closed (derived closing, F-034-T02): #34 merged 2026-12-02 and #87 merged 2026-12-15, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-019-T01"
@@ -35,7 +36,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-02 at agent speed. Not a measurement.",
     "reviewed": "2026-12-02",
-    "agentHours": 1,
+    "agentHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1
   },

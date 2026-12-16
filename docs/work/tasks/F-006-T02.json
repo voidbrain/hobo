@@ -4,10 +4,11 @@
   "parent": "F-006",
   "title": "Variant tabs and comparison",
   "goal": "The owner switches and compares variants",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Accessible tabs per variant",
-    "Totals of each variant side by side"
+    "Totals of each variant side by side",
+    "2026-12-16, closed (derived closing, F-034-T02): #71 merged 2026-12-14 and #86 merged 2026-12-14, on green CI; validation automated"
   ],
   "dependsOn": [
     "F-006-T01",
@@ -36,11 +37,11 @@
     "estimate": "2 h agent, 1 d",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
     "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "code",
