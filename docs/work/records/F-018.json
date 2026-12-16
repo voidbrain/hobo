@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-018",
-  "kind": "feature",
-  "title": "NERV write tools: add a place to a trip and set a place's image, behind NERV's approval",
-  "priority": "P3",
-  "opened": "2026-11-26",
-  "reviewed": "2026-11-26"
-}

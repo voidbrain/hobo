@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "F-006",
-  "kind": "feature",
-  "title": "Variants: tabs per trip for A/B testing",
-  "priority": "P3",
-  "opened": "2026-11-25",
-  "reviewed": "2026-11-25"
-}

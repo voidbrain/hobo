@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "Searching Treviso lists results; a live route shows km and time (manual check in docs/manual-checks/places-and-trips.md)",
-    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step"
+    "Owner 2026-12-04 in a 𖣂 nerv session (\"revaluate human steps, convert to agent where possible\"): the agent runs this check itself (browser automation with screenshots, the CLI, logs or CI on this Mac, the dev stack or the base) and records the evidence; a part only a person or a physical device can show goes back to the owner as a new step",
+    "2026-12-16, kept implemented (closing sweep): the check calls live geocoding and routing providers (Nominatim, ORS or OSRM), which this sweep does not call"
   ],
   "dependsOn": [
     "B-001-T01"
@@ -48,6 +49,10 @@
     {
       "pr": 86,
       "note": "recorded"
+    },
+    {
+      "pr": 111,
+      "note": "closing sweep 2026-12-16"
     }
   ]
 }
