@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-16T00:29:20.278Z",
+  "reviewed": "2026-12-16T02:58:24.874Z",
   "policy": "6505d84dd420a304cb7578c051f57e0d2d58002d35185b5235553b2d822018d3",
   "inputs": {
     "AGENTS.md": "9654d3f8cb2ae3e2eba18505282c4b1d395a69628f3dc44d9b9d090b62489600",
@@ -44,7 +44,7 @@
     "docs/backlog/steps.md": "2932359c4ec6f3c6551576d7336c1d865f703d3b7ba8be5f3ef80b91a6be3ea6",
     "tools/task-claims.mjs": "38e261747c07a61846dc2a215ad3355f2c4556bca08317cf999a75728580953e",
     "tools/usage-launch.mjs": "f4e77eca2eedddad6d7297a73513cd7345ec262e6fc413935e51c6a494254ee6",
-    "tools/work-items.mjs": "1cd55ff4f8f22c9a69354c3e81a220f328733f1af766f528b3e283fd40f74602",
+    "tools/work-items.mjs": "82a673609cf3fafa007268b611a08277d5799f3b213daf4a05d5747b87359181",
     "tools/work-usage.mjs": "dce1d86985bebe45ab0885608d76ef5cf9d0d15e422e52c9939991383d58df20"
   },
   "measurements": {
@@ -165,6 +165,12 @@
       "disposition": "no-change",
       "target": "docs/backlog/records-json.md",
       "evidence": "F-033-T01: Harness 14.5.2 -> 14.8.0 copied 17 tools and docs/agents/parallel-work.md, procedures.md byte for byte, added docs/backlog/records-json.md (moved unchanged from records.md, F-148) and docs/agents/parallel-work-tasks.md (moved unchanged from parallel-work.md), carried the template's note-fragment and style-entry wording into AGENTS.md, BACKLOG-RULES.md, STYLE-GUIDE.md and records.md, and the CI concurrency block; liveIndex.repo set to hobo; no project rule changes."
+    },
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/work-items.mjs",
+      "evidence": "Harness 14.8.0 -> 14.8.1 (B-195): tools/work-items.mjs copied byte for byte from the tag (a refused note's path is named in the error); docs/backlog/records-json.md is adapted; docs/agents/parallel-work-tasks.md is copied; no project rule changes."
     }
   ]
 }
