@@ -118,3 +118,7 @@ Patch reconcile 14.8.0 -> 14.8.1 (lane HP, B-195, #109): tools/work-items.mjs co
 Closing sweep #111, records only, after derived-closing #110: 5 steps closed and 12 records archived.
 
 Closed: F-005-T02, F-008-T04, F-011-T03, F-018-T04, F-033-T01. Archived: B-004, B-005, F-005, F-006, F-011, F-018, F-026, F-028, F-029, F-030, F-031, F-033. B-001-T02 (live providers) and F-020-T01 (docs/entities.json) stay implemented; F-004-T04 waits on the owner.
+
+## 2026-12-21 — main `775c0a3`
+
+PRs #107-#112 merged on green CI, each named by its steps. Closed F-002-T05 (#28) and F-002-T06 (#29); F-003-T02 kept verified (owner walkthrough pending, new F-003-T04), F-004-T04 kept implemented (screenshot not attached); F-007 evidence archived verbatim.
