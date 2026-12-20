@@ -31,7 +31,12 @@
     "agentHours": 0.5
   },
   "category": "docs",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 115,
+      "note": "recorded (audit 2026-12-20)"
+    }
+  ],
   "areas": [
     "trips"
   ]
