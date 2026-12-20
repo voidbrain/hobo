@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-034-T01",
+  "parent": "F-034",
+  "title": "Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp",
+  "goal": "Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.9.0; every copied file is byte-identical with the tag; adapted files carry the template diff and keep every project line; checks and CI green.",
+    "Owner 2026-12-20: \"full sweep, all repos, distributed\": this reconcile runs although the template backlog is not empty",
+    "2026-12-21, implemented: 14.8.1 -> 14.9.0 (14.8.2 included); check-harness --strict matches v14.9.0. Copied byte for byte from the tag: tools/merge-when-green.mjs, work-items.mjs, rule-load.mjs, check-conventions.mjs, docs/agents/architecture-review.md, audit.md, audit-findings.md, audit-outputs.md, parallel-work.md, parallel-work-landing.md, parallel-work-queues.md, parallel-work-tasks.md and session-start.md. Reconciled from the template diff, every patch clean, project lines kept: AGENTS.md (worktree-sweep exception in the ask-first line), docs/BACKLOG-RULES.md, docs/archive/README.md, docs/backlog/closure.md, ledger-header.md, ordering.md, records.md, records-json.md, review.md, steps.md, step-fields.md (later-checks area) and docs/agents/angular.md (registry completeness, token-source lists). docs/BACKLOG.md is a built view (not tracked). Skipped: docs/entities.json is not adopted (F-020-T01), so the new registry check runs nothing; the UI baseline stays with F-024-T02 (Hobo does not depend on Bricks yet). Maintenance review recorded with one timed reconciliation sample from this clone. Waits on CI."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
