@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "F-008-T08",
+  "parent": "F-008",
+  "title": "Export GPX and KML from the trip editor",
+  "goal": "The owner can save a trip as a GPX or KML file; today the serializers have no caller",
+  "status": "planned",
+  "acceptance": [
+    "Finding 2 of docs/audits/2026-12-20-full.md: buildTripExport, toGpx and toKml (src/app/core/trip-export.ts, F-008-T01) are imported only by their spec; no page or route produces a file, so F-008's Check (files open in a GPX viewer and Google Earth) is not met",
+    "A failing page test first: the trip editor offers Export GPX and Export KML (notes only when chosen), which download the saved trip through trip-export.ts; a browser test downloads one; the control starts in Bricks if it needs a new component"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
