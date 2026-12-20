@@ -121,4 +121,4 @@ Closed: F-005-T02, F-008-T04, F-011-T03, F-018-T04, F-033-T01. Archived: B-004, 
 
 ## 2026-12-21 - Harness 14.9.0
 
-Reconcile 14.8.1 -> 14.9.0 (F-034-T01), run in the owner's full maintenance sweep of 2026-12-20 ("full sweep, all repos, distributed") although the template backlog is not empty. Copied from the v14.9.0 tag: tools/merge-when-green.mjs, work-items.mjs, rule-load.mjs, check-conventions.mjs and nine docs/agents pages; adapted files carry the 14.8.2 and 14.9.0 template diffs, project lines kept. Maintenance review recorded; check-harness --strict matches v14.9.0.
+Reconcile 14.8.1 -> 14.9.0 (F-034-T01, PR #113), run in the owner's full maintenance sweep of 2026-12-20 ("full sweep, all repos, distributed") although the template backlog is not empty. Copied from the v14.9.0 tag: tools/merge-when-green.mjs, work-items.mjs, rule-load.mjs, check-conventions.mjs and nine docs/agents pages; adapted files carry the 14.8.2 and 14.9.0 template diffs, project lines kept. Maintenance review recorded; check-harness --strict matches v14.9.0.
