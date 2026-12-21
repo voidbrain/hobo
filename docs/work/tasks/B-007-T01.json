@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-007-T01",
+  "parent": "B-007",
+  "title": "Failing test first, then saved-place endpoints follow the place's location",
+  "goal": "Failing test first, then saved-place endpoints follow the place's location",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 115,
+      "note": "recorded (audit 2026-12-20)"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
