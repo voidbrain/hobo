@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-003-T04",
+  "parent": "F-003",
+  "title": "Agent walks through the trip-editor manual check in a browser",
+  "goal": "F-003-T02 can close: its pending walkthrough gets evidence",
+  "status": "planned",
+  "acceptance": [
+    "The F-003-T02 section of docs/manual-checks/places-and-trips.md run in a real browser on main with invented data; screenshots attached to the PR; F-003-T02 closed or a B- record opened for what fails"
+  ],
+  "dependsOn": [
+    "F-003-T02"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-20",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 114,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}

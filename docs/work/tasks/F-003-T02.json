@@ -7,7 +7,8 @@
   "status": "verified",
   "acceptance": [
     "Create a trip, set dates and from/to",
-    "Pick stops from places (search, category and tag filters) or add one on the fly, which creates a place"
+    "Pick stops from places (search, category and tag filters) or add one on the fly, which creates a place",
+    "2026-12-21, kept verified (reconciliation): #30 green (CI 46002161841), but the record still lists the owner walkthrough of docs/manual-checks/places-and-trips.md as pending; no step owns it"
   ],
   "dependsOn": [
     "F-003-T01",
@@ -40,7 +41,7 @@
     "basis": "Verified in #30 on 2026-11-27 after green CI 46002161841. Measured 0.75 h from the work-usage interval through merge; coverage counters were unavailable.",
     "reviewed": "2026-11-27",
     "agentHours": 0,
-    "ownerHours": 0.0,
+    "ownerHours": 0,
     "actualAgentHours": 0.75,
     "actualSource": "measured",
     "baselineAgentHours": 3,

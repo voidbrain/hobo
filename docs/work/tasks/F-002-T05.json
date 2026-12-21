@@ -4,10 +4,11 @@
   "parent": "F-002",
   "title": "Categories and tags",
   "goal": "Places added at random can be organised later",
-  "status": "verified",
+  "status": "closed",
   "acceptance": [
     "Filter by category and tag together, and group places by category or tag, including places with no value",
-    "Rename a category or tag across every affected place, merge into an existing value, or delete and reassign to another value or clear it; the server applies the change in one transaction and merged tags are de-duplicated"
+    "Rename a category or tag across every affected place, merge into an existing value, or delete and reassign to another value or clear it; the server applies the change in one transaction and merged tags are de-duplicated",
+    "2026-12-21, closed (reconciliation): #28 merged 2026-11-27 on green CI 45992151509 (taxonomy tests); acceptance is automated, no human or device check; the rename/merge tests are still in server/api.test.ts on main 775c0a3"
   ],
   "dependsOn": [
     "F-002-T02"
@@ -42,11 +43,17 @@
     "basis": "Planned 2026-11-25 in the owner-approved upfront plan; implementation, local checks and CI #28 passed 2026-11-27. No actual: job timing is unavailable.",
     "reviewed": "2026-11-27",
     "agentHours": 0,
-    "ownerHours": 0.0,
+    "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
     "days": 0,
     "baselineDays": 1
   },
-  "category": "code"
+  "category": "code",
+  "prs": [
+    {
+      "pr": 28,
+      "note": "implemented"
+    }
+  ]
 }
