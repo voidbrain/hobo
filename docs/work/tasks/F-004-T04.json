@@ -53,6 +53,10 @@
     {
       "pr": 80,
       "note": "implemented; awaiting CI; screenshot with the owner"
+    },
+    {
+      "pr": 116,
+      "note": "closing sweep 2026-12-21"
     }
   ]
 }
