@@ -3,7 +3,7 @@
 Current work ledger, reviewed 16 December 2026 against main `33aa958`. Closing sweep: PRs #62–#106 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 13.25 h agent + 2.25 h owner across 25 open steps of 14 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 14.25 h agent + 2.25 h owner across 26 open steps of 15 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -304,6 +304,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-034"></a>[✨ F-034](#top)
+
+**Reconcile Harness 14.8.1 -> 14.9.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-034-T01 — Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The template released 14.8.2 and 14.9.0 (records-only trains, the F-154 closing wording, the shared-import registry check, the audit pages moved behind pointers); Hobo is stamped 14.8.1. Owner 2026-12-20: full maintenance sweep of every repository, so this reconcile runs although the template backlog is not empty. |
+| **Reproduce** | node tools/reconcile-preview.mjs --template=../project-harness lists 13 copy-updates and 12 adapted files to reconcile by hand. |
+| **Check** | check-harness --strict matches v14.9.0; every copied file is byte-identical with the tag; adapted files carry the template diff and keep every project line; checks and CI green. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-034-t01"></a>F-034-T01 — Copy the changed files from v14.9.0, reconcile the adapted ones and move the stamp | — | 0 h | 1 h | Implemented; verification pending | maintenance | [PR #113](https://github.com/voidbrain/hobo/pull/113) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-034.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-034-T01: [PR #113](https://github.com/voidbrain/hobo/pull/113) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
 
 </details>
 
