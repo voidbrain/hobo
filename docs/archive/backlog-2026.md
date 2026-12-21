@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 1 | 0 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -882,6 +883,45 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-21"></a>
+## Closed 2026-12-21
+
+### F-034
+
+**Reconcile Harness 14.8.1 -> 14.9.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-21: F-034-T01 merged in #113 on green CI (main CI run 50699485826); closing sweep 2026-12-21.
+
+| | |
+|---|---|
+| **Issue** | The template released 14.8.2 and 14.9.0 (records-only trains, the F-154 closing wording, the shared-import registry check, the audit pages moved behind pointers); Hobo is stamped 14.8.1. Owner 2026-12-20: full maintenance sweep of every repository, so this reconcile runs although the template backlog is not empty. |
+| **Reproduce** | node tools/reconcile-preview.mjs --template=../project-harness lists 13 copy-updates and 12 adapted files to reconcile by hand. |
+| **Check** | check-harness --strict matches v14.9.0; every copied file is byte-identical with the tag; adapted files carry the template diff and keep every project line; checks and CI green. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-21: F-034-T01 merged in #113 on green CI (main CI run 50699485826); closing sweep 2026-12-21. 2026-12-20: opened; first step F-034-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
 
 </details>
 
