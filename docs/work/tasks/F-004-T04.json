@@ -8,7 +8,8 @@
   "acceptance": [
     "hobo-map-view can hide its \"Use map centre\" button and its message; the trip editor hides them, the places page keeps them",
     "A browser screenshot of the trip editor with a day ticked shows the totals and the drawn legs (invented data), attached to the PR for the owner",
-    "2026-12-21, kept implemented (reconciliation): #80 merged 2026-12-14 on green CI, but its screenshot was \"kept for the owner, not in git\" and is not attached to the PR, which the acceptance requires"
+    "2026-12-21, kept implemented (reconciliation): #80 merged 2026-12-14 on green CI, but its screenshot was \"kept for the owner, not in git\" and is not attached to the PR, which the acceptance requires",
+    "2026-12-21, kept implemented (closing sweep): visual: the trip editor screenshot is still not attached to #80"
   ],
   "dependsOn": [
     "F-004-T03"
@@ -52,6 +53,10 @@
     {
       "pr": 80,
       "note": "implemented; awaiting CI; screenshot with the owner"
+    },
+    {
+      "pr": 116,
+      "note": "closing sweep 2026-12-21"
     }
   ]
 }
