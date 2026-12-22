@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-035",
+  "kind": "feature",
+  "title": "A PR that changes only records skips the heavy CI steps",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
