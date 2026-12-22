@@ -179,8 +179,13 @@ export class TripsPage {
   /** Home goes into a file only when chosen: the file is made to be passed on (F-008-T08). */
   protected readonly exportHome = signal(false);
   protected readonly exportStatus = signal('');
-  /** Home and places as read for the last export; the page's own may be older, from before another tab changed them. */
-  private readonly exportData = signal<{ home: TripEndpoint | null; places: Place[] } | null>(null);
+  /** What was read for the last export of `editing`; the page's own may be older, from before another tab changed it. */
+  private readonly exportData = signal<{
+    editing: Trip;
+    trip: Trip;
+    home: TripEndpoint | null;
+    places: Place[];
+  } | null>(null);
   private readonly exportHomeAndPlaces = computed(
     () => this.exportData() ?? { home: this.settings().home, places: this.places() },
   );
@@ -189,7 +194,10 @@ export class TripsPage {
     return homeCheck(home, places, formatPointKey);
   });
   protected readonly exportHasHome = computed(() => {
-    const trip = this.editingTrip();
+    const read = this.exportData();
+    const editing = this.editingTrip();
+    // Saved or switched to another plan since that export: the page's own is the newer one.
+    const trip = read?.editing === editing ? read?.trip : editing;
     if (!trip) return false;
     return [trip.from, trip.to, ...tripStops(trip, this.exportHomeAndPlaces().places)].some(
       (spot) => spot && this.isHome()(spot),
@@ -422,32 +430,43 @@ export class TripsPage {
   }
 
   /**
-   * Downloads the saved trip as a file for a navigation app, and says what it holds (F-008-T08). Home is read again
-   * first: another tab may have chosen it since this page was opened, and then it must not slip into the file.
+   * Downloads the saved trip as a file for a navigation app, and says what it holds (F-008-T08). The trip, home and
+   * places are read again first: another tab may have changed them since this page was opened, and a home chosen there
+   * must not slip into the file. The editor keeps its own trip, so nothing unsaved is lost (F-008-T11).
    */
   protected async exportTrip(format: 'gpx' | 'kml'): Promise<void> {
-    const trip = this.editingTrip();
-    if (!trip) return;
+    const editing = this.editingTrip();
+    if (!editing) return;
     this.exportStatus.set('Making the file…');
     const before = JSON.stringify(this.exportHomeAndPlaces().home);
+    let trip: Trip;
     let home: TripEndpoint | null;
     let places: Place[];
     try {
-      const [settings, saved] = await Promise.all([
+      const [savedTrip, settings, saved] = await Promise.all([
+        firstValueFrom(this.tripsApi.get(editing.id)),
         firstValueFrom(this.tripsApi.getSettings()),
         firstValueFrom(this.placesApi.list()),
       ]);
+      trip = savedTrip;
       home = settings.home;
       places = saved;
     } catch {
-      if (this.editingTrip() === trip)
+      if (this.editingId() === editing.id)
         this.exportStatus.set(
-          'No file was made: Hobo could not read your home and places again. Try again.',
+          'No file was made: Hobo could not read the trip, home and places again. Try again.',
         );
       return;
     }
-    if (this.editingTrip() !== trip) return;
-    this.exportData.set({ home, places });
+    if (this.editingTrip() !== editing) {
+      // Another trip has its own message; this one was saved or switched to another plan.
+      if (this.editingId() === editing.id)
+        this.exportStatus.set(
+          'No file was made: the trip changed while the file was being made. Try again.',
+        );
+      return;
+    }
+    this.exportData.set({ editing, trip, home, places });
     // A tick for one home is no yes for another.
     if (JSON.stringify(home) !== before) this.exportHome.set(false);
 
