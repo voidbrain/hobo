@@ -4,10 +4,11 @@
   "parent": "B-017",
   "title": "Failing tests first, then hold the snapshot until a restore is finished and the data is all there",
   "goal": "Failing tests first, then hold the snapshot until a restore is finished and the data is all there",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After a cut restore and a restart nothing runs on an empty folder, and restore finishes the job; an update after which there are fewer places, trips or images is reported, keeps its snapshot and blocks the next install until the owner restores or says the change was theirs.",
-    "2026-12-22, implemented: restore removes the agent file before it moves the data; an update is done only when it answers with no fewer places, trips and images than its snapshot, else status and install say what is missing and hold the snapshot; keep is the owner's word that the missing ones were deleted by hand; .DS_Store is not an image. Five tests failed first. Rehearsed with the real launchd in a scratch home (label com.example.hobo-rehearsal, port 4339): an update that emptied the places was held, a good one refused, a restore killed after the data was set aside left nothing running, a second restore brought the three places back, and the next update was taken. Counts only: an update that damages the content of a place without removing it is not noticed. The restart of the Mac itself was simulated in the test, not done."
+    "2026-12-22, implemented: restore removes the agent file before it moves the data; an update is done only when it answers with no fewer places, trips and images than its snapshot, else status and install say what is missing and hold the snapshot; keep is the owner's word that the missing ones were deleted by hand; .DS_Store is not an image. Five tests failed first. Rehearsed with the real launchd in a scratch home (label com.example.hobo-rehearsal, port 4339): an update that emptied the places was held, a good one refused, a restore killed after the data was set aside left nothing running, a second restore brought the three places back, and the next update was taken. Counts only: an update that damages the content of a place without removing it is not noticed. The restart of the Mac itself was simulated in the test, not done.",
+    "2026-12-22, closed: #128 merged 2026-12-22 on green CI, review APPROVE at 9363bfd; main CI run 51088097824 on 696c212 green. Seen with the real launchd in a scratch home only; the owner's install had not happened. A restart of the Mac was simulated in the test, not done."
   ],
   "dependsOn": [],
   "resources": [
