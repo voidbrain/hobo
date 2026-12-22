@@ -329,6 +329,10 @@ export class TripsPage {
     const moved = [...stops];
     [moved[index], moved[target]] = [moved[target]!, moved[index]!];
     this.whatIf.set({ order: new Map(scratch.order).set(date, moved), omit: scratch.omit });
+    this.status.set(
+      `In the what-if, ${this.placeName(moved[target]!)} is now stop ${target + 1} of ${moved.length}.`,
+    );
+    this.focusStop(`.what-if-day[data-day="${date}"] .what-if-stop`, target, offset);
   }
 
   protected toggleWhatIfStop(placeId: string, event: Event): void {
@@ -475,14 +479,15 @@ export class TripsPage {
     const nextIndex = index + offset;
     if (!day || nextIndex < 0 || nextIndex >= day.stops.length) return;
     this.applyStopMove(date, index, date, nextIndex);
-    this.focusStop(date, nextIndex, offset < 0 ? 'up' : 'down');
+    this.focusStop(`[aria-labelledby="day-${date}"] .trip-stop`, nextIndex, offset);
   }
 
   protected moveStopToDay(fromDate: string, index: number, toDate: string): void {
     const target = this.tripDays().find((day) => day.date === toDate);
     if (!target) return;
     this.applyStopMove(fromDate, index, toDate, target.stops.length);
-    this.focusStop(toDate, target.stops.length, 'day');
+    // Not on the stop: a second Enter there would send it back.
+    this.focusNext(`#day-${toDate}`);
   }
 
   protected startStopDrag(event: DragEvent, date: string, index: number): void {
@@ -576,9 +581,9 @@ export class TripsPage {
   }
 
   /** Keeps focus on the moved stop: the control that was pressed, or another one when it is now disabled. */
-  private focusStop(date: string, index: number, move: 'up' | 'down' | 'day'): void {
-    const stop = `[aria-labelledby="day-${date}"] .trip-stop:nth-child(${index + 1})`;
-    this.focusNext(`${stop} [data-move="${move}"]:enabled`, `${stop} button:enabled`);
+  private focusStop(stops: string, index: number, offset: -1 | 1): void {
+    const stop = `${stops}:nth-child(${index + 1})`;
+    this.focusNext(`${stop} [data-move="${offset}"]:enabled`, `${stop} button:enabled`);
   }
 
   private stopsChanged(trip: Trip): boolean {
@@ -690,7 +695,14 @@ export class TripsPage {
     const placeId = days.find((day) => day.date === fromDate)?.stops[fromIndex];
     if (!placeId) return;
     this.savedDays.set(moveTripStop(days, fromDate, fromIndex, toDate, toIndex));
-    this.status.set(`${this.placeName(placeId)} moved to ${toDate}.`);
+    const stops = this.tripDays().find((day) => day.date === toDate)!.stops;
+    const position = `stop ${Math.min(toIndex, stops.length - 1) + 1} of ${stops.length}`;
+    const name = this.placeName(placeId);
+    this.status.set(
+      fromDate === toDate
+        ? `${name} is now ${position}.`
+        : `${name} moved to ${toDate}, ${position}.`,
+    );
   }
 
   private async loadLegs(specs: readonly TripLegSpec[]): Promise<void> {
