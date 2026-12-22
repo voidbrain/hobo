@@ -513,7 +513,7 @@
                 id="export-notes"
                 type="checkbox"
                 [checked]="exportNotes()"
-                (change)="exportNotes.set(!exportNotes())"
+                (change)="exportNotes.set(!exportNotes()); exportStatus.set('')"
               />
               Include place notes
             </label>
@@ -523,7 +523,7 @@
                   id="export-home"
                   type="checkbox"
                   [checked]="exportHome()"
-                  (change)="exportHome.set(!exportHome())"
+                  (change)="exportHome.set(!exportHome()); exportStatus.set('')"
                 />
                 Include home
               </label>
@@ -537,9 +537,7 @@
               Export KML
             </button>
           </div>
-          @if (exportStatus()) {
-            <p id="export-status" role="status">{{ exportStatus() }}</p>
-          }
+          <p id="export-status" role="status">{{ exportStatus() }}</p>
         </section>
       }
 

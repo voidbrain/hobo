@@ -11,6 +11,11 @@ export type Spot = { name: string; location: MapPoint | null } & (
 /** Home's name as someone types it: capitals and extra spaces do not make it another place. */
 const plain = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
 
+/** Whether a text the owner wrote, such as a trip's name or a note, has home's name in it. */
+export function mentionsHome(text: string, home: TripEndpoint | null): boolean {
+  return home !== null && plain(text).includes(plain(home.name));
+}
+
 /**
  * The one meaning of home, for NERV's answers (F-003-T05) and for exported files (F-008-T08): the place chosen as home,
  * anything at its exact point, and anything with its name wherever it is. Hiding one of them and giving another away

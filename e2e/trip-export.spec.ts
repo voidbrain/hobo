@@ -39,9 +39,20 @@ test('Export GPX downloads the trip, and home only when chosen', async ({ page, 
     ).toBeVisible();
 
     await page.getByLabel('Include home').check();
+    await expect(page.locator('#export-status')).toBeEmpty();
     const second = await save(() => page.getByRole('button', { name: 'Export KML' }).click());
     expect(second.name).toBe('Export Loop.kml');
     expect(second.text).toContain('<name>Export Mill</name>');
+
+    // Home chosen in another tab, after this page was opened: it does not slip into the file.
+    await request.patch('/api/settings', { data: { home: null } });
+    await page.reload();
+    await page.getByRole('button', { name: 'Edit Export Loop' }).click();
+    await expect(page.getByLabel('Include home')).toHaveCount(0);
+    await request.patch('/api/settings', { data: { home } });
+    const third = await save(() => page.getByRole('button', { name: 'Export GPX' }).click());
+    expect(third.text).not.toMatch(/Export Mill|45\.4"/);
+    await expect(page.getByLabel('Include home')).not.toBeChecked();
   } finally {
     await request.patch('/api/settings', { data: { home: null } });
   }

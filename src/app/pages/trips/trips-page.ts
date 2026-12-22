@@ -25,6 +25,7 @@ import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../.
 import { homeCheck } from '../../core/home';
 import type { Place } from '../../core/place';
 import { buildTripExport, exportFileName, toGpx, toKml } from '../../core/trip-export';
+import { describeExport, tripStops } from '../../core/trip-export-message';
 import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { whatIfDays } from '../../core/what-if';
@@ -178,13 +179,19 @@ export class TripsPage {
   /** Home goes into a file only when chosen: the file is made to be passed on (F-008-T08). */
   protected readonly exportHome = signal(false);
   protected readonly exportStatus = signal('');
-  private readonly isHome = computed(() =>
-    homeCheck(this.settings().home, this.places(), formatPointKey),
+  /** Home and places as read for the last export; the page's own may be older, from before another tab changed them. */
+  private readonly exportData = signal<{ home: TripEndpoint | null; places: Place[] } | null>(null);
+  private readonly exportHomeAndPlaces = computed(
+    () => this.exportData() ?? { home: this.settings().home, places: this.places() },
   );
+  private readonly isHome = computed(() => {
+    const { home, places } = this.exportHomeAndPlaces();
+    return homeCheck(home, places, formatPointKey);
+  });
   protected readonly exportHasHome = computed(() => {
     const trip = this.editingTrip();
     if (!trip) return false;
-    return [trip.from, trip.to, ...this.savedStops(trip)].some(
+    return [trip.from, trip.to, ...tripStops(trip, this.exportHomeAndPlaces().places)].some(
       (spot) => spot && this.isHome()(spot),
     );
   });
@@ -414,48 +421,61 @@ export class TripsPage {
     window.print();
   }
 
-  /** Downloads the saved trip as a file for a navigation app, and says what is not in it (F-008-T08). */
-  protected exportTrip(format: 'gpx' | 'kml'): void {
+  /**
+   * Downloads the saved trip as a file for a navigation app, and says what it holds (F-008-T08). Home is read again
+   * first: another tab may have chosen it since this page was opened, and then it must not slip into the file.
+   */
+  protected async exportTrip(format: 'gpx' | 'kml'): Promise<void> {
     const trip = this.editingTrip();
     if (!trip) return;
-    const withoutHome = this.exportHasHome() && !this.exportHome();
-    const leftOut = withoutHome ? this.isHome() : () => false;
-    const built = buildTripExport(trip, this.places(), leftOut);
+    this.exportStatus.set('Making the file…');
+    const before = JSON.stringify(this.exportHomeAndPlaces().home);
+    let home: TripEndpoint | null;
+    let places: Place[];
+    try {
+      const [settings, saved] = await Promise.all([
+        firstValueFrom(this.tripsApi.getSettings()),
+        firstValueFrom(this.placesApi.list()),
+      ]);
+      home = settings.home;
+      places = saved;
+    } catch {
+      if (this.editingTrip() === trip)
+        this.exportStatus.set(
+          'No file was made: Hobo could not read your home and places again. Try again.',
+        );
+      return;
+    }
+    if (this.editingTrip() !== trip) return;
+    this.exportData.set({ home, places });
+    // A tick for one home is no yes for another.
+    if (JSON.stringify(home) !== before) this.exportHome.set(false);
+
+    const isHome = this.isHome();
+    const includeHome = this.exportHome();
+    const includeNotes = this.exportNotes();
+    const built = buildTripExport(trip, places, includeHome ? undefined : isHome);
     const points = built.points.length;
     if (!points) {
+      const except = this.exportHasHome() && !includeHome ? ', except home' : '';
       this.exportStatus.set(
-        `No file was made: this trip has no place with a location to export${withoutHome ? ', except home' : ''}.`,
+        `No file was made: this trip has no place with a location to export${except}.`,
       );
       return;
     }
     const file = exportFileName(trip.name, format);
-    const options = { includeNotes: this.exportNotes() };
     const [text, type] =
       format === 'gpx'
-        ? [toGpx(built, options), 'application/gpx+xml']
-        : [toKml(built, options), 'application/vnd.google-earth.kml+xml'];
+        ? [toGpx(built, { includeNotes }), 'application/gpx+xml']
+        : [toKml(built, { includeNotes }), 'application/vnd.google-earth.kml+xml'];
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], { type }));
     link.download = file;
     link.click();
     // Not at once: the browser may still be reading it.
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-
-    const unplaced = this.savedStops(trip).filter((p) => !p?.location && !(p && leftOut(p))).length;
-    const missing = [
-      ...(withoutHome ? ['home'] : []),
-      ...(unplaced ? [`${unplaced} ${unplaced === 1 ? 'stop' : 'stops'} without a location`] : []),
-    ];
     this.exportStatus.set(
-      `${file} was downloaded, with ${points} ${points === 1 ? 'point' : 'points'}.` +
-        (missing.length ? ` Left out: ${missing.join(', and ')}.` : ''),
-    );
-  }
-
-  /** The places of the saved trip's stops, in order; undefined for one that is gone. */
-  private savedStops(trip: Trip): (Place | undefined)[] {
-    return trip.days.flatMap((day) =>
-      day.stops.map((id) => this.places().find((place) => place.id === id)),
+      describeExport({ file, points, trip, places, home, isHome, includeHome, includeNotes }),
     );
   }
 
@@ -474,6 +494,7 @@ export class TripsPage {
   }
 
   protected editTrip(trip: Trip): void {
+    this.exportData.set(null);
     this.exportNotes.set(false);
     this.exportHome.set(false);
     this.exportStatus.set('');

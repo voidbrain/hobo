@@ -1,13 +1,7 @@
 import type { Place } from './place';
 import type { Trip } from './trip';
-import {
-  type TripExport,
-  buildTripExport,
-  describeExport,
-  exportFileName,
-  toGpx,
-  toKml,
-} from './trip-export';
+import { type TripExport, buildTripExport, exportFileName, toGpx, toKml } from './trip-export';
+import { describeExport } from './trip-export-message';
 
 // Invented places and coordinates only.
 const SAMPLE: TripExport = {
