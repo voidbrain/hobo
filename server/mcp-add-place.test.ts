@@ -108,6 +108,41 @@ describe('hobo_find_place and hobo_add_place_to_trip (F-018-T02)', () => {
     });
   });
 
+  it('a write from a page that read the trip before a stop was added is refused, and the stop stays (B-020)', async () => {
+    const opened = await trip();
+    const [candidate] = JSON.parse((await call('hobo_find_place', { query: 'Quay' })).text)
+      .candidates as object[];
+    const added = await call('hobo_add_place_to_trip', {
+      tripId: opened.id,
+      candidate,
+      requestId: 'add-quay-stale',
+    });
+    assert.equal(added.isError, false, added.text);
+    const now = await readTrip(opened.id);
+    const write = (path: string, method: string, seen: string, body?: object) =>
+      fetch(`${server.url}/api/trips/${opened.id}${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', 'if-match': `"${seen}"` },
+        body: body && JSON.stringify(body),
+      });
+    const variant = opened.activeVariantId;
+    const writes: [string, string, object?][] = [
+      ['', 'PATCH', { name: 'Agosto', days: opened.days }],
+      ['/variants', 'POST', { from: variant }],
+      [`/variants/${variant}`, 'PATCH', { active: true }],
+      [`/variants/${variant}`, 'DELETE'],
+    ];
+    for (const [path, method, body] of writes) {
+      const res = await write(path, method, opened.updatedAt, body);
+      assert.equal(res.status, 412, `${method} ${path}`);
+      assert.deepEqual(await res.json(), {
+        errors: ['this trip was changed after it was read: read it again'],
+      });
+    }
+    assert.deepEqual(await readTrip(opened.id), now);
+    assert.equal((await write('', 'PATCH', now.updatedAt, { name: 'Agosto' })).status, 200);
+  });
+
   it('answers providerError, not a tool error, when the geocoder fails', async () => {
     geocodeStatus = 503;
     const found = await call('hobo_find_place', { query: 'Harbour Quay' });

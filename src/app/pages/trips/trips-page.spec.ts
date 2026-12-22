@@ -282,6 +282,25 @@ describe('TripsPage', () => {
       expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
     });
 
+    it('clears the tick for home when a plan without home takes its box away (F-008-T11)', async () => {
+      tripsApi.getSettings.mockReturnValue(
+        of({ home: { name: 'Harbour', location: harbour.location, placeId: harbour.id } }),
+      );
+      const second = { ...savedTrip.variants[0]!, id: 'variant-2', name: 'Plan 2' };
+      const first = { ...savedTrip.variants[0]!, days: tripWithStops.days };
+      const trip = { ...tripWithStops, from: null, to: null, variants: [first, second] };
+      const { root, press } = await open(trip);
+      await press('#export-home');
+      tripsApi.setActiveVariant.mockReturnValueOnce(
+        of({ ...trip, days: second.days, activeVariantId: second.id }),
+      );
+      await press('#variant-tab-variant-2');
+      expect(root.querySelector('#export-home')).toBeNull();
+      tripsApi.setActiveVariant.mockReturnValueOnce(of(trip));
+      await press('#variant-tab-variant-1');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
     it('says that the trip is gone when another tab deleted it (F-008-T11)', async () => {
       const { press, said } = await open(tripWithStops);
       tripsApi.get.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
@@ -330,6 +349,68 @@ describe('TripsPage', () => {
       await fixture.whenStable();
       expect(root.querySelector('#trip-form')).not.toBeNull();
       expect(root.querySelector('#export-gpx')).toBeNull();
+    });
+  });
+
+  describe('refuses to save over a newer trip (B-020)', () => {
+    const newer: Trip = {
+      ...tripWithStops,
+      name: 'Coast Loop North',
+      updatedAt: '2026-11-27T11:00:00.000Z',
+    };
+    const changed = () => throwError(() => new HttpErrorResponse({ status: 412 }));
+    const alert = (root: HTMLElement) => root.querySelector('[role="alert"]')?.textContent?.trim();
+    const REFUSED =
+      'Nothing was saved: this trip was changed somewhere else after you opened it. What you typed is still here. ' +
+      'To see the newer trip, cancel and edit it again; note first what you want to keep.';
+    async function open() {
+      tripsApi.list.mockReturnValue(of([savedTrip]));
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const press = async (selector: string) => {
+        root.querySelector<HTMLElement>(selector)!.click();
+        await nextTurn();
+        await fixture.whenStable();
+      };
+      await press('.edit-trip');
+      return { fixture, root, press };
+    }
+
+    it('keeps what was typed, says why, and opens the newer trip after Cancel', async () => {
+      const { fixture, root, press } = await open();
+      tripsApi.update.mockReturnValueOnce(changed());
+      setInput(root, 'trip-name', 'My new name');
+      submit(root);
+      await nextTurn();
+      await fixture.whenStable();
+      expect(alert(root)).toBe(REFUSED);
+      expect(root.querySelector<HTMLInputElement>('#trip-name')!.value).toBe('My new name');
+
+      tripsApi.list.mockReturnValue(of([newer]));
+      const cancel = [...root.querySelectorAll<HTMLElement>('.form-actions button')].find(
+        (b) => b.textContent?.trim() === 'Cancel',
+      )!;
+      cancel.id = 'cancel-trip';
+      await press('#cancel-trip');
+      await press('.edit-trip');
+      expect(root.querySelector<HTMLInputElement>('#trip-name')!.value).toBe('Coast Loop North');
+      expect(root.querySelectorAll('.trip-stop')).toHaveLength(2);
+      submit(root);
+      await nextTurn();
+      expect(tripsApi.update).toHaveBeenLastCalledWith(
+        newer.id,
+        expect.objectContaining({ name: 'Coast Loop North', days: newer.days }),
+        newer.updatedAt,
+      );
+    });
+
+    it('does not copy a plan of a newer trip into the open form', async () => {
+      const { root, press } = await open();
+      tripsApi.duplicateVariant.mockReturnValueOnce(changed());
+      await press('#copy-variant');
+      expect(alert(root)).toBe(REFUSED);
+      expect(root.querySelectorAll('.trip-stop')).toHaveLength(1);
     });
   });
 
@@ -568,6 +649,7 @@ describe('TripsPage', () => {
     expect(tripsApi.update).toHaveBeenCalledWith(
       'trip-1',
       expect.objectContaining({ name: 'Coast Loop Extended', days: savedTrip.days }),
+      savedTrip.updatedAt,
     );
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Trip saved.');
     expect(root.textContent).toContain('Other trip');
@@ -726,6 +808,7 @@ describe('TripsPage', () => {
           { date: '2026-12-03', stops: [harbour.id] },
         ],
       }),
+      tripWithStops.updatedAt,
     );
   });
 
@@ -889,6 +972,7 @@ describe('TripsPage', () => {
     expect(tripsApi.update).toHaveBeenCalledWith(
       trip.id,
       expect.objectContaining({ from: null, to: null }),
+      trip.updatedAt,
     );
   });
 
@@ -1299,7 +1383,11 @@ describe('TripsPage', () => {
       await nextTurn();
       await fixture.whenStable();
 
-      expect(tripsApi.setActiveVariant).toHaveBeenCalledWith('trip-1', 'variant-2');
+      expect(tripsApi.setActiveVariant).toHaveBeenCalledWith(
+        'trip-1',
+        'variant-2',
+        savedTrip.updatedAt,
+      );
       expect(root.querySelectorAll('.trip-stop')).toHaveLength(0);
       const tabs = [...root.querySelectorAll('[role="tab"]')];
       expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
@@ -1329,7 +1417,11 @@ describe('TripsPage', () => {
       await nextTurn();
       await fixture.whenStable();
 
-      expect(tripsApi.duplicateVariant).toHaveBeenCalledWith('trip-1', 'variant-1');
+      expect(tripsApi.duplicateVariant).toHaveBeenCalledWith(
+        'trip-1',
+        'variant-1',
+        savedTrip.updatedAt,
+      );
       expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2);
     });
 
