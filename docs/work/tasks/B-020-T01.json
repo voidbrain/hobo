@@ -4,7 +4,7 @@
   "parent": "B-020",
   "title": "Failing tests first, then refuse the stale save and keep what was typed",
   "goal": "Neither the newer trip nor what the person typed is lost in silence",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Save is refused with a plain message in view, the typed values stay in the form, and the added stop stays in the trip. After Cancel and Edit the newer trip opens and can be saved.",
     "2026-12-22 (#138): the editor sends the updatedAt of the trip it was filled from as If-Match with Save, a plan switch and a plan copy; the server answers 412 and writes nothing when the trip is newer. A plan switch counts because its answer would mix the newer trip into the old form. The message is scrolled into view: it stands above a long form, and the browser test found it off screen. Failing first: server through hobo_add_place_to_trip, browser with the editor open. Callers that send no If-Match write as before. Merging both sides is not done"
@@ -30,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },

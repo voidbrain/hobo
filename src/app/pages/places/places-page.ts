@@ -32,7 +32,7 @@ import {
   type TaxonomyKind,
 } from '../../core/place-taxonomy';
 import type { TripEndpoint } from '../../core/trip';
-import { noAnswer, saveAnswer } from '../../data/save-answer';
+import { noAnswer, readAnswer, saveAnswer, UnreadError } from '../../data/save-answer';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
@@ -568,9 +568,11 @@ export class PlacesPage {
         this.placesTitle()?.nativeElement.focus();
       } catch (error) {
         this.placeStatus.set('');
-        if (error instanceof HttpErrorResponse && error.status === 412) void this.loadPlaces();
+        const unanswered = noAnswer(error, fields.name);
+        if (unanswered || (error instanceof HttpErrorResponse && error.status === 412))
+          void this.reloadPlaces();
         this.showError(
-          noAnswer(error, fields.name) ??
+          unanswered ??
             (run === this.formRun ? this.saveError(error) : `${fields.name} was not saved.`),
         );
       }
@@ -587,7 +589,7 @@ export class PlacesPage {
   private async saveChanges(id: string, changes: PlacePatch): Promise<Place> {
     // Another form may be open when the answer comes: its fields say nothing about this place.
     const opened = this.openedPlace!;
-    const now = await saveAnswer(this.api.get(id));
+    const now = await readAnswer(this.api.get(id));
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     const lost = (Object.keys(changes) as (keyof Omit<PlaceFields, 'images'>)[]).some(
       (key) => !same(now[key], opened[key]) && !same(now[key], changes[key]),
@@ -607,6 +609,8 @@ export class PlacesPage {
         'Nothing was saved: this place was changed somewhere else in the meantime. What you typed is still here. ' +
         'To see the newer place, cancel and edit it again; note first what you want to keep.'
       );
+    if (error instanceof UnreadError)
+      return 'Nothing was saved: no answer after 30 seconds. What you typed is still here. Try again.';
     if (status === 404)
       return 'Nothing was saved: this place has been deleted. What you typed is still here.';
     return 'Could not save the place. Try again.';
@@ -617,6 +621,15 @@ export class PlacesPage {
       this.home.set((await firstValueFrom(this.tripsApi.getSettings())).home);
     } catch {
       this.error.set('Could not load which place is home. Reload the page.');
+    }
+  }
+
+  /** For Edit after a save that failed; when this fails too, the message about the save stays in view. */
+  private async reloadPlaces(): Promise<void> {
+    try {
+      this.places.set(await firstValueFrom(this.api.list()));
+    } catch {
+      return;
     }
   }
 

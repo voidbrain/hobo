@@ -4,10 +4,11 @@
   "parent": "B-021",
   "title": "After a save without an answer, Edit can show the old place",
   "goal": "After a save without a clear answer the person sees what is really saved, and the message about the save stays",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found in the review of B-021-T03 at 0d629e4, tried: the server saved new notes but its answer never came; after the 30 second message, Cancel and Edit still showed the old notes. Nothing is lost, but it looks as if the save failed",
-    "After a timeout the places list is read again, as after a 412; when only the reading before a place save gets no answer, the message says that nothing was saved; a failed reading of the list after a refused save does not replace the refusal. Trips is checked for the same cases. A failing test first"
+    "After a timeout the places list is read again, as after a 412; when only the reading before a place save gets no answer, the message says that nothing was saved; a failed reading of the list after a refused save does not replace the refusal. Trips is checked for the same cases. A failing test first",
+    "2026-12-22: Places reads its list again after a save without an answer or a refused one, and a failed reading leaves the message about the save in view. A place that could not be read first is said not to be saved. Trips already read again on Edit; a new trip saved without an answer now also appears in the list, at once or when the open form is cancelled. Tested failing first"
   ],
   "dependsOn": [],
   "resources": [
@@ -27,13 +28,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 141,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]

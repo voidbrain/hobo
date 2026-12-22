@@ -149,3 +149,7 @@ Merge train #129: #126, #128, merged together from main and tested by one CI run
 ## 2026-12-22 — main `3867823`
 
 Closing sweep #135, records only: PRs #122, #123, #125 to #128, #130 and #132 merged on green CI. Closed B-007-T01, B-014-T01, B-015-T01, B-017-T01 and B-018-T01 and archived their records; closed F-003-T04, F-003-T05 and F-037-T01, whose records stay open for F-003-T06 and F-037-T02. The derived closing #131 (B-007-T01) is contained here. The owner's install had not happened: B-017, B-018, F-003-T05 and F-037-T01 close on tests and on rehearsals in a scratch home. No step on main is left implemented; #133 (F-019) and #134 (F-008-T08) are open.
+
+## 2026-12-22 — main `19849f5`
+
+Closed B-020 with #141: PRs #138 and #140 merged on green CI, both reviews approve. B-021 stays open for B-021-T04, which #141 carries; its other steps (#139, #140) are merged and close with it in the next sweep. #133 (F-019) is an open draft.
