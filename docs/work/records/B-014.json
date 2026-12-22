@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-014",
-  "kind": "bug",
-  "title": "The start page says there is nothing yet when places and trips exist",
-  "priority": "P3",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}

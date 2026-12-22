@@ -4,10 +4,11 @@
   "parent": "F-003",
   "title": "Agent walks through the trip-editor manual check in a browser",
   "goal": "F-003-T02 can close: its pending walkthrough gets evidence",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The F-003-T02 section of docs/manual-checks/places-and-trips.md run in a real browser on main with invented data; screenshots attached to the PR; F-003-T02 closed or a B- record opened for what fails",
-    "2026-12-22, implemented: every step of the F-003-T02 section passed on main fc1933d in Chromium, by pointer and then by keyboard only, against the real local server with a scratch data folder and invented places; no page errors in the pointer run. Screenshots in docs/acceptance/F-003-T04/. Home was left unset, which the section allows. Found on the way: focus lost after Create place and after Edit (B-015-T01), and no page to set home (F-003-T05). No screen reader was used."
+    "2026-12-22, implemented: every step of the F-003-T02 section passed on main fc1933d in Chromium, by pointer and then by keyboard only, against the real local server with a scratch data folder and invented places; no page errors in the pointer run. Screenshots in docs/acceptance/F-003-T04/. Home was left unset, which the section allows. Found on the way: focus lost after Create place and after Edit (B-015-T01), and no page to set home (F-003-T05). No screen reader was used.",
+    "2026-12-22, closed: #125 merged 2026-12-22 on green CI, review APPROVE at ad4dfe5; the walk passed on fc1933d. What it found has its own steps: B-015-T01 and F-003-T05."
   ],
   "dependsOn": [
     "F-003-T02"
