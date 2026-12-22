@@ -132,6 +132,148 @@ describe('TripsPage', () => {
     });
   });
 
+  describe('exports the saved trip (F-008-T08)', () => {
+    let files: { name: string; blob: Blob }[];
+    let blobs: Blob[];
+    beforeEach(() => {
+      files = [];
+      blobs = [];
+      vi.stubGlobal(
+        'URL',
+        Object.assign(URL, {
+          createObjectURL: (blob: Blob) => `blob:test/${blobs.push(blob) - 1}`,
+          revokeObjectURL: () => {},
+        }),
+      );
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        files.push({ name: this.download, blob: blobs[Number(this.href.split('/').at(-1))]! });
+      });
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    const noted = { ...harbour, notes: 'Ring twice', privateNotes: 'Blue pot' };
+    async function open(trip: Trip) {
+      placesApi.list.mockReturnValue(of([noted, ridge]));
+      tripsApi.list.mockReturnValue(of([trip]));
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const press = async (selector: string) => {
+        root.querySelector<HTMLElement>(selector)!.click();
+        await fixture.whenStable();
+      };
+      await press('.edit-trip');
+      return { root, press, said: () => root.querySelector('#export-status')?.textContent?.trim() };
+    }
+
+    it('downloads GPX and KML without home or notes, and says what is left out', async () => {
+      const { press, said } = await open(tripWithStops);
+      await press('#export-gpx');
+      expect(files[0]!.name).toBe('Coast Loop.gpx');
+      const gpx = await files[0]!.blob.text();
+      expect(gpx).toContain('<wpt lat="45.5" lon="12.4">');
+      expect(gpx).not.toMatch(/Harbour Base|45\.4"|Ring twice|Blue pot/);
+      expect(said()).toBe(
+        'Coast Loop.gpx was downloaded, with 1 point. Left out: home. Without a location, so not in the file: 1 stop.',
+      );
+      await press('#export-kml');
+      expect(files[1]!.name).toBe('Coast Loop.kml');
+      expect(await files[1]!.blob.text()).toContain('<kml ');
+    });
+
+    it('includes home and place notes only when chosen, never private notes', async () => {
+      const { press, said } = await open(tripWithStops);
+      await press('#export-home');
+      await press('#export-notes');
+      await press('#export-gpx');
+      const gpx = await files[0]!.blob.text();
+      expect(gpx).toContain('<name>Harbour Base</name>');
+      expect(gpx).toContain('<desc>Ring twice</desc>');
+      expect(gpx).not.toContain('Blue pot');
+      expect(said()).toBe(
+        'Coast Loop.gpx was downloaded, with 3 points. Home is in the file, with its exact point. Without a location, so not in the file: 1 stop.',
+      );
+    });
+
+    it('forgets the choice of home when another trip is opened', async () => {
+      const { root, press } = await open(tripWithStops);
+      await press('#export-home');
+      const cancel = [...root.querySelectorAll<HTMLElement>('.form-actions button')].find(
+        (b) => b.textContent?.trim() === 'Cancel',
+      )!;
+      cancel.id = 'cancel-trip';
+      await press('#cancel-trip');
+      await press('.edit-trip');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
+    it('makes no file without a point, and offers no home when the trip has none', async () => {
+      const { root, press, said } = await open({ ...savedTrip, from: null, to: null });
+      expect(root.querySelector('#export-home')).toBeNull();
+      await press('#export-gpx');
+      expect(files).toEqual([]);
+      expect(said()).toBe('No file was made: this trip has no place with a location to export.');
+    });
+
+    it('leaves out a home that was chosen after this page was opened, and offers it then', async () => {
+      tripsApi.getSettings.mockReturnValue(of({ home: null }));
+      const { root, press, said } = await open(tripWithStops);
+      expect(root.querySelector('#export-home')).toBeNull();
+      tripsApi.getSettings.mockReturnValue(of({ home }));
+      await press('#export-gpx');
+      expect(await files[0]!.blob.text()).not.toContain('Harbour Base');
+      expect(said()).toContain('Left out: home.');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
+    it('does not take the tick for one home as a yes for another', async () => {
+      const other = { name: 'Harbour', location: harbour.location, placeId: harbour.id };
+      const { press, said } = await open(tripWithStops);
+      await press('#export-home');
+      tripsApi.getSettings.mockReturnValue(of({ home: other }));
+      await press('#export-gpx');
+      expect(await files[0]!.blob.text()).not.toContain('<name>Harbour</name>');
+      expect(said()).toContain('Left out: home.');
+    });
+
+    it('makes no file when home cannot be read again', async () => {
+      const { press, said } = await open(tripWithStops);
+      tripsApi.getSettings.mockReturnValue(throwError(() => new Error('offline')));
+      await press('#export-gpx');
+      expect(files).toEqual([]);
+      expect(said()).toBe(
+        'No file was made: Hobo could not read your home and places again. Try again.',
+      );
+    });
+
+    it('keeps the message element in the page, and clears an old message after a tick', async () => {
+      const { root, press, said } = await open(tripWithStops);
+      const status = root.querySelector('#export-status');
+      expect(status?.getAttribute('role')).toBe('status');
+      expect(said()).toBe('');
+      await press('#export-gpx');
+      expect(said()).not.toBe('');
+      await press('#export-notes');
+      expect(said()).toBe('');
+      expect(root.querySelector('#export-status')).toBe(status);
+    });
+
+    it('is not offered for a trip that is not saved yet', async () => {
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      root.querySelector<HTMLElement>('.page-header button')!.click();
+      await fixture.whenStable();
+      expect(root.querySelector('#trip-form')).not.toBeNull();
+      expect(root.querySelector('#export-gpx')).toBeNull();
+    });
+  });
+
   it('the trip editor map has no "Use map centre" button (F-004-T04)', async () => {
     tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);

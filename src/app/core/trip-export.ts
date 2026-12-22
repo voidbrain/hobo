@@ -1,5 +1,6 @@
 // Framework-free domain code: no Angular imports (eslint and check:conventions enforce it).
 import type { MapPoint } from '../maps/map-provider';
+import type { Spot } from './home';
 import type { Place } from './place';
 import type { Trip, TripEndpoint } from './trip';
 
@@ -29,22 +30,41 @@ function endpointPoint(endpoint: TripEndpoint | null): ExportPoint[] {
 /**
  * Orders a trip's start, stops and end as export points. Places without a location
  * and stop ids with no matching place are skipped: a navigation app cannot show them.
+ * Whatever `isLeftOut` names is skipped too, such as the owner's home.
  */
-export function buildTripExport(trip: Trip, places: readonly Place[]): TripExport {
+export function buildTripExport(
+  trip: Trip,
+  places: readonly Place[],
+  isLeftOut: (spot: Spot) => boolean = () => false,
+): TripExport {
   const byId = new Map(places.map((p) => [p.id, p]));
+  const end = (endpoint: TripEndpoint | null) =>
+    endpoint && isLeftOut(endpoint) ? [] : endpointPoint(endpoint);
   const stops: ExportPoint[] = [];
   for (const day of trip.days) {
     for (const id of day.stops) {
       const place = byId.get(id);
-      if (place?.location) {
+      if (place?.location && !isLeftOut(place)) {
         stops.push({ name: place.name, location: place.location, notes: place.notes });
       }
     }
   }
   return {
     name: trip.name,
-    points: [...endpointPoint(trip.from), ...stops, ...endpointPoint(trip.to)],
+    points: [...end(trip.from), ...stops, ...end(trip.to)],
   };
+}
+
+/** The trip's name as a file name any system takes; `trip` when nothing of it is left. */
+export function exportFileName(tripName: string, extension: 'gpx' | 'kml'): string {
+  const name = tripName
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f\\/:*?"<>|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[. ]+/, '')
+    .slice(0, 80)
+    .replace(/[. ]+$/, '');
+  return `${name || 'trip'}.${extension}`;
 }
 
 // Characters XML 1.0 forbids: control characters (tab, line feed and carriage return are allowed),
