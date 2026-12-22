@@ -74,13 +74,21 @@ Then tell the agent: `F-037-T02 done`, with the output of steps 2 and 6 (numbers
 
 If the message ends with `the previous version runs again`, nothing is lost: paste it to the agent.
 
-If it says `Do not install again`, the new version started and may have damaged the data. Go back to the data and the version from before the update. Paste:
+If it says `Do not install again yet`, the new version has not answered within a minute. It may only be slow. Paste:
 
 ```sh
-cd ~/Projects/NERV/hobo && npm run service -- restore && npm run service -- status
+cd ~/Projects/NERV/hobo && npm run service -- status
 ```
 
-Expected: `Back to the data from before the update:` with your numbers, where the damaged data is set aside (nothing is deleted), then twice `Hobo is running`. Then paste the first message to the agent, before any other install.
+`Hobo is running`: the update worked, nothing more to do. Anything else: go back to the data and the version from before the update. Paste:
+
+```sh
+npm run service -- restore && npm run service -- status
+```
+
+Expected: `Back to the data from before the update:` with your numbers, then the numbers of the data it replaced and where that is kept (nothing is deleted), then twice `Hobo is running`. Paste both outputs to the agent before any other install.
+
+If `restore` itself ends with an error, your data is still there: the snapshot in `~/.hobo/before-update/backups`, and the present data in `~/.hobo/data` or `~/.hobo/data.failed-…`. Paste the same command once more; if it fails again, stop, delete nothing, and paste the error to the agent.
 
 ## Later
 

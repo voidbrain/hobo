@@ -1,4 +1,4 @@
-// `npm run service -- install [--from DATA_DIR] [--go-on] | status | restore | uninstall`, each with [--label L] [--port N] for a rehearsal.
+// `npm run service -- install [--from DATA_DIR] | status | restore | uninstall`, each with [--label L] [--port N] for a rehearsal.
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -22,7 +22,6 @@ const { values, positionals } = parseArgs({
     from: { type: 'string' },
     label: { type: 'string' },
     port: { type: 'string' },
-    'go-on': { type: 'boolean' },
   },
 });
 const port = Number(values.port ?? SERVICE_PORT);
@@ -34,8 +33,7 @@ const options: ServiceOptions = {
   label: values.label ?? SERVICE_LABEL,
   port,
   node: process.execPath,
-  patienceMs: 15_000,
-  goOn: values['go-on'],
+  patienceMs: 60_000,
   run: (command, args, cwd) => {
     const done = spawnSync(command, args, { cwd, encoding: 'utf8' });
     if (done.error) throw done.error;
@@ -72,9 +70,12 @@ try {
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
     if (!status.running) process.exitCode = 1;
   } else if (positionals[0] === 'restore') {
-    const { aside, counts, running } = await restoreService(options);
+    const { counts, running, aside, replaced } = await restoreService(options);
     console.log(`Back to the data from before the update: ${list(counts)} in ${paths.data}.`);
-    console.log(`The data of the failed update is set aside in ${aside}`);
+    if (aside)
+      console.log(
+        `The data it replaced: ${replaced ? list(replaced) : 'not readable'}, kept in ${aside}. Anything you added since the update is only there.`,
+      );
     console.log(
       running
         ? `Hobo is running: page ${url}, tools for NERV ${url}/mcp`
