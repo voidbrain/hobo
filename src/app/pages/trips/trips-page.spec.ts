@@ -510,6 +510,40 @@ describe('TripsPage', () => {
       expect(page.text('alert')).toBe('Other Loop was not saved.');
     });
 
+    it('lists a new trip once when its answer comes after Edit has read the list again', async () => {
+      const page = await open(savedTrip);
+      await page.press('Cancel');
+      await page.press('Add trip');
+      setInput(page.root, 'trip-name', 'Brand New');
+      setInput(page.root, 'trip-start', '2026-12-02');
+      setInput(page.root, 'trip-end', '2026-12-03');
+      await page.settle();
+      const late = new Subject<Trip>();
+      tripsApi.create.mockReturnValueOnce(late);
+      submit(page.root);
+      await page.settle();
+      await page.press('Cancel');
+      const created = { ...savedTrip, id: 'trip-3', name: 'Brand New' };
+      tripsApi.list.mockReturnValue(of([savedTrip, other, created]));
+      await page.press('Edit Other Loop');
+      await page.answer(late, created);
+      await page.press('Cancel');
+      expect(page.root.querySelectorAll('.edit-trip')).toHaveLength(3);
+    });
+
+    it('a place created while the trip was being saved is not said to be in it', async () => {
+      const page = await open(tripWithStops);
+      const late = new Subject<Place>();
+      placesApi.create.mockReturnValueOnce(late);
+      setInput(page.root, 'new-place-name', 'Late Mill');
+      await page.settle();
+      await page.press('Create place and add stop');
+      submit(page.root);
+      await page.settle();
+      await page.answer(late, { ...harbour, id: 'place-late', name: 'Late Mill' });
+      expect(page.root.textContent).toContain('Late Mill was created, but not added to a trip.');
+    });
+
     it('Edit opens the trip and its places as saved now', async () => {
       const mill = { ...harbour, id: 'place-mill', name: 'New Mill' };
       const page = await open(savedTrip);
