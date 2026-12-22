@@ -446,6 +446,7 @@ describe('TripsPage', () => {
       await press(`Edit ${trip.name}`);
       return {
         root,
+        leave: () => fixture.destroy(),
         settle,
         press,
         answer,
@@ -544,6 +545,71 @@ describe('TripsPage', () => {
       expect(page.root.textContent).toContain('Late Mill was created, but not added to a trip.');
     });
 
+    it('a late save names its trip, and Save pressed meanwhile says that nothing was saved', async () => {
+      const page = await open(tripWithStops);
+      const late = new Subject<Trip>();
+      tripsApi.update.mockReturnValueOnce(late);
+      submit(page.root);
+      await page.settle();
+      submit(page.root);
+      await page.settle();
+      expect(page.text('alert')).toBeUndefined();
+      await page.press('Cancel');
+      await page.press('Edit Other Loop');
+      setInput(page.root, 'trip-name', 'Other Loop North');
+      submit(page.root);
+      await page.settle();
+      expect(tripsApi.update).toHaveBeenCalledTimes(1);
+      expect(page.text('alert')).toBe(
+        'Nothing was saved yet: another trip is still being saved. Press Save trip again in a moment.',
+      );
+      await page.answer(late, tripWithStops);
+      expect(page.root.textContent).toContain('Coast Loop was saved.');
+      expect(page.root.textContent).not.toContain('Trip saved.');
+      expect(page.name()).toBe('Other Loop North');
+      submit(page.root);
+      await page.settle();
+      expect(tripsApi.update).toHaveBeenLastCalledWith(
+        other.id,
+        expect.objectContaining({ name: 'Other Loop North' }),
+        other.updatedAt,
+      );
+    });
+
+    it('Edit says that it is opening, and its failed read stays out of a new form', async () => {
+      const page = await open(savedTrip);
+      await page.press('Cancel');
+      const late = new Subject<Trip[]>();
+      tripsApi.list.mockReturnValue(late);
+      await page.press('Edit Coast Loop');
+      expect(page.root.querySelector('.edit-trip')?.textContent?.trim()).toBe(
+        'Opening Coast Loop…',
+      );
+      await page.press('Add trip');
+      late.error(new Error('offline'));
+      await page.settle();
+      expect(page.root.textContent).not.toContain('Could not load trips and places.');
+      await page.press('Cancel');
+      expect(page.root.querySelector('.edit-trip')?.textContent?.trim()).toBe('Edit Coast Loop');
+      await page.press('Edit Coast Loop');
+      expect(page.text('alert')).toBe('Could not load trips and places. Try again.');
+      expect(page.root.querySelector('.edit-trip')?.textContent?.trim()).toBe('Edit Coast Loop');
+    });
+
+    it('does nothing more when the page is left while Edit reads', async () => {
+      const page = await open(savedTrip);
+      await page.press('Cancel');
+      const late = new Subject<Trip[]>();
+      tripsApi.list.mockReturnValue(late);
+      await page.press('Edit Coast Loop');
+      page.leave();
+      late.next([savedTrip]);
+      late.complete();
+      await nextTurn();
+      // An Angular error here (NG0911) is an unhandled rejection, which fails the run.
+      expect(page.root.querySelector('#trip-form')).toBeNull();
+    });
+
     it('Edit opens the trip and its places as saved now', async () => {
       const mill = { ...harbour, id: 'place-mill', name: 'New Mill' };
       const page = await open(savedTrip);
@@ -566,9 +632,11 @@ describe('TripsPage', () => {
       );
       await page.press('Cancel');
       tripsApi.list.mockReturnValue(of([other]));
+      page.root.querySelector<HTMLElement>('.edit-trip')!.focus();
       await page.press('Edit Coast Loop');
       expect(page.root.querySelector('#trip-form')).toBeNull();
       expect(page.text('alert')).toBe('Coast Loop has been deleted.');
+      expect(document.activeElement).toBe(page.root.querySelector('#trips-title'));
     });
   });
 
