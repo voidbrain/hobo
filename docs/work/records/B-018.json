@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-018",
-  "kind": "bug",
-  "title": "An update can start its snapshot before the old version has closed the database",
-  "priority": "P1",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}
