@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 4 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 5 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -1103,6 +1103,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Decisions | — |
 | Opened | 2026-12-22 |
 | Verification | Page test in CI; browser runs 2026-12-22: focus and message by keyboard; no screen reader |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-013
+
+**Saving a place undoes a change made to it in another tab**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #120 merged 2026-12-22 on green CI, review APPROVE at ff79d52.
+
+| | |
+|---|---|
+| **Issue** | Save place sends every field of the form, not only the ones the user changed, so a value changed elsewhere after the form was opened (a rename in another tab) is silently written back to the old one. B-011 fixes only a rename made on the same page. |
+| **Reproduce** | Browser repro on PR #119's branch, invented data, 2026-12-22: tab 1 opens Edit Quiet Cove (category Old, tag water); tab 2 renames Old to New and water to sea, and the server has New and sea; tab 1 changes only the notes and saves: the server has Old and water again. |
+| **Check** | A failing page test first: saving an edited place sends only the fields the user changed since the form was opened; a new place still sends them all. In a two-tab browser run a rename made in the other tab survives the save. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #120 merged 2026-12-22 on green CI, review APPROVE at ff79d52. 2026-12-22: opened; first step B-013-T01. 2026-12-22: B-013-T01 implemented, waits on its merge; evidence in the step. Known limit, not planned (2026-12-22): if the server saves but its reply is lost, and the user then changes a field back to its opened value and saves again, that field is not sent and the server keeps the first save. The server runs on the same machine, so a lost reply is unlikely; closing and reopening the page shows the real values.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Page tests and e2e/place-save.spec.ts in CI; two-tab browser run 2026-12-22 on the local server |
 | Reviewed | 2026-12-22 |
 
 </details>

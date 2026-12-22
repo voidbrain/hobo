@@ -4,11 +4,12 @@
   "parent": "B-013",
   "title": "Failing test first, then Save sends only the changed fields",
   "goal": "Failing test first, then Save sends only the changed fields",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing page test first: saving an edited place sends only the fields the user changed since the form was opened; a new place still sends them all. In a two-tab browser run a rename made in the other tab survives the save.",
     "2026-12-22, implemented: Save compares the form with the fields it was opened with and sends only what differs; a new place still sends all. The page test failed first; a two-tab browser run on the local server kept a category and a tag renamed in the other tab, with the notes saved. The B-011 page test expected the untouched category in the update: this step changes that requirement on purpose, so its expectation changed. If both tabs change the same field, the last save still wins.",
-    "2026-12-22, review of #120 (CHANGES at eb15c1a): a rename on the same page changed the open form but not the fields it is compared with, so typing the old value back was not sent, and a later rename in another tab was overwritten. The compared fields now follow the rename; three page tests failed first. e2e/place-save.spec.ts checks the page and the server together and fails with the page of main."
+    "2026-12-22, review of #120 (CHANGES at eb15c1a): a rename on the same page changed the open form but not the fields it is compared with, so typing the old value back was not sent, and a later rename in another tab was overwritten. The compared fields now follow the rename; three page tests failed first. e2e/place-save.spec.ts checks the page and the server together and fails with the page of main.",
+    "2026-12-22, closed (closing sweep): #120 merged 2026-12-22, approved at ff79d52 on green CI (check and e2e); main 6fab7d9 has the same tree. The page test on main proves only changed fields are sent, the create test that a new place sends all, and e2e/place-save.spec.ts that the server keeps a category and tag changed elsewhere; the two-tab browser run was done on 2026-12-22. The lost-reply limit stays in the record"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: not timed.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },

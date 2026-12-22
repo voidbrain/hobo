@@ -138,6 +138,6 @@ PRs #113 to #116 merged on green CI; this reconcile is PR #118. Closed B-001-T02
 
 No full audit: check:audits reads all eight areas fresh (2026-12-20) and no product file changed since its baseline 775c0a3. Main is on Harness 14.9.0; 14.11.0 is out and was not reconciled here. B-009 and B-010 are unused: the ID reservation skipped them and no pushed branch has them.
 
-## 2026-12-22 — main `dee66be`
+## 2026-12-22 — main `6fab7d9`
 
-Closing sweep, records only: PRs #117, #118 and #119 merged on green CI. Closed B-008-T01, B-011-T01 and B-012-T01 (#119) and archived their records. No step is left implemented on this main; B-013 waits on #120.
+Closing sweep, records only: PRs #117 to #120 merged on green CI. Closed B-008-T01, B-011-T01, B-012-T01 (#119) and B-013-T01 (#120) and archived their records. No step is left implemented.
