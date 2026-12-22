@@ -285,6 +285,25 @@ describe('trips and settings API (F-003-T01)', () => {
     assert.deepEqual([after.from, after.to], [endpoint, endpoint]);
   });
 
+  it('keeps the last location of a moved home place when it is deleted (B-007)', async () => {
+    const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) });
+    const base = (await (
+      await call(
+        '/api/places',
+        json('POST', { name: 'Cedar Lodge', location: { lat: 10, lng: 20 } }),
+      )
+    ).json()) as Place;
+    const home = { name: 'Cedar Lodge', location: base.location, placeId: base.id };
+    await call('/api/settings', json('PATCH', { home }));
+    await call(`/api/places/${base.id}`, json('PATCH', { location: { lat: 11, lng: 21 } }));
+    assert.equal((await call(`/api/places/${base.id}`, { method: 'DELETE' })).status, 204);
+    assert.deepEqual(((await (await call('/api/settings')).json()) as HoboSettings).home, {
+      name: 'Cedar Lodge',
+      location: { lat: 11, lng: 21 },
+      placeId: null,
+    });
+  });
+
   describe('variants (F-006-T01)', () => {
     const errorsOf = async (res: Response) => ((await res.json()) as { errors: string[] }).errors;
     const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) });
