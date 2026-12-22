@@ -99,6 +99,7 @@ const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));
 describe('TripsPage', () => {
   const tripsApi = {
     list: vi.fn(() => of([] as Trip[])),
+    get: vi.fn(() => of(savedTrip)),
     getSettings: vi.fn(() => of({ home } as HoboSettings)),
     create: vi.fn(() => of(savedTrip)),
     update: vi.fn(() => of(savedTrip)),
@@ -160,6 +161,7 @@ describe('TripsPage', () => {
     async function open(trip: Trip) {
       placesApi.list.mockReturnValue(of([noted, ridge]));
       tripsApi.list.mockReturnValue(of([trip]));
+      tripsApi.get.mockReturnValue(of(trip));
       const fixture = TestBed.createComponent(TripsPage);
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
@@ -247,7 +249,64 @@ describe('TripsPage', () => {
       await press('#export-gpx');
       expect(files).toEqual([]);
       expect(said()).toBe(
-        'No file was made: Hobo could not read your home and places again. Try again.',
+        'No file was made: Hobo could not read the trip, home and places again. Try again.',
+      );
+    });
+
+    it('exports the trip as another tab saved it, and keeps what is not saved here (F-008-T11)', async () => {
+      const { root, press, said } = await open({ ...savedTrip, from: null, to: null });
+      expect(root.querySelector('#export-home')).toBeNull();
+      setInput(root, 'trip-name', 'Not saved yet');
+      tripsApi.get.mockReturnValue(of({ ...tripWithStops, name: 'North Loop' }));
+      await press('#export-gpx');
+      expect(tripsApi.get).toHaveBeenCalledWith(savedTrip.id);
+      expect(files[0]!.name).toBe('North Loop.gpx');
+      expect(await files[0]!.blob.text()).toContain('<name>Harbour</name>');
+      expect(said()).toContain('North Loop.gpx was downloaded, with 1 point. Left out: home.');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+      expect(root.querySelector<HTMLInputElement>('#trip-name')!.value).toBe('Not saved yet');
+    });
+
+    it('forgets the tick for home once its box is gone, also when home comes back (F-008-T11)', async () => {
+      const { root, press, said } = await open(tripWithStops);
+      await press('#export-home');
+      await press('#export-gpx');
+      expect(await files[0]!.blob.text()).toContain('Harbour Base');
+      tripsApi.get.mockReturnValue(of({ ...tripWithStops, from: null, to: null }));
+      await press('#export-gpx');
+      expect(root.querySelector('#export-home')).toBeNull();
+      tripsApi.get.mockReturnValue(of(tripWithStops));
+      await press('#export-gpx');
+      expect(await files[2]!.blob.text()).not.toMatch(/Harbour Base|45\.4"/);
+      expect(said()).toContain('Left out: home.');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
+    it('says that the trip is gone when another tab deleted it (F-008-T11)', async () => {
+      const { press, said } = await open(tripWithStops);
+      tripsApi.get.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+      await press('#export-gpx');
+      expect(files).toEqual([]);
+      expect(said()).toBe('No file was made: this trip has been deleted.');
+    });
+
+    it('says so when the plan changes while the file is made (F-008-T11)', async () => {
+      const second = { ...savedTrip.variants[0]!, id: 'variant-2', name: 'Plan 2' };
+      const trip = { ...tripWithStops, variants: [...savedTrip.variants, second] };
+      const { press, said } = await open(trip);
+      const settings = new Subject<HoboSettings>();
+      tripsApi.getSettings.mockReturnValue(settings);
+      await press('#export-gpx');
+      expect(said()).toBe('Making the file…');
+      tripsApi.setActiveVariant.mockReturnValueOnce(of({ ...trip, activeVariantId: second.id }));
+      await press('#variant-tab-variant-2');
+      settings.next({ home });
+      settings.complete();
+      await nextTurn();
+      await press('#export-title');
+      expect(files).toEqual([]);
+      expect(said()).toBe(
+        'No file was made: the trip changed while the file was being made. Try again.',
       );
     });
 
