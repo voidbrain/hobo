@@ -191,12 +191,8 @@ describe('PlacesPage', () => {
       root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
       await fixture.whenStable();
 
-      // A tag change leaves the category as it was opened, so it is not sent (B-013).
-      expect(api.update).toHaveBeenCalledWith('place-1', {
-        ...(kind === 'category' ? { category } : {}),
-        tags,
-        notes: 'Bring a torch',
-      });
+      // The rename is already on the server: only the user's own edits are sent (B-013).
+      expect(api.update).toHaveBeenCalledWith('place-1', { tags, notes: 'Bring a torch' });
     },
   );
 
@@ -553,6 +549,60 @@ describe('PlacesPage', () => {
     await fixture.whenStable();
 
     expect(api.update).toHaveBeenCalledWith('place-1', { notes: 'Bring a torch' });
+  });
+
+  it.each([
+    {
+      name: 'a category renamed here and typed back is sent',
+      kind: 'category',
+      target: 'New',
+      field: '#place-category',
+      typed: 'Old',
+      sent: { category: 'Old' },
+    },
+    {
+      name: 'a tag deleted here and typed back is sent',
+      kind: 'tag',
+      target: null,
+      field: '#place-tags',
+      typed: 'Old',
+      sent: { tags: ['Old'] },
+    },
+    {
+      name: 'a category renamed here is not sent, so a later rename in another tab stays',
+      kind: 'category',
+      target: 'New',
+      field: '#place-notes',
+      typed: 'Bring a torch',
+      sent: { notes: 'Bring a torch' },
+    },
+  ])('$name (B-013)', async ({ kind, target, field, typed, sent }) => {
+    const saved = { ...place, category: 'Old', tags: ['Old'] };
+    const changed = kind === 'category' ? { ...saved, category: target } : { ...saved, tags: [] };
+    api.list.mockReturnValueOnce(of([saved]));
+    api.reassignTaxonomy.mockReturnValueOnce(of([changed]));
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const set = (id: string, value: string, type: 'input' | 'change') => {
+      const control = root.querySelector<HTMLInputElement | HTMLSelectElement>(id)!;
+      control.value = value;
+      control.dispatchEvent(new Event(type, { bubbles: true }));
+      fixture.detectChanges();
+    };
+    root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+    await fixture.whenStable();
+    set('#taxonomy-kind', kind, 'change');
+    set('#taxonomy-source', 'Old', 'change');
+    set('#taxonomy-action', target ? 'rename' : 'delete', 'change');
+    if (target) set('#taxonomy-target-name', target, 'input');
+    root.querySelector<HTMLFormElement>('#taxonomy-form')!.requestSubmit();
+    await fixture.whenStable();
+    set(field, typed, 'input');
+    root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+    await fixture.whenStable();
+
+    expect(api.update).toHaveBeenCalledWith('place-1', sent);
   });
 
   it('shows an existing location on the edit map and displays its coordinates', async () => {
