@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `989671b`. PRs #113–#116 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.25 h agent + 2.25 h owner across 27 open steps of 14 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 11.25 h agent + 2.25 h owner across 27 open steps of 14 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -486,9 +486,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-013-T01 — Failing test first, then Save sends only the changed fields (Planned).
+💻 **→** Next: B-013-T01 — Failing test first, then Save sends only the changed fields (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -500,8 +500,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-013-t01"></a>B-013-T01 — Failing test first, then Save sends only the changed fields | — | 0 h | 1 h | Planned | trips | [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded (review of #119) |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-013-t01"></a>B-013-T01 — Failing test first, then Save sends only the changed fields | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded (review of #119); [PR #120](https://github.com/voidbrain/hobo/pull/120) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -510,7 +510,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-013-T01: [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded (review of #119). — |
+| PR / evidence | Steps: B-013-T01: [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded (review of #119); [PR #120](https://github.com/voidbrain/hobo/pull/120) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
