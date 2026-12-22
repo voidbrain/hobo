@@ -4,10 +4,11 @@
   "parent": "B-008",
   "title": "Failing test first, then one request per distinct leg while it is in flight",
   "goal": "Failing test first, then one request per distinct leg while it is in flight",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again.",
-    "2026-12-22, implemented: the trip editor shares a route request while it is in flight, so plans that share a leg wait for one request; a failed leg is asked for again. The page test failed first (4 requests for 2 legs); a scratch browser run sent 2 requests for 2 legs with two plans. The server cache is unchanged: the page no longer sends it the same leg twice at once."
+    "2026-12-22, implemented: the trip editor shares a route request while it is in flight, so plans that share a leg wait for one request; a failed leg is asked for again. The page test failed first (4 requests for 2 legs); a scratch browser run sent 2 requests for 2 legs with two plans. The server cache is unchanged: the page no longer sends it the same leg twice at once.",
+    "2026-12-22, closed (closing sweep): #119 merged 2026-12-22, approved at 38296a8; main CI run 51051137511 on dee66be green (check with 186 client tests, e2e); both halves of the acceptance are one page test on main (\"asks once for a leg two plans share, and again after it failed\"); the reviewer saw 2 requests for 2 shared legs in a browser"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,7 +27,7 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: not timed.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },
@@ -39,6 +40,10 @@
     {
       "pr": 119,
       "note": "recorded"
+    },
+    {
+      "pr": 121,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [
