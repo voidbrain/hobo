@@ -27,6 +27,7 @@ describe('server config', () => {
       nominatimBaseUrl: null,
       legCacheMaxAgeDays: 30,
       sharePort: null,
+      backupPublicKey: null,
     });
   });
 
@@ -54,6 +55,7 @@ describe('server config', () => {
       nominatimBaseUrl: null,
       legCacheMaxAgeDays: 30,
       sharePort: null,
+      backupPublicKey: null,
     });
     assert.deepEqual(
       loadConfig(dir, {
@@ -77,6 +79,7 @@ describe('server config', () => {
         nominatimBaseUrl: null,
         legCacheMaxAgeDays: 7,
         sharePort: null,
+        backupPublicKey: null,
       },
     );
   });

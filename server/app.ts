@@ -37,6 +37,7 @@ import { handleMcpMessage } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
+import { nightlyCopy, type CopyConfig, type CopyStatus } from './nightly-copy.ts';
 import { pageFile } from './page.ts';
 import { shareHandler } from './share.ts';
 import { openPlaceStore, type PlaceStore } from './store.ts';
@@ -176,6 +177,7 @@ export function placesHandler(
   imagesDir?: string,
   maps?: MapProvider,
   pageDir?: string,
+  backup?: () => Promise<CopyStatus>,
 ) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
@@ -542,6 +544,12 @@ export function placesHandler(
         throw new HttpError(405, ['use PATCH or DELETE']);
       }
 
+      // How the copy outside this Mac stands; null on a server that makes none.
+      if (/^\/api\/backup\/?$/.test(path)) {
+        if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
+        return send(res, 200, backup ? await backup() : null);
+      }
+
       if (pageDir && !/^\/api(\/|$)/.test(path)) {
         if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
         const file = pageFile(pageDir, path);
@@ -581,6 +589,8 @@ export type StartServerConfig = Pick<ServerConfig, 'host' | 'port' | 'dataDir'> 
     fetchImpl?: typeof fetch;
     /** The built app's folder, served beside the API (F-037); unset: `ng serve` serves the page. */
     pageDir?: string;
+    /** The nightly encrypted copy (F-019-T04), made only by the installed service. */
+    copy?: CopyConfig;
   };
 
 /**
@@ -616,6 +626,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     nominatimBaseUrl: config.nominatimBaseUrl ?? null,
     legCacheMaxAgeDays: config.legCacheMaxAgeDays ?? DEFAULT_LEG_CACHE_MAX_AGE_DAYS,
     sharePort: config.sharePort ?? null,
+    backupPublicKey: config.backupPublicKey ?? null,
   };
   // A configured Nominatim answers place search for whichever routing provider runs.
   const withSearch = (provider: MapProvider, cfg: ServerConfig): MapProvider =>
@@ -647,7 +658,10 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
       ),
   });
   const imagesDir = join(config.dataDir, 'images');
-  const server = createServer(placesHandler(store, imagesDir, mapProvider, config.pageDir));
+  const copy = config.copy && nightlyCopy(config.copy);
+  const server = createServer(
+    placesHandler(store, imagesDir, mapProvider, config.pageDir, copy?.status),
+  );
   // The share page has its own listener, so Funnel can expose it (and only it) without the editing API.
   const shareServer =
     resolvedConfig.sharePort === null ? undefined : createServer(shareHandler(store, imagesDir));
@@ -668,6 +682,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
       throw error;
     }
   }
+  const stopCopies = copy?.start();
   const { port } = server.address() as AddressInfo;
   const host = config.host.includes(':') ? `[${config.host}]` : config.host;
   const closeOne = (s: typeof server) =>
@@ -681,6 +696,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
       ? `http://127.0.0.1:${(shareServer.address() as AddressInfo).port}`
       : undefined,
     close: async () => {
+      stopCopies?.();
       try {
         await Promise.all([closeOne(server), ...(shareServer ? [closeOne(shareServer)] : [])]);
       } finally {

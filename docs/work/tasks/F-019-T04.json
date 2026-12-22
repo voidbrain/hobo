@@ -2,11 +2,15 @@
   "version": 1,
   "id": "F-019-T04",
   "parent": "F-019",
-  "title": "Encrypt the copy before it leaves the Mac, with NERV's backup key",
+  "title": "The service makes a nightly encrypted copy in iCloud Drive, with NERV's backup key, and says how it stands",
   "goal": "A copy outside the Mac is readable only with the owner's backup key",
   "status": "implemented",
   "acceptance": [
-    "The scheduled backup writes one encrypted file (database and place images) for NERV's backup public key, and only that file goes to the destination; the Mac holds no key that opens it. nerv backup decrypt opens it, and a restore into a clean folder gives back the same places, trips and image bytes, tried on invented data. Without a public key, or with a destination folder that is not there, nothing is copied and the run says why"
+    "Settled: the place is iCloud Drive, NERV-backups/hobo (owner 2026-12-14, fpvbuddy:F-016-T02)",
+    "The installed service makes one encrypted file a night (database and place images) for NERV's backup public key; the Mac holds no key that opens it, and no plain copy stays behind, also after a killed run",
+    "Only Hobo's own copies are pruned, to seven, and never because the Mac or its data folder is new",
+    "service status and the start page give the last copy's date, and warn plainly: no key, iCloud Drive off, folder missing, macOS permission, last copy older than two days",
+    "nerv backup decrypt opens it, and a restore into a clean folder gives back the same places, trips and image bytes, tried on invented data"
   ],
   "dependsOn": [
     "F-019-T01"

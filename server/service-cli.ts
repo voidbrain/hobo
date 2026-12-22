@@ -1,9 +1,10 @@
-// `npm run service -- install [--from DATA_DIR] | status | restore | uninstall`, each with [--label L] [--port N] for a rehearsal.
+// `npm run service -- install [--from DATA_DIR] | status | restore | backup-key KEY | uninstall`, each with [--label L] [--port N] for a rehearsal.
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadConfig } from './config.ts';
+import type { CopyStatus } from './nightly-copy.ts';
 import {
   installService,
   restoreService,
@@ -11,6 +12,7 @@ import {
   SERVICE_PORT,
   servicePaths,
   serviceStatus,
+  setBackupKey,
   uninstallService,
   type DataCounts,
   type ServiceOptions,
@@ -45,10 +47,15 @@ const paths = servicePaths(options.home, options.label);
 const url = `http://127.0.0.1:${port}`;
 const list = (c: DataCounts) => `${c.places} places, ${c.trips} trips, ${c.images} images`;
 
+const printBackup = (backup: CopyStatus | null) => {
+  if (backup?.warning) console.log(`WARNING: ${backup.warning}`);
+  else if (backup) console.log(`Last copy outside this Mac: ${backup.lastCopy}, encrypted.`);
+};
+
 try {
   if (process.platform !== 'darwin') throw new Error('the service needs macOS (launchd)');
-  if (positionals.length !== 1)
-    throw new Error('usage: service install | status | restore | uninstall');
+  if (positionals.length !== (positionals[0] === 'backup-key' ? 2 : 1))
+    throw new Error('usage: service install | status | restore | backup-key KEY | uninstall');
   if (positionals[0] === 'install') {
     const { copied, counts } = await installService(options);
     console.log(
@@ -68,6 +75,7 @@ try {
     );
     if (status.build) console.log(`Build ${status.build}`);
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
+    printBackup(status.backup);
     if (!status.running) process.exitCode = 1;
   } else if (positionals[0] === 'restore') {
     const { counts, running, aside, replaced } = await restoreService(options);
@@ -81,10 +89,13 @@ try {
         ? `Hobo is running: page ${url}, tools for NERV ${url}/mcp`
         : 'Hobo is not installed.',
     );
+  } else if (positionals[0] === 'backup-key') {
+    await setBackupKey(options, positionals[1]!);
+    printBackup((await serviceStatus(options)).backup);
   } else if (positionals[0] === 'uninstall') {
     await uninstallService(options);
     console.log(`The Hobo service is removed. Its data stays in ${paths.data}.`);
-  } else throw new Error('usage: service install | status | restore | uninstall');
+  } else throw new Error('usage: service install | status | restore | backup-key KEY | uninstall');
 } catch (error) {
   console.error((error as Error).message);
   process.exitCode = 1;

@@ -15,6 +15,8 @@ import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createBackup, pruneBackups, restoreBackup } from './backup.ts';
+import { ICLOUD_FOLDER, type CopyStatus } from './nightly-copy.ts';
+import { assertPublicKey } from './seal.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
@@ -108,6 +110,7 @@ function plistOf(options: ServiceOptions): string {
     HOBO_DATA_DIR: paths.data,
     HOBO_CONFIG_DIR: paths.base,
     HOBO_PAGE_DIR: join(paths.app, 'page'),
+    HOBO_COPY_DIR: join(options.home, ICLOUD_FOLDER),
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -418,17 +421,45 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   running: boolean;
   build: string | null;
   counts: DataCounts | null;
+  /** How the copy outside this Mac stands; null when Hobo does not answer. */
+  backup: CopyStatus | null;
 }> {
   const paths = servicePaths(options.home, options.label);
   await settle(options);
   const build = join(paths.app, 'build.txt');
   const loaded = isLoaded(options);
+  const running = loaded && (await served(options.port)) !== undefined;
   return {
     loaded,
-    running: loaded && (await served(options.port)) !== undefined,
+    running,
+    backup: running ? await backupStatus(options.port) : null,
     build: existsSync(build) ? readFileSync(build, 'utf8') : null,
     counts: existsSync(join(paths.data, 'hobo.sqlite')) ? countData(paths.data) : null,
   };
+}
+
+async function backupStatus(port: number): Promise<CopyStatus | null> {
+  const res = await fetch(`http://127.0.0.1:${port}/api/backup`);
+  return res.ok ? ((await res.json()) as CopyStatus | null) : null;
+}
+
+/** Saves the key the nightly copy is encrypted for and starts Hobo again, which makes the first copy at once. */
+export async function setBackupKey(options: ServiceOptions, publicKey: string): Promise<void> {
+  assertPublicKey(publicKey);
+  const paths = servicePaths(options.home, options.label);
+  if (!isLoaded(options)) throw new Error('install the service first');
+  const config = existsSync(paths.config)
+    ? (JSON.parse(readFileSync(paths.config, 'utf8')) as Record<string, unknown>)
+    : {};
+  const next = `${paths.config}.next`;
+  writeFileSync(next, `${JSON.stringify({ ...config, backupPublicKey: publicKey }, null, 2)}\n`, {
+    mode: 0o600,
+  });
+  renameSync(next, paths.config);
+  await stop(options);
+  await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
+  await start(options, paths.plist);
+  await answers(options);
 }
 
 /** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */

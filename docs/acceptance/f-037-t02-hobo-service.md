@@ -5,7 +5,7 @@ Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is
 Before you start:
 
 - NERV sends what it reads from Hobo to the chat model it uses: place names, descriptions and coordinates, and for a trip its name, dates, start and end, with their coordinates. The start and end can be your home address. If that model is in the cloud, they leave the Mac. Your notes and private notes are never sent.
-- The service's data has no backup outside this Mac yet. That is F-019: choose a destination and load the schedule, with `~/.hobo/data` as the data folder, then the restore drill F-019-T03. Until then keep the original `server/data` folder: it is a copy of today's data.
+- The service's data has no backup outside this Mac until you do [the iCloud Drive steps](f-019-t03-icloud-copy.md) (F-019-T03). Until then the start page and `status` warn you, and keep the original `server/data` folder.
 
 1. Bring Hobo's folder to main. If `npm run server` runs in another window, stop it there first (Ctrl+C). Paste:
 
@@ -29,7 +29,7 @@ Before you start:
    npm run service -- status; open http://127.0.0.1:4330
    ```
 
-   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
+   Expected: `Hobo is running`, the commit of step 1, the same numbers and `WARNING: There is no copy outside this Mac: the backup key is not set.`; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
 
 4. Connect NERV. Paste:
 
