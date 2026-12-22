@@ -104,3 +104,12 @@ Expected: trips save with their date range, from/to endpoints and selected place
 4. Save and reload the trip. Confirm both day assignments and the exact stop order persist.
 
 Expected: pointer drag and keyboard controls both reorder stops within a day and move them between days; saving and reloading preserves each stop's order and day.
+
+## F-008-T08 — Export a trip
+
+1. On **Places**, press **Use as home** next to a place with a location. Make a trip that starts and ends there, with one stop that has a location and notes, and save it.
+2. Choose **Edit** on that trip and go to **Export for a navigation app**. Press **Export GPX**. Confirm a file with the trip's name downloads, and the message says that home is left out.
+3. Open the file in a GPX viewer. Confirm the stop is at the right point and home is not in it.
+4. Tick **Include home** and **Include place notes**, press **Export KML**, and open the file in Google Earth. Confirm the start, the stop with its notes, the end, and the line between them.
+
+Expected: both files open; home and notes are in a file only when ticked; private notes never are.

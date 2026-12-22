@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-008-T10",
+  "parent": "F-008",
+  "title": "Open an exported GPX and KML file in real apps",
+  "goal": "The record's Check: the files open in a GPX viewer and Google Earth",
+  "status": "planned",
+  "acceptance": [
+    "An agent opens a GPX file in a GPX viewer and a KML file in Google Earth on the web, both made from an invented trip with F-008-T08's buttons, and records pictures: the stops at the right points, the line between them, accents and notes shown"
+  ],
+  "dependsOn": [
+    "F-008-T08"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
