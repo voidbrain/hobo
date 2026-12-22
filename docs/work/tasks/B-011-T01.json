@@ -4,11 +4,12 @@
   "parent": "B-011",
   "title": "Failing test first, then an open place form keeps a category or tag change",
   "goal": "Failing test first, then an open place form keeps a category or tag change",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost.",
     "2026-12-22, implemented: a category or tag change applied while a place form is open is made in the form too, by the same reassignPlaceTaxonomy; edits the user made in the form stay. The tag case is confirmed: it failed the same way before the fix. Page tests failed first; a scratch browser run against the local server saved New and sea after both renames.",
-    "2026-12-22, review of #119 (CHANGES at 6e23444): the form followed a rename only when the saved place itself had the value. It now follows for any value in the open form, also one just typed and in an Add place form; three page tests failed first. A rename made in another tab is B-013."
+    "2026-12-22, review of #119 (CHANGES at 6e23444): the form followed a rename only when the saved place itself had the value. It now follows for any value in the open form, also one just typed and in an Add place form; three page tests failed first. A rename made in another tab is B-013.",
+    "2026-12-22, closed (closing sweep): #119 merged 2026-12-22, approved at 38296a8; main CI run 51051137511 on dee66be green (check with 186 client tests, e2e); the page tests on main cover a category and a tag, rename and delete, untouched and typed values, the edit form and the Add place form, and that a category the user changed stays; the reviewer saw the new name saved on the server in a browser. A rename in another tab is B-013, a bug of its own"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: not timed.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },
@@ -41,6 +42,10 @@
     {
       "pr": 119,
       "note": "recorded"
+    },
+    {
+      "pr": 121,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

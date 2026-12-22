@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Place } from '../src/app/core/place.ts';
-import type { Trip } from '../src/app/core/trip.ts';
+import type { HoboSettings, Trip } from '../src/app/core/trip.ts';
+import { buildTripExport } from '../src/app/core/trip-export.ts';
 import { startServer, type RunningServer } from './app.ts';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
@@ -307,6 +308,42 @@ describe('MCP trip_totals routing and errors (F-011-T04)', () => {
     // Day 2 has Pine Ridge → Salt Flats and Salt Flats → home; the leg from home is day 1's.
     assert.equal(day2.total.distanceMetres, 2 * 21451);
     assert.equal(fetches.length, 2);
+  });
+
+  it('routes and exports a trip from where its saved start and home are now (B-007)', async () => {
+    await start('http://osrm.test');
+    const camp = await place('Base Camp', 45.1);
+    const lodge = await place('Cedar Lodge', 45.2);
+    const stop = await place('Pine Ridge', 45.3);
+    const endpoint = (p: Place) => ({ name: p.name, location: p.location, placeId: p.id });
+    await api('/api/settings', { home: endpoint(lodge) }, 'PATCH');
+    const created = (await (
+      await api('/api/trips', {
+        name: 'Ridge Run',
+        startDate: '2026-09-05',
+        endDate: '2026-09-05',
+        from: endpoint(camp),
+        days: [{ date: '2026-09-05', stops: [stop.id] }],
+      })
+    ).json()) as Trip;
+    const newCamp = { lat: 46.5, lng: 11.3 };
+    const newLodge = { lat: 46.6, lng: 11.4 };
+    await api(`/api/places/${camp.id}`, { location: newCamp }, 'PATCH');
+    await api(`/api/places/${lodge.id}`, { location: newLodge }, 'PATCH');
+
+    const get = async (path: string) => (await fetch(server.url + path)).json();
+    const saved = (await get(`/api/trips/${created.id}`)) as Trip;
+    assert.deepEqual([saved.from?.location, saved.to?.location], [newCamp, newLodge]);
+    assert.deepEqual(((await get('/api/settings')) as HoboSettings).home?.location, newLodge);
+    assert.deepEqual(
+      buildTripExport(saved, [stop]).points.map((point) => point.location),
+      [newCamp, stop.location, newLodge],
+    );
+    await callTool('trip_totals', { trip: created.id });
+    assert.deepEqual(fetches.map((url) => new URL(url).pathname.split('/').pop()).sort(), [
+      '11.300000,46.500000;9.500000,45.300000',
+      '9.500000,45.300000;11.400000,46.600000',
+    ]);
   });
 
   it('asks once for a repeated point pair and caps the requests in flight', async () => {
