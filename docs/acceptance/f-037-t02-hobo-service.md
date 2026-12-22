@@ -10,7 +10,7 @@ Before you start:
 - Even then the model can see: your home's name if you wrote it in a trip's name or in another place's description; how long you stay at home, inside a trip's total time; and which trips use it.
 - Once NERV is connected, adding a place at exactly your home's point, or with its name, would confirm to the model that it guessed right. NERV asks you before each such change (step 6): refuse one that you did not ask for.
 - Only home is protected. Another private address, such as a friend's house, is sent with its name and coordinates when it is a saved place or a trip's start or end. If you do not want that, delete it from Hobo or save it with a point nearby.
-- The service's data has no backup outside this Mac yet. It comes with a later update of Hobo (F-019), and there is nothing to load by hand. Until then keep the original `server/data` folder: it is a copy of today's data.
+- The service's data has no backup outside this Mac until you do [the iCloud Drive steps](f-019-t03-icloud-copy.md) (F-019-T03). Until then the start page and `status` warn you, and keep the original `server/data` folder.
 
 1. Bring Hobo's folder to main. If `npm run server` runs in another window, stop it there first (Ctrl+C). Paste:
 
@@ -34,7 +34,7 @@ Before you start:
    npm run service -- status; open http://127.0.0.1:4330
    ```
 
-   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
+   Expected: `Hobo is running`, the commit of step 1, the same numbers and `WARNING: No copy found in the iCloud Drive folder: the backup key is not set.`; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
 
 4. Choose your home, before NERV is connected. On the page of step 3 open **Places**; if your home is not in the list, add it with **Add place**. Press **Use as home** next to it.
 

@@ -16,6 +16,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createBackup, LOCK_WAIT_MS, pruneBackups, restoreBackup } from './backup.ts';
 import { dataFree } from './data-lock.ts';
+import { ICLOUD_FOLDER, installationFolder, type CopyStatus } from './nightly-copy.ts';
+import { assertPublicKey } from './seal.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
@@ -108,8 +110,18 @@ const escapeXml = (value: string) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
+/** Where this installation's copies go; null for a rehearsal, whose copies could pass for the real ones (F-019-T04). */
+function copyDirOf({ home, label, run }: ServiceOptions): string | null {
+  if (label !== SERVICE_LABEL) return null;
+  const { stdout } = run('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice']);
+  const machine = /"IOPlatformUUID" = "([^"]+)"/.exec(stdout)?.[1];
+  if (!machine) throw new Error('macOS did not say which Mac this is (ioreg)');
+  return join(home, ICLOUD_FOLDER, installationFolder(machine, home));
+}
+
 function plistOf(options: ServiceOptions): string {
   const paths = servicePaths(options.home, options.label);
+  const copyDir = copyDirOf(options);
   const text = (value: string) => `<string>${escapeXml(value)}</string>`;
   // The environment wins over config.local.json: loopback only, and no share page.
   const env = {
@@ -119,6 +131,7 @@ function plistOf(options: ServiceOptions): string {
     HOBO_DATA_DIR: paths.data,
     HOBO_CONFIG_DIR: paths.base,
     HOBO_PAGE_DIR: join(paths.app, 'page'),
+    ...(copyDir && { HOBO_COPY_DIR: copyDir }),
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -503,6 +516,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   running: boolean;
   build: string | null;
   counts: DataCounts | null;
+  /** How the copy outside this Mac stands; null when Hobo does not answer. */
+  backup: CopyStatus | null;
   /** An update that runs with less data than before it; its snapshot is held. */
   lost: LostData | null;
   /** A snapshot is held: an update or a restore is not finished. */
@@ -512,14 +527,63 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   const lost = await settle(options);
   const build = join(paths.app, 'build.txt');
   const loaded = isLoaded(options);
+  const running = loaded && (await served(options.port)) !== undefined;
   return {
     loaded,
-    running: loaded && (await served(options.port)) !== undefined,
+    running,
+    backup: running ? await backupStatus(options.port) : null,
     build: existsSync(build) ? readFileSync(build, 'utf8') : null,
     counts: existsSync(join(paths.data, 'hobo.sqlite')) ? countData(paths.data) : null,
     lost,
     held: heldParts(paths.held).snapshot !== null,
   };
+}
+
+async function backupStatus(port: number): Promise<CopyStatus | null> {
+  const res = await fetch(`http://127.0.0.1:${port}/api/backup`);
+  return res.ok ? ((await res.json()) as CopyStatus | null) : null;
+}
+
+/**
+ * Saves the key the nightly copy is encrypted for and starts Hobo again, which makes the first copy at once. If Hobo
+ * does not answer then, the settings from before come back.
+ */
+export async function setBackupKey(options: ServiceOptions, publicKey: string): Promise<void> {
+  if (options.label !== SERVICE_LABEL) throw new Error('a rehearsal makes no copies');
+  assertPublicKey(publicKey);
+  const paths = servicePaths(options.home, options.label);
+  if (!isLoaded(options)) throw new Error('install the service first');
+  // A version from before the copies would stop at this setting, and stay down.
+  if (!readFileSync(paths.plist, 'utf8').includes('<key>HOBO_COPY_DIR</key>'))
+    throw new Error(
+      'the installed Hobo is older than the copies; update first: npm run service -- install',
+    );
+  const before = existsSync(paths.config) ? readFileSync(paths.config, 'utf8') : null;
+  const config = JSON.parse(before ?? '{}') as Record<string, unknown>;
+  const restartWith = async (settings: string | null) => {
+    if (settings === null) rmSync(paths.config, { force: true });
+    else {
+      const next = `${paths.config}.next`;
+      writeFileSync(next, settings, { mode: 0o600 });
+      renameSync(next, paths.config);
+    }
+    await stop(options);
+    await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
+    await start(options, paths.plist);
+    await answers(options);
+  };
+  try {
+    await restartWith(`${JSON.stringify({ ...config, backupPublicKey: publicKey }, null, 2)}\n`);
+  } catch (error) {
+    const back = await restartWith(before).then(
+      () => 'and Hobo runs',
+      () => 'but Hobo does not answer with them either: npm run service -- status',
+    );
+    throw new Error(
+      `Hobo did not answer with the new settings (${(error as Error).message}); the old ones are back, ${back}. See ${paths.log}`,
+      { cause: error },
+    );
+  }
 }
 
 /** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */

@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -28,12 +29,16 @@ import {
   SERVICE_LABEL,
   servicePaths,
   serviceStatus,
+  setBackupKey,
   stableNode,
   uninstallService,
   type ServiceOptions,
 } from './service.ts';
 
 const ROOT = join(import.meta.dirname, '..');
+const publicKey = generateKeyPairSync('x25519')
+  .publicKey.export({ format: 'der', type: 'spki' })
+  .toString('base64');
 const LABEL = 'com.example.hobo-test';
 const PAGE = '<!doctype html><title>Hobo</title><hobo-root></hobo-root>';
 
@@ -56,6 +61,7 @@ class FakeMac {
   readonly run = (command: string, args: string[]) => {
     this.calls.push([command, ...args].join(' '));
     if (command === 'lsof') return { status: this.holders ? 0 : 1, stdout: this.holders };
+    if (command === 'ioreg') return { status: 0, stdout: '"IOPlatformUUID" = "0000-INVENTED"' };
     if (command === 'git')
       return { status: 0, stdout: args[0] === 'status' ? '' : `${this.commit}\n` };
     if (command === 'npm') {
@@ -181,6 +187,86 @@ describe('the Hobo service (F-037-T01)', () => {
       }),
     });
     assert.match(await reply.text(), /Old Lighthouse/);
+  });
+
+  it('copies to iCloud Drive every night once the key is set, and says how that stands', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
+    await installService(real);
+    assert.match((await serviceStatus(real)).backup!.warning!, /backup key is not set/);
+    await assert.rejects(setBackupKey(real, 'wrong'), /not a backup public key/);
+    await setBackupKey(real, publicKey);
+    assert.match((await serviceStatus(real)).backup!.warning!, /iCloud Drive is off/);
+    mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
+    await setBackupKey(real, publicKey);
+    const { backup } = await serviceStatus(real);
+    assert.equal(backup!.warning, null);
+    const [folder, ...others] = readdirSync(join(cloud, 'NERV-backups/hobo'));
+    assert.match(folder!, /^mac-[0-9a-f]{8}$/);
+    assert.deepEqual(others, []);
+    assert.equal(readdirSync(join(cloud, 'NERV-backups/hobo', folder!)).length, 1);
+    assert.equal(statSync(servicePaths(real.home, real.label).config).mode & 0o777, 0o600);
+    await installService(real);
+    assert.equal((await serviceStatus(real)).backup!.warning, null, 'the key survives an update');
+  });
+
+  it('refuses the key while the installed version is older than the copies, and changes nothing', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    const { plist, config } = servicePaths(real.home, real.label);
+    // The agent file of a version from before F-019: that version stops at a setting it does not know.
+    const old = readFileSync(plist, 'utf8').replace(
+      /<key>HOBO_COPY_DIR<\/key><string>[^<]*<\/string>/,
+      '',
+    );
+    writeFileSync(plist, old);
+    const before = loads();
+    await assert.rejects(setBackupKey(real, publicKey), /update first: npm run service -- install/);
+    assert.ok(!existsSync(config) || !readFileSync(config, 'utf8').includes('backupPublicKey'));
+    assert.deepEqual(loads(), before, 'neither stopped nor started');
+    await installService(real);
+    await setBackupKey(real, publicKey);
+  });
+
+  it('puts the settings back when Hobo does not answer with the new ones', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    const { app, config } = servicePaths(real.home, real.label);
+    const program = join(app, 'server/config.ts');
+    const code = readFileSync(program, 'utf8');
+    assert.ok(code.includes("  'backupPublicKey',\n"));
+    writeFileSync(program, code.replace("  'backupPublicKey',\n", ''));
+    for (const before of [null, '{ "openRouteServiceTimeoutMs": 9000 }\n']) {
+      if (before) writeFileSync(config, before, { mode: 0o600 });
+      await assert.rejects(
+        setBackupKey({ ...real, patienceMs: 1500 }, publicKey),
+        /did not answer with the new settings.*the old ones are back, and Hobo runs/,
+      );
+      assert.equal(existsSync(config) ? readFileSync(config, 'utf8') : null, before);
+      assert.equal(await placeCount(), 2);
+    }
+  });
+
+  it('says that the old settings are back, and what went wrong first, when Hobo stays down', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    const { app, config } = servicePaths(real.home, real.label);
+    writeFileSync(join(app, 'server/main.ts'), 'process.exit(1);');
+    await assert.rejects(
+      setBackupKey({ ...real, patienceMs: 1000 }, publicKey),
+      /new settings \(the service does not answer\); the old ones are back, but Hobo does not answer with them either/,
+    );
+    assert.ok(!existsSync(config));
+  });
+
+  it('makes no copies for a rehearsal, so they never pass for the real ones', async () => {
+    const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
+    mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
+    await installService(options);
+    assert.doesNotMatch(readFileSync(paths().plist, 'utf8'), /HOBO_COPY_DIR/);
+    assert.equal((await serviceStatus(options)).backup, null);
+    await assert.rejects(setBackupKey(options, publicKey), /a rehearsal makes no copies/);
+    assert.deepEqual(readdirSync(join(cloud, 'NERV-backups')), []);
   });
 
   it('starts with the Mac, on loopback, without a share page whatever the local config says', async () => {

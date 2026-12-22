@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-019-T05",
+  "parent": "F-019",
+  "title": "Make the nightly copy without holding up Hobo's answers",
+  "goal": "Hobo answers while the nightly copy is encrypted",
+  "status": "planned",
+  "acceptance": [
+    "Found in the review of 5a045e5: with 320 MB of images the snapshot and the encryption run inside the server and hold every answer for some seconds",
+    "A failing test first: while a copy of large invented images is made, a request is answered within a second; the snapshot and the encryption run outside the server's own thread",
+    "The copy stays the same format, plain data is still cleared after a killed run, and status still gives the reason when it fails"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,9 +1,10 @@
-// `npm run service -- install [--from DATA_DIR] | status | restore | keep | uninstall`, each with [--label L] [--port N] for a rehearsal.
+// `npm run service -- install [--from DATA_DIR] | status | restore | keep | backup-key KEY | uninstall`, each with [--label L] [--port N] for a rehearsal.
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadConfig } from './config.ts';
+import type { CopyStatus } from './nightly-copy.ts';
 import {
   installService,
   keepUpdate,
@@ -14,6 +15,7 @@ import {
   SERVICE_PORT,
   servicePaths,
   serviceStatus,
+  setBackupKey,
   uninstallService,
   type ServiceOptions,
 } from './service.ts';
@@ -46,10 +48,18 @@ const options: ServiceOptions = {
 const paths = servicePaths(options.home, options.label);
 const url = `http://127.0.0.1:${port}`;
 
+const printBackup = (backup: CopyStatus | null) => {
+  if (backup?.warning) console.log(`WARNING: ${backup.warning}`);
+  else if (backup)
+    console.log(`Last copy in the iCloud Drive folder: ${backup.lastCopy}, encrypted.`);
+};
+
 try {
   if (process.platform !== 'darwin') throw new Error('the service needs macOS (launchd)');
-  if (positionals.length !== 1)
-    throw new Error('usage: service install | status | restore | keep | uninstall');
+  if (positionals.length !== (positionals[0] === 'backup-key' ? 2 : 1))
+    throw new Error(
+      'usage: service install | status | restore | keep | backup-key KEY | uninstall',
+    );
   if (positionals[0] === 'install') {
     const { copied, counts } = await installService(options);
     console.log(
@@ -69,6 +79,7 @@ try {
     );
     if (status.build) console.log(`Build ${status.build}`);
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
+    printBackup(status.backup);
     if (status.held && !status.loaded)
       console.log('An update or a restore is not finished. Go on: npm run service -- restore');
     if (status.lost) console.log(lostMessage(status.lost));
@@ -88,10 +99,16 @@ try {
   } else if (positionals[0] === 'keep') {
     await keepUpdate(options);
     console.log(`The update is kept. The data from before it stays in ${paths.backups}.`);
+  } else if (positionals[0] === 'backup-key') {
+    await setBackupKey(options, positionals[1]!);
+    printBackup((await serviceStatus(options)).backup);
   } else if (positionals[0] === 'uninstall') {
     await uninstallService(options);
     console.log(`The Hobo service is removed. Its data stays in ${paths.data}.`);
-  } else throw new Error('usage: service install | status | restore | keep | uninstall');
+  } else
+    throw new Error(
+      'usage: service install | status | restore | keep | backup-key KEY | uninstall',
+    );
 } catch (error) {
   console.error((error as Error).message);
   process.exitCode = 1;
