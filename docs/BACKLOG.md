@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 10.25 h agent + 2.75 h owner across 29 open steps of 15 features and 4 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 10.25 h agent + 2.75 h owner across 30 open steps of 15 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -41,6 +41,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-017-T01: [PR #128](https://github.com/voidbrain/hobo/pull/128) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-018"></a>[🐞 B-018](#top)
+
+**An update can start its snapshot before the old version has closed the database**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-018-T01 — Failing tests first, then wait for the old version and for the lock, each with a limit (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The Mac's Hobo stops for an update: its port is free before its last write is done and its database is closed. The update waits only for the port, so the snapshot stops with 'database is locked' (seen in CI on #127), or misses the last change. The install stops safely, but the owner sees an error that a second try does not give. |
+| **Reproduce** | Update a service that needs a moment to close its data after its port is free: server/service.test.ts and server/backup.test.ts do it with a delayed close and a held lock. |
+| **Check** | An update or a restore goes on only once the old version has let go of its data; a backup waits up to ten seconds for a locked database; both then say plainly what is wrong and leave no half backup. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-018-t01"></a>B-018-T01 — Failing tests first, then wait for the old version and for the lock, each with a limit | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #130](https://github.com/voidbrain/hobo/pull/130) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-018.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-018-T01: [PR #130](https://github.com/voidbrain/hobo/pull/130) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

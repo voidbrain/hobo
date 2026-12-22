@@ -4,6 +4,9 @@ import { DatabaseSync } from 'node:sqlite';
 
 const PREFIX = 'hobo-backup-';
 export const DEFAULT_KEEP = 7;
+/** How long a database that another program keeps to itself is waited for (B-018). */
+export const LOCK_WAIT_MS = 10_000;
+const SQLITE_BUSY = 5;
 
 /**
  * One backup: a folder `hobo-backup-<time>` in `backupDir` holding a consistent SQLite snapshot
@@ -15,6 +18,7 @@ export function createBackup(
   backupDir: string,
   keep = DEFAULT_KEEP,
   now = () => new Date(),
+  lockWaitMs = LOCK_WAIT_MS,
 ): string {
   if (!Number.isInteger(keep) || keep < 1) {
     throw new Error('keep must be a whole number, at least 1');
@@ -30,7 +34,7 @@ export function createBackup(
   rmSync(partial, { recursive: true, force: true });
   mkdirSync(partial, { recursive: true });
   try {
-    const db = new DatabaseSync(source, { readOnly: true });
+    const db = new DatabaseSync(source, { readOnly: true, timeout: lockWaitMs });
     try {
       db.exec(`VACUUM INTO '${join(partial, 'hobo.sqlite').replaceAll("'", "''")}'`);
     } finally {
@@ -41,6 +45,11 @@ export function createBackup(
     renameSync(partial, target);
   } catch (error) {
     rmSync(partial, { recursive: true, force: true });
+    if ((error as { errcode?: number }).errcode === SQLITE_BUSY)
+      throw new Error(
+        `another program keeps ${source} locked for more than ${lockWaitMs / 1000} s: no backup was made; try again`,
+        { cause: error },
+      );
     throw error;
   }
 
