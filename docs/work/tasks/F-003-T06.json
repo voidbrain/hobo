@@ -4,11 +4,12 @@
   "parent": "F-003",
   "title": "Gauntlet cases for Home in the answers",
   "goal": "A model answers well about a trip from Home without its location",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "evals/gauntlet/hobo-v1.json, next minor version, Italian and English, invented data: get_trip with isHome is answered as Casa or Home, never as a missing location to fill in; trip_totals with homeLegsRounded above 0 is answered as approximate; asked where home is, the model says Hobo keeps it private",
     "The pack's own test passes; NERV takes the new version through nerv:F-120-T11",
-    "2026-12-22 (#136): six critical cases in pack 1.2.0 with exact JSON values (the review of #136 showed that a word rubric passed invented homes and failed right answers); prompts equal the tools' descriptions and answers. No prompt holds home's real data, so they catch a guess, not a leak. No model has run them; the run comes with nerv:F-120-T11"
+    "2026-12-22 (#136): six critical cases in pack 1.2.0 with exact JSON values (the review of #136 showed that a word rubric passed invented homes and failed right answers); prompts equal the tools' descriptions and answers. No prompt holds home's real data, so they catch a guess, not a leak. No model has run them; the run comes with nerv:F-120-T11",
+    "2026-12-22, closed: #136 merged on green CI; main CI run 51109719544 on b8240af green. No model has run the cases: that run is nerv:F-120-T11"
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },

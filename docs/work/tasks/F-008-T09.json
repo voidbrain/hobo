@@ -4,11 +4,12 @@
   "parent": "F-008",
   "title": "Document the share listener and refresh the README status",
   "goal": "DESIGN, README and the example config describe what the service does today",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Finding 3 of docs/audits/2026-12-20-full.md: sharePort, the /s/<token> page and the /api/trips/:id/shares routes appear in no doc (only server code, tests and records); README still says Status: scaffold",
     "DESIGN.md lists the shares API and the share listener (loopback only, read-only, what the page shows and leaves out); server/config.example.json or DESIGN names sharePort; README's status line matches the built features",
-    "2026-12-22: DESIGN has a Share page section (the shares API, the loopback listener, what the page shows and leaves out), the example config names sharePort, and the README status says what is built. Each statement was checked against a server started with the example config on a scratch folder and invented data; the photo rules were read in the code and its tests"
+    "2026-12-22: DESIGN has a Share page section (the shares API, the loopback listener, what the page shows and leaves out), the example config names sharePort, and the README status says what is built. Each statement was checked against a server started with the example config on a scratch folder and invented data; the photo rules were read in the code and its tests",
+    "2026-12-22, closed: #142 merged on green CI; main CI run 51125306153 on 6f02855 green."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-20 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-20",
     "agentHours": 0
   },

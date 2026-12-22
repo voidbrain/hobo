@@ -4,11 +4,12 @@
   "parent": "B-022",
   "title": "Failing test first, then show the credit under a shared photo",
   "goal": "A shared photo carries the credit its licence asks for",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found in the review of F-008-T09 at 2cc1871: the share page never reads image_attributions",
     "A failing test first: the page shows author, licence and a link to the source under a photo that has a credit, escaped as the other text is, and nothing under one without; DESIGN, Share page, says so",
-    "2026-12-22: the share page shows under a photo with a credit what the place gallery shows: author, licence and source, linked when it has a link, all escaped. A credit given for the owner's own photo is shown too, with the author's name if one was given. Tested failing first; the page was looked at in light and dark"
+    "2026-12-22: the share page shows under a photo with a credit what the place gallery shows: author, licence and source, linked when it has a link, all escaped. A credit given for the owner's own photo is shown too, with the author's name if one was given. Tested failing first; the page was looked at in light and dark",
+    "2026-12-22, closed: #144 merged on green CI, review APPROVE at 1bcab9e; main CI run 51130938165 on 843a73d green."
   ],
   "dependsOn": [],
   "resources": [
@@ -29,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },
