@@ -1,30 +1,62 @@
-import { Component } from '@angular/core';
-import { TIME_SPENT_OPTIONS, formatMinutes, timeSpentMinutes } from '../../core/time-spent';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { PlacesApi } from '../../data/places-api';
+import { TripsApi } from '../../data/trips-api';
 
 @Component({
   selector: 'hobo-home',
+  imports: [RouterLink],
   template: `
     <h1>Plan a trip</h1>
-    <p class="lead">Collect places, build trips, compare routes. Nothing here yet: places come first.</p>
-    <p class="muted">Time on site per place:</p>
-    <ul>
-      @for (option of options; track option) {
-        <li>{{ format(minutes(option)) }}</li>
-      }
-    </ul>
+    <p>Collect places, build trips, compare routes.</p>
+    @if (failed()) {
+      <p role="alert">
+        Could not load your places and trips. Check that the Hobo server is running, then reload.
+      </p>
+    } @else if (empty()) {
+      <p>Nothing here yet. <a routerLink="/places">Add your first place</a></p>
+    } @else if (saved(); as saved) {
+      <ul>
+        <li>
+          <a routerLink="/places">{{ saved.places }} {{ saved.places === 1 ? 'place' : 'places' }}</a>
+        </li>
+        <li>
+          <a routerLink="/trips">{{ saved.trips }} {{ saved.trips === 1 ? 'trip' : 'trips' }}</a>
+        </li>
+      </ul>
+    }
   `,
   styles: `
-    .lead {
-      font-size: var(--font-size-body);
-    }
-    .muted {
-      color: var(--color-muted);
-      font-size: var(--font-size-small);
+    a {
+      color: var(--color-accent);
     }
   `,
 })
 export class Home {
-  protected readonly options = TIME_SPENT_OPTIONS;
-  protected readonly minutes = timeSpentMinutes;
-  protected readonly format = formatMinutes;
+  private readonly placesApi = inject(PlacesApi);
+  private readonly tripsApi = inject(TripsApi);
+  /** How many places and trips are saved; null until both are known. */
+  protected readonly saved = signal<{ places: number; trips: number } | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly empty = computed(() => {
+    const saved = this.saved();
+    return saved !== null && saved.places + saved.trips === 0;
+  });
+
+  constructor() {
+    void this.load();
+  }
+
+  private async load(): Promise<void> {
+    try {
+      const [places, trips] = await Promise.all([
+        firstValueFrom(this.placesApi.list()),
+        firstValueFrom(this.tripsApi.list()),
+      ]);
+      this.saved.set({ places: places.length, trips: trips.length });
+    } catch {
+      this.failed.set(true);
+    }
+  }
 }
