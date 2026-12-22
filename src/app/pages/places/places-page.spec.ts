@@ -191,10 +191,12 @@ describe('PlacesPage', () => {
       root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
       await fixture.whenStable();
 
-      expect(api.update).toHaveBeenCalledWith(
-        'place-1',
-        expect.objectContaining({ category, tags, notes: 'Bring a torch' }),
-      );
+      // A tag change leaves the category as it was opened, so it is not sent (B-013).
+      expect(api.update).toHaveBeenCalledWith('place-1', {
+        ...(kind === 'category' ? { category } : {}),
+        tags,
+        notes: 'Bring a torch',
+      });
     },
   );
 
@@ -533,6 +535,24 @@ describe('PlacesPage', () => {
       expect.objectContaining({ description: 'A mountain fortress' }),
     );
     expect(root.textContent).toContain('A mountain fortress');
+  });
+
+  it('sends only the fields changed since the form was opened (B-013)', async () => {
+    api.list.mockReturnValueOnce(
+      of([{ ...place, category: 'Outdoors', tags: ['water'], location: pickedPoint }]),
+    );
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+    await fixture.whenStable();
+    const notes = root.querySelector<HTMLTextAreaElement>('#place-notes')!;
+    notes.value = 'Bring a torch';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+    root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+    await fixture.whenStable();
+
+    expect(api.update).toHaveBeenCalledWith('place-1', { notes: 'Bring a torch' });
   });
 
   it('shows an existing location on the edit map and displays its coordinates', async () => {
