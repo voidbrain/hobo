@@ -140,4 +140,4 @@ No full audit: check:audits reads all eight areas fresh (2026-12-20) and no prod
 
 ## 2026-12-22 — main `6fab7d9`
 
-Closing sweep, records only: PRs #117 to #120 merged on green CI. Closed B-008-T01, B-011-T01, B-012-T01 (#119) and B-013-T01 (#120) and archived their records. No step is left implemented.
+Closing sweep #121, records only: PRs #117 to #120 merged on green CI. Closed B-008-T01, B-011-T01, B-012-T01 (#119) and B-013-T01 (#120) and archived their records. No step is left implemented.
