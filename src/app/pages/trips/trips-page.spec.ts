@@ -1013,6 +1013,26 @@ describe('TripsPage', () => {
       expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2);
     });
 
+    it('asks once for a leg two plans share, and again after it failed (B-008)', async () => {
+      const shared = {
+        ...twoPlans,
+        variants: twoPlans.variants.map((variant) => ({ ...variant, days: twoPlans.days })),
+      };
+      mapsApi.route.mockImplementation(() => throwError(() => new Error('quota')));
+      const { fixture, root } = await openEditor(shared);
+      // Harbour Base → Harbour and Harbour → Harbour Base, in both plans.
+      expect(mapsApi.route).toHaveBeenCalledTimes(2);
+
+      [...root.querySelectorAll<HTMLButtonElement>('#trip-form button')]
+        .find((button) => button.textContent?.trim() === 'Cancel')!
+        .click();
+      await fixture.whenStable();
+      root.querySelector<HTMLButtonElement>('.edit-trip')!.click();
+      await fixture.whenStable();
+      await nextTurn();
+      expect(mapsApi.route).toHaveBeenCalledTimes(4);
+    });
+
     it('shows the whole-trip totals of each plan side by side', async () => {
       const { fixture, root } = await openEditor(twoPlans);
       await nextTurn();
