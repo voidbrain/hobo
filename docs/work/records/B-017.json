@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-017",
+  "kind": "bug",
+  "title": "An installed Hobo can lose sight of its data in an update or a cut restore",
+  "priority": "P1",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
