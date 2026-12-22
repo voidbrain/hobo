@@ -203,6 +203,55 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.equal(statSync(paths().data).mode & 0o777, 0o700);
   });
 
+  it('serves the share page on the port the owner named, keeps it on an update, and turns it off (F-008-T13)', async () => {
+    const sharePort = await freePort();
+    await installService({ ...options, sharePort });
+    const [trip] = (await (await get('/api/trips')).json()) as { id: string }[];
+    const { token } = (await (
+      await fetch(`http://127.0.0.1:${options.port}/api/trips/${trip!.id}/shares`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      })
+    ).json()) as { token: string };
+    const shared = (path: string) => fetch(`http://127.0.0.1:${sharePort}${path}`);
+    assert.match(await (await shared(`/s/${token}`)).text(), /Coast Weekend/);
+    assert.equal((await shared('/api/trips')).status, 404);
+    assert.equal((await serviceStatus(options)).sharePort, sharePort);
+
+    await installService(options);
+    assert.equal((await shared(`/s/${token}`)).status, 200, 'an update keeps the port');
+
+    await installService({ ...options, sharePort: null });
+    await assert.rejects(shared(`/s/${token}`), 'turned off');
+    assert.equal((await serviceStatus(options)).sharePort, null);
+    await installService(options);
+    await assert.rejects(shared(`/s/${token}`), 'and stays off');
+  });
+
+  it('refuses a share port that is taken or is the page port, and changes nothing', async () => {
+    await installService(options);
+    const other = createServer();
+    await new Promise<void>((done) => other.listen(0, '127.0.0.1', done));
+    try {
+      const { port } = other.address() as AddressInfo;
+      const before = readFileSync(paths().plist, 'utf8');
+      const started = loads().length;
+      await assert.rejects(
+        installService({ ...options, sharePort: port }),
+        new RegExp(`port ${port} is in use by another program`),
+      );
+      await assert.rejects(
+        installService({ ...options, sharePort: options.port }),
+        /the share page needs a port of its own/,
+      );
+      assert.equal(readFileSync(paths().plist, 'utf8'), before);
+      assert.equal(loads().length, started, 'Hobo was not stopped');
+    } finally {
+      await new Promise((done) => other.close(done));
+    }
+  });
+
   it('keeps the service data on a second install, and does not copy the original again', async () => {
     await installService(options);
     await fetch(`http://127.0.0.1:${options.port}/api/places`, {

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-008-T14",
+  "parent": "F-008",
+  "title": "A taken share port costs the share page, not all of Hobo",
+  "goal": "Another program on the share port does not take away the trips and NERV's tools",
+  "status": "planned",
+  "acceptance": [
+    "Found in the review of F-008-T13 at a539956: when another program has the share port, Hobo does not start at all. A failing test first: Hobo then runs without the share page, the log says why, and service status says that the share page is missing, with the port and the way out; the page and the tools answer as usual. DESIGN, The service on the Mac, says so"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
