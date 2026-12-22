@@ -75,7 +75,9 @@ Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `ad
 | `PATCH /api/trips/:id` | fields to change; changing `startDate`/`endDate` reconciles `days`: dates still in range keep their stops, stops on dates outside the new range are dropped | 200, 400 or 404 |
 | `DELETE /api/trips/:id` | | 204 or 404 |
 
-Deleting a place removes its `id` from stored trip stops and clears `placeId` on `from`, `to` and `settings.home` in the same SQLite transaction.
+An endpoint with a `placeId` is always read with that place's current location, whatever location was stored or sent with it; its `name` stays as written. This holds for `from`, `to` and `settings.home`, so the editor, `trip_totals` and the exports agree after a place moves.
+
+Deleting a place removes its `id` from stored trip stops and clears `placeId` on `from`, `to` and `settings.home`, which keep the place's last location, in the same SQLite transaction.
 
 ## Map provider adapter and leg cache
 
