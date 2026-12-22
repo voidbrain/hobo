@@ -243,7 +243,7 @@
                         type="button"
                         class="secondary"
                         [disabled]="stopIndex === 0"
-                        data-move="up"
+                        data-move="-1"
                         (click)="moveStop(day.date, stopIndex, -1)"
                       >
                         Move {{ placeName(placeId) }} up
@@ -252,7 +252,7 @@
                         type="button"
                         class="secondary"
                         [disabled]="stopIndex === day.stops.length - 1"
-                        data-move="down"
+                        data-move="1"
                         (click)="moveStop(day.date, stopIndex, 1)"
                       >
                         Move {{ placeName(placeId) }} down
@@ -262,7 +262,6 @@
                           <button
                             type="button"
                             class="secondary"
-                            data-move="day"
                             (click)="moveStopToDay(day.date, stopIndex, targetDay.date)"
                           >
                             Move {{ placeName(placeId) }} to {{ targetDay.date }}
@@ -387,7 +386,7 @@
             </p>
             @for (day of tripDays(); track day.date) {
               @if (scratch.order.get(day.date)?.length) {
-                <fieldset class="what-if-day">
+                <fieldset class="what-if-day" [attr.data-day]="day.date">
                   <legend>{{ day.date }}</legend>
                   <ol>
                     @for (
@@ -409,6 +408,7 @@
                             type="button"
                             class="secondary"
                             [disabled]="stopIndex === 0"
+                            data-move="-1"
                             (click)="moveWhatIfStop(day.date, stopIndex, -1)"
                           >
                             Move {{ placeName(placeId) }} earlier
@@ -417,6 +417,7 @@
                             type="button"
                             class="secondary"
                             [disabled]="last"
+                            data-move="1"
                             (click)="moveWhatIfStop(day.date, stopIndex, 1)"
                           >
                             Move {{ placeName(placeId) }} later
