@@ -1,14 +1,16 @@
 {
   "version": 1,
-  "read": "2026-12-22 at Hobo 19849f5, over src/ and server/ (F-020-T02); src/ is held by check:conventions",
+  "read": "2026-12-22 at Hobo 9e1230a, over src/ and server/ (F-020-T02); src/ is held by check:conventions. It compares names only, so a copy under another name is found by reading and listed under repeats",
   "entities": [
     {
       "id": "place",
       "what": "A place worth visiting, with its fields, limits and validation",
       "truth": "The places table of the local server",
       "module": "src/app/core/place.ts (Place, PlaceFields, PlacePatch, PLACE_LIMITS, validateNewPlace, validatePlacePatch)",
-      "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "repeats": [
+        "src/app/core/trip.ts (checkName, the text check of a name)"
+      ],
+      "proposal": "Keep: the one definition; the app and the server import it. The text check gets one copy in F-020-T04.",
       "file": "src/app/core/place.ts",
       "names": [
         "Place",
@@ -39,7 +41,7 @@
       "repeats": [
         "src/app/maps/map-provider.ts (MapValidation, the same shape under another name)"
       ],
-      "proposal": "Keep; MapValidation goes with the maps folder if that becomes a shared package.",
+      "proposal": "Keep; the validators of places, tags and trips use it. MapValidation goes with the maps folder if that becomes a shared package.",
       "file": "src/app/core/place.ts",
       "names": [
         "Validation"
@@ -144,11 +146,15 @@
     },
     {
       "id": "route-totals",
-      "what": "Distance and time per leg, day, chosen days and trip",
+      "what": "The metrics of one leg and how a distance is written; also a plan-based calculation of totals that no page and no tool uses",
       "truth": "Derived from the trip and its legs",
       "module": "src/app/core/route-totals.ts (RoutePlan, RouteLeg, LegMetrics, TripRouteTotals, computeTripTotals, selectDaysTotals, formatDistanceKm)",
-      "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "repeats": [
+        "src/app/maps/trip-legs.ts (summarizeTripLegs, the totals the Trips page shows)",
+        "server/mcp.ts (tripTotals, the totals NERV gets)",
+        "src/app/maps/map-provider.ts (nonNegativeWhole, with another message)"
+      ],
+      "proposal": "LegMetrics and formatDistanceKm are in use in the app. Not the owner of a trip's totals today: F-020-T05 joins the three or removes this one; nonNegativeWhole is F-020-T04.",
       "file": "src/app/core/route-totals.ts",
       "names": [
         "RoutePlan",
@@ -162,11 +168,13 @@
     },
     {
       "id": "what-if",
-      "what": "A trip with a change that is not saved, and its totals",
+      "what": "A trip with a change that is not saved",
       "truth": "Derived from the trip",
       "module": "src/app/core/what-if.ts (WhatIfChange, WhatIfEvaluation, applyWhatIf, evaluateWhatIf, whatIfDays)",
-      "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "repeats": [
+        "src/app/core/what-if.ts (evaluateWhatIf adds up through computeTripTotals and is used by tests only; the page adds up with summarizeTripLegs)"
+      ],
+      "proposal": "Keep whatIfDays and applyWhatIf, which the Trips page uses; evaluateWhatIf goes with F-020-T05.",
       "file": "src/app/core/what-if.ts",
       "names": [
         "WhatIfChange",
@@ -182,7 +190,7 @@
       "truth": "Derived from the trip and its places",
       "module": "src/app/core/trip-export.ts (TripExport, ExportOptions, buildTripExport, toGpx, toKml)",
       "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/core/trip-export.ts",
       "names": [
         "TripExport",
@@ -197,8 +205,10 @@
       "what": "A point, a route, a matrix and a place search, and who answers them",
       "truth": "The map provider set on the local server",
       "module": "src/app/maps/map-provider.ts (MapPoint, MapProvider, TravelProfile, RouteRequest, RouteResult, MatrixRequest, MatrixCell, MatrixResult, GeocodeRequest, GeocodeCandidate, MapErrorCode)",
-      "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "repeats": [
+        "src/app/core/route-totals.ts (nonNegativeWhole, with another message)"
+      ],
+      "proposal": "Keep: the one definition; the app and the server import it. nonNegativeWhole gets one copy in F-020-T04.",
       "file": "src/app/maps/map-provider.ts",
       "names": [
         "MapPoint",
@@ -231,15 +241,19 @@
     },
     {
       "id": "trip-legs",
-      "what": "The legs a trip needs, and how they are fetched",
+      "what": "The legs a trip needs, how they are fetched, and the distance and time they add up to on the Trips page",
       "truth": "Derived from the trip",
-      "module": "src/app/maps/trip-legs.ts (TripLegSpec, TripLeg, tripLegSpecs, fetchTripLegs, fetchMatrixLegs, summarizeTripLegs)",
-      "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "module": "src/app/maps/trip-legs.ts (TripLegSpec, TripLeg, DaysSummary, tripLegSpecs, fetchTripLegs, fetchMatrixLegs, summarizeTripLegs)",
+      "repeats": [
+        "server/mcp.ts (tripLegs, its own walk over the trip's points, and tripTotals, its own sums: what NERV's trip_totals answers)",
+        "src/app/core/route-totals.ts (computeTripTotals, a third way to add up a trip, used by tests and evaluateWhatIf only)"
+      ],
+      "proposal": "The owner in use for the page. NERV and the page agree only because both copies do the same: join them (F-020-T05). Until then change both.",
       "file": "src/app/maps/trip-legs.ts",
       "names": [
         "TripLegSpec",
         "TripLeg",
+        "DaysSummary",
         "tripLegSpecs",
         "fetchTripLegs",
         "fetchMatrixLegs",
@@ -252,7 +266,7 @@
       "truth": "Derived from what the page passes",
       "module": "src/app/maps/map-view.ts (MapView, MapMarker)",
       "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/maps/map-view.ts",
       "names": [
         "MapView",
@@ -265,7 +279,7 @@
       "truth": "The local server",
       "module": "src/app/data/places-api.ts (PlacesApi)",
       "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/data/places-api.ts",
       "names": [
         "PlacesApi"
@@ -277,7 +291,7 @@
       "truth": "The local server",
       "module": "src/app/data/trips-api.ts (TripsApi)",
       "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/data/trips-api.ts",
       "names": [
         "TripsApi"
@@ -289,7 +303,7 @@
       "truth": "The local server",
       "module": "src/app/maps/maps-api.ts (MapsApi, MapsApiError)",
       "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/maps/maps-api.ts",
       "names": [
         "MapsApi",
@@ -300,13 +314,29 @@
       "id": "save-answer",
       "what": "How long a save waits for its answer, and what is said without one",
       "truth": "The local server",
-      "module": "src/app/data/save-answer.ts (saveAnswer, noAnswer)",
+      "module": "src/app/data/save-answer.ts (saveAnswer, readAnswer, UnreadError, noAnswer)",
       "repeats": [],
-      "proposal": "Keep: the one definition; the app and the server import it.",
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/data/save-answer.ts",
       "names": [
         "saveAnswer",
+        "readAnswer",
+        "UnreadError",
         "noAnswer"
+      ]
+    },
+    {
+      "id": "unchanged-since-read",
+      "what": "A save is refused when what it changes was changed after it was read",
+      "truth": "updatedAt of the trip or place on the local server",
+      "module": "src/app/data/if-unchanged.ts (ifUnchanged)",
+      "repeats": [
+        "server/app.ts (assertUnchanged, the server's half: it reads the header the app's half writes)"
+      ],
+      "proposal": "Keep: two halves of one contract, the If-Match header with updatedAt in quotes; change both together.",
+      "file": "src/app/data/if-unchanged.ts",
+      "names": [
+        "ifUnchanged"
       ]
     },
     {
@@ -338,8 +368,10 @@
       "what": "A failed call to a map provider, with its code",
       "truth": "Derived from the provider answer",
       "module": "server/map-adapter.ts (MapProviderError)",
-      "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "repeats": [
+        "server/ors-provider.ts, server/osrm-provider.ts and server/nominatim-geocoder.ts (isTimeout, three times the same)"
+      ],
+      "proposal": "Keep; isTimeout gets one copy in F-020-T04. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
     },
     {
       "id": "service",
@@ -348,6 +380,24 @@
       "module": "server/service.ts (ServiceOptions, installService)",
       "repeats": [],
       "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+    },
+    {
+      "id": "image-file",
+      "what": "A place image as a file: its size limit, types, cleaning of EXIF and GPS, and safe name",
+      "truth": "The images folder in the data folder",
+      "module": "server/images.ts (sanitizeImage, mimeForImageName, MAX_IMAGE_BYTES)",
+      "repeats": [
+        "src/app/core/place.ts (IMAGE_REF), server/app.ts and server/share.ts (SAFE_IMAGE_NAME): the safe-name rule, three times the same"
+      ],
+      "proposal": "Keep; the safe-name rule gets one copy in F-020-T04. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+    },
+    {
+      "id": "home-in-answers",
+      "what": "What an MCP answer may say about home: that a stop is home, never where it is",
+      "truth": "Derived from the settings and the places",
+      "module": "server/home-privacy.ts (homePrivacy)",
+      "repeats": [],
+      "proposal": "Keep: a privacy rule. Every read tool goes through it, and it takes what counts as home from the home concept. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
     }
   ]
 }
