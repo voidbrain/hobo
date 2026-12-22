@@ -754,12 +754,18 @@ export class TripsPage {
         this.pageTitle()?.nativeElement.focus();
       } catch (error) {
         this.status.set('');
+        const unanswered = noAnswer(error, fields.name);
+        if (unanswered) {
+          // It may have been saved: list it now, or once the open form is left.
+          if (this.editorOpen()) this.newerTrip = true;
+          else void this.load(run);
+        }
         if (run !== this.formRun) {
-          this.showError(noAnswer(error, fields.name) ?? `${fields.name} was not saved.`);
+          this.showError(unanswered ?? `${fields.name} was not saved.`);
           return;
         }
         this.showError(
-          noAnswer(error, fields.name) ??
+          unanswered ??
             this.apiError(error) ??
             'Could not save the trip. Check its details and try again.',
         );

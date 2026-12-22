@@ -1,56 +1,14 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 22 December 2026 against main `3867823`. PRs #122, #123, #125–#130 and #132 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 22 December 2026 against main `19849f5`. PRs #134–#140 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 10.75 h agent + 2.75 h owner across 33 open steps of 16 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 9.75 h agent + 2.75 h owner across 31 open steps of 16 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
-
-### <a id="b-020"></a>[🐞 B-020](#top)
-
-**Save trip drops what was added while the editor was open**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-020-T01 — Failing tests first, then refuse the stale save and keep what was typed (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The trip editor saves every field of the trip as it was opened, with no check for a newer version. A stop that NERV or another tab added meanwhile is lost, and nothing says so. |
-| **Reproduce** | At /trips open Edit on a saved trip and change its name. Add a place to the trip with hobo_add_place_to_trip, or in another tab. Press Save trip: Trip saved, and the added stop is gone. |
-| **Check** | Save is refused with a plain message in view, the typed values stay in the form, and the added stop stays in the trip. After Cancel and Edit the newer trip opens and can be saved. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-020-t01"></a>B-020-T01 — Failing tests first, then refuse the stale save and keep what was typed | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #138](https://github.com/voidbrain/hobo/pull/138) recorded |
-| 🟢 Small | <a id="b-020-t02"></a>B-020-T02 — A place field changed on both sides is lost without a word | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 0 of 2 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-020.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-020-T01: [PR #138](https://github.com/voidbrain/hobo/pull/138) recorded · B-020-T02: [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
 
 ### <a id="f-037"></a>[✨ F-037](#top)
 
@@ -107,7 +65,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: B-021-T01 — Failing tests first, then keep each answer to the form that asked for it, and read again on Edit (Implemented; verification pending).
 
@@ -124,8 +82,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | 🟢 Small | <a id="b-021-t01"></a>B-021-T01 — Failing tests first, then keep each answer to the form that asked for it, and read again on Edit | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #139](https://github.com/voidbrain/hobo/pull/139) recorded |
 | 🟢 Small | <a id="b-021-t02"></a>B-021-T02 — A save that fails after the page is left tells nobody | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded |
 | 🟢 Small | <a id="b-021-t03"></a>B-021-T03 — A late save of a place closes the form of another place | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded |
-| 🟢 Small | <a id="b-021-t04"></a>B-021-T04 — After a save without an answer, Edit can show the old place | — | 0 h | 1 h | Planned | trips | — |
-| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 1 h | 0 of 4 completed | | |
+| 🟢 Small | <a id="b-021-t04"></a>B-021-T04 — After a save without an answer, Edit can show the old place | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #141](https://github.com/voidbrain/hobo/pull/141) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 4 steps recorded) | 0 h | 0 of 4 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -134,7 +92,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-021-T01: [PR #139](https://github.com/voidbrain/hobo/pull/139) recorded · B-021-T02: [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded · B-021-T03: [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded. — |
+| PR / evidence | Steps: B-021-T01: [PR #139](https://github.com/voidbrain/hobo/pull/139) recorded · B-021-T02: [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded · B-021-T03: [PR #140](https://github.com/voidbrain/hobo/pull/140) recorded · B-021-T04: [PR #141](https://github.com/voidbrain/hobo/pull/141) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

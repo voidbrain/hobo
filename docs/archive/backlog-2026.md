@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 10 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 11 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -1319,6 +1319,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Decisions | — |
 | Opened | 2026-12-22 |
 | Verification | Service and backup tests in CI; the late write rehearsed with the real launchd in a scratch home, not on the owner's install |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-020
+
+**Save trip drops what was added while the editor was open**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #138 (B-020-T01) and #140 (B-020-T02) merged 2026-12-22 on green CI, reviews APPROVE at 832ab47 and 0d629e4; main CI run 51119199577 on 19849f5 green.
+
+| | |
+|---|---|
+| **Issue** | The trip editor saves every field of the trip as it was opened, with no check for a newer version. A stop that NERV or another tab added meanwhile is lost, and nothing says so. |
+| **Reproduce** | At /trips open Edit on a saved trip and change its name. Add a place to the trip with hobo_add_place_to_trip, or in another tab. Press Save trip: Trip saved, and the added stop is gone. |
+| **Check** | Save is refused with a plain message in view, the typed values stay in the form, and the added stop stays in the trip. After Cancel and Edit the newer trip opens and can be saved. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #138 (B-020-T01) and #140 (B-020-T02) merged 2026-12-22 on green CI, reviews APPROVE at 832ab47 and 0d629e4; main CI run 51119199577 on 19849f5 green. 2026-12-22: opened; first step B-020-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Seen in a browser against a temporary Hobo with invented data, and in e2e/trip-stale-save.spec.ts and e2e/place-save.spec.ts. Two changes in the same millisecond are not noticed. |
 | Reviewed | 2026-12-22 |
 
 </details>
