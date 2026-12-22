@@ -4,8 +4,10 @@ Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is
 
 Before you start:
 
-- NERV sends what it reads from Hobo to the chat model it uses: place names, descriptions and coordinates, and for a trip its name, dates, start and end, with their coordinates. The start and end can be your home address. If that model is in the cloud, they leave the Mac. Your notes and private notes are never sent.
-- The service's data has no backup outside this Mac yet. That is F-019: choose a destination and load the schedule, with `~/.hobo/data` as the data folder, then the restore drill F-019-T03. Until then keep the original `server/data` folder: it is a copy of today's data.
+- NERV sends what it reads from Hobo to the chat model it uses: place names, descriptions and coordinates, and for a trip its name, dates, start and end. If that model is in the cloud, they leave the Mac. Your notes and private notes are never sent.
+- Your home is the exception, once you choose it in step 4: the model reads only the word `Home`, without its name, details or coordinates, and distances to and from it are rounded to 10 km and 15 minutes.
+- Only home is protected. Another private address, such as a friend's house, is sent with its name and coordinates when it is a saved place or a trip's start or end. If you do not want that, delete it from Hobo or save it with a point nearby.
+- The service's data has no backup outside this Mac yet. It comes with a later update of Hobo (F-019), and there is nothing to load by hand. Until then keep the original `server/data` folder: it is a copy of today's data.
 
 1. Bring Hobo's folder to main. If `npm run server` runs in another window, stop it there first (Ctrl+C). Paste:
 
@@ -31,7 +33,11 @@ Before you start:
 
    Expected: `Hobo is running`, the commit of step 1 and the same numbers; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
 
-4. Connect NERV. Paste:
+4. Choose your home, before NERV is connected. On the page of step 3 open **Places**; if your home is not in the list, add it with **Add place**. Press **Use as home** next to it.
+
+   Expected: a **Home** tag next to its name and `… is now home. New trips start and end there.` Trips you already saved from the same place are covered too; a trip whose start is your home typed as a **Custom name** is covered only if the name or the point is the same, so look at your trips once.
+
+5. Connect NERV. Paste:
 
    ```sh
    nerv tools add hobo http://127.0.0.1:4330/mcp
@@ -43,7 +49,7 @@ Before you start:
 
    Expected: `MCP server hobo added.`, then four lines `hobo.… granted as a read (Pattern Green), EVA-00.`
 
-5. Let NERV propose changes, each on an approval card. Paste:
+6. Let NERV propose changes, each on an approval card. Paste:
 
    ```sh
    nerv tools grant hobo/hobo_add_place_to_trip --effect irreversible
@@ -52,15 +58,15 @@ Before you start:
 
    Expected, twice: `granted as irreversible (Pattern Blue: you approve each call on a card), EVA-01.` Do not use another `--effect`: only this one always asks you.
 
-6. Ask NERV. Paste:
+7. Ask NERV. Paste:
 
    ```sh
    nerv chat "Quali posti ho salvato in Hobo?"
    ```
 
-   Expected: a line with `hobo.list_places`, then an answer in Italian that names the places you see in step 3 (or says there are none, if step 2 counted 0), without an approval card.
+   Expected: a line with `hobo.list_places`, then an answer in Italian that names the places you see in step 3, your home only as `Home` or `Casa` (or says there are none, if there are none), without an approval card.
 
-7. Restart the Mac when it suits you, log in, and paste:
+8. Restart the Mac when it suits you, log in, and paste:
 
    ```sh
    cd ~/Projects/NERV/hobo && npm run service -- status
@@ -68,7 +74,7 @@ Before you start:
 
    Expected: `Hobo is running`, the same numbers.
 
-Then tell the agent: `F-037-T02 done`, with the output of steps 2 and 6 (numbers only, no place names needed).
+Then tell the agent: `F-037-T02 done`, with the output of steps 2 and 7 (numbers only, no place names needed).
 
 ## If an update fails
 
