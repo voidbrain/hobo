@@ -62,7 +62,8 @@ const sayShare = async () => {
   if (!running || sharePort === null) return;
   console.log(
     shareMissing
-      ? `The share page is missing: another program has port ${sharePort}. Free that port, and the page is back within a minute; or do without it: npm run service -- install --share-port off`
+      ? `The share page is missing: Hobo cannot open port ${sharePort} (usually another program has it). Free that port, and the page is back within a minute; or do without it: npm run service -- install --share-port off
+If Tailscale Funnel is on, turn it off until then, or visitors with a share link reach that other program: tailscale funnel --set-path /s off`
       : `Share page (read-only) on http://127.0.0.1:${sharePort}/s/`,
   );
 };
