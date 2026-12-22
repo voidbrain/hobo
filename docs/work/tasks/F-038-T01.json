@@ -34,7 +34,12 @@
     "estimateAgentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 127,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]
