@@ -80,13 +80,17 @@ If it says `Do not install again yet`, the new version has not answered within a
 cd ~/Projects/NERV/hobo && npm run service -- status
 ```
 
-`Hobo is running`: the update worked, nothing more to do. Anything else: go back to the data and the version from before the update. Paste:
+`Hobo is running` and nothing about missing data: the update worked, nothing more to do. Anything else: go back to the data and the version from before the update. Paste:
 
 ```sh
 npm run service -- restore && npm run service -- status
 ```
 
 Expected: `Back to the data from before the update:` with your numbers, then the numbers of the data it replaced and where that is kept (nothing is deleted), then twice `Hobo is running`. Paste both outputs to the agent before any other install.
+
+If it says `data is missing`, the new version runs but has fewer places, trips or images than before. Did you delete them yourself just now? Then paste `npm run service -- keep`. If not, go back with the `restore` line above.
+
+If `status` says `An update or a restore is not finished`, paste the `restore` line again.
 
 If `restore` itself ends with an error, your data is still there: the snapshot in `~/.hobo/before-update/backups`, and the present data in `~/.hobo/data` or `~/.hobo/data.failed-…`. Paste the same command once more; if it fails again, stop, delete nothing, and paste the error to the agent.
 

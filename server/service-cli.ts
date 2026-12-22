@@ -1,4 +1,4 @@
-// `npm run service -- install [--from DATA_DIR] | status | restore | uninstall`, each with [--label L] [--port N] for a rehearsal.
+// `npm run service -- install [--from DATA_DIR] | status | restore | keep | uninstall`, each with [--label L] [--port N] for a rehearsal.
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -6,13 +6,15 @@ import { parseArgs } from 'node:util';
 import { loadConfig } from './config.ts';
 import {
   installService,
+  keepUpdate,
+  listCounts as list,
+  lostMessage,
   restoreService,
   SERVICE_LABEL,
   SERVICE_PORT,
   servicePaths,
   serviceStatus,
   uninstallService,
-  type DataCounts,
   type ServiceOptions,
 } from './service.ts';
 
@@ -43,12 +45,11 @@ const options: ServiceOptions = {
 };
 const paths = servicePaths(options.home, options.label);
 const url = `http://127.0.0.1:${port}`;
-const list = (c: DataCounts) => `${c.places} places, ${c.trips} trips, ${c.images} images`;
 
 try {
   if (process.platform !== 'darwin') throw new Error('the service needs macOS (launchd)');
   if (positionals.length !== 1)
-    throw new Error('usage: service install | status | restore | uninstall');
+    throw new Error('usage: service install | status | restore | keep | uninstall');
   if (positionals[0] === 'install') {
     const { copied, counts } = await installService(options);
     console.log(
@@ -68,7 +69,10 @@ try {
     );
     if (status.build) console.log(`Build ${status.build}`);
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
-    if (!status.running) process.exitCode = 1;
+    if (status.held && !status.loaded)
+      console.log('An update or a restore is not finished. Go on: npm run service -- restore');
+    if (status.lost) console.log(lostMessage(status.lost));
+    if (!status.running || status.lost) process.exitCode = 1;
   } else if (positionals[0] === 'restore') {
     const { counts, running, aside, replaced } = await restoreService(options);
     console.log(`Back to the data from before the update: ${list(counts)} in ${paths.data}.`);
@@ -81,10 +85,13 @@ try {
         ? `Hobo is running: page ${url}, tools for NERV ${url}/mcp`
         : 'Hobo is not installed.',
     );
+  } else if (positionals[0] === 'keep') {
+    await keepUpdate(options);
+    console.log(`The update is kept. The data from before it stays in ${paths.backups}.`);
   } else if (positionals[0] === 'uninstall') {
     await uninstallService(options);
     console.log(`The Hobo service is removed. Its data stays in ${paths.data}.`);
-  } else throw new Error('usage: service install | status | restore | uninstall');
+  } else throw new Error('usage: service install | status | restore | keep | uninstall');
 } catch (error) {
   console.error((error as Error).message);
   process.exitCode = 1;
