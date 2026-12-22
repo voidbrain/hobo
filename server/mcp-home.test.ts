@@ -184,6 +184,46 @@ describe('MCP answers hide the home place (F-003-T05)', () => {
     assert.equal(exact.total.homeLegsRounded, 0);
   });
 
+  it('rounds the legs of every start it calls Home, also one some metres from the home point', async () => {
+    const saved = await trip('Side Door', [quay.id, ridge.id], {
+      from: { name: 'Willow House', location: { lat: 45.1238, lng: 9.3458 }, placeId: null },
+      to: null,
+    });
+    const { from } = JSON.parse(await tool('get_trip', { trip: saved.id }));
+    assert.equal(from.name, 'Home');
+    const { total } = JSON.parse(await tool('trip_totals', { trip: saved.id }));
+    assert.equal(total.distanceMetres, 40_000 + 37_412);
+    assert.equal(total.travelMinutes, 45 + 41);
+    assert.equal(total.homeLegsRounded, 1);
+  });
+
+  it('knows the name of home in other capitals and with extra spaces', async () => {
+    const saved = await trip('Typed Start', [quay.id], {
+      from: { name: 'willow   HOUSE', location: { lat: 45.1238, lng: 9.3458 }, placeId: null },
+      to: { name: 'WILLOW HOUSE', location: null, placeId: null },
+    });
+    const text = await tool('get_trip', { trip: saved.id });
+    assert.doesNotMatch(text, /willow|45\.12|9\.34/i);
+    const { total } = JSON.parse(await tool('trip_totals', { trip: saved.id }));
+    assert.equal(total.homeLegsRounded, 1);
+  });
+
+  it('hides a second saved place with the name of home, as a stop too', async () => {
+    const twin = await json<Place>('/api/places', 'POST', {
+      name: 'Willow house',
+      description: 'Blue door',
+      location: { lat: 45.1238, lng: 9.3458 },
+    });
+    const list = await tool('list_places', {});
+    assert.doesNotMatch(list, /willow|Blue door|45\.12|9\.34/i);
+    const saved = await trip('Twin Stop', [quay.id, twin.id, ridge.id], { from: null, to: null });
+    const { days } = JSON.parse(await tool('get_trip', { trip: saved.id }));
+    assert.equal(days[0].stops[1].name, 'Home');
+    const { total } = JSON.parse(await tool('trip_totals', { trip: saved.id }));
+    assert.equal(total.distanceMetres, 2 * 40_000);
+    assert.equal(total.homeLegsRounded, 2);
+  });
+
   it('does not tell that a place is next to home', async () => {
     metres = 310;
     const saved = await trip('Next Door', [quay.id]);
