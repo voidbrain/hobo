@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `3867823`. PRs #122, #123, #125–#130 and #132 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 10.75 h agent + 2.75 h owner across 29 open steps of 16 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 11.75 h agent + 2.75 h owner across 31 open steps of 16 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -91,6 +91,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-037-T01: [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page · F-037-T02: [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-021"></a>[🐞 B-021](#top)
+
+**A late answer for one trip lands in the form of another**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-021-T01 — Failing tests first, then keep each answer to the form that asked for it, and read again on Edit (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The trip editor takes the answer of a plan switch or copy into whatever form is open when it comes. After Cancel, that is the form of another trip or a new one: it then shows the first trip's stops, and a new trip can be saved with them. |
+| **Reproduce** | At /trips edit a trip with two plans and switch the plan. Before the answer comes press Cancel, then Add trip. When the answer comes, the new form's days hold the first trip's stops where the dates match. |
+| **Check** | An answer for a form that was left changes only that trip in the list, never the open form. Edit opens the trip as saved now. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-021-t01"></a>B-021-T01 — Failing tests first, then keep each answer to the form that asked for it, and read again on Edit | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #139](https://github.com/voidbrain/hobo/pull/139) recorded |
+| 🟢 Small | <a id="b-021-t02"></a>B-021-T02 — A save that fails after the page is left tells nobody | — | 0 h | 1 h | Planned | trips | — |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-021.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-021-T01: [PR #139](https://github.com/voidbrain/hobo/pull/139) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

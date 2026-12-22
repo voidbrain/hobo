@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -67,6 +68,9 @@ const emptyEditor = (): TripEditorModel => ({
   toCustomName: '',
   newPlaceName: '',
 });
+
+const SAVE_RUNNING =
+  'Nothing was saved yet: another trip is still being saved. Press Save trip again in a moment.';
 
 @Component({
   selector: 'hobo-trips-page',
@@ -176,7 +180,13 @@ export class TripsPage {
   );
   /** `updatedAt` of the trip the form was filled from; `trips` may hold a newer one after a reload (B-020). */
   private openedVersion = '';
-  /** The server refused to write over a newer trip: the list is read again once the form is left. */
+  /** Counts the forms opened and left: an answer that comes for an earlier one stays out of the open form (B-021). */
+  private formRun = 0;
+  /** The `formRun` whose save waits for its answer: the form takes one save at a time. */
+  private savingRun: number | null = null;
+  /** The trip Edit is reading again. */
+  protected readonly opening = signal('');
+  /** The server refused to write over a newer or deleted trip: the list is read again once the form is left. */
   private newerTrip = false;
   protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
 
@@ -299,6 +309,7 @@ export class TripsPage {
 
   constructor() {
     void this.load();
+    inject(DestroyRef).onDestroy(() => this.formRun++);
     effect(() => {
       const specs = this.legSpecs();
       untracked(() => void this.loadLegs(specs));
@@ -517,6 +528,8 @@ export class TripsPage {
   }
 
   protected startNew(): void {
+    this.formRun++;
+    this.opening.set('');
     this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');
@@ -530,7 +543,21 @@ export class TripsPage {
     this.focusNext('#trip-form-title');
   }
 
-  protected editTrip(trip: Trip): void {
+  /** Opens the trip as saved now: NERV or another tab may have changed it since the page was loaded (B-021). */
+  protected async editTrip(listed: Trip): Promise<void> {
+    const run = ++this.formRun;
+    this.opening.set(listed.id);
+    const loaded = await this.load(run);
+    if (run !== this.formRun) return;
+    this.opening.set('');
+    if (!loaded) return;
+    const trip = this.trips().find(({ id }) => id === listed.id);
+    if (!trip) {
+      // The pressed button goes with its trip.
+      this.pageTitle()?.nativeElement.focus();
+      this.showError(`${listed.name} has been deleted.`);
+      return;
+    }
     this.exportData.set(null);
     this.exportNotes.set(false);
     this.exportHome.set(false);
@@ -559,6 +586,7 @@ export class TripsPage {
   }
 
   protected cancel(): void {
+    this.formRun++;
     this.legMemo.clear();
     this.whatIfMemo.clear();
     this.editorOpen.set(false);
@@ -647,11 +675,16 @@ export class TripsPage {
   protected async createAndAddPlace(): Promise<void> {
     const name = this.model().newPlaceName.trim();
     const date = this.activeDate();
+    const run = this.formRun;
     this.error.set('');
     this.status.set('');
     try {
       const place = await firstValueFrom(this.placesApi.create({ name }));
-      this.places.update((places) => [...places, place]);
+      this.places.update((places) => [...places.filter(({ id }) => id !== place.id), place]);
+      if (run !== this.formRun) {
+        this.status.set(`${place.name} was created, but not added to a trip.`);
+        return;
+      }
       this.savedDays.set(addTripStop(this.tripDays(), date, place.id));
       this.model.update((model) => ({ ...model, newPlaceName: '' }));
       this.status.set(`${place.name} was added to the trip.`);
@@ -663,6 +696,10 @@ export class TripsPage {
 
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
+    if (this.savingRun !== null) {
+      if (this.savingRun !== this.formRun) this.showError(SAVE_RUNNING);
+      return;
+    }
     this.status.set('');
     await submit(this.editorForm, async () => {
       const model = this.model();
@@ -675,22 +712,39 @@ export class TripsPage {
         days: this.tripDays(),
       };
       this.error.set('');
+      const run = this.formRun;
+      this.savingRun = run;
       try {
         const id = this.editingId();
         const saved = id
           ? await firstValueFrom(this.tripsApi.update(id, fields, this.openedVersion))
           : await firstValueFrom(this.tripsApi.create(fields));
+        // A reload may have listed the new trip before this answer came.
         this.trips.update((trips) =>
-          id ? trips.map((trip) => (trip.id === saved.id ? saved : trip)) : [...trips, saved],
+          trips.some((trip) => trip.id === saved.id)
+            ? trips.map((trip) => (trip.id === saved.id ? saved : trip))
+            : [...trips, saved],
         );
+        if (run !== this.formRun) {
+          this.status.set(`${saved.name} was saved.`);
+          if (this.error() === SAVE_RUNNING) this.error.set('');
+          return;
+        }
+        this.status.set('Trip saved.');
+        this.formRun++;
         this.editorOpen.set(false);
         this.editingId.set(null);
-        this.status.set('Trip saved.');
         this.pageTitle()?.nativeElement.focus();
       } catch (error) {
+        if (run !== this.formRun) {
+          this.showError(`${fields.name} was not saved.`);
+          return;
+        }
         this.showError(
           this.apiError(error) ?? 'Could not save the trip. Check its details and try again.',
         );
+      } finally {
+        this.savingRun = null;
       }
     });
   }
@@ -722,16 +776,19 @@ export class TripsPage {
   }
 
   private async applyVariantChange(request: Observable<Trip>): Promise<void> {
+    const run = this.formRun;
     this.error.set('');
     this.status.set('');
     try {
       const updated = await firstValueFrom(request);
       this.trips.update((trips) => trips.map((trip) => (trip.id === updated.id ? updated : trip)));
+      if (run !== this.formRun) return;
       this.openedVersion = updated.updatedAt;
       this.savedDays.set(updated.days);
       const active = updated.variants.find((variant) => variant.id === updated.activeVariantId);
       this.status.set(`Editing ${active?.name ?? 'the plan'}.`);
     } catch (error) {
+      if (run !== this.formRun) return;
       this.showError(this.apiError(error) ?? 'Could not change the plan. Try again.');
     }
   }
@@ -821,6 +878,10 @@ export class TripsPage {
         'To see the newer trip, cancel and edit it again; note first what you want to keep.'
       );
     }
+    if (error.status === 404) {
+      this.newerTrip = true;
+      return 'Nothing was saved: this trip has been deleted. What you typed is still here.';
+    }
     const response = error.error as { errors?: unknown } | null;
     return Array.isArray(response?.errors) &&
       response.errors.every((message: unknown) => typeof message === 'string')
@@ -880,7 +941,8 @@ export class TripsPage {
     );
   }
 
-  private async load(): Promise<void> {
+  /** With `run`, a failure is shown only while that form is still the one asked for. */
+  private async load(run?: number): Promise<boolean> {
     try {
       const [trips, settings, places] = await Promise.all([
         firstValueFrom(this.tripsApi.list()),
@@ -890,8 +952,11 @@ export class TripsPage {
       this.trips.set(trips);
       this.settings.set(settings);
       this.places.set(places);
+      return true;
     } catch {
-      this.error.set('Could not load trips and places. Try again.');
+      if (run === undefined || run === this.formRun)
+        this.showError('Could not load trips and places. Try again.');
+      return false;
     }
   }
 }
