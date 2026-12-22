@@ -373,6 +373,87 @@ describe('TripsPage', () => {
     expect(root.textContent).toContain('Coast Loop Extended');
   });
 
+  describe('keeps keyboard focus when the pressed button goes away (B-015)', () => {
+    const open = async (trip: Trip = tripWithStops) => {
+      tripsApi.list.mockReturnValueOnce(of([trip]));
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const press = async (text: string) => {
+        const button = [...root.querySelectorAll('button')].find(
+          (candidate) => candidate.textContent?.trim() === text,
+        )!;
+        button.focus();
+        button.click();
+        await fixture.whenStable();
+      };
+      const focused = () =>
+        document.activeElement?.id || document.activeElement?.textContent?.trim();
+      return { root, fixture, press, focused };
+    };
+
+    it('moves to the editor title when a trip is added or edited', async () => {
+      const { press, focused } = await open();
+      await press('Add trip');
+      expect(focused()).toBe('trip-form-title');
+      await press('Cancel');
+      await press('Edit Coast Loop');
+      expect(focused()).toBe('trip-form-title');
+    });
+
+    it('returns to the name field after creating a place', async () => {
+      placesApi.create.mockReturnValueOnce(of({ ...ridge, id: 'place-new', name: 'New Lookout' }));
+      const { root, fixture, press, focused } = await open();
+      await press('Edit Coast Loop');
+      setInput(root, 'new-place-name', 'New Lookout');
+      await fixture.whenStable();
+      await press('Create place and add stop');
+      expect(focused()).toBe('new-place-name');
+    });
+
+    it('follows the moved stop, on a control that still works', async () => {
+      const { press, focused } = await open({
+        ...tripWithStops,
+        days: [
+          { date: '2026-12-02', stops: [harbour.id, ridge.id, 'place-gone'] },
+          { date: '2026-12-03', stops: [] },
+        ],
+      });
+      await press('Edit Coast Loop');
+      await press('Move Harbour down');
+      expect(focused()).toBe('Move Harbour down');
+      await press('Move Harbour down');
+      expect(focused()).toBe('Move Harbour up');
+      await press('Move Harbour to 2026-12-03');
+      expect(focused()).toBe('Move Harbour to 2026-12-02');
+    });
+
+    it('moves to the day title and says so when a stop is removed', async () => {
+      const { root, press, focused } = await open();
+      await press('Edit Coast Loop');
+      await press('Remove Ridge View');
+      expect(focused()).toBe('day-2026-12-02');
+      expect(root.querySelector('[role="status"]')?.textContent).toContain(
+        'Ridge View was removed from 2026-12-02.',
+      );
+    });
+
+    it('moves to the What if title when a what-if opens, is discarded or is applied', async () => {
+      const { root, press, focused } = await open();
+      await press('Edit Coast Loop');
+      for (const text of [
+        'Try another order or fewer stops',
+        'Discard what-if',
+        'Try another order or fewer stops',
+        'Apply what-if',
+      ]) {
+        root.querySelector<HTMLElement>('#trip-name')!.focus();
+        await press(text);
+        expect(focused(), text).toBe('what-if-title');
+      }
+    });
+  });
+
   it('reorders and moves stops with keyboard controls, then persists the order', async () => {
     tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
