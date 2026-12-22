@@ -131,3 +131,9 @@ Reconcile 14.8.1 -> 14.9.0 (F-034-T01, PR #113), run in the owner's full mainten
 Closing sweep #116, records only, against PRs #115, #113 and #114, all merged on green CI (ci:status 2026-12-21): F-034-T01 closed and F-034 archived (#113). #114 was the 2026-12-21 reconcile and #115 the full audit of 2026-12-20 (B-007, F-008-T08, F-008-T09).
 
 Kept implemented: B-001-T02 (live providers with the owner's key), F-004-T04 (screenshot not attached to #80), F-020-T01 (docs/entities.json not adopted). Audit not due: check:audits reads every area fresh (full report 2026-12-20).
+
+## 2026-12-22 — main `989671b`
+
+PRs #113 to #116 merged on green CI; this reconcile is PR #118. Closed B-001-T02, F-004-T04, F-020-T01; archived B-001 and F-004. Opened B-008, B-011, B-012 and F-020-T02.
+
+No full audit: check:audits reads all eight areas fresh (2026-12-20) and no product file changed since its baseline 775c0a3. Main is on Harness 14.9.0; 14.11.0 is out and was not reconciled here. B-009 and B-010 are unused: the ID reservation skipped them and no pushed branch has them.
