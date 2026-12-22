@@ -8,6 +8,7 @@ Type=oneshot
 Environment=PATH=__NODE_BIN_DIR__:/usr/bin:/bin
 Environment=HOBO_BACKUP_DIR=__HOBO_BACKUP_DIR__
 Environment=HOBO_BACKUP_OFFHOST=__HOBO_BACKUP_OFFHOST__
+Environment=HOBO_BACKUP_PUBLIC_KEY=__HOBO_BACKUP_PUBLIC_KEY__
 Environment=HOBO_DATA_DIR=__HOBO_DATA_DIR__
 Environment=HOBO_BACKUP_KEEP=7
 ExecStart=/bin/sh __HOBO_DIR__/server/schedule/hobo-backup.sh

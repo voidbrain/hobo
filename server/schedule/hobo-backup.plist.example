@@ -18,6 +18,8 @@
     <string>__HOBO_BACKUP_DIR__</string>
     <key>HOBO_BACKUP_OFFHOST</key>
     <string>__HOBO_BACKUP_OFFHOST__</string>
+    <key>HOBO_BACKUP_PUBLIC_KEY</key>
+    <string>__HOBO_BACKUP_PUBLIC_KEY__</string>
     <key>HOBO_DATA_DIR</key>
     <string>__HOBO_DATA_DIR__</string>
     <key>HOBO_BACKUP_KEEP</key>

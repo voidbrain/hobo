@@ -4,7 +4,7 @@
   "parent": "F-019",
   "title": "Encrypt the copy before it leaves the Mac, with NERV's backup key",
   "goal": "A copy outside the Mac is readable only with the owner's backup key",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "The scheduled backup writes one encrypted file (database and place images) for NERV's backup public key, and only that file goes to the destination; the Mac holds no key that opens it. nerv backup decrypt opens it, and a restore into a clean folder gives back the same places, trips and image bytes, tried on invented data. Without a public key, or with a destination folder that is not there, nothing is copied and the run says why"
   ],
@@ -29,7 +29,8 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1.5
+    "agentHours": 0,
+    "baselineAgentHours": 1.5
   },
   "category": "code",
   "prs": [],

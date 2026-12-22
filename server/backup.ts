@@ -1,5 +1,15 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const PREFIX = 'hobo-backup-';
@@ -53,12 +63,34 @@ export function createBackup(
   return target;
 }
 
-/** Copies a backup folder into `dataDir`, which must be missing or empty. */
+/** Copies a backup (its folder, or the file `nerv backup decrypt` wrote) into `dataDir`, which must be missing or empty. */
 export function restoreBackup(backup: string, dataDir: string): void {
-  if (!existsSync(join(backup, 'hobo.sqlite'))) throw new Error(`no backup at ${backup}`);
+  const isFile = existsSync(backup) && statSync(backup).isFile();
+  if (!isFile && !existsSync(join(backup, 'hobo.sqlite')))
+    throw new Error(`no backup at ${backup}`);
   if (existsSync(dataDir) && readdirSync(dataDir).length > 0) {
     throw new Error(`${dataDir} is not empty; restore into a clean folder`);
   }
   mkdirSync(dataDir, { recursive: true });
-  cpSync(backup, dataDir, { recursive: true });
+  if (isFile) openDecrypted(backup, dataDir);
+  else cpSync(backup, dataDir, { recursive: true });
+}
+
+/** The database, and the images `sealBackup` put inside it, back as files. */
+function openDecrypted(file: string, dataDir: string): void {
+  const database = join(dataDir, 'hobo.sqlite');
+  copyFileSync(file, database);
+  const db = new DatabaseSync(database);
+  try {
+    const images = db.prepare('SELECT name, data FROM backup_images').all();
+    if (images.length) mkdirSync(join(dataDir, 'images'));
+    for (const image of images)
+      writeFileSync(
+        join(dataDir, 'images', basename(String(image['name']))),
+        image['data'] as Uint8Array,
+      );
+    db.exec('DROP TABLE backup_images; VACUUM');
+  } finally {
+    db.close();
+  }
 }
