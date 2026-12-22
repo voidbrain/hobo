@@ -11,10 +11,10 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
-import { createBackup } from './backup.ts';
+import { createBackup, pruneBackups, restoreBackup } from './backup.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
@@ -41,6 +41,8 @@ export interface ServiceOptions {
   run: Run;
   /** How long launchd and the service may take to answer. */
   patienceMs: number;
+  /** Install although an update failed: the owner chose to go on with the data as it is. */
+  goOn?: boolean;
 }
 
 export interface DataCounts {
@@ -65,6 +67,7 @@ export function servicePaths(home: string, label: string) {
     app: join(base, 'app'),
     data: join(base, 'data'),
     backups: join(base, 'backups'),
+    held: join(base, 'before-update'),
     config: join(base, 'config.local.json'),
     log: join(base, 'service.log'),
     plist: join(home, 'Library/LaunchAgents', `${label}.plist`),
@@ -231,15 +234,50 @@ const answers = (options: ServiceOptions) =>
   );
 
 /**
+ * What an update keeps until it succeeds, in `before-update/`: the data's snapshot, the old program and its agent
+ * file. It is complete before the new version starts, so an update that fails or is cut short leaves it there; no
+ * later install replaces it.
+ */
+function heldParts(held: string) {
+  const backups = join(held, 'backups');
+  const name = existsSync(backups) ? readdirSync(backups)[0] : undefined;
+  return {
+    backups,
+    snapshot: name ? join(backups, name) : null,
+    app: join(held, 'app'),
+    plist: join(held, 'agent.plist'),
+  };
+}
+
+function failedUpdate(paths: ReturnType<typeof servicePaths>): string {
+  const { snapshot, app } = heldParts(paths.held);
+  return `An update of Hobo failed after its new version started. Do not install again: go back first.
+The data's snapshot is in ${snapshot}; the version before the update is in ${app}
+To go back: npm run service -- restore
+(It stops Hobo, sets today's data aside, puts back that data and version, and starts them.)
+What went wrong: ${paths.log}
+Only to go on with the data as it is now: npm run service -- install --go-on`;
+}
+
+/** The kept snapshot joins the others; the rest of what an update kept goes. */
+function release(paths: ReturnType<typeof servicePaths>): void {
+  const { snapshot } = heldParts(paths.held);
+  if (snapshot) renameSync(snapshot, join(paths.backups, basename(snapshot)));
+  rmSync(paths.held, { recursive: true, force: true });
+}
+
+/**
  * Installs the service, or updates it to this checkout; the data is copied only when it has none yet.
  * The new version is complete before the old one stops. If it then never started, the old one runs again;
- * once it started it may have migrated the data, so the old one stays off and the snapshot is named.
+ * once it started it may have changed the data, so nothing more is installed until the owner goes back or on.
  */
 export async function installService(
   options: ServiceOptions,
 ): Promise<{ copied: boolean; counts: DataCounts }> {
   const { repo, home, label, port, run } = options;
   const paths = servicePaths(home, label);
+  const failedBefore = existsSync(paths.held);
+  if (failedBefore && !options.goOn) throw new Error(failedUpdate(paths));
   const copied = !existsSync(join(paths.data, 'hobo.sqlite'));
   if (copied) assertCanCopy(options);
   const taken = `port ${port} is in use by another program`;
@@ -251,7 +289,6 @@ export async function installService(
   if (copied) assertCanCopy(options);
   mkdirSync(paths.base, { recursive: true, mode: 0o700 });
   const next = `${paths.app}.next`;
-  const previous = `${paths.app}.previous`;
   copyApp(repo, next, commit + dirty);
   const localConfig = join(repo, 'server/config.local.json');
   if (!existsSync(paths.config) && existsSync(localConfig)) {
@@ -259,18 +296,23 @@ export async function installService(
     chmodSync(paths.config, 0o600);
   }
   if (copied) copyData(options.from, paths.base, paths.data);
-  const oldPlist = existsSync(paths.plist) ? readFileSync(paths.plist, 'utf8') : null;
 
-  let swapped = false;
+  const keep = !copied && !failedBefore;
+  const holding = `${paths.held}.next`;
   let started = false;
-  let snapshot = '';
   try {
     await stop(options);
     await eventually(options, () => portFree(port), taken);
-    if (!copied) snapshot = createBackup(paths.data, paths.backups, SNAPSHOTS);
-    rmSync(previous, { recursive: true, force: true });
-    if (existsSync(paths.app)) renameSync(paths.app, previous);
-    swapped = true;
+    mkdirSync(paths.backups, { recursive: true, mode: 0o700 });
+    if (keep) {
+      rmSync(holding, { recursive: true, force: true });
+      const parts = heldParts(holding);
+      createBackup(paths.data, parts.backups, 1);
+      if (existsSync(paths.app)) cpSync(paths.app, parts.app, { recursive: true });
+      if (existsSync(paths.plist)) copyFileSync(paths.plist, parts.plist);
+      renameSync(holding, paths.held);
+    } else if (!copied) createBackup(paths.data, paths.backups, SNAPSHOTS);
+    rmSync(paths.app, { recursive: true, force: true });
     renameSync(next, paths.app);
     mkdirSync(join(home, 'Library/LaunchAgents'), { recursive: true });
     writeFileSync(paths.plist, plistOf(options), { mode: 0o600 });
@@ -279,31 +321,64 @@ export async function installService(
     await answers(options);
   } catch (error) {
     const reason = (error as Error).message;
-    if (started)
-      throw new Error(
-        `${reason}: see ${paths.log}.${snapshot && ` The data as it was before this update: the snapshot is in ${snapshot}`}`,
-        { cause: error },
-      );
-    if (swapped) {
-      rmSync(paths.app, { recursive: true, force: true });
-      if (existsSync(previous)) renameSync(previous, paths.app);
-    }
+    const fail = (message: string) => new Error(message, { cause: error });
     rmSync(next, { recursive: true, force: true });
-    // A copy no server ever used: the next install takes it afresh from the original.
-    if (copied) rmSync(paths.data, { recursive: true, force: true });
-    if (oldPlist === null || !existsSync(paths.app)) {
-      rmSync(paths.plist, { force: true });
-      throw new Error(`${reason}. Nothing is installed.`, { cause: error });
+    rmSync(holding, { recursive: true, force: true });
+    if (copied) {
+      // A copy no one used: the next install takes it afresh from the original.
+      await stop(options);
+      for (const part of [paths.data, paths.app, paths.plist])
+        rmSync(part, { recursive: true, force: true });
+      throw fail(`${reason}. Nothing is installed; the original is unchanged. See ${paths.log}`);
     }
-    writeFileSync(paths.plist, oldPlist, { mode: 0o600 });
-    if (!isLoaded(options)) await start(options, paths.plist);
+    if (failedBefore || started) throw fail(`${reason}.\n${failedUpdate(paths)}`);
+    if (existsSync(paths.held)) {
+      await putBack(options);
+      release(paths);
+    } else if (existsSync(paths.plist) && !isLoaded(options)) await start(options, paths.plist);
+    if (!existsSync(paths.plist)) throw fail(`${reason}. Nothing is installed; the data is kept.`);
     await answers(options);
-    throw new Error(`${reason}. The update was not made; the previous version runs again.`, {
-      cause: error,
-    });
+    throw fail(`${reason}. The update was not made; the previous version runs again.`);
   }
-  rmSync(previous, { recursive: true, force: true });
+  if (existsSync(paths.held)) release(paths);
+  // After a failed update the kept snapshot is the oldest: it stays until the next update succeeds.
+  if (keep) pruneBackups(paths.backups, SNAPSHOTS);
   return { copied, counts: countData(paths.data) };
+}
+
+/** The program and agent file from before the update, started again; none if there was none. */
+async function putBack(options: ServiceOptions): Promise<void> {
+  const paths = servicePaths(options.home, options.label);
+  const { app, plist } = heldParts(paths.held);
+  rmSync(paths.app, { recursive: true, force: true });
+  rmSync(paths.plist, { force: true });
+  if (!existsSync(app) || !existsSync(plist)) return;
+  cpSync(app, paths.app, { recursive: true });
+  copyFileSync(plist, paths.plist);
+  if (!isLoaded(options)) await start(options, paths.plist);
+}
+
+/** Back to the data and the version from before a failed update; the data as it is now is set aside, not deleted. */
+export async function restoreService(
+  options: ServiceOptions,
+): Promise<{ aside: string; counts: DataCounts; running: boolean }> {
+  const paths = servicePaths(options.home, options.label);
+  const { snapshot } = heldParts(paths.held);
+  if (!snapshot) throw new Error('there is no failed update to go back from');
+  await stop(options);
+  await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
+  const incoming = join(paths.base, 'incoming');
+  rmSync(incoming, { recursive: true, force: true });
+  restoreBackup(snapshot, incoming);
+  chmodSync(incoming, 0o700);
+  const aside = `${paths.data}.failed-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  if (existsSync(paths.data)) renameSync(paths.data, aside);
+  renameSync(incoming, paths.data);
+  await putBack(options);
+  const running = existsSync(paths.plist);
+  if (running) await answers(options);
+  release(paths);
+  return { aside, counts: countData(paths.data), running };
 }
 
 export async function serviceStatus(options: ServiceOptions): Promise<{
