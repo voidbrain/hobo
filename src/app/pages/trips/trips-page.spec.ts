@@ -267,6 +267,23 @@ describe('TripsPage', () => {
       expect(root.querySelector<HTMLInputElement>('#trip-name')!.value).toBe('Not saved yet');
     });
 
+    it('says when the trip was changed elsewhere after it was opened here (F-008-T12)', async () => {
+      const { press, said } = await open(tripWithStops);
+      await press('#export-gpx');
+      expect(said()).not.toContain('elsewhere');
+      const updatedAt = '2026-11-28T09:00:00.000Z';
+      tripsApi.get.mockReturnValue(of({ ...savedTrip, updatedAt }));
+      await press('#export-gpx');
+      expect(said()).toMatch(
+        / The trip was changed elsewhere: this is the trip as saved now, not as you see it here\.$/,
+      );
+      tripsApi.get.mockReturnValue(of({ ...savedTrip, from: null, to: null, updatedAt }));
+      await press('#export-gpx');
+      expect(said()).toBe(
+        'No file was made: this trip has no place with a location to export. The trip was changed elsewhere: this is the trip as saved now, not as you see it here.',
+      );
+    });
+
     it('forgets the tick for home once its box is gone, also when home comes back (F-008-T11)', async () => {
       const { root, press, said } = await open(tripWithStops);
       await press('#export-home');
