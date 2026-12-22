@@ -22,6 +22,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startServer } from './app.ts';
 import {
   installService,
+  keepUpdate,
   restoreService,
   SERVICE_LABEL,
   servicePaths,
@@ -339,6 +340,99 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.ok(existsSync(join(paths().backups, kept, 'hobo.sqlite')), 'its snapshot is kept');
     repairVersion();
     assert.equal((await installService(options)).counts.places, 2);
+  });
+
+  /** The real program with a line of its own before it starts. */
+  const mainWith = (line: string) => {
+    const main = readFileSync(join(ROOT, 'server/main.ts'), 'utf8');
+    const imports = /^import .*;$/gm;
+    return `${main.match(imports)!.join('\n')}\n${line}\n${main.replace(imports, '')}`;
+  };
+  /** A version that empties the places and then answers as if nothing happened. */
+  const lossyVersion = () =>
+    writeFileSync(
+      join(repo, 'server/main.ts'),
+      mainWith(`const { DatabaseSync } = await import('node:sqlite');
+        const db = new DatabaseSync(process.env.HOBO_DATA_DIR + '/hobo.sqlite');
+        db.exec('DELETE FROM places'); db.close();`),
+    );
+
+  it('starts nothing on an empty folder when a restore was cut and the Mac restarts (B-016)', async () => {
+    await installService(options);
+    breakVersion();
+    await assert.rejects(installService({ ...options, patienceMs: 1000 }));
+    // The new version was only slow: from now on it would answer.
+    cpSync(join(ROOT, 'server/main.ts'), join(paths().app, 'server/main.ts'), { force: true });
+    const cut = {
+      ...options,
+      run: (command: string, args: string[]) => {
+        const answer = mac.run(command, args);
+        // Its copy of the snapshot goes missing while Hobo stops: the data is aside, nothing is in its place.
+        if (args[0] === 'bootout') rmSync(join(paths().base, 'incoming'), { recursive: true });
+        return answer;
+      },
+    };
+    await assert.rejects(restoreService(cut), /ENOENT/);
+    assert.ok(!existsSync(paths().data));
+
+    // The restart: launchd loads every agent file it finds.
+    if (existsSync(paths().plist)) {
+      mac.run('launchctl', ['bootstrap', 'gui/1', paths().plist]);
+      for (let i = 0; i < 40 && !(await get('/api/places').catch(() => null)); i++)
+        await new Promise((done) => setTimeout(done, 250));
+    }
+    assert.equal((await serviceStatus(options)).running, false);
+    assert.ok(existsSync(paths().held), 'the snapshot is still held');
+    await assert.rejects(installService(options), /service -- restore/);
+    assert.equal((await restoreService(options)).counts.places, 2);
+    assert.equal(await placeCount(), 2);
+  });
+
+  it('does not take an update that answers but lost data (B-016)', async () => {
+    await installService(options);
+    lossyVersion();
+    mac.commit = 'lossy78';
+    await assert.rejects(
+      installService(options),
+      /2 places, 1 trips, 1 images before[\s\S]*0 places, 1 trips, 1 images now[\s\S]*service -- restore/,
+    );
+    const status = await serviceStatus(options);
+    assert.equal(status.running, true);
+    assert.deepEqual(status.lost, {
+      before: { places: 2, trips: 1, images: 1 },
+      now: { places: 0, trips: 1, images: 1 },
+    });
+    repairVersion();
+    await assert.rejects(installService(options), /service -- restore/);
+    assert.equal((await restoreService(options)).counts.places, 2);
+    assert.equal((await serviceStatus(options)).lost, null);
+    assert.equal((await serviceStatus(options)).build, 'abc1234');
+  });
+
+  it('lets the owner say that the missing places were deleted by hand (B-016)', async () => {
+    await installService(options);
+    await assert.rejects(keepUpdate(options), /no update to keep/);
+    lossyVersion();
+    await assert.rejects(installService(options), /service -- keep/);
+    const kept = readdirSync(join(paths().held, 'backups'))[0]!;
+    await keepUpdate(options);
+    assert.equal((await serviceStatus(options)).lost, null);
+    assert.ok(existsSync(join(paths().backups, kept, 'hobo.sqlite')), 'its snapshot is kept');
+    repairVersion();
+    assert.equal((await installService(options)).counts.places, 0);
+  });
+
+  it('does not keep an update that never answered (B-016)', async () => {
+    await installService(options);
+    breakVersion();
+    await assert.rejects(installService({ ...options, patienceMs: 1000 }));
+    await assert.rejects(keepUpdate(options), /does not answer/);
+    assert.ok(existsSync(paths().held));
+  });
+
+  it('does not count what Finder leaves in the images as an image (B-016)', async () => {
+    writeFileSync(join(original, 'images/.DS_Store'), '');
+    assert.equal((await installService(options)).counts.images, 1);
   });
 
   it('finishes a restore that was cut, and never installs over it', async () => {
