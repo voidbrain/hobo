@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "B-023-T01",
+  "parent": "B-023",
+  "title": "README names the backup command and says NERV's connection is still to be made",
+  "goal": "README names the backup command and says NERV's connection is still to be made",
+  "status": "implemented",
+  "acceptance": [
+    "README says NERV can, and names the backup command with a link to its section.",
+    "2026-12-23, implemented: checked against server/backup-cli.ts, server/schedule/ and docs/DESIGN.md, Backup; the backup was not run."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "README.md",
+    "docs/work/records/B-023.json",
+    "docs/work/records/B-023.md",
+    "docs/work/tasks/B-023-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
