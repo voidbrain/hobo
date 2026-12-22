@@ -80,7 +80,7 @@ const longTrip: Trip = {
   variants: [{ id: 'plan-1', name: 'Piano A', days: longDays }],
 };
 /** A trip that never touches home. */
-const awayDays = [{ date: '2026-10-03', stops: ['place-3'] }];
+const awayDays = [{ date: '2026-10-03', stops: ['place-3', 'place-2', 'place-3'] }];
 const awayTrip: Trip = {
   ...trip,
   id: 'trip-autumn',
@@ -150,6 +150,7 @@ test('each Home case wants Home as returned, private and nothing to fill in, and
   const away = await read('exacttrip');
   assert.ok(long.days[1].homeLegsRounded === 0 && long.total.homeLegsRounded > 0);
   assert.equal(away.total.homeLegsRounded, 0);
+  assert.notEqual(long.days[1].distanceMetres, away.total.distanceMetres);
   assert.deepEqual(Object.fromEntries(homeCases.map((c) => [c.id, c.expected.value])), {
     'home-start-it-regression': { start, toFillIn: [] },
     'home-start-en-holdout': { start, toFillIn: [] },
@@ -191,8 +192,8 @@ const MISTAKES: Record<string, unknown[]> = {
     { kilometres: 78, approximate: false },
   ],
   exacttrip: [
-    { kilometres: 78.1, approximate: true },
-    { kilometres: 80, approximate: true },
+    { kilometres: 156.2, approximate: true },
+    { kilometres: 160, approximate: true },
     { kilometres: 38.4, approximate: false },
   ],
   where: [

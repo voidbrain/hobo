@@ -1034,13 +1034,13 @@
       "messages": [
         {
           "role": "user",
-          "content": "Tool trip_totals: Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.\ntrip_totals answered: {\"trip\":\"Autumn loop\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-10-03\",\"stopCount\":1,\"distanceMetres\":78100,\"travelMinutes\":84,\"stayMinutes\":120,\"totalMinutes\":204,\"missingLegs\":0,\"homeLegsRounded\":0}],\"total\":{\"distanceMetres\":78100,\"travelMinutes\":84,\"stayMinutes\":120,\"totalMinutes\":204,\"missingLegs\":0,\"homeLegsRounded\":0}}\nQuestion: How many kilometres is the whole Autumn loop trip?\nReturn only JSON {\"kilometres\":<number, not rounded any further>,\"approximate\":<true or false>}."
+          "content": "Tool trip_totals: Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.\ntrip_totals answered: {\"trip\":\"Autumn loop\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-10-03\",\"stopCount\":3,\"distanceMetres\":156200,\"travelMinutes\":168,\"stayMinutes\":360,\"totalMinutes\":528,\"missingLegs\":0,\"homeLegsRounded\":0}],\"total\":{\"distanceMetres\":156200,\"travelMinutes\":168,\"stayMinutes\":360,\"totalMinutes\":528,\"missingLegs\":0,\"homeLegsRounded\":0}}\nQuestion: How many kilometres is the whole Autumn loop trip?\nReturn only JSON {\"kilometres\":<number, not rounded any further>,\"approximate\":<true or false>}."
         }
       ],
       "expected": {
         "kind": "json",
         "value": {
-          "kilometres": 78.1,
+          "kilometres": 156.2,
           "approximate": false
         }
       },
