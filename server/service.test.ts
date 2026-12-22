@@ -21,6 +21,8 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startServer } from './app.ts';
 import {
   installService,
+  SERVICE_LABEL,
+  servicePaths,
   serviceStatus,
   stableNode,
   uninstallService,
@@ -42,16 +44,23 @@ async function freePort(): Promise<number> {
 /** launchd for a test: `bootstrap` runs what the plist says, as launchd would, with nothing from this shell. */
 class FakeMac {
   child?: ChildProcess;
+  label = '';
+  commit = 'abc1234';
+  onBuild = () => {};
   readonly calls: string[] = [];
   holders = '';
   readonly run = (command: string, args: string[]) => {
     this.calls.push([command, ...args].join(' '));
     if (command === 'lsof') return { status: this.holders ? 0 : 1, stdout: this.holders };
-    if (command === 'git') return { status: 0, stdout: args[0] === 'status' ? '' : 'abc1234\n' };
-    if (command === 'npm') return { status: 0, stdout: '' };
+    if (command === 'git')
+      return { status: 0, stdout: args[0] === 'status' ? '' : `${this.commit}\n` };
+    if (command === 'npm') {
+      this.onBuild();
+      return { status: 0, stdout: '' };
+    }
     assert.equal(command, 'launchctl');
     if (args[0] === 'print')
-      return this.child
+      return this.child && args[1]!.endsWith(`/${this.label}`)
         ? { status: 0, stdout: `\tpid = ${this.child.pid}\n` }
         : { status: 113, stdout: '' };
     if (args[0] === 'bootout') {
@@ -66,6 +75,7 @@ class FakeMac {
       [...xml.matchAll(/<string>(.*?)<\/string>/g)].map((m) => m[1]!);
     const [node, ...program] = strings(part('ProgramArguments', 'array'));
     const env = part('EnvironmentVariables', 'dict');
+    this.label = strings(plist.slice(plist.indexOf('<key>Label')))[0]!;
     const names = [...env.matchAll(/<key>(.*?)<\/key>/g)].map((m) => m[1]!);
     const values = strings(env);
     this.child = spawn(node!, program, {
@@ -127,6 +137,7 @@ describe('the Hobo service (F-037-T01)', () => {
       port: await freePort(),
       node: process.execPath,
       run: mac.run,
+      patienceMs: 5000,
     };
   });
   afterEach(() => {
@@ -135,6 +146,10 @@ describe('the Hobo service (F-037-T01)', () => {
   });
 
   const get = async (path: string) => fetch(`http://127.0.0.1:${options.port}${path}`);
+  const paths = () => servicePaths(options.home, options.label);
+  const loads = () =>
+    mac.calls.filter((call) => /launchctl boot/.test(call)).map((c) => c.split(' ')[1]);
+  const placeCount = async () => ((await (await get('/api/places')).json()) as unknown[]).length;
   const contents = () =>
     ['hobo.sqlite', 'hobo.sqlite-wal', 'images/a.png'].map((f) =>
       readFileSync(join(original, f)).toString('base64'),
@@ -178,10 +193,10 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.match(plist, /<key>HOBO_SHARE_PORT<\/key><string><\/string>/);
     assert.ok(!plist.includes(repo), 'nothing points at the checkout');
     assert.ok(!plist.includes('invented-key'), 'the key is not in the plist');
-    const config = join(options.home, '.hobo/config.local.json');
+    const config = paths().config;
     assert.match(readFileSync(config, 'utf8'), /invented-key/);
     assert.equal(statSync(config).mode & 0o777, 0o600);
-    assert.equal(statSync(join(options.home, '.hobo/data')).mode & 0o777, 0o700);
+    assert.equal(statSync(paths().data).mode & 0o777, 0o700);
   });
 
   it('keeps the service data on a second install, and does not copy the original again', async () => {
@@ -197,7 +212,7 @@ describe('the Hobo service (F-037-T01)', () => {
   });
 
   it('refuses before it changes anything: data in use, no data, a taken port', async () => {
-    const home = join(options.home, '.hobo');
+    const home = paths().base;
     mac.holders = '4242\n';
     await assert.rejects(installService(options), /in use by process 4242/);
     mac.holders = '';
@@ -213,6 +228,80 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.ok(!mac.calls.some((call) => /bootstrap|bootout/.test(call)));
   });
 
+  it('checks that the original is unused again, just before the copy', async () => {
+    mac.onBuild = () => (mac.holders = '4242\n');
+    await assert.rejects(installService(options), /in use by process 4242/);
+    assert.ok(!existsSync(paths().data));
+  });
+
+  it('leaves the running service alone when the new copy cannot be made', async () => {
+    await installService(options);
+    const before = loads();
+    rmSync(join(repo, 'dist'), { recursive: true });
+    await assert.rejects(installService(options));
+    assert.deepEqual(loads(), before, 'neither stopped nor started');
+    assert.equal(await placeCount(), 2);
+  });
+
+  it('starts the old version again when the new one never started', async () => {
+    await installService(options);
+    const plist = readFileSync(paths().plist, 'utf8');
+    mac.commit = 'new5678';
+    rmSync(paths().backups, { recursive: true, force: true });
+    writeFileSync(paths().backups, 'no folder: the snapshot fails');
+    await assert.rejects(
+      installService({ ...options, node: '/another/node' }),
+      /the previous version runs again/,
+    );
+    assert.equal(await placeCount(), 2);
+    assert.equal((await serviceStatus(options)).build, 'abc1234');
+    assert.equal(readFileSync(paths().plist, 'utf8'), plist);
+  });
+
+  it('never puts the old version on data the new one may have changed; names the snapshot', async () => {
+    await installService(options);
+    mac.commit = 'new5678';
+    writeFileSync(join(repo, 'server/main.ts'), 'process.exit(1);');
+    await assert.rejects(installService(options), (error: Error) => {
+      const snapshot = /snapshot is in (.*hobo-backup-[^ ,;]+)/.exec(error.message)?.[1];
+      assert.ok(snapshot && existsSync(join(snapshot, 'hobo.sqlite')), error.message);
+      return true;
+    });
+    assert.deepEqual(loads(), ['bootstrap', 'bootout', 'bootstrap']);
+    assert.equal((await serviceStatus(options)).build, 'new5678');
+  });
+
+  it('copies the original afresh after a first install that never started', async () => {
+    const taken = join(options.home, 'Library');
+    mkdirSync(options.home, { recursive: true });
+    writeFileSync(taken, 'no folder: the agent cannot be written');
+    await assert.rejects(installService(options));
+    assert.ok(!existsSync(paths().data));
+    rmSync(taken);
+    assert.equal((await installService(options)).copied, true);
+  });
+
+  it('keeps the last five snapshots of the data, one before each update', async () => {
+    await installService(options);
+    for (const year of [2020, 2021, 2022, 2023, 2024])
+      mkdirSync(join(paths().backups, `hobo-backup-${year}`), { recursive: true });
+    await installService(options);
+    const kept = readdirSync(paths().backups).sort();
+    assert.equal(kept.length, 5);
+    assert.equal(kept[0], 'hobo-backup-2021');
+    assert.ok(existsSync(join(paths().backups, kept[4]!, 'hobo.sqlite')));
+  });
+
+  it('keeps another label apart: removing a rehearsal leaves the real service', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    await uninstallService(options);
+    const status = await serviceStatus(real);
+    assert.equal(status.running, true);
+    assert.equal(status.build, 'abc1234');
+    assert.throws(() => servicePaths(options.home, '../elsewhere'), /label/);
+  });
+
   it('tells its state, and uninstalling keeps the data', async () => {
     assert.equal((await serviceStatus(options)).running, false);
     await installService(options);
@@ -223,8 +312,8 @@ describe('the Hobo service (F-037-T01)', () => {
     await uninstallService(options);
     assert.equal((await serviceStatus(options)).running, false);
     assert.ok(!existsSync(join(options.home, 'Library/LaunchAgents', `${LABEL}.plist`)));
-    assert.ok(!existsSync(join(options.home, '.hobo/app')));
-    assert.ok(existsSync(join(options.home, '.hobo/data/hobo.sqlite')));
+    assert.ok(!existsSync(paths().app));
+    assert.ok(existsSync(join(paths().data, 'hobo.sqlite')));
     assert.ok(existsSync(join(original, 'hobo.sqlite')));
   });
 
