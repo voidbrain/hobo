@@ -4,7 +4,7 @@
   "parent": "F-020",
   "title": "Reconcile to the current Harness release, with built backlog views",
   "goal": "The project is on the current harness and stops committing its ledger",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "NERV owner 2026-12-10: \"yes\" to built backlog views in every project (project-harness F-140)",
     "Reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling): copied files updated, adapted files reconciled by hand, .harness.json version moved",
@@ -17,7 +17,8 @@
     "2026-12-14: the UI baseline part moves to its twin F-024-T02 (sharper acceptance, from the Harness 14.1.0 reconcile #57), so this step no longer waits on project-harness:F-139-T04; the other remaining parts stay as listed above.",
     "2026-12-14, kept implemented (closing sweep): the record says the UI baseline still waits on project-harness:F-139-T04",
     "2026-12-16, kept implemented (closing sweep): the UI baseline moved to F-024-T02 (planned) and audit.enforce is on (F-015-T02 closed), but docs/entities.json, which the acceptance adopts, is not on main",
-    "2026-12-21, kept implemented (closing sweep): docs/entities.json, which the acceptance adopts, is still not on main"
+    "2026-12-21, kept implemented (closing sweep): docs/entities.json, which the acceptance adopts, is still not on main",
+    "2026-12-22, closed (closing sweep): reconciled in #47, built views and records as JSON on main, checks green; the parts left are owned elsewhere: docs/entities.json by F-020-T02 (new, split from this step), the UI baseline by F-024-T02, Bricks adoption by F-010-T02 and F-027; audit.enforce (F-015-T02) and the axe pass per route (F-017-T01) are closed"
   ],
   "dependsOn": [
     "project-harness:F-140-T01"
@@ -43,9 +44,9 @@
   "effort": {
     "size": "small",
     "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-10",
-    "agentHours": 3,
+    "basis": "Estimated 2026-12-10 at agent speed. Not a measurement. No actual: closed by the 2026-12-22 sweep, which cannot tell when the step started.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
     "baselineAgentHours": 3,
     "estimateAgentHours": 3,
     "ownerHours": 0
@@ -91,6 +92,10 @@
     {
       "pr": 116,
       "note": "closing sweep 2026-12-21"
+    },
+    {
+      "pr": 117,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "relates": [

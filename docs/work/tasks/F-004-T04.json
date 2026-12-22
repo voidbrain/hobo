@@ -4,12 +4,13 @@
   "parent": "F-004",
   "title": "Trip editor map without the map-centre picker; browser check of the summary and route",
   "goal": "The trip map offers no control that does nothing, and the summary and route are seen working in a browser",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "hobo-map-view can hide its \"Use map centre\" button and its message; the trip editor hides them, the places page keeps them",
     "A browser screenshot of the trip editor with a day ticked shows the totals and the drawn legs (invented data), attached to the PR for the owner",
     "2026-12-21, kept implemented (reconciliation): #80 merged 2026-12-14 on green CI, but its screenshot was \"kept for the owner, not in git\" and is not attached to the PR, which the acceptance requires",
-    "2026-12-21, kept implemented (closing sweep): visual: the trip editor screenshot is still not attached to #80"
+    "2026-12-21, kept implemented (closing sweep): visual: the trip editor screenshot is still not attached to #80",
+    "2026-12-22, closed (closing sweep): #80 merged 2026-12-14 on green CI; the missing screenshot was taken on main 989671b in headless Chromium (invented data, mocked route, map tiles blocked) and is attached to #117 (docs/audits/2026-12-22-trip-editor.png): day 2026-12-02 ticked shows 20 km, 20 min, 4 h on site, total 4 h 20 min, both legs drawn, no \"Use map centre\" button; the places page still has it"
   ],
   "dependsOn": [
     "F-004-T03"
@@ -36,13 +37,13 @@
   "effort": {
     "size": "small",
     "estimate": "1 h agent",
-    "basis": "Found in the F-004-T03 review 2026-12-14. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 1,
+    "basis": "Found in the F-004-T03 review 2026-12-14. Not a measurement. No actual: closed by the 2026-12-22 sweep, which cannot tell when the step started.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 1,
     "estimateAgentHours": 1,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "code",
@@ -57,6 +58,10 @@
     {
       "pr": 116,
       "note": "closing sweep 2026-12-21"
+    },
+    {
+      "pr": 117,
+      "note": "closing sweep 2026-12-22"
     }
   ]
 }

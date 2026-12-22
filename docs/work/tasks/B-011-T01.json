@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-011-T01",
+  "parent": "B-011",
+  "title": "Failing test first, then an open place form keeps a category or tag change",
+  "goal": "Failing test first, then an open place form keeps a category or tag change",
+  "status": "planned",
+  "acceptance": [
+    "A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 117,
+      "note": "recorded (scoped audit 2026-12-22)"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}

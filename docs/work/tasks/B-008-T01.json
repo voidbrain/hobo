@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-008-T01",
+  "parent": "B-008",
+  "title": "Failing test first, then one request per distinct leg while it is in flight",
+  "goal": "Failing test first, then one request per distinct leg while it is in flight",
+  "status": "planned",
+  "acceptance": [
+    "A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 117,
+      "note": "recorded (scoped audit 2026-12-22)"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
