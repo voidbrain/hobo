@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-027-T05",
+  "parent": "F-027",
+  "title": "Owner reorders stops with a finger on a real phone",
+  "goal": "The new stops list works by touch, not only in a simulation",
+  "status": "planned",
+  "acceptance": [
+    "On the owner's phone, in a trip of two days with invented stops: a finger moves a stop within a day and to the other day; the stop buttons do the same; after Save and a reload the order and the days are as left. The owner says what did not work",
+    "From F-003 (closed 2026-12-22): in a simulated 390 px touch screen the buttons moved stops and a finger drag did not; neither was tried on a real phone. It waits for F-027-T03, which replaces that stops list, so the owner checks once",
+    "Before the owner starts, the agent of F-027-T03 adds the walkthrough to docs/manual-checks/places-and-trips.md with commands to paste, tried by the agent. A phone cannot open Hobo as it is: the service listens on 127.0.0.1 and answers 421 to any other host name. Likely way, not tried: `ng serve` on the Mac's network address with a proxy file that has `changeOrigin`, a scratch data folder with invented data, stopped right after"
+  ],
+  "dependsOn": [
+    "F-027-T03"
+  ],
+  "resources": [
+    "docs/work/records/F-027.md",
+    "docs/manual-checks/places-and-trips.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Added 2026-12-22 from the review of the closing sweep #147. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "baselineAgentHours": 0,
+    "estimateAgentHours": 0,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "bricks-adoption"
+  ]
+}

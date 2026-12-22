@@ -22,6 +22,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      records_only: ${{ steps.plan.outputs.records_only }}
+      tree_passed: ${{ steps.tree.outputs.tree_passed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +34,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      # F-035 (project-harness:F-164-T01): before any step that writes a file. An empty output (main, a train, a plan that
+      # fails) runs every step. main's copy decides, so a change to the planner cannot skip its own tests.
+      - name: Records only, or everything?
+        id: plan
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/')
+        continue-on-error: true
+        run: |
+          git show origin/main:tools/verification.mjs > "$RUNNER_TEMP/verification.mjs"
+          node "$RUNNER_TEMP/verification.mjs" --github-output
+
+      # project-harness:F-165-T01: main skips the heavy steps when its pull request or train passed this very tree in full.
+      - name: Did this tree already pass?
+        id: tree
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's runs; without an answer every step runs
+        # the copy main had before this merge, so a change to the tool never decides to skip its own tests
+        run: git show HEAD^1:tools/passed-tree.mjs > "$RUNNER_TEMP/passed-tree.mjs" && node "$RUNNER_TEMP/passed-tree.mjs"
 
       - run: npm ci
 
@@ -129,6 +152,7 @@ jobs:
         run: npm run format:check && npm run check:tooling
 
       - name: Test, with coverage
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         # every source file is included, so a file no test runs shows at 0 % instead of being left out
         run: npx ng test --watch=false --coverage --coverage-reporters=json-summary --coverage-include='src/**/*.ts' --coverage-exclude='**/*.spec.ts'
 
@@ -138,15 +162,19 @@ jobs:
 
       # project: the local service's tests (node --test), F-002-T01
       - name: Server tests
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run test:server
 
       - name: Code coverage table (enforced since 2026-11-26)
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: node tools/coverage-table.mjs --check --github
 
       - name: Type check
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run typecheck
 
       - name: Build
+        if: steps.plan.outputs.records_only != 'true' && steps.tree.outputs.tree_passed != 'true'
         run: npm run build
 
       - name: Optional backlog dependency validation
@@ -188,15 +216,17 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
 
+      # The two install steps read the cache's output, so they may not name tree_passed (docs/agents/verification-main.md)
       - name: Install the browser
-        if: steps.browser-cache.outputs.cache-hit != 'true'
+        if: needs.check.outputs.records_only != 'true' && steps.browser-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Browser system packages (cached browser)
-        if: steps.browser-cache.outputs.cache-hit == 'true'
+        if: needs.check.outputs.records_only != 'true' && steps.browser-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
       - name: Browser tests
+        if: needs.check.outputs.records_only != 'true' && needs.check.outputs.tree_passed != 'true'
         run: npm run e2e -- --workers=1
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

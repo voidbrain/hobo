@@ -3,12 +3,15 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.9.0",
+  "version": "14.13.0",
   "stacks": [
     "core",
     "angular"
   ],
   "copied": {
+    "tools/passed-tree.mjs": "core/tools/passed-tree.mjs",
+    "docs/agents/verification-groups.md": "core/docs/agents/verification-groups.md",
+    "docs/agents/verification-main.md": "core/docs/agents/verification-main.md",
     "tools/check-backlog.mjs": "core/tools/check-backlog.mjs",
     "tools/check-freshness.mjs": "core/tools/check-freshness.mjs",
     "tools/check-tooling.mjs": "core/tools/check-tooling.mjs",
@@ -264,7 +267,10 @@
     "runner": "claude -p --permission-mode acceptEdits --allowedTools \"Bash(git:*)\" \"Bash(npm:*)\" \"Bash(node:*)\" -- \"$(cat \"$HARNESS_TASK_FILE\")\""
   },
   "verification": {
-    "enabled": false
+    "enabled": true,
+    "level": "records",
+    "records": ["docs/work/**", "docs/archive/**", "docs/audits/**", "docs/BACKLOG.md"],
+    "notRecords": []
   },
   "workItems": {
     "enabled": true,

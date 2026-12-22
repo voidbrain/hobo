@@ -1,7 +1,7 @@
 // The stack conventions (docs/agents/angular.md) a script can check, and exports nothing uses. A rule nobody checks drifts.
 // Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in a
-// string, an alias or a same-named identifier can mislead it. ESLint owns what it can check; a false result here is
-// fixed in this script (a release), never silenced in the code.
+// string, an alias or a same-named identifier can mislead it; the avoid-any and hand-built role rules use the parser.
+// ESLint owns what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
   existsSync,
   readFileSync,
@@ -153,7 +153,6 @@ const RULES = [
     'use class / style bindings and import only what the template uses',
   ],
   [/\*ng(If|For|Switch)\b/g, 'use @if / @for / @switch'],
-  [/:\s*any\b|\bas any\b|<any>/g, 'avoid any; use unknown'],
   // a static image needs NgOptimizedImage; bound sources (thumbnails, data URLs) are exempt
   [/<img\b[^>]*\ssrc="[^"]+"/g, 'static images use NgOptimizedImage (ngSrc)'],
   // `this.r?.f(this.sig())` skips sig() while r is missing: the effect never subscribes (AGENTS known pitfall)
@@ -162,9 +161,22 @@ const RULES = [
     'read signals before an optional-chained call in effect()',
   ],
 ];
+// B-204: where the TypeScript parser finds the type any; the word in a string, a comment or a template's markup is none.
+const anyTypes = (file) => {
+  if (file.endsWith('.html') || !/\bany\b/.test(text[file])) return [];
+  const source = ts.createSourceFile(file, text[file], ts.ScriptTarget.Latest, true);
+  const found = [];
+  const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(node.getStart());
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+};
 for (const file of app) {
   for (const [pattern, message] of RULES)
     for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
+  for (const index of anyTypes(file)) report(file, index, 'avoid any; use unknown');
   for (const [dir, allowed] of PURE_DIRS)
     if (fromRoot(file).includes(`/${dir}`))
       for (const m of text[file].matchAll(/import\s+([^;]*?)\s+from '@angular\/([^']+)'/g))
@@ -373,8 +385,23 @@ if (existsSync(registry)) {
       };
       // file\0name (name * : the module as a whole, by a default or namespace import) -> the pages importing it
       const importers = new Map();
+      // comments blanked (line breaks kept): an apostrophe in one inside the braces is not a quote; a string is
+      // matched first and kept, so a comment opener inside it opens none (B-215-T02)
+      const blankComments = (code) =>
+        code.replace(
+          /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+          (m) => (m[0] === '/' ? m.replace(/[^\n]/g, ' ') : m),
+        );
+      // whether a module declares a shared thing: an exported type, interface or class, its default export included,
+      // declared there or by name below (`export default Name;`)
+      const KIND = '(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)';
+      const declaresType = (code) => {
+        if (new RegExp(`^\\s*export\\s+(?:default\\s+)?${KIND}[\\s{]`, 'm').test(code)) return true;
+        const name = code.match(/^\s*export\s+default\s+(\w+)\s*;?\s*$/m)?.[1];
+        return !!name && new RegExp(`^\\s*${KIND}\\s+${name}\\b`, 'm').test(code);
+      };
       for (const page of tsApp)
-        for (const m of text[page].matchAll(
+        for (const m of blankComments(text[page]).matchAll(
           /import\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"](\.[^'"]*)['"]/g,
         )) {
           const target = resolveImport(page, m[2]);
@@ -396,21 +423,56 @@ if (existsSync(registry)) {
             importers.set(key, (importers.get(key) ?? new Set()).add(page));
           }
         }
-      for (const [key, pages] of importers) {
-        if (pages.size < 2) continue;
-        const [file, name] = key.split('\0');
-        let index = 0;
-        if (name !== '*') {
-          const declaration = text[file].match(
-            new RegExp(
-              `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
-              'm',
-            ),
-          );
-          // a function, a constant, or a name this file only re-exports is not a shared type, interface or class
-          if (!declaration) continue;
-          index = declaration.index + declaration[0].indexOf('export');
+      // F-157-T02: a name is followed through `export [type] { X [as Y] } from` barrels to the file that declares it
+      const declared = (file, name, seen = new Set()) => {
+        if (seen.has(`${file}\0${name}`)) return null;
+        seen.add(`${file}\0${name}`);
+        const code = blankComments(text[file]);
+        const declaration = code.match(
+          new RegExp(
+            `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
+            'm',
+          ),
+        );
+        if (declaration)
+          return { file, name, index: declaration.index + declaration[0].indexOf('export') };
+        for (const m of code.matchAll(
+          /^\s*export\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"](\.[^'"]*)['"]/gm,
+        )) {
+          const target = resolveImport(file, m[2]);
+          if (!target) continue;
+          for (const item of m[1].split(',')) {
+            const [local, exported = local] = item
+              .trim()
+              .replace(/^type\s+/, '')
+              .split(/\s+as\s+/);
+            if (exported === name && IDENT.test(local)) {
+              const found = declared(target, local, seen);
+              if (found) return found;
+            }
+          }
         }
+        return null;
+      };
+      const shared = new Map();
+      for (const [key, importing] of importers) {
+        const [at, imported] = key.split('\0');
+        // a module imported whole counts only when it declares a type, interface or class; a function-only one never
+        const found =
+          imported === '*'
+            ? declaresType(blankComments(text[at]))
+              ? { file: at, name: '*', index: 0 }
+              : null
+            : declared(at, imported);
+        if (!found) continue;
+        const id = `${found.file}\0${found.name}`;
+        const entry = shared.get(id) ?? { ...found, pages: new Set() };
+        for (const p of importing) entry.pages.add(p);
+        shared.set(id, entry);
+      }
+      for (const { file, name, index, pages } of shared.values()) {
+        if (pages.size < 2) continue;
+        const key = `${file}\0${name}`;
         if (
           listedFiles.has(file) ||
           (name !== '*' && (listedNames.has(name) || allowedNames.has(key)))
@@ -496,6 +558,24 @@ if (ui.roles !== undefined) {
   }
   // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
   const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  // B-205: in a .ts file the comments, which are all the parser leaves between two tokens, and the regular expressions
+  // are blanked too. Every string stays: a template may be held in a constant or set as innerHTML.
+  const markupOf = (file, patterns) => {
+    const code = text[file];
+    if (!file.endsWith('.ts') || patterns.every((p) => code.search(p) < 0))
+      return uncommented(code);
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
+    let out = '';
+    const visit = (node) => {
+      const children = node.getChildren(source).filter((child) => !ts.isJSDoc(child)); // comments too
+      for (const child of children) visit(child);
+      if (children.length) return;
+      const kept = ts.isRegularExpressionLiteral(node) ? node.end : node.getStart(source);
+      out += code.slice(out.length, kept).replace(/[^\n]/g, ' ') + code.slice(kept, node.end);
+    };
+    visit(source);
+    return uncommented(out);
+  };
   const used = new Set();
   // F-139-T04: counted, not reported, once docs/ui-baseline.json exists or --baseline writes it the first time
   const ledgerFile = join(root, 'docs/ui-baseline.json');
@@ -503,10 +583,11 @@ if (ui.roles !== undefined) {
   const ledger = existsSync(ledgerFile) || writing ? ledgerFile : null;
   const counts = {};
   for (const { role, part, match } of roles ?? []) {
+    // [role=menu] in a selector (a query, a style) is no markup; [role]="…" and [attr.role]="…" are bindings (B-205)
     const builds = match.map((m) =>
       m.startsWith('[role=')
         ? new RegExp(
-            `(?<![\\w-])(?:attr\\.)?role\\]?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
+            `(?<![\\w-])(?:\\[(?:attr\\.)?role\\]|(?<!\\[\\s*)(?:attr\\.)?role)["']?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
             'gi',
           )
         : new RegExp(`<${m}(?=[\\s>/])`, 'gi'),
@@ -515,7 +596,7 @@ if (ui.roles !== undefined) {
     for (const file of app.filter((f) => /\.(ts|html)$/.test(f))) {
       const component = file.endsWith('.html') ? text[file.replace(/\.html$/, '.ts')] : text[file];
       if (selector.test(component ?? '')) continue;
-      const code = uncommented(text[file]);
+      const code = markupOf(file, builds);
       const at = [
         ...new Set(
           builds.flatMap((pattern) =>
