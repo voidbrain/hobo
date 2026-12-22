@@ -4,10 +4,11 @@
   "parent": "B-012",
   "title": "Failing test first, then focus and a status message after Save and Cancel",
   "goal": "Failing test first, then focus and a status message after Save and Cancel",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved.",
-    "2026-12-22, implemented: Save place and Cancel move focus to the Places title, and Save announces \"<name> was saved.\", as deleting does. The page test failed first; a scratch browser run confirmed the focus after both, by keyboard. No screen reader was used."
+    "2026-12-22, implemented: Save place and Cancel move focus to the Places title, and Save announces \"<name> was saved.\", as deleting does. The page test failed first; a scratch browser run confirmed the focus after both, by keyboard. No screen reader was used.",
+    "2026-12-22, closed (closing sweep): #119 merged 2026-12-22, approved at 38296a8; main CI run 51051137511 on dee66be green (check with 186 client tests, e2e); the page test on main covers the focus after Save and Cancel and the \"was saved\" message; the reviewer confirmed both by keyboard in a browser. No screen reader was used; the acceptance asks for none"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,7 +27,7 @@
   "effort": {
     "size": "small",
     "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. No actual: not timed.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },
@@ -39,6 +40,10 @@
     {
       "pr": 119,
       "note": "recorded"
+    },
+    {
+      "pr": 121,
+      "note": "closing sweep 2026-12-22"
     }
   ],
   "areas": [

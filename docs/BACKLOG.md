@@ -1,55 +1,14 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 22 December 2026 against main `989671b`. PRs #113–#116 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 11.25 h agent + 2.25 h owner across 27 open steps of 14 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 11.25 h agent + 2.25 h owner across 23 open steps of 14 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
-
-### <a id="b-011"></a>[🐞 B-011](#top)
-
-**Saving an open place form undoes a category or tag change made meanwhile**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-011-T01 — Failing test first, then an open place form keeps a category or tag change (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | On the places page the category and tag tools stay usable while a place form is open. The form keeps the category and tags it was opened with, and Save sends every field, so a rename, merge or delete applied meanwhile is silently undone for that place. |
-| **Reproduce** | Browser repro on main 989671b, invented data, 2026-12-22: three places in category Old; Edit Quiet Cove; Manage categories and tags, rename Old to New, Apply to places (status: Updated 3 places.); the form still shows Old; Save place: the server has category Old for Quiet Cove again. Tags take the same path by reading, not reproduced. |
-| **Check** | A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-011-t01"></a>B-011-T01 — Failing test first, then an open place form keeps a category or tag change | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-011.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-011-T01: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
 
 ### <a id="f-003"></a>[✨ F-003](#top)
 
@@ -393,129 +352,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="b-008"></a>[🐞 B-008](#top)
-
-**A trip with two plans asks for each shared leg twice**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-008-T01 — Failing test first, then one request per distinct leg while it is in flight (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | With two or more plans the trip editor starts two leg loads at once (loadLegs and loadVariantLegs in trips-page.ts). fetchTripLegs only skips legs already in the memo, not legs being fetched, so each leg the plans share is asked for twice. By reading, cachedMapProvider.route has no shared in-flight request either, so on a cold leg cache the provider is asked twice too, which spends the OpenRouteService quota (AGENTS.md, Known pitfalls). |
-| **Reproduce** | Browser repro on main 989671b, invented data and a mocked /api/maps/route with 300 ms delay, 2026-12-22: a trip with 3 legs and one plan sends 3 requests; after copying the plan, opening the editor sends 6 requests for the same 3 legs. |
-| **Check** | A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Failing test first, then one request per distinct leg while it is in flight | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-008.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-008-T01: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-012"></a>[🐞 B-012](#top)
-
-**Keyboard focus is lost after saving or cancelling a place**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-012-T01 — Failing test first, then focus and a status message after Save and Cancel (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Save place and Cancel remove the place form and leave focus on the page body; Save announces nothing. The trips page moves focus to its title and says Trip saved., and deleting a place does both, so a keyboard or screen-reader user loses their position only here. |
-| **Reproduce** | Browser repro on main 989671b, invented data, 2026-12-22: Edit Quiet Cove, focus Cancel, Enter: document.activeElement is BODY. Edit again, focus Save place, Enter: BODY, and the status text is empty. |
-| **Check** | A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Failing test first, then focus and a status message after Save and Cancel | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-012.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-012-T01: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-013"></a>[🐞 B-013](#top)
-
-**Saving a place undoes a change made to it in another tab**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-013-T01 — Failing test first, then Save sends only the changed fields (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Save place sends every field of the form, not only the ones the user changed, so a value changed elsewhere after the form was opened (a rename in another tab) is silently written back to the old one. B-011 fixes only a rename made on the same page. |
-| **Reproduce** | Browser repro on PR #119's branch, invented data, 2026-12-22: tab 1 opens Edit Quiet Cove (category Old, tag water); tab 2 renames Old to New and water to sea, and the server has New and sea; tab 1 changes only the notes and saves: the server has Old and water again. |
-| **Check** | A failing page test first: saving an edited place sends only the fields the user changed since the form was opened; a new place still sends them all. In a two-tab browser run a rename made in the other tab survives the save. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-013-t01"></a>B-013-T01 — Failing test first, then Save sends only the changed fields | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded (review of #119); [PR #120](https://github.com/voidbrain/hobo/pull/120) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-013.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-013-T01: [PR #119](https://github.com/voidbrain/hobo/pull/119) recorded (review of #119); [PR #120](https://github.com/voidbrain/hobo/pull/120) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
