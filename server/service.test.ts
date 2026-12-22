@@ -240,7 +240,7 @@ describe('the Hobo service (F-037-T01)', () => {
       if (before) writeFileSync(config, before, { mode: 0o600 });
       await assert.rejects(
         setBackupKey({ ...real, patienceMs: 1500 }, publicKey),
-        /did not answer with the new settings.*the old ones are back and Hobo runs/,
+        /did not answer with the new settings.*the old ones are back, and Hobo runs/,
       );
       assert.equal(existsSync(config) ? readFileSync(config, 'utf8') : null, before);
       assert.equal(await placeCount(), 2);

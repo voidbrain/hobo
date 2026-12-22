@@ -575,9 +575,12 @@ export async function setBackupKey(options: ServiceOptions, publicKey: string): 
   try {
     await restartWith(`${JSON.stringify({ ...config, backupPublicKey: publicKey }, null, 2)}\n`);
   } catch (error) {
-    await restartWith(before);
+    const back = await restartWith(before).then(
+      () => 'and Hobo runs',
+      () => 'but Hobo does not answer with them either: npm run service -- status',
+    );
     throw new Error(
-      `Hobo did not answer with the new settings (${(error as Error).message}); the old ones are back and Hobo runs. See ${paths.log}`,
+      `Hobo did not answer with the new settings (${(error as Error).message}); the old ones are back, ${back}. See ${paths.log}`,
       { cause: error },
     );
   }
