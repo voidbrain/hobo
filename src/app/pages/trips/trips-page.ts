@@ -506,10 +506,14 @@ export class TripsPage {
     const includeNotes = this.exportNotes();
     const built = buildTripExport(trip, places, includeHome ? undefined : isHome);
     const points = built.points.length;
+    const changed =
+      trip.updatedAt === this.openedVersion
+        ? ''
+        : ' The trip was changed elsewhere: this is the trip as saved now, not as you see it here.';
     if (!points) {
       const except = this.exportHasHome() && !includeHome ? ', except home' : '';
       this.exportStatus.set(
-        `No file was made: this trip has no place with a location to export${except}.`,
+        `No file was made: this trip has no place with a location to export${except}.${changed}`,
       );
       return;
     }
@@ -525,7 +529,8 @@ export class TripsPage {
     // Not at once: the browser may still be reading it.
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
     this.exportStatus.set(
-      describeExport({ file, points, trip, places, home, isHome, includeHome, includeNotes }),
+      describeExport({ file, points, trip, places, home, isHome, includeHome, includeNotes }) +
+        changed,
     );
   }
 

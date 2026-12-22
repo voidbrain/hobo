@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-008-T14",
+  "parent": "F-008",
+  "title": "A taken share port costs the share page, not all of Hobo",
+  "goal": "Another program on the share port does not take away the trips and NERV's tools",
+  "status": "closed",
+  "acceptance": [
+    "Found in the review of F-008-T13 at a539956: when another program has the share port, Hobo does not start at all. A failing test first: Hobo then runs without the share page, the log says why, and service status says that the share page is missing, with the port and the way out; the page and the tools answer as usual. DESIGN, The service on the Mac, says so",
+    "2026-12-22: Hobo starts without its share page when that port is taken, tries again every 30 s, and tells through GET /api/share-page; service status and install print that the page is missing, with the port and the way out. An update goes on in that state and keeps the port. Tests failed first. Not tried with the real launchd",
+    "2026-12-22, closed: #145 merged on green CI, review APPROVE at 6f2c6c1; main CI run 51133878338 on 1cf094a green. Left to F-008-T05: the same with the real launchd and Tailscale"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/app.ts",
+    "server/service.ts",
+    "server/service-cli.ts",
+    "server/share.test.ts",
+    "server/service.test.ts",
+    "docs/DESIGN.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 145,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}

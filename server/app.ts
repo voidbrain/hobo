@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve, sep } from 'node:path';
 import {
   PLACE_LIMITS,
+  SAFE_IMAGE_NAME,
   validateNewPlace,
   validatePlacePatch,
   type ImageAttribution,
@@ -46,7 +47,6 @@ const MAX_BODY = 1_000_000;
 const MAX_MCP_BODY = 7_000_000;
 // The service answers only to local host names, so a web page cannot reach it through DNS rebinding.
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-const SAFE_IMAGE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
 
 class HttpError extends Error {
   readonly status: number;
@@ -183,6 +183,7 @@ export function placesHandler(
   imagesDir?: string,
   maps?: MapProvider,
   pageDir?: string,
+  sharePort: () => number | null = () => null,
 ) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
@@ -216,6 +217,11 @@ export function placesHandler(
         });
         if (valueErrors.length) throw new HttpError(400, valueErrors);
         return send(res, 200, store.reassignTaxonomy(checked.value));
+      }
+
+      if (/^\/api\/share-page\/?$/.test(path)) {
+        if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
+        return send(res, 200, { port: sharePort() });
       }
 
       if (maps && path.startsWith('/api/maps/')) {
@@ -583,8 +589,8 @@ export function placesHandler(
 
 export interface RunningServer {
   url: string;
-  /** The read-only share listener, when `sharePort` is set. */
-  shareUrl?: string;
+  /** The read-only share listener; undefined without `sharePort`, and while another program has that port. */
+  readonly shareUrl?: string;
   close(): Promise<void>;
 }
 
@@ -593,6 +599,8 @@ export type StartServerConfig = Pick<ServerConfig, 'host' | 'port' | 'dataDir'> 
     fetchImpl?: typeof fetch;
     /** The built app's folder, served beside the API (F-037); unset: `ng serve` serves the page. */
     pageDir?: string;
+    /** How often a share port that was taken is tried again. */
+    shareRetryMs?: number;
   };
 
 /** Opens the store in the data folder (created if missing) and listens. */
@@ -644,40 +652,64 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
       ),
   });
   const imagesDir = join(config.dataDir, 'images');
-  const server = createServer(placesHandler(store, imagesDir, mapProvider, config.pageDir));
-  // The share page has its own listener, so Funnel can expose it (and only it) without the editing API.
-  const shareServer =
-    resolvedConfig.sharePort === null ? undefined : createServer(shareHandler(store, imagesDir));
-  const listen = (s: typeof server, port: number, host: string) =>
+  let shareServer: Server | undefined;
+  const portOf = (s: Server) => (s.address() as AddressInfo).port;
+  const server = createServer(
+    placesHandler(store, imagesDir, mapProvider, config.pageDir, () =>
+      shareServer ? portOf(shareServer) : null,
+    ),
+  );
+  const listen = (s: Server, port: number, host: string) =>
     new Promise<void>((resolve, reject) => {
       s.once('error', reject);
       s.listen(port, host, resolve);
     });
-  await listen(server, config.port, config.host);
-  if (shareServer) {
-    try {
-      // Always loopback: Funnel forwards to 127.0.0.1, and nothing else should reach the share page directly.
-      await listen(shareServer, resolvedConfig.sharePort!, '127.0.0.1');
-    } catch (error) {
-      server.close();
-      store.close();
-      lock.close();
-      throw error;
-    }
-  }
-  const { port } = server.address() as AddressInfo;
-  const host = config.host.includes(':') ? `[${config.host}]` : config.host;
-  const closeOne = (s: typeof server) =>
+  const closeOne = (s: Server) =>
     new Promise<void>((resolve, reject) => {
       s.closeAllConnections();
       s.close((error) => (error ? reject(error) : resolve()));
     });
+
+  // The share page has its own listener, so Funnel can expose it (and only it) without the editing API.
+  // Without its port Hobo runs all the same, and tries again until the port is free (F-008-T14).
+  let closing = false;
+  let retry: NodeJS.Timeout | undefined;
+  let opening: Promise<void> | undefined;
+  const openShare = async (port: number, again = false): Promise<void> => {
+    const candidate = createServer(shareHandler(store, imagesDir));
+    try {
+      // Always loopback: Funnel forwards to 127.0.0.1, and nothing else should reach the share page directly.
+      await listen(candidate, port, '127.0.0.1');
+      shareServer = candidate;
+      if (again) console.log(`The share page is open now, on port ${port}.`);
+    } catch (error) {
+      if (!again)
+        console.error(
+          `Hobo runs without its share page: ${(error as Error).message}. It tries again until the port is free.`,
+        );
+      if (closing) return;
+      retry = setTimeout(() => {
+        opening = openShare(port, true);
+      }, config.shareRetryMs ?? 30_000);
+      retry.unref();
+    }
+  };
+
+  await listen(server, config.port, config.host);
+  if (resolvedConfig.sharePort !== null) {
+    opening = openShare(resolvedConfig.sharePort);
+    await opening;
+  }
+  const host = config.host.includes(':') ? `[${config.host}]` : config.host;
   return {
-    url: `http://${host}:${port}`,
-    shareUrl: shareServer
-      ? `http://127.0.0.1:${(shareServer.address() as AddressInfo).port}`
-      : undefined,
+    url: `http://${host}:${portOf(server)}`,
+    get shareUrl() {
+      return shareServer ? `http://127.0.0.1:${portOf(shareServer)}` : undefined;
+    },
     close: async () => {
+      closing = true;
+      clearTimeout(retry);
+      await opening;
       try {
         await Promise.all([closeOne(server), ...(shareServer ? [closeOne(shareServer)] : [])]);
       } finally {

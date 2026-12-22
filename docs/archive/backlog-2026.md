@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 12 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -1392,6 +1392,78 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | Tried by the reviewer in a browser against a temporary Hobo with invented data; page tests for each case. Closing the browser tab during a save is not held back. |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-022
+
+**A shared trip shows a photo with a licence without its credit**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: Closed 2026-12-22: #144 (B-022-T01) merged on green CI, review APPROVE at 1bcab9e; main CI run 51130938165 on 843a73d green.
+
+| | |
+|---|---|
+| **Issue** | A photo saved with its source, licence, author and link (hobo_set_place_image) shows that credit in the place's own gallery, but not on the public share page. Some licences ask for the credit wherever the photo is shown. |
+| **Reproduce** | Give a place a photo with a credit, put the place in a trip and make a share link (POST /api/trips/:id/shares). Open the link: the photo is there, its author and licence are not. |
+| **Check** | Under a photo that has a credit the share page shows author and licence with a link to the source; a photo without one shows nothing extra. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: Closed 2026-12-22: #144 (B-022-T01) merged on green CI, review APPROVE at 1bcab9e; main CI run 51130938165 on 843a73d green. 2026-12-22: opened; first step B-022-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Failing test first; the page was looked at in light and dark at phone width. |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-003
+
+**Trips: dates, start and end, stops**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: Closed 2026-12-22: all seven steps are closed; the last are F-003-T06 (#136) and F-003-T07 (#146), merged on green CI; main CI run 51137041438 on 801e637 green.
+
+| | |
+|---|---|
+| **Issue** | A trip has dates (a single day or several), a start and an end (home by default) and stops, picked from places or added on the fly. |
+| **Reproduce** | There is no trip yet. |
+| **Check** | A trip can be created for one or more days; from and to default to the home set in settings and can be changed; stops are picked from places or created on the fly (which adds a place); stops can be reordered and moved between days. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: Closed 2026-12-22: all seven steps are closed; the last are F-003-T06 (#136) and F-003-T07 (#146), merged on green CI; main CI run 51137041438 on 801e637 green. 2026-12-22: F-003-T04 (#125) and F-003-T05 (#132, home on the Places page, private in NERV's answers) closed; evidence in the steps. F-003-T06 (#136): six Home cases in pack hobo-v1 1.2.0, implemented; no model run yet. 2026-11-27: F-003-T01 ([#6](https://github.com/voidbrain/hobo/pull/6), CI 45720389688) and F-003-T02 ([#30](https://github.com/voidbrain/hobo/pull/30), CI 46002161841) are verified from green CI; #30 added `/trips`, trip create/edit, from/to selection, date-based stops, place search/category/tag filters, and create-a-place-and-add-stop. Owner walkthroughs for T02 are in `docs/manual-checks/places-and-trips.md`. F-003-T03 is implemented in this branch, pending PR and CI: adds drag/drop and keyboard buttons to reorder stops within a day and move them between days. 2026-11-25: F-003-T01 implemented in [#6](https://github.com/voidbrain/hobo/pull/6): added framework-free `src/app/core/trip.ts` (`Trip`, `TripDay`, `TripEndpoint`, `HoboSettings`, pure helpers `datesBetween`, `reconcileTripDays`, `addTripStop`, `removeTripStop`, `moveTripStop`, `tripPlaceIds`, and validators `validateSettingsPatch`, `validateNewTrip`, `validateTripPatch`), SQLite `settings` and `trips` tables with place-reference integrity, `/api/settings` and `/api/trips` endpoints in `server/app.ts`, `TripsApi` in `src/app/data/trips-api.ts`, and `docs/DESIGN.md` updates. 2026-11-25: step plan adopted with the record (owner-approved project setup, `workItems.featurePlans`): F-003-T01, F-003-T02, F-003-T03. Verification: Unit/integration · 2026-11-27 · F-003-T01 (#6 CI 45720389688) and F-003-T02 (#30 CI 46002161841) green; T03 local checks and CI pending. Browser · 2026-12-22 · F-003-T02 walkthrough passed on main `fc1933d` (F-003-T04, `docs/acceptance/F-003-T04/`). F-003-T03 walkthrough passed on 2026-12-22 with the B-015 fix, by pointer drag, by keyboard and by tapping the buttons on a simulated 390 px touch screen; order and day persist after a reload (`docs/acceptance/F-003-T03/`). In that simulation a finger drag did not move a stop; not tried on a real phone, where the buttons do the same PR / evidence: [#1](https://github.com/voidbrain/hobo/pull/1); [#6](https://github.com/voidbrain/hobo/pull/6) (F-003-T01, CI 45720389688); Test: `src/app/core/trip.spec.ts`, `src/app/data/trips-api.spec.ts`, `server/trips.test.ts` (`193bbca`); F-003-T02: `src/app/app.routes.spec.ts`, `src/app/pages/trips/trips-page.spec.ts` (105 Angular tests; CI 46002161841); F-003-T03 tests: `src/app/pages/trips/trips-page.spec.ts` (failing-first keyboard/drag/drop persistence cases); Review: 2026-11-26 Claude (Opus), no blockers; added API error, time-zone and deleted-place tests; [#30](https://github.com/voidbrain/hobo/pull/30); [#31](https://github.com/voidbrain/hobo/pull/31)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Page, server and browser tests; walkthroughs in docs/acceptance/F-003-T03 and F-003-T04. No model has run the Home cases of the Gauntlet pack: nerv:F-120-T11. |
+| Reviewed | 2026-11-27 |
 
 </details>
 

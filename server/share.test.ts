@@ -1,5 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -128,6 +130,50 @@ describe('read-only share link (F-008-T04)', () => {
     assert.doesNotMatch(html, /Spare key|blue pot/);
   });
 
+  it('shows the credit of a photo that has one, and nothing under one without (B-022)', async () => {
+    const [place] = (await (await owner('/api/places')).json()) as Place[];
+    const credit = async (requestId: string, attribution: object) => {
+      const image = { base64: pngWithGps().toString('base64') };
+      const res = await owner('/mcp', {
+        method: 'POST',
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: {
+            name: 'hobo_set_place_image',
+            arguments: { placeId: place!.id, image, attribution, requestId },
+          },
+        }),
+      });
+      const { result } = (await res.json()) as {
+        result: { isError?: boolean; content: { text: string }[] };
+      };
+      assert.ok(!result.isError, result.content[0]!.text);
+    };
+    const share = await makeShare();
+    const page = async () => (await pub(`/s/${share.token}`)).text();
+    assert.doesNotMatch(await page(), /class="credit"/, 'old.png has no credit');
+
+    await credit('credit-1', {
+      source: 'Photo <Archive>',
+      licence: 'CC BY-SA 4.0',
+      author: 'A. "Example"',
+      url: 'https://photos.example/1?a=1&b="2"',
+    });
+    await credit('credit-2', { source: 'Own photo', licence: 'CC0', author: '', url: '' });
+    const html = await page();
+    assert.deepEqual(html.match(/<p class="credit">.*?<\/p>/g), [
+      '<p class="credit">A. &#34;Example&#34; · CC BY-SA 4.0 · <a href="https://photos.example/1?a=1&#38;b=&#34;2&#34;" rel="noreferrer">Photo &#60;Archive&#62;</a></p>',
+      '<p class="credit">CC0 · Own photo</p>',
+    ]);
+    // Each credit follows its own photo.
+    assert.match(
+      html,
+      /img\/old\.png"[^>]*><img [^>]*><p class="credit">A\. .*?<\/p><img [^>]*><p class="credit">CC0/,
+    );
+  });
+
   it('gives each share its own token', async () => {
     assert.notEqual((await makeShare()).token, (await makeShare()).token);
   });
@@ -216,5 +262,35 @@ describe('read-only share link (F-008-T04)', () => {
     symlinkSync(join(root, 'outside.png'), join(dataDir, 'images', 'old.png'));
     const share = await makeShare();
     assert.equal((await pub(`/s/${share.token}/img/old.png`)).status, 404);
+  });
+
+  it('starts without the share page while its port is taken, and opens it once the port is free (F-008-T14)', async () => {
+    const share = await makeShare();
+    await server.close();
+    const other = createServer();
+    await new Promise<void>((done) => other.listen(0, '127.0.0.1', done));
+    const { port } = other.address() as AddressInfo;
+    try {
+      server = await startServer({
+        host: '127.0.0.1',
+        port: 0,
+        sharePort: port,
+        shareRetryMs: 20,
+        dataDir,
+      });
+      const open = async () =>
+        ((await (await owner('/api/share-page')).json()) as { port: number | null }).port;
+      assert.equal((await owner('/api/trips')).status, 200);
+      assert.equal(server.shareUrl, undefined);
+      assert.equal(await open(), null);
+      await new Promise((done) => other.close(done));
+      const end = Date.now() + 5000;
+      while ((await open()) === null && Date.now() < end)
+        await new Promise((r) => setTimeout(r, 20));
+      assert.equal(await open(), port);
+      assert.equal((await pub(`/s/${share.token}`)).status, 200);
+    } finally {
+      other.close();
+    }
   });
 });

@@ -1,14 +1,13 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve, sep } from 'node:path';
-import type { Place } from '../src/app/core/place.ts';
+import { SAFE_IMAGE_NAME, type ImageAttribution, type Place } from '../src/app/core/place.ts';
 import { activeVariant } from '../src/app/core/trip.ts';
 import { mimeForImageName, sanitizeImage } from './images.ts';
 import type { PlaceStore } from './store.ts';
 
 // A token is 32 random bytes in base64url: 43 characters.
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const SAFE_IMAGE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -25,10 +24,22 @@ function notFound(res: ServerResponse) {
   res.end('Not found');
 }
 
+/** The words of the place gallery (place-images.ts): author, licence and source, linked when it has a link. */
+function creditLine(credit: ImageAttribution | undefined): string {
+  if (!credit) return '';
+  const source = escapeHtml(credit.source);
+  const parts = [credit.author, credit.licence].filter((part) => part !== '').map(escapeHtml);
+  parts.push(
+    credit.url ? `<a href="${escapeHtml(credit.url)}" rel="noreferrer">${source}</a>` : source,
+  );
+  return `<p class="credit">${parts.join(' · ')}</p>`;
+}
+
 function renderTrip(
   token: string,
   trip: { name: string; startDate: string; endDate: string },
   days: { date: string; places: Place[] }[],
+  creditOf: (image: string) => ImageAttribution | undefined,
 ): string {
   const body = days
     .map((day) => {
@@ -38,7 +49,7 @@ function renderTrip(
             .filter((name) => mimeForImageName(name) !== null && SAFE_IMAGE_NAME.test(name))
             .map(
               (name) =>
-                `<img src="/s/${token}/img/${encodeURIComponent(name)}" alt="Photo of ${escapeHtml(place.name)}" loading="lazy">`,
+                `<img src="/s/${token}/img/${encodeURIComponent(name)}" alt="Photo of ${escapeHtml(place.name)}" loading="lazy">${creditLine(creditOf(name))}`,
             )
             .join('');
           return `<li><h3>${escapeHtml(place.name)}</h3>${
@@ -63,6 +74,7 @@ function renderTrip(
 body{max-width:40rem;margin:0 auto;padding:1rem}
 img{max-width:100%;height:auto;border-radius:.5rem;margin:.25rem 0}
 .meta{opacity:.7;margin:0}
+.credit{font-size:.875rem;margin:0 0 .5rem;overflow-wrap:anywhere}
 </style></head><body>
 <h1>${escapeHtml(trip.name)}</h1>
 <p class="meta">${escapeHtml(trip.startDate)} to ${escapeHtml(trip.endDate)}</p>
@@ -110,7 +122,7 @@ export function shareHandler(
       }));
 
       if (match[2] === undefined) {
-        const html = renderTrip(token, trip, days);
+        const html = renderTrip(token, trip, days, (image) => store.imageAttribution(image));
         res.writeHead(200, {
           ...SECURITY_HEADERS,
           'content-type': 'text/html; charset=utf-8',
