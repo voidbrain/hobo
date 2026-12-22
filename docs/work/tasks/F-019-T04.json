@@ -11,7 +11,8 @@
     "Only Hobo's own copies are pruned, to seven, and never because the Mac or its data folder is new",
     "service status and the start page give the last copy's date, and warn plainly: no key, iCloud Drive off, folder missing, macOS permission, last copy older than two days",
     "nerv backup decrypt opens it, and a restore into a clean folder gives back the same places, trips and image bytes, tried on invented data",
-    "2026-12-22, after the review of 5a045e5: each Mac and user has a folder of its own under NERV-backups/hobo, and a rehearsal label makes no copies, so one installation's copy never counts as another's; status looks at iCloud Drive when asked, so a present problem shows at once also with a fresh copy; an empty or future-dated file is no copy; the text says in the iCloud Drive folder, because the upload is not checked. The tests for each were committed failing first. Sealing large images still blocks the answers for some seconds: F-019-T05."
+    "2026-12-22, after the review of 5a045e5: each Mac and user has a folder of its own under NERV-backups/hobo, and a rehearsal label makes no copies, so one installation's copy never counts as another's; status looks at iCloud Drive when asked, so a present problem shows at once also with a fresh copy; an empty or future-dated file is no copy; the text says in the iCloud Drive folder, because the upload is not checked. The tests for each were committed failing first. Sealing large images still blocks the answers for some seconds: F-019-T05.",
+    "2026-12-22, after the review of d4727b3: backup-key refuses, before it writes anything, while the installed version is older than the copies, because that version would stop at the unknown setting; the owner page updates Hobo first and takes the restore from this Mac's own folder."
   ],
   "dependsOn": [
     "F-019-T01"

@@ -541,6 +541,11 @@ export async function setBackupKey(options: ServiceOptions, publicKey: string): 
   assertPublicKey(publicKey);
   const paths = servicePaths(options.home, options.label);
   if (!isLoaded(options)) throw new Error('install the service first');
+  // A version from before the copies would stop at this setting, and stay down.
+  if (!readFileSync(paths.plist, 'utf8').includes('<key>HOBO_COPY_DIR</key>'))
+    throw new Error(
+      'the installed Hobo is older than the copies; update first: npm run service -- install',
+    );
   const config = existsSync(paths.config)
     ? (JSON.parse(readFileSync(paths.config, 'utf8')) as Record<string, unknown>)
     : {};
