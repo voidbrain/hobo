@@ -28,6 +28,7 @@ const options: ServiceOptions = {
   label: values.label ?? SERVICE_LABEL,
   port,
   node: process.execPath,
+  patienceMs: 15_000,
   run: (command, args, cwd) => {
     const done = spawnSync(command, args, { cwd, encoding: 'utf8' });
     if (done.error) throw done.error;

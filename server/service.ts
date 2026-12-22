@@ -19,6 +19,8 @@ import { createBackup } from './backup.ts';
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
 export const SERVICE_PORT = 4330;
+/** Snapshots of the service's data kept, one taken before each update. */
+const SNAPSHOTS = 5;
 
 export type Run = (
   command: string,
@@ -37,6 +39,8 @@ export interface ServiceOptions {
   port: number;
   node: string;
   run: Run;
+  /** How long launchd and the service may take to answer. */
+  patienceMs: number;
 }
 
 export interface DataCounts {
@@ -51,12 +55,16 @@ export function stableNode(node: string): string {
   return existsSync(link) ? link : node;
 }
 
+/** Another label (a rehearsal) has a folder of its own, so removing it never reaches the real service. */
 export function servicePaths(home: string, label: string) {
-  const base = join(home, '.hobo');
+  if (!/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(label))
+    throw new Error('a label is letters, digits, . and -');
+  const base = join(home, label === SERVICE_LABEL ? '.hobo' : `.hobo-${label}`);
   return {
     base,
     app: join(base, 'app'),
     data: join(base, 'data'),
+    backups: join(base, 'backups'),
     config: join(base, 'config.local.json'),
     log: join(base, 'service.log'),
     plist: join(home, 'Library/LaunchAgents', `${label}.plist`),
@@ -129,10 +137,15 @@ async function portFree(port: number): Promise<boolean> {
   });
 }
 
-/** Tries again every quarter of a second, for 15 seconds: launchd answers before a change is complete. */
-async function eventually(attempt: () => boolean | Promise<boolean>, failure: string) {
-  for (let tries = 0; !(await attempt()); tries++) {
-    if (tries === 60) throw new Error(failure);
+/** Tries again every quarter of a second: launchd answers before a change is complete. */
+async function eventually(
+  { patienceMs }: ServiceOptions,
+  attempt: () => boolean | Promise<boolean>,
+  failure: string,
+) {
+  const end = Date.now() + patienceMs;
+  while (!(await attempt())) {
+    if (Date.now() > end) throw new Error(failure);
     await wait(250);
   }
 }
@@ -141,7 +154,7 @@ async function eventually(attempt: () => boolean | Promise<boolean>, failure: st
 async function stop(options: ServiceOptions): Promise<void> {
   if (!isLoaded(options)) return;
   options.run('launchctl', ['bootout', target(options.label)]);
-  await eventually(() => !isLoaded(options), `launchd did not stop ${options.label}`);
+  await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
 }
 
 async function served(port: number): Promise<Pick<DataCounts, 'places' | 'trips'> | undefined> {
@@ -187,8 +200,7 @@ function copyData(from: string, base: string, data: string): void {
 }
 
 /** The service's own copy of the server and the built page, so no branch switch or `npm ci` reaches it. */
-function copyApp(repo: string, app: string, build: string): void {
-  const next = `${app}.next`;
+function copyApp(repo: string, next: string, build: string): void {
   rmSync(next, { recursive: true, force: true });
   const local = [join(repo, 'server/data'), join(repo, 'server/config.local.json')];
   for (const part of ['package.json', 'server', 'src/app/core', 'src/app/maps'])
@@ -198,11 +210,31 @@ function copyApp(repo: string, app: string, build: string): void {
     });
   cpSync(join(repo, 'dist/hobo/browser'), join(next, 'page'), { recursive: true });
   writeFileSync(join(next, 'build.txt'), build);
-  rmSync(app, { recursive: true, force: true });
-  renameSync(next, app);
 }
 
-/** Installs the service, or updates it to this checkout; the data is copied only when it has none yet. */
+/** Loads the agent. When it returns, launchd has it and its program may have run. */
+async function start(options: ServiceOptions, plist: string): Promise<void> {
+  await eventually(
+    options,
+    () =>
+      options.run('launchctl', ['bootstrap', `gui/${process.getuid!()}`, plist]).status === 0 ||
+      isLoaded(options),
+    `launchctl could not load ${plist}`,
+  );
+}
+
+const answers = (options: ServiceOptions) =>
+  eventually(
+    options,
+    async () => (await served(options.port)) !== undefined,
+    'the service does not answer',
+  );
+
+/**
+ * Installs the service, or updates it to this checkout; the data is copied only when it has none yet.
+ * The new version is complete before the old one stops. If it then never started, the old one runs again;
+ * once it started it may have migrated the data, so the old one stays off and the snapshot is named.
+ */
 export async function installService(
   options: ServiceOptions,
 ): Promise<{ copied: boolean; counts: DataCounts }> {
@@ -216,28 +248,60 @@ export async function installService(
   const commit = run('git', ['rev-parse', '--short', 'HEAD'], repo).stdout.trim();
   const dirty = run('git', ['status', '--porcelain'], repo).stdout.trim() ? ' with changes' : '';
 
-  await stop(options);
-  await eventually(() => portFree(port), taken);
+  if (copied) assertCanCopy(options);
   mkdirSync(paths.base, { recursive: true, mode: 0o700 });
-  if (copied) copyData(options.from, paths.base, paths.data);
+  const next = `${paths.app}.next`;
+  const previous = `${paths.app}.previous`;
+  copyApp(repo, next, commit + dirty);
   const localConfig = join(repo, 'server/config.local.json');
   if (!existsSync(paths.config) && existsSync(localConfig)) {
     copyFileSync(localConfig, paths.config);
     chmodSync(paths.config, 0o600);
   }
-  copyApp(repo, paths.app, commit + dirty);
-  mkdirSync(join(home, 'Library/LaunchAgents'), { recursive: true });
-  writeFileSync(paths.plist, plistOf(options), { mode: 0o600 });
+  if (copied) copyData(options.from, paths.base, paths.data);
+  const oldPlist = existsSync(paths.plist) ? readFileSync(paths.plist, 'utf8') : null;
 
-  const domain = `gui/${process.getuid!()}`;
-  await eventually(
-    () => run('launchctl', ['bootstrap', domain, paths.plist]).status === 0,
-    `launchctl could not load ${paths.plist}: run the install again`,
-  );
-  await eventually(
-    async () => (await served(port)) !== undefined,
-    `the service does not answer: see ${paths.log}`,
-  );
+  let swapped = false;
+  let started = false;
+  let snapshot = '';
+  try {
+    await stop(options);
+    await eventually(options, () => portFree(port), taken);
+    if (!copied) snapshot = createBackup(paths.data, paths.backups, SNAPSHOTS);
+    rmSync(previous, { recursive: true, force: true });
+    if (existsSync(paths.app)) renameSync(paths.app, previous);
+    swapped = true;
+    renameSync(next, paths.app);
+    mkdirSync(join(home, 'Library/LaunchAgents'), { recursive: true });
+    writeFileSync(paths.plist, plistOf(options), { mode: 0o600 });
+    await start(options, paths.plist);
+    started = true;
+    await answers(options);
+  } catch (error) {
+    const reason = (error as Error).message;
+    if (started)
+      throw new Error(
+        `${reason}: see ${paths.log}.${snapshot && ` The data as it was before this update: the snapshot is in ${snapshot}`}`,
+        { cause: error },
+      );
+    if (swapped) {
+      rmSync(paths.app, { recursive: true, force: true });
+      if (existsSync(previous)) renameSync(previous, paths.app);
+    }
+    // A copy no server ever used: the next install takes it afresh from the original.
+    if (copied) rmSync(paths.data, { recursive: true, force: true });
+    if (oldPlist === null || !existsSync(paths.app)) {
+      rmSync(paths.plist, { force: true });
+      throw new Error(`${reason}. Nothing is installed.`, { cause: error });
+    }
+    writeFileSync(paths.plist, oldPlist, { mode: 0o600 });
+    if (!isLoaded(options)) await start(options, paths.plist);
+    await answers(options);
+    throw new Error(`${reason}. The update was not made; the previous version runs again.`, {
+      cause: error,
+    });
+  }
+  rmSync(previous, { recursive: true, force: true });
   return { copied, counts: countData(paths.data) };
 }
 
@@ -258,7 +322,7 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   };
 }
 
-/** Removes the service and its copy of the program. The data and the settings stay. */
+/** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */
 export async function uninstallService(options: ServiceOptions): Promise<void> {
   const paths = servicePaths(options.home, options.label);
   await stop(options);
