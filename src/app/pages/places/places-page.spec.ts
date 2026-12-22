@@ -779,6 +779,110 @@ describe('PlacesPage', () => {
     });
   });
 
+  describe('keeps a late save to the form that asked for it (B-021)', () => {
+    const other: Place = { ...place, id: 'place-2', name: 'Lago Verde', notes: 'Quiet' };
+    async function open() {
+      api.list.mockReturnValueOnce(of([place, other]));
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const settle = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await fixture.whenStable();
+      };
+      const press = async (name: string) => {
+        [...root.querySelectorAll<HTMLElement>('button')]
+          .find((b) => b.textContent?.trim() === name)!
+          .click();
+        await settle();
+      };
+      const field = (id: string) => root.querySelector<HTMLTextAreaElement>(id);
+      const type = async (id: string, value: string) => {
+        field(id)!.value = value;
+        field(id)!.dispatchEvent(new Event('input', { bubbles: true }));
+        await settle();
+      };
+      const save = async () => {
+        root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+        await settle();
+      };
+      return {
+        root,
+        settle,
+        press,
+        type,
+        save,
+        value: (id: string) => field(id)?.value,
+        alert: () => root.querySelector('[role="alert"]')?.textContent?.trim(),
+      };
+    }
+
+    it('leaves the next form open, and Save pressed meanwhile says that nothing was saved', async () => {
+      const page = await open();
+      const late = new Subject<Place>();
+      api.update.mockReturnValueOnce(late);
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      await page.save();
+      expect(page.alert()).toBeUndefined();
+      await page.press('Cancel');
+      await page.press('Edit Lago Verde');
+      await page.type('#place-notes', 'Typed meanwhile');
+      await page.save();
+      expect(api.update).toHaveBeenCalledTimes(1);
+      expect(page.alert()).toBe(
+        'Nothing was saved yet: another place is still being saved. Press Save place again in a moment.',
+      );
+      late.next({ ...place, notes: 'Bring a torch' });
+      late.complete();
+      await page.settle();
+      expect(page.value('#place-notes')).toBe('Typed meanwhile');
+      expect(page.root.textContent).toContain('Rocca Calascio was saved.');
+      expect(page.alert()).toBeUndefined();
+      await page.save();
+      expect(api.update).toHaveBeenLastCalledWith(
+        'place-2',
+        { notes: 'Typed meanwhile' },
+        other.updatedAt,
+      );
+    });
+
+    it('compares with the place it was opened from, and names a place that was not saved', async () => {
+      const page = await open();
+      const late = new Subject<Place>();
+      api.get.mockReturnValueOnce(late);
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      await page.press('Cancel');
+      await page.press('Edit Lago Verde');
+      // Changed elsewhere to the very notes the second place was opened with.
+      late.next({ ...place, notes: 'Quiet' });
+      late.complete();
+      await page.settle();
+      expect(api.update).not.toHaveBeenCalled();
+      expect(page.alert()).toBe('Rocca Calascio was not saved.');
+      expect(page.value('#place-notes')).toBe('Quiet');
+    });
+
+    it('a late new place does not close the next new form', async () => {
+      const page = await open();
+      const late = new Subject<Place>();
+      api.create.mockReturnValueOnce(late);
+      await page.press('Add place');
+      await page.type('#place-name', 'First');
+      await page.save();
+      await page.press('Cancel');
+      await page.press('Add place');
+      await page.type('#place-name', 'Second');
+      late.next({ ...place, id: 'place-3', name: 'First' });
+      late.complete();
+      await page.settle();
+      expect(page.value('#place-name')).toBe('Second');
+    });
+  });
+
   it('shows an existing location on the edit map and displays its coordinates', async () => {
     api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
     const fixture = TestBed.createComponent(PlacesPage);
