@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { TripsPage } from './pages/trips/trips-page';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.Home), title: 'Hobo' },
@@ -11,6 +12,7 @@ export const routes: Routes = [
     path: 'trips',
     loadComponent: () => import('./pages/trips/trips-page').then((m) => m.TripsPage),
     title: 'Trips · Hobo',
+    canDeactivate: [(page: TripsPage) => page.canLeave()],
   },
   { path: '**', redirectTo: '' },
 ];

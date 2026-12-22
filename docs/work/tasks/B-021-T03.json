@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-021-T03",
+  "parent": "B-021",
+  "title": "A late save of a place closes the form of another place",
+  "goal": "Places keeps each answer to the form that asked for it, as Trips does",
+  "status": "planned",
+  "acceptance": [
+    "Found while fixing B-020-T02 by reading, not tried: Save place with a slow answer, press Cancel and edit another place; when the answer comes, that form closes and what was typed in it is gone. A save that fails after the page is left tells nobody",
+    "A late answer updates the list, names its place and leaves the open form alone; leaving Places waits for a running save, as Trips does. A failing test first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
