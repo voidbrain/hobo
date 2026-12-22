@@ -84,6 +84,10 @@ try {
           : 'The Hobo service is not installed.',
     );
     if (status.running) sayShare(status.sharePort);
+    else if (status.loaded && status.sharePort !== null)
+      console.log(
+        `Its share page uses port ${status.sharePort}. If another program has that port, free it, or run: npm run service -- install --share-port off`,
+      );
     if (status.build) console.log(`Build ${status.build}`);
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
     if (status.held && !status.loaded)
