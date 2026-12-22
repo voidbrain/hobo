@@ -210,6 +210,24 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.equal((await serviceStatus(real)).backup!.warning, null, 'the key survives an update');
   });
 
+  it('refuses the key while the installed version is older than the copies, and changes nothing', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    const { plist, config } = servicePaths(real.home, real.label);
+    // The agent file of a version from before F-019: that version stops at a setting it does not know.
+    const old = readFileSync(plist, 'utf8').replace(
+      /<key>HOBO_COPY_DIR<\/key><string>[^<]*<\/string>/,
+      '',
+    );
+    writeFileSync(plist, old);
+    const before = loads();
+    await assert.rejects(setBackupKey(real, publicKey), /update first: npm run service -- install/);
+    assert.ok(!existsSync(config) || !readFileSync(config, 'utf8').includes('backupPublicKey'));
+    assert.deepEqual(loads(), before, 'neither stopped nor started');
+    await installService(real);
+    await setBackupKey(real, publicKey);
+  });
+
   it('makes no copies for a rehearsal, so they never pass for the real ones', async () => {
     const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
     mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
