@@ -1,4 +1,4 @@
-// `npm run service -- install [--from DATA_DIR] | status | restore | keep | uninstall`, each with [--label L] [--port N] for a rehearsal.
+// `npm run service -- install [--from DATA_DIR] [--share-port N|off] | status | restore | keep | uninstall`, each with [--label L] [--port N] for a rehearsal.
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -24,16 +24,28 @@ const { values, positionals } = parseArgs({
     from: { type: 'string' },
     label: { type: 'string' },
     port: { type: 'string' },
+    'share-port': { type: 'string' },
   },
 });
-const port = Number(values.port ?? SERVICE_PORT);
-if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('--port is 1 to 65535');
+const portOf = (value: string | number, name: string) => {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1 || number > 65535)
+    throw new Error(`${name} is 1 to 65535`);
+  return number;
+};
+const port = portOf(values.port ?? SERVICE_PORT, '--port');
+const share = values['share-port'];
+if (share !== undefined && positionals[0] !== 'install')
+  throw new Error('--share-port goes with install');
 const options: ServiceOptions = {
   repo: join(import.meta.dirname, '..'),
   home: homedir(),
   from: values.from ? resolve(values.from) : loadConfig(import.meta.dirname).dataDir,
   label: values.label ?? SERVICE_LABEL,
   port,
+  ...(share !== undefined && {
+    sharePort: share === 'off' ? null : portOf(share, '--share-port'),
+  }),
   node: process.execPath,
   patienceMs: 60_000,
   run: (command, args, cwd) => {
@@ -45,19 +57,23 @@ const options: ServiceOptions = {
 };
 const paths = servicePaths(options.home, options.label);
 const url = `http://127.0.0.1:${port}`;
+const sayShare = (sharePort: number | null) => {
+  if (sharePort !== null) console.log(`Share page (read-only) on http://127.0.0.1:${sharePort}/s/`);
+};
 
 try {
   if (process.platform !== 'darwin') throw new Error('the service needs macOS (launchd)');
   if (positionals.length !== 1)
     throw new Error('usage: service install | status | restore | keep | uninstall');
   if (positionals[0] === 'install') {
-    const { copied, counts } = await installService(options);
+    const { copied, counts, sharePort } = await installService(options);
     console.log(
       copied
         ? `Copied ${list(counts)} from ${options.from} to ${paths.data}; the original is unchanged.`
         : `Kept the service's data: ${list(counts)} in ${paths.data}.`,
     );
     console.log(`Hobo is running: page ${url}, tools for NERV ${url}/mcp`);
+    sayShare(sharePort);
   } else if (positionals[0] === 'status') {
     const status = await serviceStatus(options);
     console.log(
@@ -67,6 +83,11 @@ try {
           ? `Hobo is installed but does not answer: see ${paths.log}`
           : 'The Hobo service is not installed.',
     );
+    if (status.running) sayShare(status.sharePort);
+    else if (status.loaded && status.sharePort !== null)
+      console.log(
+        `Its share page uses port ${status.sharePort}. If another program has that port, free it, or run: npm run service -- install --share-port off`,
+      );
     if (status.build) console.log(`Build ${status.build}`);
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
     if (status.held && !status.loaded)

@@ -128,6 +128,50 @@ describe('read-only share link (F-008-T04)', () => {
     assert.doesNotMatch(html, /Spare key|blue pot/);
   });
 
+  it('shows the credit of a photo that has one, and nothing under one without (B-022)', async () => {
+    const [place] = (await (await owner('/api/places')).json()) as Place[];
+    const credit = async (requestId: string, attribution: object) => {
+      const image = { base64: pngWithGps().toString('base64') };
+      const res = await owner('/mcp', {
+        method: 'POST',
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: {
+            name: 'hobo_set_place_image',
+            arguments: { placeId: place!.id, image, attribution, requestId },
+          },
+        }),
+      });
+      const { result } = (await res.json()) as {
+        result: { isError?: boolean; content: { text: string }[] };
+      };
+      assert.ok(!result.isError, result.content[0]!.text);
+    };
+    const share = await makeShare();
+    const page = async () => (await pub(`/s/${share.token}`)).text();
+    assert.doesNotMatch(await page(), /class="credit"/, 'old.png has no credit');
+
+    await credit('credit-1', {
+      source: 'Photo <Archive>',
+      licence: 'CC BY-SA 4.0',
+      author: 'A. "Example"',
+      url: 'https://photos.example/1?a=1&b="2"',
+    });
+    await credit('credit-2', { source: 'Own photo', licence: 'CC0', author: '', url: '' });
+    const html = await page();
+    assert.deepEqual(html.match(/<p class="credit">.*?<\/p>/g), [
+      '<p class="credit">A. &#34;Example&#34; · CC BY-SA 4.0 · <a href="https://photos.example/1?a=1&#38;b=&#34;2&#34;" rel="noreferrer">Photo &#60;Archive&#62;</a></p>',
+      '<p class="credit">CC0 · Own photo</p>',
+    ]);
+    // Each credit follows its own photo.
+    assert.match(
+      html,
+      /img\/old\.png"[^>]*><img [^>]*><p class="credit">A\. .*?<\/p><img [^>]*><p class="credit">CC0/,
+    );
+  });
+
   it('gives each share its own token', async () => {
     assert.notEqual((await makeShare()).token, (await makeShare()).token);
   });

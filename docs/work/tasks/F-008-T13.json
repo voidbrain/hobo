@@ -4,14 +4,16 @@
   "parent": "F-008",
   "title": "The installed service can serve the share page",
   "goal": "Trips kept by the installed service can be shared",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found in the review of F-008-T09: the installed service (F-037) sets HOBO_SHARE_PORT empty, so whatever its settings say it has no share page, and F-008-T05 cannot work with it",
-    "An install can name a share port; without one there is no share page, as today. The share listener stays on 127.0.0.1; a later install keeps the choice; a failing test first"
+    "An install can name a share port; without one there is no share page, as today. The share listener stays on 127.0.0.1; a later install keeps the choice; a failing test first",
+    "2026-12-22: npm run service -- install --share-port N turns the share page on, --share-port off ends it, and an install without it keeps the last choice; status names the address. A taken port, or the page's own, is refused before anything changes. Tests failed first; they run the real server under a stand-in for launchd. Not tried with the real launchd"
   ],
   "dependsOn": [],
   "resources": [
     "server/service.ts",
+    "server/service-cli.ts",
     "server/service.test.ts",
     "docs/DESIGN.md"
   ],
@@ -27,13 +29,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 144,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]

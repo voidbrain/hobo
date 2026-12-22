@@ -38,6 +38,8 @@ export interface ServiceOptions {
   from: string;
   label: string;
   port: number;
+  /** The share page's own port, `null` for no share page; left out, an install keeps the choice of the last one. */
+  sharePort?: number | null;
   node: string;
   run: Run;
   /** How long launchd and the service may take to answer. */
@@ -108,14 +110,22 @@ const escapeXml = (value: string) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
-function plistOf(options: ServiceOptions): string {
+/** The share port the installed agent has; null without one. */
+function installedSharePort(plist: string): number | null {
+  const port = existsSync(plist)
+    ? /<key>HOBO_SHARE_PORT<\/key><string>(\d+)</.exec(readFileSync(plist, 'utf8'))?.[1]
+    : undefined;
+  return port ? Number(port) : null;
+}
+
+function plistOf(options: ServiceOptions, sharePort: number | null): string {
   const paths = servicePaths(options.home, options.label);
   const text = (value: string) => `<string>${escapeXml(value)}</string>`;
-  // The environment wins over config.local.json: loopback only, and no share page.
+  // The environment wins over config.local.json: loopback only, and a share page only when the install named its port.
   const env = {
     HOBO_HOST: '127.0.0.1',
     HOBO_PORT: String(options.port),
-    HOBO_SHARE_PORT: '',
+    HOBO_SHARE_PORT: sharePort === null ? '' : String(sharePort),
     HOBO_DATA_DIR: paths.data,
     HOBO_CONFIG_DIR: paths.base,
     HOBO_PAGE_DIR: join(paths.app, 'page'),
@@ -341,7 +351,7 @@ export async function keepUpdate(options: ServiceOptions): Promise<void> {
  */
 export async function installService(
   options: ServiceOptions,
-): Promise<{ copied: boolean; counts: DataCounts }> {
+): Promise<{ copied: boolean; counts: DataCounts; sharePort: number | null }> {
   const { repo, home, label, port, run } = options;
   const paths = servicePaths(home, label);
   const missing = await settle(options);
@@ -349,8 +359,14 @@ export async function installService(
   if (heldParts(paths.held).snapshot) throw new Error(unfinished(paths));
   const copied = !existsSync(join(paths.data, 'hobo.sqlite'));
   if (copied) assertCanCopy(options);
-  const taken = `port ${port} is in use by another program`;
-  if (!isLoaded(options) && !(await portFree(port))) throw new Error(taken);
+  const current = installedSharePort(paths.plist);
+  const sharePort = options.sharePort === undefined ? current : options.sharePort;
+  if (sharePort === port) throw new Error('the share page needs a port of its own');
+  const taken = (used: number) => `port ${used} is in use by another program`;
+  const loaded = isLoaded(options);
+  if (!loaded && !(await portFree(port))) throw new Error(taken(port));
+  if (sharePort !== null && !(loaded && sharePort === current) && !(await portFree(sharePort)))
+    throw new Error(taken(sharePort));
   if (run('npm', ['run', 'build'], repo).status !== 0) throw new Error('npm run build failed');
   const commit = run('git', ['rev-parse', '--short', 'HEAD'], repo).stdout.trim();
   const dirty = run('git', ['status', '--porcelain'], repo).stdout.trim() ? ' with changes' : '';
@@ -370,7 +386,8 @@ export async function installService(
   let started = false;
   try {
     await stop(options);
-    await eventually(options, () => portFree(port), taken);
+    await eventually(options, () => portFree(port), taken(port));
+    if (sharePort !== null) await eventually(options, () => portFree(sharePort), taken(sharePort));
     mkdirSync(paths.backups, { recursive: true, mode: 0o700 });
     if (!copied) {
       for (const old of [holding, paths.held]) rmSync(old, { recursive: true, force: true });
@@ -383,7 +400,7 @@ export async function installService(
     rmSync(paths.app, { recursive: true, force: true });
     renameSync(next, paths.app);
     mkdirSync(join(home, 'Library/LaunchAgents'), { recursive: true });
-    writeFileSync(paths.plist, plistOf(options), { mode: 0o600 });
+    writeFileSync(paths.plist, plistOf(options, sharePort), { mode: 0o600 });
     await start(options, paths.plist);
     started = true;
     await answers(options);
@@ -432,7 +449,7 @@ export async function installService(
     if (lost) throw new Error(lostMessage(lost));
     release(paths);
   }
-  return { copied, counts: countData(paths.data) };
+  return { copied, counts: countData(paths.data), sharePort };
 }
 
 /** A copy of the program from before the update, ready to take its place; null if there was none. */
@@ -502,6 +519,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   loaded: boolean;
   running: boolean;
   build: string | null;
+  /** The share page's port; null without one. */
+  sharePort: number | null;
   counts: DataCounts | null;
   /** An update that runs with less data than before it; its snapshot is held. */
   lost: LostData | null;
@@ -516,6 +535,7 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
     loaded,
     running: loaded && (await served(options.port)) !== undefined,
     build: existsSync(build) ? readFileSync(build, 'utf8') : null,
+    sharePort: installedSharePort(paths.plist),
     counts: existsSync(join(paths.data, 'hobo.sqlite')) ? countData(paths.data) : null,
     lost,
     held: heldParts(paths.held).snapshot !== null,
