@@ -781,8 +781,8 @@ describe('PlacesPage', () => {
 
   describe('keeps a late save to the form that asked for it (B-021)', () => {
     const other: Place = { ...place, id: 'place-2', name: 'Lago Verde', notes: 'Quiet' };
-    async function open() {
-      api.list.mockReturnValueOnce(of([place, other]));
+    async function open(places = [place, other]) {
+      api.list.mockReturnValueOnce(of(places));
       const fixture = TestBed.createComponent(PlacesPage);
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
@@ -864,6 +864,55 @@ describe('PlacesPage', () => {
       expect(api.update).not.toHaveBeenCalled();
       expect(page.alert()).toBe('Rocca Calascio was not saved.');
       expect(page.value('#place-notes')).toBe('Quiet');
+    });
+
+    it('saves changed tags when a saved tag has a comma in it', async () => {
+      const comma = { ...place, tags: ['x, y'] };
+      const page = await open([comma]);
+      api.get.mockReturnValueOnce(of(comma));
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-tags', 'x, y, z');
+      await page.save();
+      expect(page.alert()).toBeUndefined();
+      expect(api.update).toHaveBeenLastCalledWith(
+        'place-1',
+        { tags: ['x', 'y', 'z'] },
+        place.updatedAt,
+      );
+    });
+
+    it('opens the newer place on Edit after a save refused by the server', async () => {
+      const page = await open();
+      api.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 412 })));
+      api.list.mockReturnValueOnce(of([{ ...place, notes: 'Closed on Monday' }, other]));
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      expect(page.value('#place-notes')).toBe('Bring a torch');
+      await page.press('Cancel');
+      await page.press('Edit Rocca Calascio');
+      expect(page.value('#place-notes')).toBe('Closed on Monday');
+    });
+
+    it('stops waiting for a save after 30 seconds', async () => {
+      const page = await open();
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        api.update.mockReturnValueOnce(new Subject<Place>());
+        await page.press('Edit Rocca Calascio');
+        await page.type('#place-notes', 'Bring a torch');
+        await page.save();
+        vi.advanceTimersByTime(30_000);
+        await page.settle();
+        expect(page.alert()).toBe(
+          'No answer after 30 seconds: Rocca Calascio may or may not have been saved. Check in another tab before you save it again.',
+        );
+        expect(page.value('#place-notes')).toBe('Bring a torch');
+        await page.save();
+        expect(api.update).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('a late new place does not close the next new form', async () => {
