@@ -425,7 +425,45 @@ describe('TripsPage', () => {
       await press('Move Harbour down');
       expect(focused()).toBe('Move Harbour up');
       await press('Move Harbour to 2026-12-03');
-      expect(focused()).toBe('Move Harbour to 2026-12-02');
+      // Not the button that would send it back on a second Enter (review of #126).
+      expect(focused()).toBe('day-2026-12-03');
+    });
+
+    it('says the new position after every move, also twice within one day', async () => {
+      const { root, press } = await open({
+        ...tripWithStops,
+        days: [
+          { date: '2026-12-02', stops: [harbour.id, ridge.id, 'place-gone'] },
+          { date: '2026-12-03', stops: [] },
+        ],
+      });
+      const said = () => root.querySelector('[role="status"]')?.textContent?.trim();
+      await press('Edit Coast Loop');
+      await press('Move Harbour down');
+      expect(said()).toBe('Harbour is now stop 2 of 3.');
+      await press('Move Harbour down');
+      expect(said()).toBe('Harbour is now stop 3 of 3.');
+      await press('Move Harbour to 2026-12-03');
+      expect(said()).toBe('Harbour moved to 2026-12-03, stop 1 of 1.');
+    });
+
+    it('follows a stop moved in the what-if and says its position', async () => {
+      const { root, press, focused } = await open({
+        ...tripWithStops,
+        days: [
+          { date: '2026-12-02', stops: [] },
+          { date: '2026-12-03', stops: [harbour.id, ridge.id, 'place-gone'] },
+        ],
+      });
+      const said = () => root.querySelector('[role="status"]')?.textContent?.trim();
+      await press('Edit Coast Loop');
+      await press('Try another order or fewer stops');
+      await press('Move Harbour later');
+      expect(focused()).toBe('Move Harbour later');
+      expect(said()).toBe('In the what-if, Harbour is now stop 2 of 3.');
+      await press('Move Harbour later');
+      expect(focused()).toBe('Move Harbour earlier');
+      expect(said()).toBe('In the what-if, Harbour is now stop 3 of 3.');
     });
 
     it('moves to the day title and says so when a stop is removed', async () => {
