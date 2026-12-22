@@ -2,6 +2,11 @@
 
 Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is copied, never changed or deleted. If a step prints something else than expected, stop and paste it to the agent.
 
+Before you start:
+
+- NERV sends what it reads from Hobo to the chat model it uses: place names, descriptions and coordinates, and trip names and dates. If that model is in the cloud, they leave the Mac. Your notes and private notes are never sent.
+- The service's data has no backup outside this Mac yet. That is F-019: choose a destination and load the schedule, with `~/.hobo/data` as the data folder, then the restore drill F-019-T03. Until then keep the original `server/data` folder: it is a copy of today's data.
+
 1. Bring Hobo's folder to main. If `npm run server` runs in another window, stop it there first (Ctrl+C). Paste:
 
    ```sh
@@ -21,10 +26,10 @@ Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is
 3. Check. Paste:
 
    ```sh
-   npm run service -- status; open http://127.0.0.1:4330/places
+   npm run service -- status; open http://127.0.0.1:4330
    ```
 
-   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the browser opens your places, and Trips shows your trips. Use this address from now on. (The start page itself always says "Nothing here yet": a known fault, not lost data.)
+   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
 
 4. Connect NERV. Paste:
 
@@ -65,4 +70,4 @@ Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is
 
 Then tell the agent: `F-037-T02 done`, with the output of steps 2 and 6 (numbers only, no place names needed).
 
-Later: after a new Hobo version, steps 1 and 2 again update it, and step 2 then says `Kept the service's data`. `npm run service -- uninstall` removes the service and keeps the data in `~/.hobo/data`. `npm run server` still works for development, on the old copy in `server/data`: what you change there does not reach the service or NERV.
+Later: after a new Hobo version, steps 1 and 2 again update it, and step 2 then says `Kept the service's data`. If an update fails, the message says whether the previous version runs again; paste it to the agent. `npm run service -- uninstall` removes the service and keeps the data in `~/.hobo/data`. `npm run server` still works for development, on the old copy in `server/data`: what you change there does not reach the service or NERV.
