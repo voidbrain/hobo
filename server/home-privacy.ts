@@ -4,7 +4,7 @@ import { formatPointKey, type MapPoint } from '../src/app/maps/map-provider.ts';
 
 // What an MCP answer may say of the owner's home (F-003-T05): that it is Home, nothing else.
 const HOME_NAME = 'Home';
-/** A leg to or from home is rounded to these steps, and never to less than one: next door reads like the next town. */
+/** A leg with home at either end is rounded to these steps, and never to less than one: next door reads like the next town. */
 const HOME_LEG_METRES = 10_000;
 const HOME_LEG_MINUTES = 15;
 
@@ -27,7 +27,9 @@ type Spot = { name: string; location: MapPoint | null } & (
   { id: string } | { placeId: string | null }
 );
 
-export function homePrivacy(home: TripEndpoint | null) {
+/** `places` are the saved ones: a trip's end keeps the name it was saved with, its place may have another now. */
+export function homePrivacy(home: TripEndpoint | null, places: readonly Place[]) {
+  const saved = new Map(places.map((place) => [place.id, place]));
   /**
    * The one meaning of home for every answer: the place chosen as home, anything at its exact point, and anything
    * with its name wherever it is. An answer that hid one of them and gave another away would tell where home is.
@@ -35,10 +37,10 @@ export function homePrivacy(home: TripEndpoint | null) {
   const isHome = (spot: Spot): boolean => {
     if (!home) return false;
     const id = 'id' in spot ? spot.id : spot.placeId;
-    return (
-      (id !== null && id === home.placeId) ||
-      samePoint(spot.location, home.location) ||
-      sameName(spot.name, home.name)
+    if (id !== null && id === home.placeId) return true;
+    const place = id === null ? undefined : saved.get(id);
+    return [spot, ...(place ? [place] : [])].some(
+      ({ name, location }) => samePoint(location, home.location) || sameName(name, home.name),
     );
   };
 
