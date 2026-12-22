@@ -179,7 +179,7 @@ describe('TripsPage', () => {
       expect(gpx).toContain('<wpt lat="45.5" lon="12.4">');
       expect(gpx).not.toMatch(/Harbour Base|45\.4"|Ring twice|Blue pot/);
       expect(said()).toBe(
-        'Coast Loop.gpx was downloaded, with 1 point. Left out: home, and 1 stop without a location.',
+        'Coast Loop.gpx was downloaded, with 1 point. Left out: home. Without a location, so not in the file: 1 stop.',
       );
       await press('#export-kml');
       expect(files[1]!.name).toBe('Coast Loop.kml');
@@ -196,7 +196,7 @@ describe('TripsPage', () => {
       expect(gpx).toContain('<desc>Ring twice</desc>');
       expect(gpx).not.toContain('Blue pot');
       expect(said()).toBe(
-        'Coast Loop.gpx was downloaded, with 3 points. Left out: 1 stop without a location.',
+        'Coast Loop.gpx was downloaded, with 3 points. Home is in the file, with its exact point. Without a location, so not in the file: 1 stop.',
       );
     });
 
@@ -218,6 +218,49 @@ describe('TripsPage', () => {
       await press('#export-gpx');
       expect(files).toEqual([]);
       expect(said()).toBe('No file was made: this trip has no place with a location to export.');
+    });
+
+    it('leaves out a home that was chosen after this page was opened, and offers it then', async () => {
+      tripsApi.getSettings.mockReturnValue(of({ home: null }));
+      const { root, press, said } = await open(tripWithStops);
+      expect(root.querySelector('#export-home')).toBeNull();
+      tripsApi.getSettings.mockReturnValue(of({ home }));
+      await press('#export-gpx');
+      expect(await files[0]!.blob.text()).not.toContain('Harbour Base');
+      expect(said()).toContain('Left out: home.');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
+    it('does not take the tick for one home as a yes for another', async () => {
+      const other = { name: 'Harbour', location: harbour.location, placeId: harbour.id };
+      const { press, said } = await open(tripWithStops);
+      await press('#export-home');
+      tripsApi.getSettings.mockReturnValue(of({ home: other }));
+      await press('#export-gpx');
+      expect(await files[0]!.blob.text()).not.toContain('<name>Harbour</name>');
+      expect(said()).toContain('Left out: home.');
+    });
+
+    it('makes no file when home cannot be read again', async () => {
+      const { press, said } = await open(tripWithStops);
+      tripsApi.getSettings.mockReturnValue(throwError(() => new Error('offline')));
+      await press('#export-gpx');
+      expect(files).toEqual([]);
+      expect(said()).toBe(
+        'No file was made: Hobo could not read your home and places again. Try again.',
+      );
+    });
+
+    it('keeps the message element in the page, and clears an old message after a tick', async () => {
+      const { root, press, said } = await open(tripWithStops);
+      const status = root.querySelector('#export-status');
+      expect(status?.getAttribute('role')).toBe('status');
+      expect(said()).toBe('');
+      await press('#export-gpx');
+      expect(said()).not.toBe('');
+      await press('#export-notes');
+      expect(said()).toBe('');
+      expect(root.querySelector('#export-status')).toBe(status);
     });
 
     it('is not offered for a trip that is not saved yet', async () => {
