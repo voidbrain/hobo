@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F-038-T01",
+  "parent": "F-038",
+  "title": "The installed copy's file and the health answer",
+  "goal": "The installed copy's file and the health answer",
+  "status": "planned",
+  "acceptance": [
+    "The install of F-037 (pull request 123) also writes the small file, and the service answers the health question on its loopback address; built once pull request 123 is on main, in the same service",
+    "NERV's app contract (nerv:F-265-T02) names the file and the health answer. This step does not wait for it: until it is written, the file and the answer hold the app's id, name, version, loopback address, launchd label and last use, an open page counting as use",
+    "The service stays always on; neither the file nor the answer holds a place, a trip, a folder of the owner's or a key; tests first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. One file and one route in the F-037 service. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
