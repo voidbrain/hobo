@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 1 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 4 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -996,6 +996,114 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | Unit and integration in CI; browser 2026-12-22 on main 989671b: one day ticked shows 20 km, 20 min, 4 h on site, 4 h 20 min and its two legs |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### B-008
+
+**A trip with two plans asks for each shared leg twice**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #119 merged 2026-12-22 on green CI, review APPROVE at 38296a8; main CI run 51051137511 on dee66be green.
+
+| | |
+|---|---|
+| **Issue** | With two or more plans the trip editor starts two leg loads at once (loadLegs and loadVariantLegs in trips-page.ts). fetchTripLegs only skips legs already in the memo, not legs being fetched, so each leg the plans share is asked for twice. By reading, cachedMapProvider.route has no shared in-flight request either, so on a cold leg cache the provider is asked twice too, which spends the OpenRouteService quota (AGENTS.md, Known pitfalls). |
+| **Reproduce** | Browser repro on main 989671b, invented data and a mocked /api/maps/route with 300 ms delay, 2026-12-22: a trip with 3 legs and one plan sends 3 requests; after copying the plan, opening the editor sends 6 requests for the same 3 legs. |
+| **Check** | A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #119 merged 2026-12-22 on green CI, review APPROVE at 38296a8; main CI run 51051137511 on dee66be green. 2026-12-22: opened; first step B-008-T01. Found by the scoped audit of 2026-12-22 (docs/audits/2026-12-22-pages-scoped.md, PR #118). 2026-12-22: B-008-T01 implemented, waits on its merge; evidence in the step.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Page test in CI; reviewer's browser run 2026-12-22: 2 requests for 2 shared legs |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-011
+
+**Saving an open place form undoes a category or tag change made meanwhile**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #119 merged 2026-12-22 on green CI, review APPROVE at 38296a8; main CI run 51051137511 on dee66be green.
+
+| | |
+|---|---|
+| **Issue** | On the places page the category and tag tools stay usable while a place form is open. The form keeps the category and tags it was opened with, and Save sends every field, so a rename, merge or delete applied meanwhile is silently undone for that place. |
+| **Reproduce** | Browser repro on main 989671b, invented data, 2026-12-22: three places in category Old; Edit Quiet Cove; Manage categories and tags, rename Old to New, Apply to places (status: Updated 3 places.); the form still shows Old; Save place: the server has category Old for Quiet Cove again. Tags take the same path by reading, not reproduced. |
+| **Check** | A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #119 merged 2026-12-22 on green CI, review APPROVE at 38296a8; main CI run 51051137511 on dee66be green. 2026-12-22: opened; first step B-011-T01. Found by the scoped audit of 2026-12-22 (docs/audits/2026-12-22-pages-scoped.md, PR #118). 2026-12-22: B-011-T01 implemented, waits on its merge; evidence in the step.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Page tests in CI; browser runs 2026-12-22 on the local server: category and tag kept, also typed values and Add place |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-012
+
+**Keyboard focus is lost after saving or cancelling a place**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #119 merged 2026-12-22 on green CI, review APPROVE at 38296a8; main CI run 51051137511 on dee66be green.
+
+| | |
+|---|---|
+| **Issue** | Save place and Cancel remove the place form and leave focus on the page body; Save announces nothing. The trips page moves focus to its title and says Trip saved., and deleting a place does both, so a keyboard or screen-reader user loses their position only here. |
+| **Reproduce** | Browser repro on main 989671b, invented data, 2026-12-22: Edit Quiet Cove, focus Cancel, Enter: document.activeElement is BODY. Edit again, focus Save place, Enter: BODY, and the status text is empty. |
+| **Check** | A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #119 merged 2026-12-22 on green CI, review APPROVE at 38296a8; main CI run 51051137511 on dee66be green. 2026-12-22: opened; first step B-012-T01. Found by the scoped audit of 2026-12-22 (docs/audits/2026-12-22-pages-scoped.md, PR #118). 2026-12-22: B-012-T01 implemented, waits on its merge; evidence in the step.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Page test in CI; browser runs 2026-12-22: focus and message by keyboard; no screen reader |
+| Reviewed | 2026-12-22 |
 
 </details>
 
