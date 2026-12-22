@@ -285,6 +285,37 @@ describe('TripsPage', () => {
       );
     });
 
+    it('compares with the trip the form shows, not with a list that came later (F-008-T12)', async () => {
+      const { root, press, said } = await open(tripWithStops);
+      const newer = {
+        ...tripWithStops,
+        name: 'Coast Loop North',
+        updatedAt: '2026-11-28T09:00:00.000Z',
+      };
+      tripsApi.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 412 })));
+      submit(root);
+      await nextTurn();
+      await press('#export-title');
+      // Cancel reads the list again; Edit opens the trip before that answer comes.
+      const late = new Subject<Trip[]>();
+      tripsApi.list.mockReturnValueOnce(late);
+      const cancel = [...root.querySelectorAll<HTMLElement>('.form-actions button')].find(
+        (b) => b.textContent?.trim() === 'Cancel',
+      )!;
+      cancel.id = 'cancel-trip';
+      await press('#cancel-trip');
+      await press('.edit-trip');
+      late.next([newer]);
+      late.complete();
+      await nextTurn();
+      expect(root.querySelector<HTMLInputElement>('#trip-name')!.value).toBe('Coast Loop');
+
+      tripsApi.get.mockReturnValue(of(newer));
+      await press('#export-gpx');
+      expect(files[0]!.name).toBe('Coast Loop North.gpx');
+      expect(said()).toContain('The trip was changed elsewhere');
+    });
+
     it('forgets the tick for home once its box is gone, also when home comes back (F-008-T11)', async () => {
       const { root, press, said } = await open(tripWithStops);
       await press('#export-home');
