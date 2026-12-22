@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-021-T01",
+  "parent": "B-021",
+  "title": "Failing tests first, then keep each answer to the form that asked for it, and read again on Edit",
+  "goal": "No trip or new trip takes over another one's stops",
+  "status": "implemented",
+  "acceptance": [
+    "An answer for a form that was left changes only that trip in the list, never the open form. Edit opens the trip as saved now.",
+    "2026-12-22: found in the review of B-020 at 832ab47 for a plan switch; the new-trip case, only read there, was reproduced by a failing test, and a late place creation and a late save did the same. Each answer now belongs to the form that asked: a late one updates the lists, and says what was not added or not saved. Edit reads trips, places and home again first, so a stop NERV added shows with its name. A trip deleted elsewhere is named as deleted on Edit and on Save"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/pages/trips/trips-page.ts",
+    "src/app/pages/trips/trips-page.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 139,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
