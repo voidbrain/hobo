@@ -3,5 +3,6 @@
   "port": 4310,
   "dataDir": "data",
   "mapProvider": "openrouteservice",
-  "openRouteServiceApiKey": ""
+  "openRouteServiceApiKey": "",
+  "sharePort": null
 }

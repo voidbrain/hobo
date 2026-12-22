@@ -4,7 +4,7 @@
   "parent": "B-021",
   "title": "Failing tests first, then keep each answer to the form that asked for it, and read again on Edit",
   "goal": "No trip or new trip takes over another one's stops",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "An answer for a form that was left changes only that trip in the list, never the open form. Edit opens the trip as saved now.",
     "2026-12-22: found in the review of B-020 at 832ab47 for a plan switch; the new-trip case, only read there, was reproduced by a failing test, and a late place creation and a late save did the same. Each answer now belongs to the form that asked: a late one updates the lists, and says what was not added or not saved. Edit reads trips, places and home again first, so a stop NERV added shows with its name. A trip deleted elsewhere is named as deleted on Edit and on Save",
@@ -28,7 +28,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-022-T01",
+  "parent": "B-022",
+  "title": "Failing test first, then show the credit under a shared photo",
+  "goal": "A shared photo carries the credit its licence asks for",
+  "status": "planned",
+  "acceptance": [
+    "Found in the review of F-008-T09 at 2cc1871: the share page never reads image_attributions",
+    "A failing test first: the page shows author, licence and a link to the source under a photo that has a credit, escaped as the other text is, and nothing under one without; DESIGN, Share page, says so"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/share.ts",
+    "server/share.test.ts",
+    "docs/DESIGN.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
