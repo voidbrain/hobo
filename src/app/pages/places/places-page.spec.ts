@@ -228,6 +228,69 @@ describe('PlacesPage', () => {
     );
   });
 
+  it.each([
+    {
+      form: 'edit',
+      field: '#place-category',
+      typed: 'Other',
+      kind: 'category',
+      to: { category: 'New' },
+    },
+    {
+      form: 'edit',
+      field: '#place-tags',
+      typed: 'Other, pier',
+      kind: 'tag',
+      to: { tags: ['New', 'pier'] },
+    },
+    {
+      form: 'add',
+      field: '#place-category',
+      typed: 'Other',
+      kind: 'category',
+      to: { category: 'New' },
+    },
+  ])(
+    'a value typed in the open $form form follows a $kind rename the saved place had no part in (B-011)',
+    async ({ form, field, typed, kind, to }) => {
+      const other = {
+        ...place,
+        id: 'place-2',
+        name: 'Harbour',
+        category: 'Other',
+        tags: ['Other'],
+      };
+      api.list.mockReturnValueOnce(of([place, other]));
+      api.reassignTaxonomy.mockReturnValueOnce(of([{ ...other, ...to }]));
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const set = (id: string, value: string, type: 'input' | 'change') => {
+        const control = root.querySelector<HTMLInputElement | HTMLSelectElement>(id)!;
+        control.value = value;
+        control.dispatchEvent(new Event(type, { bubbles: true }));
+        fixture.detectChanges();
+      };
+      const open = form === 'edit' ? '.edit-place' : '.page-header button';
+      root.querySelector<HTMLButtonElement>(open)!.click();
+      await fixture.whenStable();
+      set('#place-name', 'Old Mill', 'input');
+      set(field, typed, 'input');
+
+      set('#taxonomy-kind', kind, 'change');
+      set('#taxonomy-source', 'Other', 'change');
+      set('#taxonomy-target-name', 'New', 'input');
+      root.querySelector<HTMLFormElement>('#taxonomy-form')!.requestSubmit();
+      await fixture.whenStable();
+      root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+      await fixture.whenStable();
+
+      const saved = expect.objectContaining({ name: 'Old Mill', ...to });
+      if (form === 'edit') expect(api.update).toHaveBeenCalledWith('place-1', saved);
+      else expect(api.create).toHaveBeenCalledWith(saved);
+    },
+  );
+
   it('announces a saved place and returns focus to the page after Save and Cancel (B-012)', async () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
