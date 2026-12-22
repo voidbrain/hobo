@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "F-003-T05",
+  "parent": "F-003",
+  "title": "Set the home place in the app",
+  "goal": "The owner can set home without the local API",
+  "status": "planned",
+  "acceptance": [
+    "Found 2026-12-22 in F-003-T04 (main fc1933d): F-003 says from and to default to the home set in settings, but no page sets it; only PATCH /api/settings does, so the trip editor offers Home (not set), and a trip saved with it reopens as No starting point",
+    "A failing test first: the app offers a control to choose a saved place as home and to clear it, saved through PATCH /api/settings; a new trip then starts and ends at Home with that name; the control starts in Bricks if it needs a new component",
+    "The F-003-T02 section of docs/manual-checks/places-and-trips.md says where home is set"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
