@@ -272,8 +272,9 @@ describe('TripsPage', () => {
       await press('#export-gpx');
       expect(said()).not.toContain('elsewhere');
       const updatedAt = '2026-11-28T09:00:00.000Z';
-      tripsApi.get.mockReturnValue(of({ ...savedTrip, updatedAt }));
+      tripsApi.get.mockReturnValue(of({ ...tripWithStops, updatedAt }));
       await press('#export-gpx');
+      expect(files).toHaveLength(2);
       expect(said()).toMatch(
         / The trip was changed elsewhere: this is the trip as saved now, not as you see it here\.$/,
       );
