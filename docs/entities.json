@@ -146,23 +146,18 @@
     },
     {
       "id": "route-totals",
-      "what": "The metrics of one leg and how a distance is written; also a plan-based calculation of totals that no page and no tool uses",
+      "what": "Which points of a trip make its legs, and the distance, driving time and time on site they add up to, by day or for the trip",
       "truth": "Derived from the trip and its legs",
-      "module": "src/app/core/route-totals.ts (RoutePlan, RouteLeg, LegMetrics, TripRouteTotals, computeTripTotals, selectDaysTotals, formatDistanceKm)",
-      "repeats": [
-        "src/app/maps/trip-legs.ts (summarizeTripLegs, the totals the Trips page shows)",
-        "server/mcp.ts (tripTotals, the totals NERV gets)",
-        "src/app/maps/map-provider.ts (nonNegativeWhole, with another message)"
-      ],
-      "proposal": "LegMetrics and formatDistanceKm are in use in the app. Not the owner of a trip's totals today: F-020-T05 joins the three or removes this one; nonNegativeWhole is F-020-T04.",
+      "module": "src/app/core/route-totals.ts (LegMetrics, LegEnds, TripSums, tripLegEnds, sumTrip, formatDistanceKm)",
+      "repeats": [],
+      "proposal": "Keep: the one definition; the Trips page and NERV's trip_totals both use it, and one invented trip tests both. trip_totals rounds a leg to or from home before it is added up.",
       "file": "src/app/core/route-totals.ts",
       "names": [
-        "RoutePlan",
-        "RouteLeg",
         "LegMetrics",
-        "TripRouteTotals",
-        "computeTripTotals",
-        "selectDaysTotals",
+        "LegEnds",
+        "TripSums",
+        "tripLegEnds",
+        "sumTrip",
         "formatDistanceKm"
       ]
     },
@@ -170,17 +165,12 @@
       "id": "what-if",
       "what": "A trip with a change that is not saved",
       "truth": "Derived from the trip",
-      "module": "src/app/core/what-if.ts (WhatIfChange, WhatIfEvaluation, applyWhatIf, evaluateWhatIf, whatIfDays)",
-      "repeats": [
-        "src/app/core/what-if.ts (evaluateWhatIf adds up through computeTripTotals and is used by tests only; the page adds up with summarizeTripLegs)"
-      ],
-      "proposal": "Keep whatIfDays, which the Trips page uses, and applyWhatIf, which only whatIfDays and evaluateWhatIf call; evaluateWhatIf goes with F-020-T05.",
+      "module": "src/app/core/what-if.ts (WhatIfChange, whatIfDays)",
+      "repeats": [],
+      "proposal": "Keep: the one definition; only the app uses it.",
       "file": "src/app/core/what-if.ts",
       "names": [
         "WhatIfChange",
-        "WhatIfEvaluation",
-        "applyWhatIf",
-        "evaluateWhatIf",
         "whatIfDays"
       ]
     },
@@ -205,10 +195,8 @@
       "what": "A point, a route, a matrix and a place search, and who answers them",
       "truth": "The map provider set on the local server",
       "module": "src/app/maps/map-provider.ts (MapPoint, MapProvider, TravelProfile, RouteRequest, RouteResult, MatrixRequest, MatrixCell, MatrixResult, GeocodeRequest, GeocodeCandidate, MapErrorCode)",
-      "repeats": [
-        "src/app/core/route-totals.ts (nonNegativeWhole, with another message)"
-      ],
-      "proposal": "Keep: the one definition; the app and the server import it. nonNegativeWhole gets one copy in F-020-T04.",
+      "repeats": [],
+      "proposal": "Keep: the one definition; the app and the server import it.",
       "file": "src/app/maps/map-provider.ts",
       "names": [
         "MapPoint",
@@ -241,14 +229,13 @@
     },
     {
       "id": "trip-legs",
-      "what": "The legs a trip needs, how they are fetched, and the distance and time they add up to on the Trips page",
+      "what": "The legs of a trip with the names and lines the Trips page shows, and how the page fetches them",
       "truth": "Derived from the trip",
       "module": "src/app/maps/trip-legs.ts (TripLegSpec, TripLeg, DaysSummary, tripLegSpecs, fetchTripLegs, fetchMatrixLegs, summarizeTripLegs)",
       "repeats": [
-        "server/mcp.ts (tripLegs, its own walk over the trip's points, and tripTotals, its own sums: what NERV's trip_totals answers)",
-        "src/app/core/route-totals.ts (computeTripTotals, a third way to add up a trip, used by tests and evaluateWhatIf only)"
+        "server/mcp.ts (tripLegs routes the legs itself, a few at a time, and rounds those at home)"
       ],
-      "proposal": "The owner in use for the page. NERV and the page agree, except the rounding at home, only because both copies do the same: join them (F-020-T05). Until then change both.",
+      "proposal": "Keep: only the app uses it. Legs and sums come from route-totals, for the page and the server.",
       "file": "src/app/maps/trip-legs.ts",
       "names": [
         "TripLegSpec",
