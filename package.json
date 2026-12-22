@@ -7,6 +7,7 @@
     "start": "ng serve",
     "server": "node server/main.ts",
     "backup": "node server/backup-cli.ts",
+    "service": "node server/service-cli.ts",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false && npm run test:server",

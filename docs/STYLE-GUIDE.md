@@ -12,7 +12,7 @@ This guide governs the application UI and repository writing; [Backlog rules](BA
 
 - **Voice:** short, direct, addressed to the user. No "we", no exclamation marks, no emoji in the UI.
 - **Sentence case** for buttons, labels and hints. Capitals come from a text style, never typed.
-- **Say what happened, then what to do.** "Could not compute the route. Check the routing key in local config and try again." The home page today: "Plan a trip"; "Collect places, build trips, compare routes."
+- **Say what happened, then what to do.** "Could not compute the route. Check the routing key in local config and try again." The start page: "Plan a trip"; "Collect places, build trips, compare routes."; then links with the numbers saved ("2 places", "1 trip"), and "Nothing here yet" only without data.
 - Units and numbers: kilometres with one decimal (`12.4 km`); durations as `2 h 15 min`, `45 min` (`formatMinutes` in `src/app/core/time-spent.ts`); dates ISO in data, locale short form in the UI.
 
 ## Visual foundations
