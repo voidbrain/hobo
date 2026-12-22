@@ -4,17 +4,20 @@
   "parent": "F-008",
   "title": "Export the trip as it is saved now, and never leave Making the file on screen",
   "goal": "The exported file is the trip as last saved, also when another tab changed it",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found in the review of #134 at 79cf381: home and places are read again for each export but the trip is not, so a trip changed in another tab exports as the page loaded it, while the panel says The trip as last saved",
     "Found there too, by reading: if the open trip changes while the file is being made, for example by switching the plan, the message Making the file… can stay without a file",
-    "A failing page test first for each; the editor's unsaved changes stay as they are"
+    "A failing page test first for each; the editor's unsaved changes stay as they are",
+    "2026-12-22 (#137): each export reads the trip again with home and places, by id; the editor keeps its own trip and what is not saved. When the trip is saved or its plan switched while the file is made, no file comes and the message says so"
   ],
   "dependsOn": [
     "F-008-T08"
   ],
   "resources": [
-    "AGENTS.md"
+    "src/app/pages/trips/trips-page.ts",
+    "src/app/pages/trips/trips-page.spec.ts",
+    "e2e/trip-export.spec.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -28,13 +31,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 137,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-003-T07",
+  "parent": "F-003",
+  "title": "Gauntlet case for a total with no rounded legs",
+  "goal": "A model that always calls a total approximate does not pass the pack",
+  "status": "planned",
+  "acceptance": [
+    "Found in the review of #136 at 7a62e22: both Home totals cases of hobo-v1 want approximate true, so a model that always answers true passes them",
+    "One case in Italian and one in English, invented data, homeLegsRounded 0 and approximate false, in the next minor version of the pack; server/gauntlet-home.test.ts derives the expected values from the tool's real answer"
+  ],
+  "dependsOn": [
+    "F-003-T06"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
