@@ -21,10 +21,10 @@ Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is
 3. Check. Paste:
 
    ```sh
-   npm run service -- status; open http://127.0.0.1:4330
+   npm run service -- status; open http://127.0.0.1:4330/places
    ```
 
-   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the browser opens Hobo with your places and trips. Use this address from now on.
+   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the browser opens your places, and Trips shows your trips. Use this address from now on. (The start page itself always says "Nothing here yet": a known fault, not lost data.)
 
 4. Connect NERV. Paste:
 
