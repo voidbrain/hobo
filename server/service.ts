@@ -535,7 +535,10 @@ async function backupStatus(port: number): Promise<CopyStatus | null> {
   return res.ok ? ((await res.json()) as CopyStatus | null) : null;
 }
 
-/** Saves the key the nightly copy is encrypted for and starts Hobo again, which makes the first copy at once. */
+/**
+ * Saves the key the nightly copy is encrypted for and starts Hobo again, which makes the first copy at once. If Hobo
+ * does not answer then, the settings from before come back.
+ */
 export async function setBackupKey(options: ServiceOptions, publicKey: string): Promise<void> {
   if (options.label !== SERVICE_LABEL) throw new Error('a rehearsal makes no copies');
   assertPublicKey(publicKey);
@@ -546,18 +549,29 @@ export async function setBackupKey(options: ServiceOptions, publicKey: string): 
     throw new Error(
       'the installed Hobo is older than the copies; update first: npm run service -- install',
     );
-  const config = existsSync(paths.config)
-    ? (JSON.parse(readFileSync(paths.config, 'utf8')) as Record<string, unknown>)
-    : {};
-  const next = `${paths.config}.next`;
-  writeFileSync(next, `${JSON.stringify({ ...config, backupPublicKey: publicKey }, null, 2)}\n`, {
-    mode: 0o600,
-  });
-  renameSync(next, paths.config);
-  await stop(options);
-  await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
-  await start(options, paths.plist);
-  await answers(options);
+  const before = existsSync(paths.config) ? readFileSync(paths.config, 'utf8') : null;
+  const config = JSON.parse(before ?? '{}') as Record<string, unknown>;
+  const restartWith = async (settings: string | null) => {
+    if (settings === null) rmSync(paths.config, { force: true });
+    else {
+      const next = `${paths.config}.next`;
+      writeFileSync(next, settings, { mode: 0o600 });
+      renameSync(next, paths.config);
+    }
+    await stop(options);
+    await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
+    await start(options, paths.plist);
+    await answers(options);
+  };
+  try {
+    await restartWith(`${JSON.stringify({ ...config, backupPublicKey: publicKey }, null, 2)}\n`);
+  } catch (error) {
+    await restartWith(before);
+    throw new Error(
+      `Hobo did not answer with the new settings (${(error as Error).message}); the old ones are back and Hobo runs. See ${paths.log}`,
+      { cause: error },
+    );
+  }
 }
 
 /** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */
