@@ -174,6 +174,10 @@ export class TripsPage {
   protected readonly editingTrip = computed(
     () => this.trips().find((trip) => trip.id === this.editingId()) ?? null,
   );
+  /** `updatedAt` of the trip the form was filled from; `trips` may hold a newer one after a reload (B-020). */
+  private openedVersion = '';
+  /** The server refused to write over a newer trip: the list is read again once the form is left. */
+  private newerTrip = false;
   protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
 
   protected readonly exportNotes = signal(false);
@@ -319,7 +323,9 @@ export class TripsPage {
       this.status.set('Save or cancel your stop changes before switching plans.');
       return;
     }
-    await this.applyVariantChange(this.tripsApi.setActiveVariant(trip.id, variantId));
+    await this.applyVariantChange(
+      this.tripsApi.setActiveVariant(trip.id, variantId, this.openedVersion),
+    );
   }
 
   /** Copies the plan being edited into a new plan. */
@@ -330,7 +336,9 @@ export class TripsPage {
       this.status.set('Save or cancel your stop changes before copying the plan.');
       return;
     }
-    await this.applyVariantChange(this.tripsApi.duplicateVariant(trip.id, trip.activeVariantId));
+    await this.applyVariantChange(
+      this.tripsApi.duplicateVariant(trip.id, trip.activeVariantId, this.openedVersion),
+    );
   }
 
   /** Arrow keys, Home and End move between the plan tabs (manual activation). */
@@ -532,6 +540,7 @@ export class TripsPage {
     this.error.set('');
     this.status.set('');
     this.editingId.set(trip.id);
+    this.openedVersion = trip.updatedAt;
     this.model.set({
       name: trip.name,
       startDate: trip.startDate,
@@ -556,6 +565,10 @@ export class TripsPage {
     this.editingId.set(null);
     this.error.set('');
     this.pageTitle()?.nativeElement.focus();
+    if (this.newerTrip) {
+      this.newerTrip = false;
+      void this.load();
+    }
   }
 
   protected setPlaceSearch(event: Event): void {
@@ -665,7 +678,7 @@ export class TripsPage {
       try {
         const id = this.editingId();
         const saved = id
-          ? await firstValueFrom(this.tripsApi.update(id, fields))
+          ? await firstValueFrom(this.tripsApi.update(id, fields, this.openedVersion))
           : await firstValueFrom(this.tripsApi.create(fields));
         this.trips.update((trips) =>
           id ? trips.map((trip) => (trip.id === saved.id ? saved : trip)) : [...trips, saved],
@@ -675,7 +688,7 @@ export class TripsPage {
         this.status.set('Trip saved.');
         this.pageTitle()?.nativeElement.focus();
       } catch (error) {
-        this.error.set(
+        this.showError(
           this.apiError(error) ?? 'Could not save the trip. Check its details and try again.',
         );
       }
@@ -714,11 +727,12 @@ export class TripsPage {
     try {
       const updated = await firstValueFrom(request);
       this.trips.update((trips) => trips.map((trip) => (trip.id === updated.id ? updated : trip)));
+      this.openedVersion = updated.updatedAt;
       this.savedDays.set(updated.days);
       const active = updated.variants.find((variant) => variant.id === updated.activeVariantId);
       this.status.set(`Editing ${active?.name ?? 'the plan'}.`);
     } catch (error) {
-      this.error.set(this.apiError(error) ?? 'Could not change the plan. Try again.');
+      this.showError(this.apiError(error) ?? 'Could not change the plan. Try again.');
     }
   }
 
@@ -786,8 +800,27 @@ export class TripsPage {
     );
   }
 
+  /** The message stands above a long form: it comes into view, or Save would seem to do nothing (B-020). */
+  private showError(message: string): void {
+    this.error.set(message);
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector('[role="alert"]')
+          ?.scrollIntoView?.({ block: 'center' }),
+      { injector: this.injector },
+    );
+  }
+
   private apiError(error: unknown): string | null {
     if (!(error instanceof HttpErrorResponse)) return null;
+    if (error.status === 412) {
+      this.newerTrip = true;
+      return (
+        'Nothing was saved: this trip was changed somewhere else after you opened it. What you typed is still here. ' +
+        'To see the newer trip, cancel and edit it again; note first what you want to keep.'
+      );
+    }
     const response = error.error as { errors?: unknown } | null;
     return Array.isArray(response?.errors) &&
       response.errors.every((message: unknown) => typeof message === 'string')
