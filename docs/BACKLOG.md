@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `3867823`. PRs #122, #123, #125–#130 and #132 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9.75 h agent + 2.75 h owner across 24 open steps of 16 features. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 8.75 h agent + 2.75 h owner across 24 open steps of 16 features. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -65,9 +65,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-003-T06 — Gauntlet cases for Home in the answers (Planned).
+💻 **→** Next: F-003-T06 — Gauntlet cases for Home in the answers (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -79,8 +79,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Gauntlet cases for Home in the answers | — | 0 h | 1 h | Planned | trips | — |
-| 🟢 Small | **Total** | 7 h (3 of 6 steps) | 0.75 h (1 of 6 steps recorded) | 1 h | 5 of 6 completed | | |
+| 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Gauntlet cases for Home in the answers | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #136](https://github.com/voidbrain/hobo/pull/136) recorded |
+| 🟢 Small | **Total** | 7 h (3 of 6 steps) | 0.75 h (1 of 6 steps recorded) | 0 h | 5 of 6 completed | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -101,7 +101,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range. · F-003-T02: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded · F-003-T04: [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded; [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded · F-003-T05: [PR #132](https://github.com/voidbrain/hobo/pull/132) recorded. — |
+| PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range. · F-003-T02: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded · F-003-T04: [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded; [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded · F-003-T05: [PR #132](https://github.com/voidbrain/hobo/pull/132) recorded · F-003-T06: [PR #136](https://github.com/voidbrain/hobo/pull/136) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
