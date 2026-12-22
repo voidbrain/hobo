@@ -4,13 +4,18 @@
   "parent": "B-007",
   "title": "Failing test first, then saved-place endpoints follow the place's location",
   "goal": "Failing test first, then saved-place endpoints follow the place's location",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike."
+    "A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike.",
+    "2026-12-22, implemented: the store reads an endpoint with a placeId (from, to, settings.home) with the current location of that place, so trips saved before are right too and no stored data is migrated. Failing first: a server test across store, settings, trip_totals and the export serializer; one that a moved home place keeps its last location when deleted; and e2e/moved-place.spec.ts, the editor with a home that moved. The endpoint name stays as written. No export exists in the app yet (F-008-T08); its serializer reads the same trip."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "server/store.ts",
+    "server/mcp.test.ts",
+    "server/trips.test.ts",
+    "e2e/moved-place.spec.ts",
+    "docs/DESIGN.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,7 +32,7 @@
     "estimate": "1.5 h agent",
     "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
     "reviewed": "2026-12-20",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
