@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "B-017-T01",
+  "parent": "B-017",
+  "title": "Failing tests first, then hold the snapshot until a restore is finished and the data is all there",
+  "goal": "Failing tests first, then hold the snapshot until a restore is finished and the data is all there",
+  "status": "implemented",
+  "acceptance": [
+    "After a cut restore and a restart nothing runs on an empty folder, and restore finishes the job; an update after which there are fewer places, trips or images is reported, keeps its snapshot and blocks the next install until the owner restores or says the change was theirs.",
+    "2026-12-22, implemented: restore removes the agent file before it moves the data; an update is done only when it answers with no fewer places, trips and images than its snapshot, else status and install say what is missing and hold the snapshot; keep is the owner's word that the missing ones were deleted by hand; .DS_Store is not an image. Five tests failed first. Rehearsed with the real launchd in a scratch home (label com.example.hobo-rehearsal, port 4339): an update that emptied the places was held, a good one refused, a restore killed after the data was set aside left nothing running, a second restore brought the three places back, and the next update was taken. Counts only: an update that damages the content of a place without removing it is not noticed. The restart of the Mac itself was simulated in the test, not done."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

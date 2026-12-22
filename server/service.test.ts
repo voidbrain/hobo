@@ -357,7 +357,7 @@ describe('the Hobo service (F-037-T01)', () => {
         db.exec('DELETE FROM places'); db.close();`),
     );
 
-  it('starts nothing on an empty folder when a restore was cut and the Mac restarts (B-016)', async () => {
+  it('starts nothing on an empty folder when a restore was cut and the Mac restarts (B-017)', async () => {
     await installService(options);
     breakVersion();
     await assert.rejects(installService({ ...options, patienceMs: 1000 }));
@@ -381,14 +381,15 @@ describe('the Hobo service (F-037-T01)', () => {
       for (let i = 0; i < 40 && !(await get('/api/places').catch(() => null)); i++)
         await new Promise((done) => setTimeout(done, 250));
     }
-    assert.equal((await serviceStatus(options)).running, false);
-    assert.ok(existsSync(paths().held), 'the snapshot is still held');
+    const status = await serviceStatus(options);
+    assert.equal(status.running, false);
+    assert.equal(status.held, true, 'the snapshot is still held, and status says so');
     await assert.rejects(installService(options), /service -- restore/);
     assert.equal((await restoreService(options)).counts.places, 2);
     assert.equal(await placeCount(), 2);
   });
 
-  it('does not take an update that answers but lost data (B-016)', async () => {
+  it('does not take an update that answers but lost data (B-017)', async () => {
     await installService(options);
     lossyVersion();
     mac.commit = 'lossy78';
@@ -409,7 +410,7 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.equal((await serviceStatus(options)).build, 'abc1234');
   });
 
-  it('lets the owner say that the missing places were deleted by hand (B-016)', async () => {
+  it('lets the owner say that the missing places were deleted by hand (B-017)', async () => {
     await installService(options);
     await assert.rejects(keepUpdate(options), /no update to keep/);
     lossyVersion();
@@ -422,7 +423,7 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.equal((await installService(options)).counts.places, 0);
   });
 
-  it('does not keep an update that never answered (B-016)', async () => {
+  it('does not keep an update that never answered (B-017)', async () => {
     await installService(options);
     breakVersion();
     await assert.rejects(installService({ ...options, patienceMs: 1000 }));
@@ -430,7 +431,7 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.ok(existsSync(paths().held));
   });
 
-  it('does not count what Finder leaves in the images as an image (B-016)', async () => {
+  it('does not count what Finder leaves in the images as an image (B-017)', async () => {
     writeFileSync(join(original, 'images/.DS_Store'), '');
     assert.equal((await installService(options)).counts.images, 1);
   });
