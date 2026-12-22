@@ -22,11 +22,14 @@ import {
   removeTripStop,
 } from '../../core/trip';
 import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../../core/trip';
+import { homeCheck } from '../../core/home';
 import type { Place } from '../../core/place';
+import { buildTripExport, exportFileName, toGpx, toKml } from '../../core/trip-export';
 import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { whatIfDays } from '../../core/what-if';
 import { PlacesApi } from '../../data/places-api';
+import { formatPointKey } from '../../maps/map-provider';
 import type { RouteRequest, RouteResult } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView } from '../../maps/map-view';
@@ -170,6 +173,21 @@ export class TripsPage {
     () => this.trips().find((trip) => trip.id === this.editingId()) ?? null,
   );
   protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
+
+  protected readonly exportNotes = signal(false);
+  /** Home goes into a file only when chosen: the file is made to be passed on (F-008-T08). */
+  protected readonly exportHome = signal(false);
+  protected readonly exportStatus = signal('');
+  private readonly isHome = computed(() =>
+    homeCheck(this.settings().home, this.places(), formatPointKey),
+  );
+  protected readonly exportHasHome = computed(() => {
+    const trip = this.editingTrip();
+    if (!trip) return false;
+    return [trip.from, trip.to, ...this.savedStops(trip)].some(
+      (spot) => spot && this.isHome()(spot),
+    );
+  });
   /** Bumped when legs of the other variants arrive, so their totals are read again. */
   private readonly variantLegsVersion = signal(0);
   /** Each variant on the editor's dates and endpoints: the active one as edited, the others as saved. */
@@ -396,6 +414,51 @@ export class TripsPage {
     window.print();
   }
 
+  /** Downloads the saved trip as a file for a navigation app, and says what is not in it (F-008-T08). */
+  protected exportTrip(format: 'gpx' | 'kml'): void {
+    const trip = this.editingTrip();
+    if (!trip) return;
+    const withoutHome = this.exportHasHome() && !this.exportHome();
+    const leftOut = withoutHome ? this.isHome() : () => false;
+    const built = buildTripExport(trip, this.places(), leftOut);
+    const points = built.points.length;
+    if (!points) {
+      this.exportStatus.set(
+        `No file was made: this trip has no place with a location to export${withoutHome ? ', except home' : ''}.`,
+      );
+      return;
+    }
+    const file = exportFileName(trip.name, format);
+    const options = { includeNotes: this.exportNotes() };
+    const [text, type] =
+      format === 'gpx'
+        ? [toGpx(built, options), 'application/gpx+xml']
+        : [toKml(built, options), 'application/vnd.google-earth.kml+xml'];
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type }));
+    link.download = file;
+    link.click();
+    // Not at once: the browser may still be reading it.
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+
+    const unplaced = this.savedStops(trip).filter((p) => !p?.location && !(p && leftOut(p))).length;
+    const missing = [
+      ...(withoutHome ? ['home'] : []),
+      ...(unplaced ? [`${unplaced} ${unplaced === 1 ? 'stop' : 'stops'} without a location`] : []),
+    ];
+    this.exportStatus.set(
+      `${file} was downloaded, with ${points} ${points === 1 ? 'point' : 'points'}.` +
+        (missing.length ? ` Left out: ${missing.join(', and ')}.` : ''),
+    );
+  }
+
+  /** The places of the saved trip's stops, in order; undefined for one that is gone. */
+  private savedStops(trip: Trip): (Place | undefined)[] {
+    return trip.days.flatMap((day) =>
+      day.stops.map((id) => this.places().find((place) => place.id === id)),
+    );
+  }
+
   protected startNew(): void {
     this.whatIf.set(null);
     this.shownDays.set([]);
@@ -411,6 +474,9 @@ export class TripsPage {
   }
 
   protected editTrip(trip: Trip): void {
+    this.exportNotes.set(false);
+    this.exportHome.set(false);
+    this.exportStatus.set('');
     this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');

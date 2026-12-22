@@ -35,7 +35,7 @@ test('Export GPX downloads the trip, and home only when chosen', async ({ page, 
     expect(first.text).not.toMatch(/Export Mill|45\.4"/);
     await expect(button).toBeFocused();
     await expect(
-      page.getByText('Export Loop.gpx is saved, with 1 point. Left out: home.'),
+      page.getByText('Export Loop.gpx was downloaded, with 1 point. Left out: home.'),
     ).toBeVisible();
 
     await page.getByLabel('Include home').check();

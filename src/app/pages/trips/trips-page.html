@@ -500,6 +500,49 @@
         }
       </section>
 
+      @if (editingTrip()) {
+        <section class="export" aria-labelledby="export-title">
+          <h3 id="export-title">Export for a navigation app</h3>
+          <p class="muted">
+            The trip as last saved, with the exact point of each place. Private notes are never in
+            the file.
+          </p>
+          <div class="export-choices">
+            <label>
+              <input
+                id="export-notes"
+                type="checkbox"
+                [checked]="exportNotes()"
+                (change)="exportNotes.set(!exportNotes())"
+              />
+              Include place notes
+            </label>
+            @if (exportHasHome()) {
+              <label>
+                <input
+                  id="export-home"
+                  type="checkbox"
+                  [checked]="exportHome()"
+                  (change)="exportHome.set(!exportHome())"
+                />
+                Include home
+              </label>
+            }
+          </div>
+          <div class="export-actions">
+            <button id="export-gpx" type="button" class="secondary" (click)="exportTrip('gpx')">
+              Export GPX
+            </button>
+            <button id="export-kml" type="button" class="secondary" (click)="exportTrip('kml')">
+              Export KML
+            </button>
+          </div>
+          @if (exportStatus()) {
+            <p id="export-status" role="status">{{ exportStatus() }}</p>
+          }
+        </section>
+      }
+
       <div class="form-actions">
         <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
         <button type="button" class="secondary" (click)="cancel()">Cancel</button>

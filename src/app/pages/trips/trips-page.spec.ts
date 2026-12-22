@@ -179,7 +179,7 @@ describe('TripsPage', () => {
       expect(gpx).toContain('<wpt lat="45.5" lon="12.4">');
       expect(gpx).not.toMatch(/Harbour Base|45\.4"|Ring twice|Blue pot/);
       expect(said()).toBe(
-        'Coast Loop.gpx is saved, with 1 point. Left out: home, and 1 stop without a location.',
+        'Coast Loop.gpx was downloaded, with 1 point. Left out: home, and 1 stop without a location.',
       );
       await press('#export-kml');
       expect(files[1]!.name).toBe('Coast Loop.kml');
@@ -196,7 +196,7 @@ describe('TripsPage', () => {
       expect(gpx).toContain('<desc>Ring twice</desc>');
       expect(gpx).not.toContain('Blue pot');
       expect(said()).toBe(
-        'Coast Loop.gpx is saved, with 3 points. Left out: 1 stop without a location.',
+        'Coast Loop.gpx was downloaded, with 3 points. Left out: 1 stop without a location.',
       );
     });
 
