@@ -18,7 +18,7 @@
 
   @if (editorOpen()) {
     <form id="trip-form" (submit)="save($event)" aria-labelledby="trip-form-title">
-      <h2 id="trip-form-title">{{ editingId() ? 'Edit trip' : 'New trip' }}</h2>
+      <h2 id="trip-form-title" tabindex="-1">{{ editingId() ? 'Edit trip' : 'New trip' }}</h2>
       <header class="print-heading">
         <h2>{{ model().name }}</h2>
         <p>{{ model().startDate }} – {{ model().endDate }}</p>
@@ -225,7 +225,7 @@
             (dragover)="allowStopDrop($event)"
             (drop)="dropStop($event, day.date, day.stops.length)"
           >
-            <h3 [id]="'day-' + day.date">{{ day.date }}</h3>
+            <h3 [id]="'day-' + day.date" tabindex="-1">{{ day.date }}</h3>
             @if (day.stops.length) {
               <ol>
                 @for (placeId of day.stops; track $index; let stopIndex = $index) {
@@ -243,6 +243,7 @@
                         type="button"
                         class="secondary"
                         [disabled]="stopIndex === 0"
+                        data-move="up"
                         (click)="moveStop(day.date, stopIndex, -1)"
                       >
                         Move {{ placeName(placeId) }} up
@@ -251,6 +252,7 @@
                         type="button"
                         class="secondary"
                         [disabled]="stopIndex === day.stops.length - 1"
+                        data-move="down"
                         (click)="moveStop(day.date, stopIndex, 1)"
                       >
                         Move {{ placeName(placeId) }} down
@@ -260,6 +262,7 @@
                           <button
                             type="button"
                             class="secondary"
+                            data-move="day"
                             (click)="moveStopToDay(day.date, stopIndex, targetDay.date)"
                           >
                             Move {{ placeName(placeId) }} to {{ targetDay.date }}
@@ -376,7 +379,7 @@
       </section>
 
       <section id="what-if" class="what-if" aria-labelledby="what-if-title">
-        <h3 id="what-if-title">What if</h3>
+        <h3 id="what-if-title" tabindex="-1">What if</h3>
         @if (whatIf(); as scratch) {
           @if (whatIfTotals(); as totals) {
             <p class="muted">

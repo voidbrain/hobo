@@ -84,6 +84,7 @@ Shared parts follow the Bricks-ready contract above and move to 🧱 Bricks unde
 ## Accessibility
 
 - Every interactive element is reachable and operable by keyboard, with a visible focus and an accessible name.
+- When the pressed control goes away or is disabled, focus moves to what comes next: the title of the part that opened or changed, the field to fill again, or the item that moved. It never falls back to the page (B-015).
 - Colour never carries meaning alone. Text meets WCAG AA contrast on its real background.
 - Images that carry meaning have alt text; decorative ones have `alt=""`.
 
