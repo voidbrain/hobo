@@ -507,7 +507,7 @@ export class TripsPage {
     const built = buildTripExport(trip, places, includeHome ? undefined : isHome);
     const points = built.points.length;
     const changed =
-      trip.updatedAt === editing.updatedAt
+      trip.updatedAt === this.openedVersion
         ? ''
         : ' The trip was changed elsewhere: this is the trip as saved now, not as you see it here.';
     if (!points) {
