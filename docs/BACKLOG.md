@@ -3,12 +3,53 @@
 Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 11.25 h agent + 2.25 h owner across 23 open steps of 14 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 9.75 h agent + 2.25 h owner across 23 open steps of 14 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
+
+### <a id="b-007"></a>[🐞 B-007](#top)
+
+**A trip keeps the old location of a saved place used as its start or end**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-007-T01 — Failing test first, then saved-place endpoints follow the place's location (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A trip's from/to (and settings.home) store a copy of a saved place's location next to its placeId. Moving that place (PATCH /api/places/:id with a new location) updates neither: store.update replaces only the place row. The trip editor routes a place: choice from the place's current location, while hobo_trip_totals (MCP) and every other reader of the stored trip route from the old copy, so the app and trip_totals give different numbers again (the B-006 goal), and the home choice routes from the old copy in both. Found by the 2026-12-20 full audit (UTC). |
+| **Reproduce** | Audit repro on main 775c0a3 (invented data): create place Base camp at 45.1,12.1; create a trip with from and to {name, location, placeId} of that place; update the place's location to 46.5,11.3; getTrip(...).from.location is still 45.1,12.1. |
+| **Check** | A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — Failing test first, then saved-place endpoints follow the place's location | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #122](https://github.com/voidbrain/hobo/pull/122) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-007.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-007-T01: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #122](https://github.com/voidbrain/hobo/pull/122) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Pending |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
 
 ### <a id="f-003"></a>[✨ F-003](#top)
 
@@ -205,47 +246,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
-
-</details>
-
----
-
-### <a id="b-007"></a>[🐞 B-007](#top)
-
-**A trip keeps the old location of a saved place used as its start or end**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-007-T01 — Failing test first, then saved-place endpoints follow the place's location (Planned).
-
-| | |
-|---|---|
-| **Issue** | A trip's from/to (and settings.home) store a copy of a saved place's location next to its placeId. Moving that place (PATCH /api/places/:id with a new location) updates neither: store.update replaces only the place row. The trip editor routes a place: choice from the place's current location, while hobo_trip_totals (MCP) and every other reader of the stored trip route from the old copy, so the app and trip_totals give different numbers again (the B-006 goal), and the home choice routes from the old copy in both. Found by the 2026-12-20 full audit (UTC). |
-| **Reproduce** | Audit repro on main 775c0a3 (invented data): create place Base camp at 45.1,12.1; create a trip with from and to {name, location, placeId} of that place; update the place's location to 46.5,11.3; getTrip(...).from.location is still 45.1,12.1. |
-| **Check** | A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="b-007-t01"></a>B-007-T01 — Failing test first, then saved-place endpoints follow the place's location | — | 0 h | 1.5 h | Planned | trips | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20) |
-| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 1.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-007.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-007-T01: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20). — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
 
 </details>
 

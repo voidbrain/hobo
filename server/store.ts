@@ -261,7 +261,7 @@ const toPlaceParams = (p: Place) => ({
   updated_at: p.updatedAt,
 });
 
-const toTrip = (row: TripRow): Trip => {
+const storedTrip = (row: TripRow): Trip => {
   const variants = JSON.parse(row.variants) as TripVariant[];
   const active = activeVariant(variants, row.active_variant);
   return {
@@ -423,9 +423,20 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     return row && toPlace(row);
   };
 
+  /** An endpoint that names a saved place is where that place is now, not where it was (B-007). */
+  const followPlace = (ep: TripEndpoint | null): TripEndpoint | null => {
+    const place = ep?.placeId ? get(ep.placeId) : undefined;
+    return ep && place ? { ...ep, location: place.location } : ep;
+  };
+
+  const toTrip = (row: TripRow): Trip => {
+    const trip = storedTrip(row);
+    return { ...trip, from: followPlace(trip.from), to: followPlace(trip.to) };
+  };
+
   const getSettings = (): HoboSettings => {
     const row = getSetting.get('home') as { value: string } | undefined;
-    return { home: row ? (JSON.parse(row.value) as TripEndpoint | null) : null };
+    return { home: followPlace(row ? (JSON.parse(row.value) as TripEndpoint | null) : null) };
   };
 
   const getTrip = (id: string) => {
@@ -452,7 +463,7 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
       updatedAt: now(),
     };
     replaceTrip.run(toTripParams(trip));
-    return trip;
+    return getTrip(id);
   };
 
   const getLeg: LegCache['getLeg'] = (provider, profile, from, to) => {
@@ -500,7 +511,7 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     remove(id) {
       db.exec('BEGIN');
       try {
-        const deleted = deleteOnePlace.run(id).changes > 0;
+        const deleted = get(id) !== undefined;
         if (deleted) {
           const settings = getSettings();
           if (settings.home?.placeId === id) {
@@ -528,6 +539,8 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
               replaceTrip.run(toTripParams(cleaned));
             }
           }
+          // Last: until here an endpoint reads its location from the place.
+          deleteOnePlace.run(id);
         }
         db.exec('COMMIT');
         return deleted;
@@ -557,7 +570,7 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
         updatedAt: stamp,
       };
       insertTrip.run(toTripParams(trip));
-      return trip;
+      return getTrip(trip.id)!;
     },
     updateTrip,
     setTripVariants(id, variants, activeVariantId) {
