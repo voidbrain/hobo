@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { join, resolve, sep } from 'node:path';
 import {
   PLACE_LIMITS,
+  SAFE_IMAGE_NAME,
   validateNewPlace,
   validatePlacePatch,
   type ImageAttribution,
@@ -46,7 +47,6 @@ const MAX_BODY = 1_000_000;
 const MAX_MCP_BODY = 7_000_000;
 // The service answers only to local host names, so a web page cannot reach it through DNS rebinding.
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-const SAFE_IMAGE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
 
 class HttpError extends Error {
   readonly status: number;

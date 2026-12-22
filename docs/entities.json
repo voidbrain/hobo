@@ -10,7 +10,7 @@
       "repeats": [
         "src/app/core/trip.ts (checkName, the text check of a name)"
       ],
-      "proposal": "Keep: the one definition; the app and the server import it. The text check gets one copy in F-020-T04.",
+      "proposal": "Keep: the one definition; the app and the server import it. The text check of a name stays in both place.ts and trip.ts (F-020-T04): core files the server runs import each other only with import type.",
       "file": "src/app/core/place.ts",
       "names": [
         "Place",
@@ -354,11 +354,9 @@
       "id": "map-provider-error",
       "what": "A failed call to a map provider, with its code",
       "truth": "Derived from the provider answer",
-      "module": "server/map-adapter.ts (MapProviderError)",
-      "repeats": [
-        "server/ors-provider.ts, server/osrm-provider.ts and server/nominatim-geocoder.ts (isTimeout, three times the same)"
-      ],
-      "proposal": "Keep; isTimeout gets one copy in F-020-T04. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "module": "server/map-adapter.ts (MapProviderError, isTimeout)",
+      "repeats": [],
+      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
     },
     {
       "id": "service",
@@ -372,11 +370,9 @@
       "id": "image-file",
       "what": "A place image as a file: its size limit, types, cleaning of EXIF and GPS, and safe name",
       "truth": "The images folder in the data folder",
-      "module": "server/images.ts (sanitizeImage, mimeForImageName, MAX_IMAGE_BYTES)",
-      "repeats": [
-        "src/app/core/place.ts (IMAGE_REF), server/app.ts and server/share.ts (SAFE_IMAGE_NAME): the safe-name rule, three times the same"
-      ],
-      "proposal": "Keep; the safe-name rule gets one copy in F-020-T04. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "module": "server/images.ts (sanitizeImage, mimeForImageName, MAX_IMAGE_BYTES); the safe name is SAFE_IMAGE_NAME in src/app/core/place.ts",
+      "repeats": [],
+      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
     },
     {
       "id": "home-in-answers",
