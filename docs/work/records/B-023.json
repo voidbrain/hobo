@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-023",
+  "kind": "bug",
+  "title": "README names the backup command and says NERV's connection is still to be made",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
