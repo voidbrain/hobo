@@ -267,6 +267,29 @@ describe('TripsPage', () => {
       expect(root.querySelector<HTMLInputElement>('#trip-name')!.value).toBe('Not saved yet');
     });
 
+    it('forgets the tick for home once its box is gone, also when home comes back (F-008-T11)', async () => {
+      const { root, press, said } = await open(tripWithStops);
+      await press('#export-home');
+      await press('#export-gpx');
+      expect(await files[0]!.blob.text()).toContain('Harbour Base');
+      tripsApi.get.mockReturnValue(of({ ...tripWithStops, from: null, to: null }));
+      await press('#export-gpx');
+      expect(root.querySelector('#export-home')).toBeNull();
+      tripsApi.get.mockReturnValue(of(tripWithStops));
+      await press('#export-gpx');
+      expect(await files[2]!.blob.text()).not.toMatch(/Harbour Base|45\.4"/);
+      expect(said()).toContain('Left out: home.');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
+    it('says that the trip is gone when another tab deleted it (F-008-T11)', async () => {
+      const { press, said } = await open(tripWithStops);
+      tripsApi.get.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+      await press('#export-gpx');
+      expect(files).toEqual([]);
+      expect(said()).toBe('No file was made: this trip has been deleted.');
+    });
+
     it('says so when the plan changes while the file is made (F-008-T11)', async () => {
       const second = { ...savedTrip.variants[0]!, id: 'variant-2', name: 'Plan 2' };
       const trip = { ...tripWithStops, variants: [...savedTrip.variants, second] };
