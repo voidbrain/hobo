@@ -46,6 +46,7 @@ import {
 } from '../../maps/trip-legs';
 import type { LegMemo, TripLeg, TripLegSpec } from '../../maps/trip-legs';
 import { TripsApi } from '../../data/trips-api';
+import { revealAlert } from '../reveal-alert';
 
 interface TripEditorModel {
   name: string;
@@ -857,16 +858,9 @@ export class TripsPage {
     );
   }
 
-  /** The message stands above a long form: it comes into view, or Save would seem to do nothing (B-020). */
   private showError(message: string): void {
     this.error.set(message);
-    afterNextRender(
-      () =>
-        this.host.nativeElement
-          .querySelector('[role="alert"]')
-          ?.scrollIntoView?.({ block: 'center' }),
-      { injector: this.injector },
-    );
+    revealAlert(this.host.nativeElement, this.injector);
   }
 
   private apiError(error: unknown): string | null {

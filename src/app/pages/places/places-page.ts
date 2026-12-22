@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import {
@@ -29,6 +37,7 @@ import { TripsApi } from '../../data/trips-api';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView, type MapMarker } from '../../maps/map-view';
+import { revealAlert } from '../reveal-alert';
 import { PlaceImages } from './place-images';
 
 interface PlaceFormValue {
@@ -57,6 +66,9 @@ const parseTags = (text: string): string[] =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
+/** A field changed in the form has another new value on the server. */
+class NewerPlaceError extends Error {}
+
 @Component({
   selector: 'hobo-places-page',
   imports: [FormField, MapView, PlaceImages],
@@ -67,6 +79,8 @@ export class PlacesPage {
   private readonly api = inject(PlacesApi);
   private readonly tripsApi = inject(TripsApi);
   private readonly mapsApi = inject(MapsApi);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly locationQueries = new Subject<string>();
   protected readonly places = signal<Place[]>([]);
   protected readonly loaded = signal(false);
@@ -497,7 +511,7 @@ export class PlacesPage {
       try {
         const currentId = this.editingId();
         const saved = currentId
-          ? await firstValueFrom(this.api.update(currentId, this.changedFields(fields)))
+          ? await this.saveChanges(currentId, this.changedFields(fields))
           : await firstValueFrom(this.api.create(fields));
         this.places.update((places) =>
           currentId
@@ -509,10 +523,38 @@ export class PlacesPage {
         this.error.set('');
         this.placeStatus.set(`${saved.name} was saved.`);
         this.placesTitle()?.nativeElement.focus();
-      } catch {
-        this.error.set('Could not save the place. Try again.');
+      } catch (error) {
+        this.error.set(this.saveError(error));
+        revealAlert(this.host.nativeElement, this.injector);
       }
     });
+  }
+
+  /** Reads the place again first: what changed elsewhere stays, and a field changed on both sides is not written (B-020). */
+  private async saveChanges(id: string, changes: PlacePatch): Promise<Place> {
+    const now = await firstValueFrom(this.api.get(id));
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    const lost = (Object.keys(changes) as (keyof Omit<PlaceFields, 'images'>)[]).some(
+      (key) => !same(now[key], this.openedFields[key]) && !same(now[key], changes[key]),
+    );
+    if (lost) {
+      // For Edit after Cancel: the open form keeps what it was opened with.
+      this.replacePlace(now);
+      throw new NewerPlaceError();
+    }
+    return firstValueFrom(this.api.update(id, changes, now.updatedAt));
+  }
+
+  private saveError(error: unknown): string {
+    const status = error instanceof HttpErrorResponse ? error.status : 0;
+    if (error instanceof NewerPlaceError || status === 412)
+      return (
+        'Nothing was saved: this place was changed somewhere else in the meantime. What you typed is still here. ' +
+        'To see the newer place, cancel and edit it again; note first what you want to keep.'
+      );
+    if (status === 404)
+      return 'Nothing was saved: this place has been deleted. What you typed is still here.';
+    return 'Could not save the place. Try again.';
   }
 
   private async loadHome(): Promise<void> {

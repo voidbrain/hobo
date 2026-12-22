@@ -20,7 +20,6 @@ import {
   validateSettingsPatch,
   validateTripPatch,
   validateVariantName,
-  type Trip,
   type TripVariant,
 } from '../src/app/core/trip.ts';
 import {
@@ -161,11 +160,11 @@ function unlinkIfUnreferenced(store: PlaceStore, imagesDir: string | undefined, 
   }
 }
 
-/** A write may name the version it read, `If-Match: "<updatedAt>"`: a trip changed since is left as it is (B-020). */
-function assertUnchanged(req: IncomingMessage, trip: Trip) {
+/** A write may name the version it read, `If-Match: "<updatedAt>"`: what changed since is left as it is (B-020). */
+function assertUnchanged(req: IncomingMessage, what: 'trip' | 'place', updatedAt: string) {
   const read = req.headers['if-match'];
-  if (read !== undefined && read !== `"${trip.updatedAt}"`)
-    throw new HttpError(412, ['this trip was changed after it was read: read it again']);
+  if (read !== undefined && read !== `"${updatedAt}"`)
+    throw new HttpError(412, [`this ${what} was changed after it was read: read it again`]);
 }
 
 function assertPlacesExist(store: PlaceStore, ids: readonly string[]) {
@@ -343,6 +342,9 @@ export function placesHandler(
         if (req.method === 'PATCH') {
           const checked = validatePlacePatch(await readJson(req));
           if (!checked.ok) throw new HttpError(400, checked.errors);
+          const current = store.get(id);
+          if (!current) throw new HttpError(404, ['no such place']);
+          assertUnchanged(req, 'place', current.updatedAt);
           const place = store.update(id, checked.value);
           if (!place) throw new HttpError(404, ['no such place']);
           return send(res, 200, place);
@@ -399,7 +401,7 @@ export function placesHandler(
           const body = await readJson(req);
           const current = store.getTrip(id);
           if (!current) throw new HttpError(404, ['no such trip']);
-          assertUnchanged(req, current);
+          assertUnchanged(req, 'trip', current.updatedAt);
           const checked = validateTripPatch(body, current);
           if (!checked.ok) throw new HttpError(400, checked.errors);
           const merged = { ...current, ...checked.value };
@@ -463,7 +465,7 @@ export function placesHandler(
           req.method === 'POST' || req.method === 'PATCH' ? await readJson(req) : undefined;
         const trip = store.getTrip(tripId);
         if (!trip) throw new HttpError(404, ['no such trip']);
-        assertUnchanged(req, trip);
+        assertUnchanged(req, 'trip', trip.updatedAt);
         const saved = (variants: TripVariant[] | null, activeId: string, failure: string) => {
           if (!variants) throw new HttpError(409, [failure]);
           const updated = store.setTripVariants(tripId, variants, activeId);
