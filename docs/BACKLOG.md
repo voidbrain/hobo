@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `9e1230a`. PRs #134–#141 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.75 h agent + 2.75 h owner across 32 open steps of 16 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 10.75 h agent + 2.75 h owner across 32 open steps of 16 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -500,6 +500,58 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-020"></a>[✨ F-020](#top)
+
+**Reconcile to the current 🦺 Harness release, with built backlog views**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | `project-harness:B-220-T01` | — | 🤖 | — | — |
+
+💻 **→** Next: F-020-T02 — Adopt docs/entities.json, the registry of shared concepts (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness F-140 (NERV owner 2026-12-10, "yes"): every project stops committing docs/BACKLOG.md and builds it on the backlog-views branch, so parallel PRs no longer conflict on it; this project is on Harness 10.27.0, and built views arrive with its reconcile. |
+| **Reproduce** | `npm run check:freshness` reports the harness release behind. |
+| **Check** | `F-020-T01`: reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling); docs/BACKLOG.md no longer tracked, ignored, and published on backlog-views; check:fast and the tests pass. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-020-t02"></a>F-020-T02 — Adopt docs/entities.json, the registry of shared concepts | — | 0 h | 0 h | Implemented; verification pending | — | — | maintenance | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded |
+| 🟢 Small | <a id="f-020-t04"></a>F-020-T04 — One copy of the small checks written twice | — | 0 h | 0.5 h | Planned | — | — | maintenance | — |
+| 🟢 Small | <a id="f-020-t05"></a>F-020-T05 — NERV's trip totals and the Trips page use one definition of legs and totals | — | 0 h | 0 h | Implemented; verification pending | — | — | maintenance | [PR #143](https://github.com/voidbrain/hobo/pull/143) recorded |
+| 🟢 Small | <a id="f-020-t03"></a>F-020-T03 — Hold server/ to the registry of shared concepts too | — | 0 h | 0.5 h | Planned | `project-harness:B-220-T01` | — | maintenance | — |
+| 🟢 Small | **Total** | 3 h (1 of 5 steps) | 0 h (0 of 5 steps recorded) | 1 h | 1 of 5 completed | | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | Completed | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21; [PR #118](https://github.com/voidbrain/hobo/pull/118) closing sweep 2026-12-22 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-020.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-020-T01: [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21; [PR #118](https://github.com/voidbrain/hobo/pull/118) closing sweep 2026-12-22 · F-020-T02: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded · F-020-T05: [PR #143](https://github.com/voidbrain/hobo/pull/143) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
 ### <a id="f-035"></a>[✨ F-035](#top)
 
 **A PR that changes only records skips the heavy CI steps**
@@ -596,58 +648,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
-
-</details>
-
----
-
-### <a id="f-020"></a>[✨ F-020](#top)
-
-**Reconcile to the current 🦺 Harness release, with built backlog views**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:B-220-T01` | — | 🤖 | — | — |
-
-💻 **→** Next: F-020-T02 — Adopt docs/entities.json, the registry of shared concepts (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 🦺 Harness F-140 (NERV owner 2026-12-10, "yes"): every project stops committing docs/BACKLOG.md and builds it on the backlog-views branch, so parallel PRs no longer conflict on it; this project is on Harness 10.27.0, and built views arrive with its reconcile. |
-| **Reproduce** | `npm run check:freshness` reports the harness release behind. |
-| **Check** | `F-020-T01`: reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling); docs/BACKLOG.md no longer tracked, ignored, and published on backlog-views; check:fast and the tests pass. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-020-t02"></a>F-020-T02 — Adopt docs/entities.json, the registry of shared concepts | — | 0 h | 0 h | Implemented; verification pending | — | — | maintenance | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded |
-| 🟢 Small | <a id="f-020-t04"></a>F-020-T04 — One copy of the small checks written twice | — | 0 h | 0.5 h | Planned | — | — | maintenance | — |
-| 🟡 Medium | <a id="f-020-t05"></a>F-020-T05 — NERV's trip totals and the Trips page use one definition of legs and totals | — | 0 h | 2 h | Planned | — | — | maintenance | — |
-| 🟢 Small | <a id="f-020-t03"></a>F-020-T03 — Hold server/ to the registry of shared concepts too | — | 0 h | 0.5 h | Planned | `project-harness:B-220-T01` | — | maintenance | — |
-| 🟡 Medium | **Total** | 3 h (1 of 5 steps) | 0 h (0 of 5 steps recorded) | 3 h | 1 of 5 completed | | | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | Completed | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21; [PR #118](https://github.com/voidbrain/hobo/pull/118) closing sweep 2026-12-22 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-020.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-020-T01: [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21; [PR #118](https://github.com/voidbrain/hobo/pull/118) closing sweep 2026-12-22 · F-020-T02: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
 
 </details>
 

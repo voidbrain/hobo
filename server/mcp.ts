@@ -7,8 +7,9 @@ import {
   type Place,
   type PlaceFields,
 } from '../src/app/core/place.ts';
+import { sumTrip, tripLegEnds, type LegMetrics } from '../src/app/core/route-totals.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
-import { TRIP_LIMITS, type Trip, type TripEndpoint } from '../src/app/core/trip.ts';
+import { TRIP_LIMITS, type Trip } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
 import { homePrivacy } from './home-privacy.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
@@ -245,7 +246,7 @@ function getTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
 
 interface Leg {
   day: string;
-  metrics: { distanceMetres: number; travelMinutes: number } | null;
+  metrics: LegMetrics | null;
   /** To or from home: its metrics are rounded. */
   atHome: boolean;
 }
@@ -264,12 +265,10 @@ async function eachLimited<T>(
 }
 
 /**
- * The legs from the trip's start through each day's stops to its end, as the Trips page draws them:
- * a point with no location is skipped and the closing leg belongs to the last day. With `day`, only
- * that day's legs are routed. A point pair is asked for once, at most ROUTE_CONCURRENCY at a time, and
+ * The trip's legs (`tripLegEnds`, as the Trips page draws them), routed. With `day`, only that day's
+ * legs are routed. A point pair is asked for once, at most ROUTE_CONCURRENCY at a time, and
  * the service's cached provider answers each, so a repeated question does not spend the quota again.
  * A leg to or from home is rounded before it is added up, so no sum gives it away (F-003-T05).
- * (trip-legs.ts has extensionless imports Node cannot load, so the server keeps its own walk.)
  */
 async function tripLegs(
   trip: Trip,
@@ -278,30 +277,15 @@ async function tripLegs(
   day: string | undefined,
   home: ReturnType<typeof homePrivacy>,
 ) {
-  const points: { day: string; point: MapPoint; isHome: boolean }[] = [];
-  const visit = (date: string, spot: Place | TripEndpoint | null | undefined) => {
-    if (spot?.location) points.push({ day: date, point: spot.location, isHome: home.isHome(spot) });
-  };
-  const first = trip.days[0];
-  if (first) visit(first.date, trip.from);
-  for (const d of trip.days) {
-    for (const id of d.stops)
-      visit(
-        d.date,
-        places.find((p) => p.id === id),
-      );
-  }
-  const last = trip.days[trip.days.length - 1];
-  if (last) visit(last.date, trip.to);
-  const pairs = points
-    .slice(1)
-    .map(({ day: date, point, isHome }, i) => ({
-      day: date,
-      from: points[i]!.point,
-      to: point,
+  const pairs = tripLegEnds(trip.from, trip.to, trip.days, places)
+    .map((leg) => ({
+      day: leg.day,
+      from: leg.from.location,
+      to: leg.to.location,
       // Two homes at different points too: an exact leg between them would measure where home is.
       atHome:
-        (points[i]!.isHome || isHome) && formatPointKey(points[i]!.point) !== formatPointKey(point),
+        (home.isHome(leg.from) || home.isHome(leg.to)) &&
+        formatPointKey(leg.from.location) !== formatPointKey(leg.to.location),
     }))
     .filter((pair) => !day || pair.day === day);
   const key = (pair: { from: MapPoint; to: MapPoint }) =>
@@ -364,44 +348,18 @@ async function tripTotals(
     day,
     homePrivacy(store.getSettings().home, places),
   );
-  const days = trip.days
-    .filter((d) => !day || d.date === day)
-    .map((d) => {
-      const dayLegs = legs.filter((leg) => leg.day === d.date);
-      const distanceMetres = dayLegs.reduce((sum, l) => sum + (l.metrics?.distanceMetres ?? 0), 0);
-      const travelMinutes = dayLegs.reduce((sum, l) => sum + (l.metrics?.travelMinutes ?? 0), 0);
-      const stayMinutes = d.stops.reduce((sum, id) => {
-        const spent = places.find((p) => p.id === id)?.timeSpent;
-        return sum + (spent ? timeSpentMinutes(spent) : 0);
-      }, 0);
-      return {
-        day: d.date,
-        stopCount: d.stops.length,
-        distanceMetres,
-        travelMinutes,
-        stayMinutes,
-        totalMinutes: travelMinutes + stayMinutes,
-        missingLegs: dayLegs.filter((l) => !l.metrics).length,
-        homeLegsRounded: dayLegs.filter((l) => l.metrics && l.atHome).length,
-      };
-    });
-  const sum = (
-    key: 'distanceMetres' | 'travelMinutes' | 'stayMinutes' | 'missingLegs' | 'homeLegsRounded',
-  ) => days.reduce((total, d) => total + d[key], 0);
-  const travelMinutes = sum('travelMinutes');
-  const stayMinutes = sum('stayMinutes');
+  const days = trip.days.filter((d) => !day || d.date === day);
+  const totals = (shown: string[]) => ({
+    ...sumTrip(legs, days, places, shown, timeSpentMinutes),
+    homeLegsRounded: legs.filter(
+      (l) => l.metrics && l.atHome && (!shown.length || shown.includes(l.day)),
+    ).length,
+  });
   return ok({
     trip: trip.name,
     scope: day ?? 'whole trip',
-    days,
-    total: {
-      distanceMetres: sum('distanceMetres'),
-      travelMinutes,
-      stayMinutes,
-      totalMinutes: travelMinutes + stayMinutes,
-      missingLegs: sum('missingLegs'),
-      homeLegsRounded: sum('homeLegsRounded'),
-    },
+    days: days.map((d) => ({ day: d.date, stopCount: d.stops.length, ...totals([d.date]) })),
+    total: totals([]),
     providerError: providerError(failure),
   });
 }
