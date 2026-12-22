@@ -437,6 +437,8 @@ export class TripsPage {
   protected async exportTrip(format: 'gpx' | 'kml'): Promise<void> {
     const editing = this.editingTrip();
     if (!editing) return;
+    // A tick counts only while its box is on screen: home may leave the trip and come back in another tab.
+    if (!this.exportHasHome()) this.exportHome.set(false);
     this.exportStatus.set('Making the file…');
     const before = JSON.stringify(this.exportHomeAndPlaces().home);
     let trip: Trip;
@@ -451,10 +453,13 @@ export class TripsPage {
       trip = savedTrip;
       home = settings.home;
       places = saved;
-    } catch {
+    } catch (error) {
+      const deleted = error instanceof HttpErrorResponse && error.status === 404;
       if (this.editingId() === editing.id)
         this.exportStatus.set(
-          'No file was made: Hobo could not read the trip, home and places again. Try again.',
+          deleted
+            ? 'No file was made: this trip has been deleted.'
+            : 'No file was made: Hobo could not read the trip, home and places again. Try again.',
         );
       return;
     }
