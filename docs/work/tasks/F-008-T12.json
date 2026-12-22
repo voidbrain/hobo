@@ -4,11 +4,12 @@
   "parent": "F-008",
   "title": "Say when the exported trip differs from what the editor shows",
   "goal": "The person knows that the file holds something else than the screen",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found in the review of #137 at 499ca36: an export takes the trip as saved now, so after a change in another tab the file can hold other stops or another active plan than the editor shows, and the message does not say so",
     "When they differ, the message after the export says that the trip was changed elsewhere; a failing page test first",
-    "2026-12-22: the message after an export, with or without a file, says when the trip was changed elsewhere since it was opened here (its updatedAt differs); a failing page test first"
+    "2026-12-22: the message after an export, with or without a file, says when the trip was changed elsewhere since it was opened here (its updatedAt differs); a failing page test first",
+    "2026-12-22, closed: #146 merged on green CI, review APPROVE at c9d3032; main CI run 51137041438 on 801e637 green."
   ],
   "dependsOn": [
     "F-008-T11"
@@ -29,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },

@@ -4,11 +4,12 @@
   "parent": "F-003",
   "title": "Gauntlet case for a total with no rounded legs",
   "goal": "A model that always calls a total approximate does not pass the pack",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found in the review of #136 at 7a62e22: both Home totals cases of hobo-v1 want approximate true, so a model that always answers true passes them",
     "One case in Italian and one in English, invented data, homeLegsRounded 0 and approximate false, in the next minor version of the pack; server/gauntlet-home.test.ts derives the expected values from the tool's real answer",
-    "2026-12-22: home-exactday-it-regression (a day without a rounded leg, in a trip that has two) and home-exacttrip-en-holdout (a trip that never touches home), pack 1.3.0; the expected values follow from the tool's real answer. A model that always says approximate, or never, now fails. No model was run"
+    "2026-12-22: home-exactday-it-regression (a day without a rounded leg, in a trip that has two) and home-exacttrip-en-holdout (a trip that never touches home), pack 1.3.0; the expected values follow from the tool's real answer. A model that always says approximate, or never, now fails. No model was run",
+    "2026-12-22, closed: #146 merged on green CI, review APPROVE at c9d3032; main CI run 51137041438 on 801e637 green. No model has run the cases: that run is nerv:F-120-T11"
   ],
   "dependsOn": [
     "F-003-T06"
@@ -29,7 +30,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },
