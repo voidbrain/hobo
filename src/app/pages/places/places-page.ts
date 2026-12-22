@@ -316,6 +316,7 @@ export class PlacesPage {
   protected clearLocation(): void {
     this.location.set(null);
     this.locationLabel.set('');
+    this.locationSearch()?.nativeElement.focus();
   }
 
   protected setCategoryFilter(event: Event): void {

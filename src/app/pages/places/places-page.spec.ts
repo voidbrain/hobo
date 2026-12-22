@@ -618,6 +618,23 @@ describe('PlacesPage', () => {
     expect(map.markers()).toEqual([{ location: pickedPoint, label: place.name }]);
   });
 
+  it('returns focus to the location search after clearing the location (B-015)', async () => {
+    api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-place')?.click();
+    await fixture.whenStable();
+    const clear = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Clear location',
+    )!;
+    clear.focus();
+    clear.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('location-search');
+  });
+
   it('clears a saved location by sending null when the edited place is saved', async () => {
     api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
     const fixture = TestBed.createComponent(PlacesPage);
