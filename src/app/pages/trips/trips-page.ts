@@ -25,6 +25,7 @@ import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { whatIfDays } from '../../core/what-if';
 import { PlacesApi } from '../../data/places-api';
+import type { RouteRequest, RouteResult } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView } from '../../maps/map-view';
 import type { MapMarker } from '../../maps/map-view';
@@ -115,6 +116,7 @@ export class TripsPage {
   private readonly legMemo: LegMemo = new Map();
   /** What-if legs from the matrix call, with no route lines, kept apart from the plan's legs. */
   private readonly whatIfMemo: LegMemo = new Map();
+  private readonly routesInFlight = new Map<string, Promise<RouteResult>>();
   private legRun = 0;
   protected readonly legs = signal<TripLeg[]>([]);
   protected readonly legError = signal('');
@@ -563,12 +565,20 @@ export class TripsPage {
     }
   }
 
-  private async loadVariantLegs(specs: readonly TripLegSpec[]): Promise<void> {
-    await fetchTripLegs(
-      specs,
-      (request) => firstValueFrom(this.mapsApi.route(request)),
-      this.legMemo,
+  /** One request per leg while it is in flight: plans that share a leg wait for the same one (B-008). */
+  private route(request: RouteRequest): Promise<RouteResult> {
+    const key = JSON.stringify(request);
+    const running = this.routesInFlight.get(key);
+    if (running) return running;
+    const route = firstValueFrom(this.mapsApi.route(request)).finally(() =>
+      this.routesInFlight.delete(key),
     );
+    this.routesInFlight.set(key, route);
+    return route;
+  }
+
+  private async loadVariantLegs(specs: readonly TripLegSpec[]): Promise<void> {
+    await fetchTripLegs(specs, (request) => this.route(request), this.legMemo);
     this.variantLegsVersion.update((version) => version + 1);
   }
 
@@ -658,7 +668,7 @@ export class TripsPage {
     this.legsLoading.set(true);
     const { legs, failure } = await fetchTripLegs(
       specs,
-      (request) => firstValueFrom(this.mapsApi.route(request)),
+      (request) => this.route(request),
       this.legMemo,
     );
     if (run !== this.legRun) return;

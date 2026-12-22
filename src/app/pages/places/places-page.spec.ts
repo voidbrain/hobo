@@ -149,6 +149,173 @@ describe('PlacesPage', () => {
     expect(root.textContent).toContain('Nature');
   });
 
+  it.each([
+    {
+      kind: 'category',
+      source: 'Outdoors',
+      target: 'Nature',
+      category: 'Nature',
+      tags: ['water', 'pier'],
+    },
+    { kind: 'tag', source: 'water', target: 'sea', category: 'Outdoors', tags: ['sea', 'pier'] },
+    { kind: 'tag', source: 'water', target: null, category: 'Outdoors', tags: ['pier'] },
+  ])(
+    'an open place form keeps a $kind change from $source to $target and the edits made in it (B-011)',
+    async ({ kind, source, target, category, tags }) => {
+      const saved = { ...place, category: 'Outdoors', tags: ['water'] };
+      api.list.mockReturnValueOnce(of([saved]));
+      api.reassignTaxonomy.mockReturnValueOnce(
+        of([{ ...saved, category, tags: tags.slice(0, -1) }]),
+      );
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const set = (id: string, value: string, type: 'input' | 'change') => {
+        const field = root.querySelector<HTMLInputElement | HTMLSelectElement>(id)!;
+        field.value = value;
+        field.dispatchEvent(new Event(type, { bubbles: true }));
+        fixture.detectChanges();
+      };
+      root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+      await fixture.whenStable();
+      set('#place-tags', 'water, pier', 'input');
+      set('#place-notes', 'Bring a torch', 'input');
+
+      set('#taxonomy-kind', kind, 'change');
+      set('#taxonomy-source', source, 'change');
+      set('#taxonomy-action', target ? 'rename' : 'delete', 'change');
+      if (target) set('#taxonomy-target-name', target, 'input');
+      root.querySelector<HTMLFormElement>('#taxonomy-form')!.requestSubmit();
+      await fixture.whenStable();
+      expect(api.reassignTaxonomy).toHaveBeenCalledWith(kind, source, target);
+      root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+      await fixture.whenStable();
+
+      expect(api.update).toHaveBeenCalledWith(
+        'place-1',
+        expect.objectContaining({ category, tags, notes: 'Bring a torch' }),
+      );
+    },
+  );
+
+  it('keeps a category the user changed in the open form when the old one is renamed (B-011)', async () => {
+    const saved = { ...place, category: 'Outdoors' };
+    api.list.mockReturnValueOnce(of([saved]));
+    api.reassignTaxonomy.mockReturnValueOnce(of([{ ...saved, category: 'Nature' }]));
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+    await fixture.whenStable();
+    const category = root.querySelector<HTMLInputElement>('#place-category')!;
+    category.value = 'Castles';
+    category.dispatchEvent(new Event('input', { bubbles: true }));
+    const source = root.querySelector<HTMLSelectElement>('#taxonomy-source')!;
+    source.value = 'Outdoors';
+    source.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+    const target = root.querySelector<HTMLInputElement>('#taxonomy-target-name')!;
+    target.value = 'Nature';
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+    root.querySelector<HTMLFormElement>('#taxonomy-form')!.requestSubmit();
+    await fixture.whenStable();
+    root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+    await fixture.whenStable();
+
+    expect(api.update).toHaveBeenCalledWith(
+      'place-1',
+      expect.objectContaining({ category: 'Castles' }),
+    );
+  });
+
+  it.each([
+    {
+      form: 'edit',
+      field: '#place-category',
+      typed: 'Other',
+      kind: 'category',
+      to: { category: 'New' },
+    },
+    {
+      form: 'edit',
+      field: '#place-tags',
+      typed: 'Other, pier',
+      kind: 'tag',
+      to: { tags: ['New', 'pier'] },
+    },
+    {
+      form: 'add',
+      field: '#place-category',
+      typed: 'Other',
+      kind: 'category',
+      to: { category: 'New' },
+    },
+  ])(
+    'a value typed in the open $form form follows a $kind rename the saved place had no part in (B-011)',
+    async ({ form, field, typed, kind, to }) => {
+      const other = {
+        ...place,
+        id: 'place-2',
+        name: 'Harbour',
+        category: 'Other',
+        tags: ['Other'],
+      };
+      api.list.mockReturnValueOnce(of([place, other]));
+      api.reassignTaxonomy.mockReturnValueOnce(of([{ ...other, ...to }]));
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const set = (id: string, value: string, type: 'input' | 'change') => {
+        const control = root.querySelector<HTMLInputElement | HTMLSelectElement>(id)!;
+        control.value = value;
+        control.dispatchEvent(new Event(type, { bubbles: true }));
+        fixture.detectChanges();
+      };
+      const open = form === 'edit' ? '.edit-place' : '.page-header button';
+      root.querySelector<HTMLButtonElement>(open)!.click();
+      await fixture.whenStable();
+      set('#place-name', 'Old Mill', 'input');
+      set(field, typed, 'input');
+
+      set('#taxonomy-kind', kind, 'change');
+      set('#taxonomy-source', 'Other', 'change');
+      set('#taxonomy-target-name', 'New', 'input');
+      root.querySelector<HTMLFormElement>('#taxonomy-form')!.requestSubmit();
+      await fixture.whenStable();
+      root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+      await fixture.whenStable();
+
+      const saved = expect.objectContaining({ name: 'Old Mill', ...to });
+      if (form === 'edit') expect(api.update).toHaveBeenCalledWith('place-1', saved);
+      else expect(api.create).toHaveBeenCalledWith(saved);
+    },
+  );
+
+  it('announces a saved place and returns focus to the page after Save and Cancel (B-012)', async () => {
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const title = root.querySelector('#places-title');
+    root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+    await fixture.whenStable();
+    root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+    await fixture.whenStable();
+    expect(root.querySelector('[role="status"]')?.textContent).toContain(
+      'Rocca Calascio was saved.',
+    );
+    expect(document.activeElement).toBe(title);
+
+    const edit = root.querySelector<HTMLButtonElement>('.edit-place')!;
+    edit.focus();
+    edit.click();
+    await fixture.whenStable();
+    [...root.querySelectorAll<HTMLButtonElement>('.form-actions button')]
+      .find((button) => button.textContent?.trim() === 'Cancel')!
+      .click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(title);
+  });
+
   it('creates a place from its name and optional details', async () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();

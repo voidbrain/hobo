@@ -4,13 +4,16 @@
   "parent": "B-011",
   "title": "Failing test first, then an open place form keeps a category or tag change",
   "goal": "Failing test first, then an open place form keeps a category or tag change",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost."
+    "A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost.",
+    "2026-12-22, implemented: a category or tag change applied while a place form is open is made in the form too, by the same reassignPlaceTaxonomy; edits the user made in the form stay. The tag case is confirmed: it failed the same way before the fix. Page tests failed first; a scratch browser run against the local server saved New and sea after both renames.",
+    "2026-12-22, review of #119 (CHANGES at 6e23444): the form followed a rename only when the saved place itself had the value. It now follows for any value in the open form, also one just typed and in an Add place form; three page tests failed first. A rename made in another tab is B-013."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "src/app/pages/places/places-page.ts",
+    "src/app/core/place-taxonomy.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,13 +30,17 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 118,
       "note": "recorded (scoped audit 2026-12-22)"
+    },
+    {
+      "pr": 119,
+      "note": "recorded"
     }
   ],
   "areas": [

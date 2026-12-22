@@ -49,12 +49,12 @@ export function validateTaxonomyChange(input: unknown): Validation<TaxonomyChang
 }
 
 /** Returns the patch for one place, or null when it does not use the source value. */
-export function reassignPlaceTaxonomy(
-  place: Place,
+export function reassignPlaceTaxonomy<T extends Pick<Place, 'category' | 'tags'>>(
+  place: T,
   kind: TaxonomyKind,
   source: string,
   target: string | null,
-): Place | null {
+): T | null {
   if (kind === 'category') {
     return place.category === source ? { ...place, category: target } : null;
   }
