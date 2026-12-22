@@ -915,6 +915,57 @@ describe('PlacesPage', () => {
       }
     });
 
+    async function afterThirtySeconds(
+      run: (page: Awaited<ReturnType<typeof open>>) => Promise<void>,
+    ) {
+      const page = await open();
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        await page.press('Edit Rocca Calascio');
+        await page.type('#place-notes', 'Bring a torch');
+        await page.save();
+        vi.advanceTimersByTime(30_000);
+        await page.settle();
+        await run(page);
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it('opens the place as saved on Edit after a save without an answer', async () => {
+      api.update.mockImplementationOnce(() => {
+        api.list.mockReturnValueOnce(of([{ ...place, notes: 'Read after the save' }, other]));
+        return new Subject<Place>();
+      });
+      await afterThirtySeconds(async (page) => {
+        expect(page.alert()).toContain('may or may not have been saved');
+        await page.press('Cancel');
+        await page.press('Edit Rocca Calascio');
+        expect(page.value('#place-notes')).toBe('Read after the save');
+      });
+    });
+
+    it('says that nothing was saved when the place could not be read first', async () => {
+      api.get.mockReturnValueOnce(new Subject<Place>());
+      await afterThirtySeconds(async (page) => {
+        expect(page.alert()).toBe(
+          'Nothing was saved: no answer after 30 seconds. What you typed is still here. Try again.',
+        );
+        expect(page.value('#place-notes')).toBe('Bring a torch');
+        expect(api.update).not.toHaveBeenCalled();
+      });
+    });
+
+    it('keeps the refusal in view when the list cannot be read again', async () => {
+      const page = await open();
+      api.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 412 })));
+      api.list.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      expect(page.alert()).toContain('Nothing was saved: this place was changed somewhere else');
+    });
+
     it('a late new place does not close the next new form', async () => {
       const page = await open();
       const late = new Subject<Place>();
