@@ -393,11 +393,21 @@ export async function installService(
     rmSync(next, { recursive: true, force: true });
     rmSync(holding, { recursive: true, force: true });
     if (copied) {
-      // A copy no one used: the next install takes it afresh from the original.
-      await stop(options);
-      for (const part of [paths.data, paths.app, paths.plist])
-        rmSync(part, { recursive: true, force: true });
-      throw fail(`${reason}. Nothing is installed; the original is unchanged. See ${paths.log}`);
+      // A copy no one used: the next install takes it afresh from the original. While its server may still write to
+      // it, it is set aside instead, so that no later install runs on it.
+      rmSync(paths.plist, { force: true });
+      const stopped = await stop(options).then(
+        () => true,
+        () => false,
+      );
+      const aside = `${paths.data}.unused-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+      if (stopped) rmSync(paths.data, { recursive: true, force: true });
+      else renameSync(paths.data, aside);
+      rmSync(paths.app, { recursive: true, force: true });
+      const kept = stopped ? '' : ` The unused copy is set aside in ${aside}.`;
+      throw fail(
+        `${reason}. Nothing is installed; the original is unchanged.${kept} See ${paths.log}`,
+      );
     }
     if (started) throw fail(unfinished(paths));
     if (existsSync(paths.held)) {
@@ -516,7 +526,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
 /** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */
 export async function uninstallService(options: ServiceOptions): Promise<void> {
   const paths = servicePaths(options.home, options.label);
-  await stop(options);
+  // First, so that Hobo does not start at the next login if the wait below runs out.
   rmSync(paths.plist, { force: true });
+  await stop(options);
   rmSync(paths.app, { recursive: true, force: true });
 }
