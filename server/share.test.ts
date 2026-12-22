@@ -1,5 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -260,5 +262,35 @@ describe('read-only share link (F-008-T04)', () => {
     symlinkSync(join(root, 'outside.png'), join(dataDir, 'images', 'old.png'));
     const share = await makeShare();
     assert.equal((await pub(`/s/${share.token}/img/old.png`)).status, 404);
+  });
+
+  it('starts without the share page while its port is taken, and opens it once the port is free (F-008-T14)', async () => {
+    const share = await makeShare();
+    await server.close();
+    const other = createServer();
+    await new Promise<void>((done) => other.listen(0, '127.0.0.1', done));
+    const { port } = other.address() as AddressInfo;
+    try {
+      server = await startServer({
+        host: '127.0.0.1',
+        port: 0,
+        sharePort: port,
+        shareRetryMs: 20,
+        dataDir,
+      });
+      const open = async () =>
+        ((await (await owner('/api/share-page')).json()) as { port: number | null }).port;
+      assert.equal((await owner('/api/trips')).status, 200);
+      assert.equal(server.shareUrl, undefined);
+      assert.equal(await open(), null);
+      await new Promise((done) => other.close(done));
+      const end = Date.now() + 5000;
+      while ((await open()) === null && Date.now() < end)
+        await new Promise((r) => setTimeout(r, 20));
+      assert.equal(await open(), port);
+      assert.equal((await pub(`/s/${share.token}`)).status, 200);
+    } finally {
+      other.close();
+    }
   });
 });

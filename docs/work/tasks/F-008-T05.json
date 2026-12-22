@@ -8,7 +8,7 @@
   "acceptance": [
     "On the base, give the share page its own port. With the installed service: `npm run service -- install --share-port 4311` in Hobo's folder; with `npm run server`: `sharePort` 4311 in Hobo's local server config (or `HOBO_SHARE_PORT=4311`), then restart it. The share listener always binds 127.0.0.1. Then: `tailscale funnel --bg --set-path /s http://127.0.0.1:4311/s` (the share port, never the editing app's 4310)",
     "Expected: `tailscale funnel status` lists `https://<base>.<tailnet>.ts.net/s` (Funnel on) proxying to `http://127.0.0.1:4311/s`, and nothing else; a share link opened on a phone off Wi-Fi and off the tailnet shows the trip read-only (if it gives 404, check whether Funnel strips `/s` before forwarding and report it); `https://<base>.<tailnet>.ts.net/` (the app) does not load",
-    "Funnel needs HTTPS certificates and the funnel attribute enabled for the tailnet in the Tailscale admin console; to stop sharing: `tailscale funnel --set-path /s off`",
+    "Funnel needs HTTPS certificates and the funnel attribute enabled for the tailnet in the Tailscale admin console; to stop sharing: `tailscale funnel --https=443 --set-path=/s off`",
     "2026-12-22: either way Hobo prints the share page's address, `http://127.0.0.1:4311/s/`. The installed service shares its own trips (`~/.hobo/data`), `npm run server` those in the checkout's `server/data/` (F-008-T13)"
   ],
   "dependsOn": [
