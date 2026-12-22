@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `3867823`. PRs #122, #123, #125–#130 and #132 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 8.75 h agent + 2.75 h owner across 24 open steps of 16 features. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 9.25 h agent + 2.75 h owner across 26 open steps of 16 features. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -65,7 +65,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
 💻 **→** Next: F-003-T06 — Gauntlet cases for Home in the answers (Implemented; verification pending).
 
@@ -77,10 +77,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Gauntlet cases for Home in the answers | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #136](https://github.com/voidbrain/hobo/pull/136) recorded |
-| 🟢 Small | **Total** | 7 h (3 of 6 steps) | 0.75 h (1 of 6 steps recorded) | 0 h | 5 of 6 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
+|---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Gauntlet cases for Home in the answers | — | 0 h | 0 h | Implemented; verification pending | — | [F-003-T07](#f-003-t07) | trips | [PR #136](https://github.com/voidbrain/hobo/pull/136) recorded |
+| 🟢 Small | <a id="f-003-t07"></a>F-003-T07 — Gauntlet case for a total with no rounded legs | — | 0 h | 0.5 h | Planned | [F-003-T06](#f-003-t06) | — | trips | — |
+| 🟢 Small | **Total** | 7 h (3 of 7 steps) | 0.75 h (1 of 7 steps recorded) | 0.5 h | 5 of 7 completed | | | | |
 
 <details><summary>Done steps (5)</summary>
 
@@ -429,10 +430,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
 | 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | — | trips | [🧑‍🔧](work/records/F-008.md) | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 |
-| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Export GPX and KML from the trip editor | — | 0 h | 0 h | Implemented; verification pending | — | [F-008-T10](#f-008-t10) | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded |
+| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Export GPX and KML from the trip editor | — | 0 h | 0 h | Implemented; verification pending | — | [F-008-T10](#f-008-t10), [F-008-T11](#f-008-t11) | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded |
 | 🟢 Small | <a id="f-008-t09"></a>F-008-T09 — Document the share listener and refresh the README status | — | 0 h | 0.5 h | Planned | — | — | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20) |
+| 🟢 Small | <a id="f-008-t11"></a>F-008-T11 — Export the trip as it is saved now, and never leave Making the file on screen | — | 0 h | 0 h | Implemented; verification pending | [F-008-T08](#f-008-t08) | — | trips | 🤖 | [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded |
 | 🟢 Small | <a id="f-008-t10"></a>F-008-T10 — Open an exported GPX and KML file in real apps | — | 0 h | 0.5 h | Planned | [F-008-T08](#f-008-t08) | — | trips | ⏳ 🤖 | — |
-| 🟢 Small | **Total** | 8.25 h (7 of 10 steps) | 0 h (0 of 10 steps recorded) | 1 h agent + 0.25 h owner | 6 of 10 completed | | | | | |
+| 🟢 Small | **Total** | 8.25 h (7 of 11 steps) | 0 h (0 of 11 steps recorded) | 1 h agent + 0.25 h owner | 6 of 11 completed | | | | | |
 
 <details><summary>Done steps (6)</summary>
 
@@ -454,7 +456,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T02: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T08: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded · F-008-T09: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20). — |
+| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T02: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T08: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded · F-008-T09: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20) · F-008-T11: [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |

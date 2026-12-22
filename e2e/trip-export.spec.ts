@@ -9,7 +9,7 @@ test('Export GPX downloads the trip, and home only when chosen', async ({ page, 
   const quay = await place('Export Quay', 45.6);
   const home = { name: mill.name, location: mill.location, placeId: mill.id };
   await request.patch('/api/settings', { data: { home } });
-  await request.post('/api/trips', {
+  const created = await request.post('/api/trips', {
     data: {
       name: 'Export Loop',
       startDate: '2026-12-02',
@@ -53,6 +53,11 @@ test('Export GPX downloads the trip, and home only when chosen', async ({ page, 
     const third = await save(() => page.getByRole('button', { name: 'Export GPX' }).click());
     expect(third.text).not.toMatch(/Export Mill|45\.4"/);
     await expect(page.getByLabel('Include home')).not.toBeChecked();
+
+    // The trip renamed in another tab: the file is the trip as saved now (F-008-T11).
+    await request.patch(`/api/trips/${(await created.json()).id}`, { data: { name: 'North' } });
+    const fourth = await save(() => page.getByRole('button', { name: 'Export GPX' }).click());
+    expect(fourth.name).toBe('North.gpx');
   } finally {
     await request.patch('/api/settings', { data: { home: null } });
   }
