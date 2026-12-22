@@ -6,6 +6,9 @@ Before you start:
 
 - NERV sends what it reads from Hobo to the chat model it uses: place names, descriptions and coordinates, and for a trip its name, dates, start and end. If that model is in the cloud, they leave the Mac. Your notes and private notes are never sent.
 - Your home is the exception, once you choose it in step 4: the model reads only the word `Home`, without its name, details or coordinates, and distances to and from it are rounded to 10 km and 15 minutes.
+- That protection starts when you press **Use as home** and ends if you press **Remove as home**: before and after, your home is sent like any other place, with its name and coordinates. So do step 4 before step 5.
+- Even then the model can see: your home's name if you wrote it in a trip's name or in another place's description; how long you stay at home, inside a trip's total time; and which trips use it.
+- Once NERV is connected, adding a place at exactly your home's point, or with its name, would confirm to the model that it guessed right. NERV asks you before each such change (step 6): refuse one that you did not ask for.
 - Only home is protected. Another private address, such as a friend's house, is sent with its name and coordinates when it is a saved place or a trip's start or end. If you do not want that, delete it from Hobo or save it with a point nearby.
 - The service's data has no backup outside this Mac until you do [the iCloud Drive steps](f-019-t03-icloud-copy.md) (F-019-T03). Until then the start page and `status` warn you, and keep the original `server/data` folder.
 
@@ -35,7 +38,7 @@ Before you start:
 
 4. Choose your home, before NERV is connected. On the page of step 3 open **Places**; if your home is not in the list, add it with **Add place**. Press **Use as home** next to it.
 
-   Expected: a **Home** tag next to its name and `… is now home. New trips start and end there.` Trips you already saved from the same place are covered too; a trip whose start is your home typed as a **Custom name** is covered only if the name or the point is the same, so look at your trips once.
+   Expected: a **Home** tag next to its name and `… is now home. New trips start and end there.` Trips you already saved from the same place are covered too; a trip whose start is your home typed as a **Custom name** is covered only if the name (capitals and extra spaces do not matter) or the exact point is the same, so look at your trips once. Any other saved place with your home's name is hidden as `Home` too.
 
 5. Connect NERV. Paste:
 

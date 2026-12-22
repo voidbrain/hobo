@@ -112,13 +112,13 @@ NERV checks its models on these tools with the Gauntlet pack [`evals/gauntlet/ho
 
 ### Home in the answers (F-003-T05)
 
-The answering model may run in the cloud, so it learns that a trip starts at Home, not where that is. Home is the place chosen with **Use as home**, any place or trip end at exactly the same point, and a trip end with home's name and no place behind it. `server/home-privacy.ts` does this for every read tool:
+The answering model may run in the cloud, so it learns that a trip starts at Home, not where that is. Home is the place chosen with **Use as home**, and any saved place or trip end at exactly the same point or with home's name, in any capitals or spacing and at any distance: a namesake far away is hidden too, which is the safe mistake. A trip end linked to a saved place is judged by that place's present name and point as well as by what the trip was saved with. `server/home-privacy.ts` holds that one meaning (`isHome`) for every read tool, so several entries can be `isHome`:
 
 - `list_places`: `name` is `Home`, `isHome` is `true`, `location` is `null` and every other detail is empty; its `id` stays, so a stop can still be added. Filters see only that, so a guess of its real name, category or tag finds nothing.
 - `get_trip`: a start or end that is home is `{ name: "Home", location: null, placeId, isHome: true }`; a stop there is named `Home`.
-- `trip_totals`: each leg between home and another place is rounded to 10 km and 15 minutes, and to at least that, before it is added up. The other legs are exact. `homeLegsRounded` above 0 means the numbers are approximate.
+- `trip_totals`: each leg with home at either end, also between two places that both count as home, is rounded to 10 km and 15 minutes, and to at least that, before it is added up. The other legs are exact. `homeLegsRounded` above 0 means the numbers are approximate.
 
-What stays visible: that a place is home and which trips use it; its rounded distance from each stop, which together point to a wide area; how long a stay there lasts, in the totals; what the owner wrote elsewhere, such as a trip's name or another place's description. A start or end that is not home keeps its name and coordinates, also when it is another private address. A place that stops being home is shown like any other. The page, the exports and `/api` on this Mac are unchanged.
+What stays visible: that a place is home and which trips use it; its rounded distance from each stop, which together point to a wide area; how long a stay there lasts, in the totals; what the owner wrote elsewhere, such as a trip's name or another place's description. A start or end that is not home keeps its name and coordinates, also when it is another private address. Before a home is chosen, and after it is removed, it is shown like any other place. Adding a place through the write tool at exactly home's point, or with its name, would show as `Home` and so confirm the guess; that call needs the owner's approval each time. The page, the exports and `/api` on this Mac are unchanged.
 
 ### Write tools (contract, F-018-T01)
 

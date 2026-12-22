@@ -8,7 +8,7 @@ import {
   type PlaceFields,
 } from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
-import { TRIP_LIMITS, type Trip } from '../src/app/core/trip.ts';
+import { TRIP_LIMITS, type Trip, type TripEndpoint } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
 import { homePrivacy } from './home-privacy.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
@@ -198,7 +198,7 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
   const category = text(args, 'category')?.toLocaleLowerCase();
   const tag = text(args, 'tag')?.toLocaleLowerCase();
   const query = text(args, 'query')?.toLocaleLowerCase();
-  const home = homePrivacy(store.getSettings().home);
+  const home = homePrivacy(store.getSettings().home, store.list());
   // Hidden first, then filtered: a guess of home's name, category or tag finds nothing.
   const places = store
     .list()
@@ -226,7 +226,7 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
 function getTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
   const trip = findTrip(store, text(args, 'trip'));
   if (typeof trip === 'string') return fail(trip);
-  const home = homePrivacy(store.getSettings().home);
+  const home = homePrivacy(store.getSettings().home, store.list());
   const names = new Map(store.list().map((p) => [p.id, home.placeName(p)]));
   return ok({
     id: trip.id,
@@ -278,20 +278,31 @@ async function tripLegs(
   day: string | undefined,
   home: ReturnType<typeof homePrivacy>,
 ) {
-  const points: { day: string; point: MapPoint }[] = [];
-  const visit = (date: string, point: MapPoint | null | undefined) => {
-    if (point) points.push({ day: date, point });
+  const points: { day: string; point: MapPoint; isHome: boolean }[] = [];
+  const visit = (date: string, spot: Place | TripEndpoint | null | undefined) => {
+    if (spot?.location) points.push({ day: date, point: spot.location, isHome: home.isHome(spot) });
   };
   const first = trip.days[0];
-  if (first) visit(first.date, trip.from?.location);
+  if (first) visit(first.date, trip.from);
   for (const d of trip.days) {
-    for (const id of d.stops) visit(d.date, places.find((p) => p.id === id)?.location);
+    for (const id of d.stops)
+      visit(
+        d.date,
+        places.find((p) => p.id === id),
+      );
   }
   const last = trip.days[trip.days.length - 1];
-  if (last) visit(last.date, trip.to?.location);
+  if (last) visit(last.date, trip.to);
   const pairs = points
     .slice(1)
-    .map(({ day: date, point }, i) => ({ day: date, from: points[i]!.point, to: point }))
+    .map(({ day: date, point, isHome }, i) => ({
+      day: date,
+      from: points[i]!.point,
+      to: point,
+      // Two homes at different points too: an exact leg between them would measure where home is.
+      atHome:
+        (points[i]!.isHome || isHome) && formatPointKey(points[i]!.point) !== formatPointKey(point),
+    }))
     .filter((pair) => !day || pair.day === day);
   const key = (pair: { from: MapPoint; to: MapPoint }) =>
     `${formatPointKey(pair.from)};${formatPointKey(pair.to)}`;
@@ -313,8 +324,8 @@ async function tripLegs(
   });
   const legs: Leg[] = pairs.map((pair) => {
     const metrics = routed.get(key(pair))!;
-    const atHome = home.isHomePoint(pair.from) !== home.isHomePoint(pair.to);
-    return { day: pair.day, metrics: metrics && atHome ? home.leg(metrics) : metrics, atHome };
+    const { day: date, atHome } = pair;
+    return { day: date, metrics: metrics && atHome ? home.leg(metrics) : metrics, atHome };
   });
   return { legs, failure };
 }
@@ -351,7 +362,7 @@ async function tripTotals(
     places,
     maps,
     day,
-    homePrivacy(store.getSettings().home),
+    homePrivacy(store.getSettings().home, places),
   );
   const days = trip.days
     .filter((d) => !day || d.date === day)
