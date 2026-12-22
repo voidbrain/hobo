@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from '
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve, sep } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import {
   PLACE_LIMITS,
   validateNewPlace,
@@ -36,6 +37,7 @@ import { handleMcpMessage } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
+import { pageFile } from './page.ts';
 import { shareHandler } from './share.ts';
 import { openPlaceStore, type PlaceStore } from './store.ts';
 
@@ -168,8 +170,13 @@ function assertPlacesExist(store: PlaceStore, ids: readonly string[]) {
   }
 }
 
-/** The local API: /api/places (with /:id/images), /api/settings, /api/trips (with /:id/variants) and /api/maps. */
-export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapProvider) {
+/** The local API: /api/places (with /:id/images), /api/settings, /api/trips (with /:id/variants) and /api/maps; and the built app from `pageDir`, when set (F-037). */
+export function placesHandler(
+  store: PlaceStore,
+  imagesDir?: string,
+  maps?: MapProvider,
+  pageDir?: string,
+) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const host = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
@@ -535,6 +542,15 @@ export function placesHandler(store: PlaceStore, imagesDir?: string, maps?: MapP
         throw new HttpError(405, ['use PATCH or DELETE']);
       }
 
+      if (pageDir && !/^\/api(\/|$)/.test(path)) {
+        if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
+        const file = pageFile(pageDir, path);
+        if (file) {
+          res.writeHead(200, file.headers).end(file.body);
+          return;
+        }
+      }
+
       throw new HttpError(404, ['no such path']);
     } catch (error) {
       if (error instanceof MapProviderError) {
@@ -563,11 +579,29 @@ export interface RunningServer {
 export type StartServerConfig = Pick<ServerConfig, 'host' | 'port' | 'dataDir'> &
   Partial<Omit<ServerConfig, 'host' | 'port' | 'dataDir'>> & {
     fetchImpl?: typeof fetch;
+    /** The built app's folder, served beside the API (F-037); unset: `ng serve` serves the page. */
+    pageDir?: string;
   };
+
+/**
+ * One server per data folder: an open transaction on a small file beside the data. The system
+ * releases it when the process ends, however it ends, so no stale lock is left.
+ */
+function lockData(dataDir: string): DatabaseSync {
+  const lock = new DatabaseSync(join(dataDir, 'server.lock'));
+  try {
+    lock.exec('BEGIN EXCLUSIVE');
+  } catch (error) {
+    lock.close();
+    throw new Error(`another Hobo server uses ${dataDir}`, { cause: error });
+  }
+  return lock;
+}
 
 /** Opens the store in the data folder (created if missing) and listens. */
 export async function startServer(config: StartServerConfig): Promise<RunningServer> {
   mkdirSync(config.dataDir, { recursive: true });
+  const lock = lockData(config.dataDir);
   const store = openPlaceStore(join(config.dataDir, 'hobo.sqlite'));
   const resolvedConfig: ServerConfig = {
     host: config.host,
@@ -613,7 +647,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
       ),
   });
   const imagesDir = join(config.dataDir, 'images');
-  const server = createServer(placesHandler(store, imagesDir, mapProvider));
+  const server = createServer(placesHandler(store, imagesDir, mapProvider, config.pageDir));
   // The share page has its own listener, so Funnel can expose it (and only it) without the editing API.
   const shareServer =
     resolvedConfig.sharePort === null ? undefined : createServer(shareHandler(store, imagesDir));
@@ -630,6 +664,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     } catch (error) {
       server.close();
       store.close();
+      lock.close();
       throw error;
     }
   }
@@ -650,6 +685,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
         await Promise.all([closeOne(server), ...(shareServer ? [closeOne(shareServer)] : [])]);
       } finally {
         store.close();
+        lock.close();
       }
     },
   };

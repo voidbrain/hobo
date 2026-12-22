@@ -1,0 +1,72 @@
+// `npm run service -- install [--from DATA_DIR] | status | uninstall`, each with [--label L] [--port N] for a rehearsal.
+import { spawnSync } from 'node:child_process';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { loadConfig } from './config.ts';
+import {
+  installService,
+  SERVICE_LABEL,
+  SERVICE_PORT,
+  servicePaths,
+  serviceStatus,
+  uninstallService,
+  type DataCounts,
+  type ServiceOptions,
+} from './service.ts';
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { from: { type: 'string' }, label: { type: 'string' }, port: { type: 'string' } },
+});
+const port = Number(values.port ?? SERVICE_PORT);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('--port is 1 to 65535');
+const options: ServiceOptions = {
+  repo: join(import.meta.dirname, '..'),
+  home: homedir(),
+  from: values.from ? resolve(values.from) : loadConfig(import.meta.dirname).dataDir,
+  label: values.label ?? SERVICE_LABEL,
+  port,
+  node: process.execPath,
+  run: (command, args, cwd) => {
+    const done = spawnSync(command, args, { cwd, encoding: 'utf8' });
+    if (done.error) throw done.error;
+    if (command === 'npm' && done.status) console.error(done.stdout + done.stderr);
+    return { status: done.status, stdout: done.stdout };
+  },
+};
+const paths = servicePaths(options.home, options.label);
+const url = `http://127.0.0.1:${port}`;
+const list = (c: DataCounts) => `${c.places} places, ${c.trips} trips, ${c.images} images`;
+
+try {
+  if (process.platform !== 'darwin') throw new Error('the service needs macOS (launchd)');
+  if (positionals.length !== 1) throw new Error('usage: service install | status | uninstall');
+  if (positionals[0] === 'install') {
+    const { copied, counts } = await installService(options);
+    console.log(
+      copied
+        ? `Copied ${list(counts)} from ${options.from} to ${paths.data}; the original is unchanged.`
+        : `Kept the service's data: ${list(counts)} in ${paths.data}.`,
+    );
+    console.log(`Hobo is running: page ${url}, tools for NERV ${url}/mcp`);
+  } else if (positionals[0] === 'status') {
+    const status = await serviceStatus(options);
+    console.log(
+      status.running
+        ? `Hobo is running: page ${url}, tools for NERV ${url}/mcp`
+        : status.loaded
+          ? `Hobo is installed but does not answer: see ${paths.log}`
+          : 'The Hobo service is not installed.',
+    );
+    if (status.build) console.log(`Build ${status.build}`);
+    if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
+    if (!status.running) process.exitCode = 1;
+  } else if (positionals[0] === 'uninstall') {
+    await uninstallService(options);
+    console.log(`The Hobo service is removed. Its data stays in ${paths.data}.`);
+  } else throw new Error('usage: service install | status | uninstall');
+} catch (error) {
+  console.error((error as Error).message);
+  process.exitCode = 1;
+}

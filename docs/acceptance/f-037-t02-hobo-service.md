@@ -1,0 +1,68 @@
+# F-037-T02: install the Hobo service and connect it to NERV
+
+Half an hour, in a Terminal on the Mac that runs NERV. Your current Hobo data is copied, never changed or deleted. If a step prints something else than expected, stop and paste it to the agent.
+
+1. Bring Hobo's folder to main. If `npm run server` runs in another window, stop it there first (Ctrl+C). Paste:
+
+   ```sh
+   cd ~/Projects/NERV/hobo && git status --short && git fetch && git merge --ff-only origin/main && npm ci && git log -1 --format=%h
+   ```
+
+   Expected: no changed files listed, no error, and a commit number on the last line.
+
+2. Install. Paste:
+
+   ```sh
+   npm run service -- install
+   ```
+
+   Expected, after about a minute: `Copied N places, N trips, N images from …/hobo/server/data to …/.hobo/data; the original is unchanged.`, then `Hobo is running: page http://127.0.0.1:4330, tools for NERV http://127.0.0.1:4330/mcp`. Are the numbers yours? `is in use by process …` means step 1's server still runs.
+
+3. Check. Paste:
+
+   ```sh
+   npm run service -- status; open http://127.0.0.1:4330
+   ```
+
+   Expected: `Hobo is running`, the commit of step 1 and the same numbers; the browser opens Hobo with your places and trips. Use this address from now on.
+
+4. Connect NERV. Paste:
+
+   ```sh
+   nerv tools add hobo http://127.0.0.1:4330/mcp
+   nerv tools grant hobo/list_places
+   nerv tools grant hobo/get_trip
+   nerv tools grant hobo/trip_totals
+   nerv tools grant hobo/hobo_find_place
+   ```
+
+   Expected: `MCP server hobo added.`, then four lines `hobo.… granted as a read (Pattern Green), EVA-00.`
+
+5. Let NERV propose changes, each on an approval card. Paste:
+
+   ```sh
+   nerv tools grant hobo/hobo_add_place_to_trip --effect irreversible
+   nerv tools grant hobo/hobo_set_place_image --effect irreversible
+   ```
+
+   Expected, twice: `granted as irreversible (Pattern Blue: you approve each call on a card), EVA-01.` Do not use another `--effect`: only this one always asks you.
+
+6. Ask NERV. Paste:
+
+   ```sh
+   nerv chat "Quali posti ho salvato in Hobo?"
+   ```
+
+   Expected: a line with `hobo.list_places`, then an answer in Italian that names the places you see in step 3 (or says there are none, if step 2 counted 0), without an approval card.
+
+7. Restart the Mac when it suits you, log in, and paste:
+
+   ```sh
+   cd ~/Projects/NERV/hobo && npm run service -- status
+   ```
+
+   Expected: `Hobo is running`, the same numbers.
+
+Then tell the agent: `F-037-T02 done`, with the output of steps 2 and 6 (numbers only, no place names needed).
+
+Later: after a new Hobo version, steps 1 and 2 again update it, and step 2 then says `Kept the service's data`. `npm run service -- uninstall` removes the service and keeps the data in `~/.hobo/data`. `npm run server` still works for development, on the old copy in `server/data`: what you change there does not reach the service or NERV.

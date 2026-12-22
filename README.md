@@ -11,6 +11,7 @@ npm ci
 npm run server       # the local data service on http://127.0.0.1:4310
 npm start            # http://localhost:4200, /api proxied to the service
 npm test             # app unit tests, then the server tests
+npm run service -- install   # macOS: keep Hobo running on http://127.0.0.1:4330, with its own data (docs/DESIGN.md)
 npm run e2e          # browser tests (Playwright; npx playwright install chromium once)
 npm run build        # dist/hobo/browser
 ```
