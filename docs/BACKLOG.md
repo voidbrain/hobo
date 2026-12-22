@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9.75 h agent + 2.25 h owner across 23 open steps of 14 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 11.25 h agent + 2.25 h owner across 24 open steps of 14 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -46,57 +46,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-20 |
 | Verification | Pending |
 | Reviewed | 2026-12-20 |
-
-</details>
-
----
-
-### <a id="f-003"></a>[✨ F-003](#top)
-
-**Trips: dates, start and end, stops**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-003-T04 — Agent walks through the trip-editor manual check in a browser (Planned).
-
-| | |
-|---|---|
-| **Issue** | A trip has dates (a single day or several), a start and an end (home by default) and stops, picked from places or added on the fly. |
-| **Reproduce** | There is no trip yet. |
-| **Check** | A trip can be created for one or more days; from and to default to the home set in settings and can be changed; stops are picked from places or created on the fly (which adds a place); stops can be reordered and moved between days. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Agent walks through the trip-editor manual check in a browser | — | 0 h | 0.5 h | Planned | trips | [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded |
-| 🟢 Small | **Total** | 7 h (3 of 4 steps) | 0.75 h (1 of 4 steps recorded) | 0.5 h | 3 of 4 completed | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-003-t01"></a>F-003-T01 — Trip model and API | 2 h | 0 h | Completed | [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API |
-| 🟢 Small | <a id="f-003-t02"></a>F-003-T02 — Trip editor | 3 h | 0.75 h (measured) | Verified | — |
-| — | <a id="f-003-t03"></a>F-003-T03 — Reorder stops and move them between days | 2 h | 0 h | Completed | — |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-003.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range. · F-003-T04: [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
 
 </details>
 
@@ -251,6 +200,58 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-003"></a>[✨ F-003](#top)
+
+**Trips: dates, start and end, stops**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-003-T04 — Agent walks through the trip-editor manual check in a browser (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A trip has dates (a single day or several), a start and an end (home by default) and stops, picked from places or added on the fly. |
+| **Reproduce** | There is no trip yet. |
+| **Check** | A trip can be created for one or more days; from and to default to the home set in settings and can be changed; stops are picked from places or created on the fly (which adds a place); stops can be reordered and moved between days. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Agent walks through the trip-editor manual check in a browser | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded; [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
+| 🟡 Medium | <a id="f-003-t05"></a>F-003-T05 — Set the home place in the app | — | 0 h | 1.5 h | Planned | trips | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
+| 🟡 Medium | **Total** | 7 h (3 of 5 steps) | 0.75 h (1 of 5 steps recorded) | 1.5 h | 3 of 5 completed | | |
+
+<details><summary>Done steps (3)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-003-t01"></a>F-003-T01 — Trip model and API | 2 h | 0 h | Completed | [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API |
+| — | <a id="f-003-t02"></a>F-003-T02 — Trip editor | 3 h | 0.75 h (measured) | Completed | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
+| — | <a id="f-003-t03"></a>F-003-T03 — Reorder stops and move them between days | 2 h | 0 h | Completed | — |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-003.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range. · F-003-T02: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded · F-003-T04: [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded; [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded · F-003-T05: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
 ### <a id="f-002"></a>[✨ F-002](#top)
 
 **Places: collect and organise**
@@ -352,6 +353,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="b-015"></a>[🐞 B-015](#top)
+
+**Keyboard focus is lost after creating a place in the trip editor and after opening a trip**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit (Planned).
+
+| | |
+|---|---|
+| **Issue** | On Trips, focus falls to the page body when Create place and add stop succeeds (the button disables itself as the name field empties) and when Edit opens a saved trip (the pressed button leaves the page). A keyboard or screen-reader user loses their place. The same fault on Places was B-012. |
+| **Reproduce** | At /trips, with the keyboard: open Edit on a saved trip and read document.activeElement: it is BODY. In the editor type a name in Add a place by name, Tab to Create place and add stop, press Enter: it is BODY again. Seen 2026-12-22 on main fc1933d in Chromium (F-003-T04). |
+| **Check** | After Create place and add stop, focus is on Add a place by name; after Edit, focus is in the opened editor; both by keyboard in a browser. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-015-t01"></a>B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit | — | 0 h | 0.5 h | Planned | trips | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-015.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-015-T01: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 
