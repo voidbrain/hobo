@@ -31,6 +31,7 @@ import { describeExport, tripStops } from '../../core/trip-export-message';
 import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { whatIfDays } from '../../core/what-if';
+import { noAnswer, saveAnswer } from '../../data/save-answer';
 import { PlacesApi } from '../../data/places-api';
 import { formatPointKey } from '../../maps/map-provider';
 import type { RouteRequest, RouteResult } from '../../maps/map-provider';
@@ -732,8 +733,8 @@ export class TripsPage {
       try {
         const id = this.editingId();
         const saved = id
-          ? await firstValueFrom(this.tripsApi.update(id, fields, this.openedVersion))
-          : await firstValueFrom(this.tripsApi.create(fields));
+          ? await saveAnswer(this.tripsApi.update(id, fields, this.openedVersion))
+          : await saveAnswer(this.tripsApi.create(fields));
         done = true;
         // A reload may have listed the new trip before this answer came.
         this.trips.update((trips) =>
@@ -754,11 +755,13 @@ export class TripsPage {
       } catch (error) {
         this.status.set('');
         if (run !== this.formRun) {
-          this.showError(`${fields.name} was not saved.`);
+          this.showError(noAnswer(error, fields.name) ?? `${fields.name} was not saved.`);
           return;
         }
         this.showError(
-          this.apiError(error) ?? 'Could not save the trip. Check its details and try again.',
+          noAnswer(error, fields.name) ??
+            this.apiError(error) ??
+            'Could not save the trip. Check its details and try again.',
         );
       }
     });

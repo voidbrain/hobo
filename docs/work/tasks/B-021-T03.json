@@ -4,14 +4,19 @@
   "parent": "B-021",
   "title": "A late save of a place closes the form of another place",
   "goal": "Places keeps each answer to the form that asked for it, as Trips does",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found while fixing B-020-T02 by reading, not tried: Save place with a slow answer, press Cancel and edit another place; when the answer comes, that form closes and what was typed in it is gone. A save that fails after the page is left tells nobody",
-    "A late answer updates the list, names its place and leaves the open form alone; leaving Places waits for a running save, as Trips does. A failing test first"
+    "A late answer updates the list, names its place and leaves the open form alone; leaving Places waits for a running save, as Trips does. A failing test first",
+    "2026-12-22: Places takes one save at a time and keeps its answer to the form that asked, as Trips does: a late save updates the list and names its place, a late failure names it too, and leaving the page waits for the answer. Tested failing first, the leaving part through the real routes",
+    "2026-12-22, from the review of B-020-T02 and B-021-T02 at bdc8686: tags can be saved again on a place that has a comma in a saved tag (the tag is then split at the comma, as the form shows it); after a save the server refused, Edit opens the newer place; Trips and Places stop waiting for a save after 30 seconds and say that it may or may not have been saved"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "src/app/pages/places/places-page.ts",
+    "src/app/pages/trips/trips-page.ts",
+    "src/app/data/save-answer.ts",
+    "src/app/app.routes.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -25,13 +30,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 140,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]

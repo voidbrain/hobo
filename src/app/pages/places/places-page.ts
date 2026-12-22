@@ -32,6 +32,7 @@ import {
   type TaxonomyKind,
 } from '../../core/place-taxonomy';
 import type { TripEndpoint } from '../../core/trip';
+import { noAnswer, saveAnswer } from '../../data/save-answer';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
@@ -137,6 +138,8 @@ export class PlacesPage {
   protected readonly location = signal<MapPoint | null>(null);
   /** The fields of the edited place as the form was opened with them, renames made here included. */
   private openedFields = this.formFields();
+  /** The place itself as opened: the form can write it differently, as with a comma in a tag. */
+  private openedPlace: Place | null = null;
   protected readonly locationLabel = signal('');
   protected readonly locationQuery = signal('');
   protected readonly suggestions = signal<GeocodeCandidate[]>([]);
@@ -226,6 +229,7 @@ export class PlacesPage {
       timeSpent: place.timeSpent ?? '',
     });
     this.openedFields = this.formFields();
+    this.openedPlace = place;
   }
 
   /** A failed read leaves the photos without credits; the photos themselves still show. */
@@ -485,6 +489,9 @@ export class PlacesPage {
     });
     this.openedFields =
       reassignPlaceTaxonomy(this.openedFields, kind, source, target) ?? this.openedFields;
+    this.openedPlace =
+      this.openedPlace &&
+      (reassignPlaceTaxonomy(this.openedPlace, kind, source, target) ?? this.openedPlace);
   }
 
   private formFields(): Omit<PlaceFields, 'images'> {
@@ -542,7 +549,7 @@ export class PlacesPage {
         const currentId = this.editingId();
         const saved = currentId
           ? await this.saveChanges(currentId, this.changedFields(fields))
-          : await firstValueFrom(this.api.create(fields));
+          : await saveAnswer(this.api.create(fields));
         done = true;
         this.places.update((places) =>
           currentId
@@ -561,8 +568,10 @@ export class PlacesPage {
         this.placesTitle()?.nativeElement.focus();
       } catch (error) {
         this.placeStatus.set('');
+        if (error instanceof HttpErrorResponse && error.status === 412) void this.loadPlaces();
         this.showError(
-          run === this.formRun ? this.saveError(error) : `${fields.name} was not saved.`,
+          noAnswer(error, fields.name) ??
+            (run === this.formRun ? this.saveError(error) : `${fields.name} was not saved.`),
         );
       }
     });
@@ -577,8 +586,8 @@ export class PlacesPage {
   /** Reads the place again first: what changed elsewhere stays, and a field changed on both sides is not written (B-020). */
   private async saveChanges(id: string, changes: PlacePatch): Promise<Place> {
     // Another form may be open when the answer comes: its fields say nothing about this place.
-    const opened = this.openedFields;
-    const now = await firstValueFrom(this.api.get(id));
+    const opened = this.openedPlace!;
+    const now = await saveAnswer(this.api.get(id));
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     const lost = (Object.keys(changes) as (keyof Omit<PlaceFields, 'images'>)[]).some(
       (key) => !same(now[key], opened[key]) && !same(now[key], changes[key]),
@@ -588,7 +597,7 @@ export class PlacesPage {
       this.replacePlace(now);
       throw new NewerPlaceError();
     }
-    return firstValueFrom(this.api.update(id, changes, now.updatedAt));
+    return saveAnswer(this.api.update(id, changes, now.updatedAt));
   }
 
   private saveError(error: unknown): string {
