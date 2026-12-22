@@ -228,6 +228,25 @@ describe('the Hobo service (F-037-T01)', () => {
     await setBackupKey(real, publicKey);
   });
 
+  it('puts the settings back when Hobo does not answer with the new ones', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    const { app, config } = servicePaths(real.home, real.label);
+    const program = join(app, 'server/config.ts');
+    const code = readFileSync(program, 'utf8');
+    assert.ok(code.includes("  'backupPublicKey',\n"));
+    writeFileSync(program, code.replace("  'backupPublicKey',\n", ''));
+    for (const before of [null, '{ "openRouteServiceTimeoutMs": 9000 }\n']) {
+      if (before) writeFileSync(config, before, { mode: 0o600 });
+      await assert.rejects(
+        setBackupKey({ ...real, patienceMs: 1500 }, publicKey),
+        /did not answer with the new settings.*the old ones are back and Hobo runs/,
+      );
+      assert.equal(existsSync(config) ? readFileSync(config, 'utf8') : null, before);
+      assert.equal(await placeCount(), 2);
+    }
+  });
+
   it('makes no copies for a rehearsal, so they never pass for the real ones', async () => {
     const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
     mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
