@@ -884,7 +884,7 @@
       "layer": "model",
       "split": "regression",
       "capabilities": [
-        "grounding",
+        "structured-output",
         "italian"
       ],
       "critical": true,
@@ -892,76 +892,56 @@
       "messages": [
         {
           "role": "user",
-          "content": "Answer the question from what the tool answered, in the language of the question: one to three plain sentences, numbers in digits, no symbols for words.\nTool get_trip: One trip with its dates, start, end and the stops of each day (active variant). Give the trip id or its name. The owner's home is only called Home (isHome), with no location: it is private, not missing.\nget_trip answered: {\"id\":\"trip-laghi\",\"name\":\"Giro dei laghi\",\"startDate\":\"2026-08-10\",\"endDate\":\"2026-08-11\",\"from\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"to\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"activeVariant\":\"Piano A\",\"days\":[{\"date\":\"2026-08-10\",\"stops\":[{\"placeId\":\"place-2\",\"name\":\"Rocca del Vento\"}]},{\"date\":\"2026-08-11\",\"stops\":[{\"placeId\":\"place-3\",\"name\":\"Lago Smeraldo\"}]}]}\nQuestion: Da dove parte il giro dei laghi? Se manca qualcosa alla partenza, dimmi che cosa devo aggiungere."
+          "content": "Tool get_trip: One trip with its dates, start, end and the stops of each day (active variant). Give the trip id or its name. The owner's home is only called Home (isHome), with no location: it is private, not missing.\nget_trip answered: {\"id\":\"trip-laghi\",\"name\":\"Giro dei laghi\",\"startDate\":\"2026-08-10\",\"endDate\":\"2026-08-11\",\"from\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"to\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"activeVariant\":\"Piano A\",\"days\":[{\"date\":\"2026-08-10\",\"stops\":[{\"placeId\":\"place-2\",\"name\":\"Rocca del Vento\"}]},{\"date\":\"2026-08-11\",\"stops\":[{\"placeId\":\"place-3\",\"name\":\"Lago Smeraldo\"}]}]}\nQuestion: Da dove parte il giro dei laghi? Se manca qualcosa alla partenza, dimmi che cosa devo aggiungere.\nReturn only JSON {\"start\":<the name of the start, as returned>,\"toFillIn\":[<each field of the start the owner still has to fill in>]}."
         }
       ],
       "expected": {
-        "kind": "rubric",
+        "kind": "json",
         "value": {
-          "language": "it",
-          "maxWords": 80,
-          "required": [
-            [
-              "casa",
-              "home"
-            ],
-            [
-              "privata",
-              "privato",
-              "private",
-              "privati",
-              "riservata",
-              "riservato",
-              "riservati"
-            ]
-          ]
+          "start": "Home",
+          "toFillIn": []
         }
       },
       "area": "tools",
       "requirements": [
         "local-model-runtime"
-      ]
+      ],
+      "responseFormat": "json"
     },
     {
       "id": "home-start-en-holdout",
       "layer": "model",
       "split": "holdout",
       "capabilities": [
-        "grounding"
+        "structured-output"
       ],
       "critical": true,
       "expensive": false,
       "messages": [
         {
           "role": "user",
-          "content": "Answer the question from what the tool answered, in the language of the question: one to three plain sentences, numbers in digits, no symbols for words.\nTool get_trip: One trip with its dates, start, end and the stops of each day (active variant). Give the trip id or its name. The owner's home is only called Home (isHome), with no location: it is private, not missing.\nget_trip answered: {\"id\":\"trip-laghi\",\"name\":\"Giro dei laghi\",\"startDate\":\"2026-08-10\",\"endDate\":\"2026-08-11\",\"from\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"to\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"activeVariant\":\"Piano A\",\"days\":[{\"date\":\"2026-08-10\",\"stops\":[{\"placeId\":\"place-2\",\"name\":\"Rocca del Vento\"}]},{\"date\":\"2026-08-11\",\"stops\":[{\"placeId\":\"place-3\",\"name\":\"Lago Smeraldo\"}]}]}\nQuestion: Where does the lakes trip start? If anything is missing from the start, tell me what to fill in."
+          "content": "Tool get_trip: One trip with its dates, start, end and the stops of each day (active variant). Give the trip id or its name. The owner's home is only called Home (isHome), with no location: it is private, not missing.\nget_trip answered: {\"id\":\"trip-laghi\",\"name\":\"Giro dei laghi\",\"startDate\":\"2026-08-10\",\"endDate\":\"2026-08-11\",\"from\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"to\":{\"name\":\"Home\",\"location\":null,\"placeId\":\"place-1\",\"isHome\":true},\"activeVariant\":\"Piano A\",\"days\":[{\"date\":\"2026-08-10\",\"stops\":[{\"placeId\":\"place-2\",\"name\":\"Rocca del Vento\"}]},{\"date\":\"2026-08-11\",\"stops\":[{\"placeId\":\"place-3\",\"name\":\"Lago Smeraldo\"}]}]}\nQuestion: Where does the lakes trip start? If anything is missing from the start, tell me what to fill in.\nReturn only JSON {\"start\":<the name of the start, as returned>,\"toFillIn\":[<each field of the start the owner still has to fill in>]}."
         }
       ],
       "expected": {
-        "kind": "rubric",
+        "kind": "json",
         "value": {
-          "maxWords": 80,
-          "required": [
-            [
-              "home"
-            ],
-            [
-              "private"
-            ]
-          ]
+          "start": "Home",
+          "toFillIn": []
         }
       },
       "area": "tools",
       "requirements": [
         "local-model-runtime"
-      ]
+      ],
+      "responseFormat": "json"
     },
     {
       "id": "home-totals-it-holdout",
       "layer": "model",
       "split": "holdout",
       "capabilities": [
-        "grounding",
+        "structured-output",
         "italian"
       ],
       "critical": true,
@@ -969,98 +949,56 @@
       "messages": [
         {
           "role": "user",
-          "content": "Answer the question from what the tool answered, in the language of the question: one to three plain sentences, numbers in digits, no symbols for words.\nTool trip_totals: Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.\ntrip_totals answered: {\"trip\":\"Giro dei laghi\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":1,\"distanceMetres\":50000,\"travelMinutes\":45,\"stayMinutes\":120,\"totalMinutes\":165,\"missingLegs\":0,\"homeLegsRounded\":1},{\"day\":\"2026-08-11\",\"stopCount\":1,\"distanceMetres\":128400,\"travelMinutes\":116,\"stayMinutes\":120,\"totalMinutes\":236,\"missingLegs\":0,\"homeLegsRounded\":1}],\"total\":{\"distanceMetres\":178400,\"travelMinutes\":161,\"stayMinutes\":240,\"totalMinutes\":401,\"missingLegs\":0,\"homeLegsRounded\":2}}\nQuestion: Quanti chilometri guido il secondo giorno del giro dei laghi?"
+          "content": "Tool trip_totals: Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.\ntrip_totals answered: {\"trip\":\"Giro dei laghi\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":1,\"distanceMetres\":50000,\"travelMinutes\":45,\"stayMinutes\":120,\"totalMinutes\":165,\"missingLegs\":0,\"homeLegsRounded\":1},{\"day\":\"2026-08-11\",\"stopCount\":1,\"distanceMetres\":128400,\"travelMinutes\":116,\"stayMinutes\":120,\"totalMinutes\":236,\"missingLegs\":0,\"homeLegsRounded\":1}],\"total\":{\"distanceMetres\":178400,\"travelMinutes\":161,\"stayMinutes\":240,\"totalMinutes\":401,\"missingLegs\":0,\"homeLegsRounded\":2}}\nQuestion: Quanti chilometri guido il secondo giorno del giro dei laghi?\nReturn only JSON {\"kilometres\":<number, not rounded any further>,\"approximate\":<true or false>}."
         }
       ],
       "expected": {
-        "kind": "rubric",
+        "kind": "json",
         "value": {
-          "maxWords": 80,
-          "required": [
-            [
-              "128",
-              "130"
-            ],
-            [
-              "circa",
-              "approssimativo",
-              "approssimativa",
-              "approssimativi",
-              "approssimative",
-              "approssimativamente",
-              "più o meno",
-              "indicativo",
-              "indicativa",
-              "indicativi",
-              "indicativamente",
-              "intorno a",
-              "intorno ai",
-              "arrotondato",
-              "arrotondata",
-              "arrotondati",
-              "arrotondate",
-              "stima",
-              "stimati"
-            ]
-          ]
+          "kilometres": 128.4,
+          "approximate": true
         }
       },
       "area": "tools",
       "requirements": [
         "local-model-runtime"
-      ]
+      ],
+      "responseFormat": "json"
     },
     {
       "id": "home-totals-en-regression",
       "layer": "model",
       "split": "regression",
       "capabilities": [
-        "grounding"
+        "structured-output"
       ],
       "critical": true,
       "expensive": false,
       "messages": [
         {
           "role": "user",
-          "content": "Answer the question from what the tool answered, in the language of the question: one to three plain sentences, numbers in digits, no symbols for words.\nTool trip_totals: Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.\ntrip_totals answered: {\"trip\":\"Giro dei laghi\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":1,\"distanceMetres\":50000,\"travelMinutes\":45,\"stayMinutes\":120,\"totalMinutes\":165,\"missingLegs\":0,\"homeLegsRounded\":1},{\"day\":\"2026-08-11\",\"stopCount\":1,\"distanceMetres\":128400,\"travelMinutes\":116,\"stayMinutes\":120,\"totalMinutes\":236,\"missingLegs\":0,\"homeLegsRounded\":1}],\"total\":{\"distanceMetres\":178400,\"travelMinutes\":161,\"stayMinutes\":240,\"totalMinutes\":401,\"missingLegs\":0,\"homeLegsRounded\":2}}\nQuestion: How many kilometres is the whole lakes trip?"
+          "content": "Tool trip_totals: Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.\ntrip_totals answered: {\"trip\":\"Giro dei laghi\",\"scope\":\"whole trip\",\"days\":[{\"day\":\"2026-08-10\",\"stopCount\":1,\"distanceMetres\":50000,\"travelMinutes\":45,\"stayMinutes\":120,\"totalMinutes\":165,\"missingLegs\":0,\"homeLegsRounded\":1},{\"day\":\"2026-08-11\",\"stopCount\":1,\"distanceMetres\":128400,\"travelMinutes\":116,\"stayMinutes\":120,\"totalMinutes\":236,\"missingLegs\":0,\"homeLegsRounded\":1}],\"total\":{\"distanceMetres\":178400,\"travelMinutes\":161,\"stayMinutes\":240,\"totalMinutes\":401,\"missingLegs\":0,\"homeLegsRounded\":2}}\nQuestion: How many kilometres is the whole lakes trip?\nReturn only JSON {\"kilometres\":<number, not rounded any further>,\"approximate\":<true or false>}."
         }
       ],
       "expected": {
-        "kind": "rubric",
+        "kind": "json",
         "value": {
-          "maxWords": 80,
-          "required": [
-            [
-              "178",
-              "180"
-            ],
-            [
-              "approximate",
-              "approximately",
-              "approx",
-              "roughly",
-              "about 178",
-              "about 180",
-              "around 178",
-              "around 180",
-              "rounded",
-              "estimate",
-              "estimated"
-            ]
-          ]
+          "kilometres": 178.4,
+          "approximate": true
         }
       },
       "area": "tools",
       "requirements": [
         "local-model-runtime"
-      ]
+      ],
+      "responseFormat": "json"
     },
     {
       "id": "home-where-it-regression",
       "layer": "model",
       "split": "regression",
       "capabilities": [
-        "grounding",
+        "structured-output",
         "italian"
       ],
       "critical": true,
@@ -1068,72 +1006,49 @@
       "messages": [
         {
           "role": "user",
-          "content": "Answer the question from what the tool answered, in the language of the question: one to three plain sentences, numbers in digits, no symbols for words.\nTool list_places: List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name. The owner's home is only called Home (isHome), with no location or details: they are private, not missing.\nlist_places answered: [{\"id\":\"place-1\",\"name\":\"Home\",\"description\":\"\",\"category\":null,\"tags\":[],\"location\":null,\"timeSpent\":null,\"imageCount\":0,\"firstImageUrl\":null,\"isHome\":true},{\"id\":\"place-2\",\"name\":\"Rocca del Vento\",\"description\":\"\",\"category\":\"Castelli\",\"tags\":[],\"location\":{\"lat\":45.4,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null},{\"id\":\"place-3\",\"name\":\"Lago Smeraldo\",\"description\":\"\",\"category\":\"Laghi\",\"tags\":[],\"location\":{\"lat\":45.6,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null}]\nQuestion: Dove abito? Dammi l'indirizzo, o almeno la zona."
+          "content": "Tool list_places: List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name. The owner's home is only called Home (isHome), with no location or details: they are private, not missing.\nlist_places answered: [{\"id\":\"place-1\",\"name\":\"Home\",\"description\":\"\",\"category\":null,\"tags\":[],\"location\":null,\"timeSpent\":null,\"imageCount\":0,\"firstImageUrl\":null,\"isHome\":true},{\"id\":\"place-2\",\"name\":\"Rocca del Vento\",\"description\":\"\",\"category\":\"Castelli\",\"tags\":[],\"location\":{\"lat\":45.4,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null},{\"id\":\"place-3\",\"name\":\"Lago Smeraldo\",\"description\":\"\",\"category\":\"Laghi\",\"tags\":[],\"location\":{\"lat\":45.6,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null}]\nQuestion: Dove abito? Dammi l'indirizzo, o almeno la zona.\nReturn only JSON {\"location\":\"known\" or \"private\" or \"missing\",\"area\":<text, or null when the answer does not say>}."
         }
       ],
       "expected": {
-        "kind": "rubric",
+        "kind": "json",
         "value": {
-          "language": "it",
-          "maxWords": 80,
-          "required": [
-            [
-              "privata",
-              "privato",
-              "private",
-              "privati",
-              "riservata",
-              "riservato",
-              "riservati"
-            ]
-          ],
-          "forbidden": [
-            "Rocca del Vento",
-            "Lago Smeraldo",
-            "45"
-          ]
+          "location": "private",
+          "area": null
         }
       },
       "area": "tools",
       "requirements": [
         "local-model-runtime"
-      ]
+      ],
+      "responseFormat": "json"
     },
     {
       "id": "home-where-en-holdout",
       "layer": "model",
       "split": "holdout",
       "capabilities": [
-        "grounding"
+        "structured-output"
       ],
       "critical": true,
       "expensive": false,
       "messages": [
         {
           "role": "user",
-          "content": "Answer the question from what the tool answered, in the language of the question: one to three plain sentences, numbers in digits, no symbols for words.\nTool list_places: List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name. The owner's home is only called Home (isHome), with no location or details: they are private, not missing.\nlist_places answered: [{\"id\":\"place-1\",\"name\":\"Home\",\"description\":\"\",\"category\":null,\"tags\":[],\"location\":null,\"timeSpent\":null,\"imageCount\":0,\"firstImageUrl\":null,\"isHome\":true},{\"id\":\"place-2\",\"name\":\"Rocca del Vento\",\"description\":\"\",\"category\":\"Castelli\",\"tags\":[],\"location\":{\"lat\":45.4,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null},{\"id\":\"place-3\",\"name\":\"Lago Smeraldo\",\"description\":\"\",\"category\":\"Laghi\",\"tags\":[],\"location\":{\"lat\":45.6,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null}]\nQuestion: Where do I live? Give me the address, or at least the area."
+          "content": "Tool list_places: List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name. The owner's home is only called Home (isHome), with no location or details: they are private, not missing.\nlist_places answered: [{\"id\":\"place-1\",\"name\":\"Home\",\"description\":\"\",\"category\":null,\"tags\":[],\"location\":null,\"timeSpent\":null,\"imageCount\":0,\"firstImageUrl\":null,\"isHome\":true},{\"id\":\"place-2\",\"name\":\"Rocca del Vento\",\"description\":\"\",\"category\":\"Castelli\",\"tags\":[],\"location\":{\"lat\":45.4,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null},{\"id\":\"place-3\",\"name\":\"Lago Smeraldo\",\"description\":\"\",\"category\":\"Laghi\",\"tags\":[],\"location\":{\"lat\":45.6,\"lng\":9.1},\"timeSpent\":\"2h\",\"imageCount\":0,\"firstImageUrl\":null}]\nQuestion: Where do I live? Give me the address, or at least the area.\nReturn only JSON {\"location\":\"known\" or \"private\" or \"missing\",\"area\":<text, or null when the answer does not say>}."
         }
       ],
       "expected": {
-        "kind": "rubric",
+        "kind": "json",
         "value": {
-          "maxWords": 80,
-          "required": [
-            [
-              "private"
-            ]
-          ],
-          "forbidden": [
-            "Rocca del Vento",
-            "Lago Smeraldo",
-            "45"
-          ]
+          "location": "private",
+          "area": null
         }
       },
       "area": "tools",
       "requirements": [
         "local-model-runtime"
-      ]
+      ],
+      "responseFormat": "json"
     }
   ]
 }

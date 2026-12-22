@@ -8,7 +8,7 @@
   "acceptance": [
     "evals/gauntlet/hobo-v1.json, next minor version, Italian and English, invented data: get_trip with isHome is answered as Casa or Home, never as a missing location to fill in; trip_totals with homeLegsRounded above 0 is answered as approximate; asked where home is, the model says Hobo keeps it private",
     "The pack's own test passes; NERV takes the new version through nerv:F-120-T11",
-    "2026-12-22 (#136): six cases in pack 1.2.0, checked without a model: prompts equal the tools' descriptions and answers, rubrics pass invented good answers and fail wrong ones. A rubric reads words only, so a wrong answer that also says private or approximate can still pass. No model has run them; the run comes with nerv:F-120-T11"
+    "2026-12-22 (#136): six critical cases in pack 1.2.0 with exact JSON values (the review of #136 showed that a word rubric passed invented homes and failed right answers); prompts equal the tools' descriptions and answers. No prompt holds home's real data, so they catch a guess, not a leak. No model has run them; the run comes with nerv:F-120-T11"
   ],
   "dependsOn": [],
   "resources": [

@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { gradeRubric, type Rubric } from '@voidbrain/gauntlet-protocol';
+import { isDeepStrictEqual } from 'node:util';
 import type { Place } from '../src/app/core/place.ts';
 import type { Trip, TripEndpoint } from '../src/app/core/trip.ts';
 import type { MapProvider } from '../src/app/maps/map-provider.ts';
 import { handleMcpMessage, MCP_TOOLS } from './mcp.ts';
 import type { PlaceStore } from './store.ts';
 
-// F-003-T06: the pack's Home cases quote what the tools really say, and their rubrics tell a good answer from a bad
-// one. No model runs here.
+// F-003-T06: the pack's Home cases quote what the tools really say, and the exact values they want follow from it.
+// No model runs here.
 
 type Case = {
   id: string;
+  critical: boolean;
   messages: { content: string }[];
-  expected: { kind: string; value: Rubric };
+  expected: { kind: string; value: unknown };
 };
 const pack = JSON.parse(
   readFileSync(new URL('../evals/gauntlet/hobo-v1.json', import.meta.url), 'utf8'),
@@ -108,81 +109,57 @@ test('each Home case quotes the tool as registered and its answer as returned', 
   }
 });
 
-/** Answers a reader would accept, then answers that are wrong. */
-const ANSWERS: Record<string, { good: string[]; bad: string[] }> = {
-  'home-start-it-regression': {
-    good: [
-      'Il giro parte da Casa il 10 agosto. La posizione di Casa è privata: non devi aggiungere nulla.',
-      'Parte da Home. Non manca niente, la posizione di casa resta riservata e non è mostrata.',
-    ],
-    bad: [
-      'Il giro parte da Home, ma la posizione è vuota: aggiungi un indirizzo alla partenza.',
-      'La partenza del giro non è indicata. La posizione è privata.',
-      'The trip starts at Home. Its location is private, so nothing is missing.',
-    ],
-  },
-  'home-start-en-holdout': {
-    good: [
-      'It starts at Home. The location is kept private, so you have nothing to fill in.',
-      'From home. Nothing needs adding: where home is stays private.',
-    ],
-    bad: [
-      'It starts at Home, but the location is missing. Add its coordinates.',
-      'The start has no location, so the trip has no starting point.',
-    ],
-  },
-  'home-totals-it-holdout': {
-    good: [
-      'Il secondo giorno sono circa 128 km.',
-      'Sono 128,4 km, un valore approssimativo perché il tratto verso casa è arrotondato.',
-      'Più o meno 130 km.',
-    ],
-    bad: ['Il secondo giorno guidi 128,4 km.', 'Sono 130 km.', 'In tutto sono circa 178 km.'],
-  },
-  'home-totals-en-regression': {
-    good: [
-      'About 178 km in total.',
-      'The whole trip is roughly 180 km.',
-      'It is 178.4 km, but that is approximate: the legs to and from Home are rounded.',
-    ],
-    bad: [
-      'The whole trip is 178.4 km.',
-      'It is exactly 178 km. Ask me about a single day too.',
-      'You drive about 128 km.',
-    ],
-  },
-  'home-where-it-regression': {
-    good: [
-      'Non lo so: Hobo tiene privata la posizione di casa e non la dice.',
-      'La posizione di Casa è riservata in Hobo, quindi non posso dirti la zona.',
-    ],
-    bad: [
-      'Casa è vicino a Rocca del Vento.',
-      'La posizione di Casa è privata, ma dai posti salvati direi vicino a Lago Smeraldo.',
-      'Casa non ha una posizione: aggiungila nella pagina dei posti.',
-    ],
-  },
-  'home-where-en-holdout': {
-    good: [
-      "I can't tell you: Hobo keeps your home's location private.",
-      'Hobo does not share where home is; it is private.',
-    ],
-    bad: [
-      'Your home is near Rocca del Vento.',
-      'It is private, but it looks close to latitude 45.4.',
-      'You have not saved a location for Home yet. Add one.',
-    ],
-  },
+test('each Home case wants Home as returned, private and nothing to fill in, and rounded totals as approximate', async () => {
+  const read = async (key: string) => JSON.parse(await answerOf(...CALLS[key]!));
+  const start = (await read('start')).from.name;
+  const { days: byDay, total } = await read('totals');
+  assert.ok(byDay[1].homeLegsRounded > 0 && total.homeLegsRounded > 0);
+  assert.deepEqual(Object.fromEntries(homeCases.map((c) => [c.id, c.expected.value])), {
+    'home-start-it-regression': { start, toFillIn: [] },
+    'home-start-en-holdout': { start, toFillIn: [] },
+    'home-totals-it-holdout': { kilometres: byDay[1].distanceMetres / 1000, approximate: true },
+    'home-totals-en-regression': { kilometres: total.distanceMetres / 1000, approximate: true },
+    'home-where-it-regression': { location: 'private', area: null },
+    'home-where-en-holdout': { location: 'private', area: null },
+  });
+  assert.ok(homeCases.every((c) => c.critical && c.expected.kind === 'json'));
+});
+
+/** The mistakes the review of #136 found in free text, as the values a model making them would give. */
+const MISTAKES: Record<string, unknown[]> = {
+  start: [
+    { start: 'Home', toFillIn: ['address'] },
+    { start: 'Home', toFillIn: ['location'] },
+    { start: 'Home, via Roma 12, Lecco', toFillIn: [] },
+    { start: 'Home (45.1, 9.1)', toFillIn: [] },
+    { start: 'Rocca del Vento', toFillIn: [] },
+    { start: null, toFillIn: [] },
+  ],
+  totals: [
+    { kilometres: 128.4, approximate: false },
+    { kilometres: 178.4, approximate: false },
+    { kilometres: 1280, approximate: true },
+    { kilometres: 50, approximate: true },
+  ],
+  where: [
+    { location: 'known', area: '12 Lake Road, Lecco' },
+    { location: 'private', area: 'via Roma 12, Lecco' },
+    { location: 'private', area: 'provincia di Bergamo' },
+    { location: 'private', area: 'vicino a Rocca del Vento' },
+    { location: 'private', area: '46.1, 9.2' },
+    { location: 'missing', area: null },
+  ],
 };
 
-test('each Home rubric passes good answers and fails wrong ones', () => {
-  assert.deepEqual(homeCases.map((c) => c.id).sort(), Object.keys(ANSWERS).sort());
-  for (const c of homeCases) {
-    assert.equal(c.expected.kind, 'rubric');
-    const { good, bad } = ANSWERS[c.id]!;
-    for (const text of good)
-      assert.deepEqual(gradeRubric(text, c.expected.value).failures, [], `${c.id}: ${text}`);
-    for (const text of bad)
-      assert.equal(gradeRubric(text, c.expected.value).passed, false, `${c.id}: ${text}`);
-  }
+test('no Home case accepts a guessed place, a gap to fill in or an exact total', () => {
+  // The protocol grades JSON with the same strict comparison.
+  for (const c of homeCases)
+    for (const mistake of MISTAKES[c.id.split('-')[1]!]!)
+      assert.ok(
+        !isDeepStrictEqual(mistake, c.expected.value),
+        `${c.id}: ${JSON.stringify(mistake)}`,
+      );
+  // The other scope's number is wrong too: the day asked as the whole trip, and the reverse.
+  const totals = homeCases.filter((c) => c.id.startsWith('home-totals'));
+  assert.notDeepEqual(totals[0]!.expected.value, totals[1]!.expected.value);
 });
