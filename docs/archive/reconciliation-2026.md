@@ -141,3 +141,7 @@ No full audit: check:audits reads all eight areas fresh (2026-12-20) and no prod
 ## 2026-12-22 — main `6fab7d9`
 
 Closing sweep #121, records only: PRs #117 to #120 merged on green CI. Closed B-008-T01, B-011-T01, B-012-T01 (#119) and B-013-T01 (#120) and archived their records. No step is left implemented.
+
+## 2026-12-22 — merge train #129
+
+Merge train #129: #126, #128, merged together from main and tested by one CI run; each PR keeps its own merge commit and its own record names.
