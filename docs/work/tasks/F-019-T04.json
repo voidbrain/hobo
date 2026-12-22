@@ -39,7 +39,12 @@
     "baselineAgentHours": 1.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 133,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
