@@ -282,6 +282,25 @@ describe('TripsPage', () => {
       expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
     });
 
+    it('clears the tick for home when a plan without home takes its box away (F-008-T11)', async () => {
+      tripsApi.getSettings.mockReturnValue(
+        of({ home: { name: 'Harbour', location: harbour.location, placeId: harbour.id } }),
+      );
+      const second = { ...savedTrip.variants[0]!, id: 'variant-2', name: 'Plan 2' };
+      const first = { ...savedTrip.variants[0]!, days: tripWithStops.days };
+      const trip = { ...tripWithStops, from: null, to: null, variants: [first, second] };
+      const { root, press } = await open(trip);
+      await press('#export-home');
+      tripsApi.setActiveVariant.mockReturnValueOnce(
+        of({ ...trip, days: second.days, activeVariantId: second.id }),
+      );
+      await press('#variant-tab-variant-2');
+      expect(root.querySelector('#export-home')).toBeNull();
+      tripsApi.setActiveVariant.mockReturnValueOnce(of(trip));
+      await press('#variant-tab-variant-1');
+      expect(root.querySelector<HTMLInputElement>('#export-home')!.checked).toBe(false);
+    });
+
     it('says that the trip is gone when another tab deleted it (F-008-T11)', async () => {
       const { press, said } = await open(tripWithStops);
       tripsApi.get.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
