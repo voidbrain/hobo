@@ -37,7 +37,12 @@
     "baselineAgentHours": 3
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 123,
+      "note": "service, data copy and page"
+    }
+  ],
   "areas": [
     "trips"
   ]

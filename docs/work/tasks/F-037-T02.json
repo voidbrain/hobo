@@ -33,7 +33,12 @@
     "ownerKind": "procedure"
   },
   "category": "owner-check",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 123,
+      "note": "owner page"
+    }
+  ],
   "areas": [
     "trips"
   ]
