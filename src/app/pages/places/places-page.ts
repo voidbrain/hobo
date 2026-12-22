@@ -101,6 +101,8 @@ export class PlacesPage {
   protected readonly placeStatus = signal('');
   protected readonly model = signal<PlaceFormValue>(emptyForm());
   protected readonly placeForm = form(this.model, (path) => required(path.name));
+  /** The fields of the edited place as the form was opened with them. */
+  private openedFields: PlacePatch = {};
   protected readonly imagesBusy = signal(false);
   protected readonly imagesError = signal('');
   protected readonly imageCredits = signal<Readonly<Record<string, ImageAttribution>>>({});
@@ -190,6 +192,7 @@ export class PlacesPage {
       privateNotes: place.privateNotes,
       timeSpent: place.timeSpent ?? '',
     });
+    this.openedFields = this.formFields();
   }
 
   /** A failed read leaves the photos without credits; the photos themselves still show. */
@@ -418,27 +421,41 @@ export class PlacesPage {
     });
   }
 
+  private formFields(): Pick<PlaceFields, 'name'> & PlacePatch {
+    const value = this.model();
+    return {
+      name: value.name,
+      location: this.location(),
+      description: value.description,
+      category: value.category.trim() || null,
+      tags: parseTags(value.tags),
+      notes: value.notes,
+      privateNotes: value.privateNotes,
+      timeSpent: value.timeSpent
+        ? (value.timeSpent as NonNullable<PlaceFields['timeSpent']>)
+        : null,
+    };
+  }
+
+  /** What differs from the form as opened, so a change made elsewhere meanwhile is kept (B-013). */
+  private changedFields(fields: PlacePatch): PlacePatch {
+    return Object.fromEntries(
+      Object.entries(fields).filter(
+        ([key, value]) =>
+          JSON.stringify(value) !== JSON.stringify(this.openedFields[key as keyof PlacePatch]),
+      ),
+    );
+  }
+
   protected save(event: SubmitEvent): void {
     event.preventDefault();
     submit(this.placeForm, async () => {
-      const value = this.model();
-      const fields: Pick<PlaceFields, 'name'> & PlacePatch = {
-        name: value.name,
-        location: this.location(),
-        description: value.description,
-        category: value.category.trim() || null,
-        tags: parseTags(value.tags),
-        notes: value.notes,
-        privateNotes: value.privateNotes,
-        timeSpent: value.timeSpent
-          ? (value.timeSpent as NonNullable<PlaceFields['timeSpent']>)
-          : null,
-      };
+      const fields = this.formFields();
 
       try {
         const currentId = this.editingId();
         const saved = currentId
-          ? await firstValueFrom(this.api.update(currentId, fields))
+          ? await firstValueFrom(this.api.update(currentId, this.changedFields(fields)))
           : await firstValueFrom(this.api.create(fields));
         this.places.update((places) =>
           currentId
