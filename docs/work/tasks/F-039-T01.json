@@ -2,12 +2,12 @@
   "version": 1,
   "id": "F-039-T01",
   "parent": "F-039",
-  "title": "Copy the changed files from v14.12.0, reconcile the adapted ones and move the stamp",
-  "goal": "Copy the changed files from v14.12.0, reconcile the adapted ones and move the stamp",
+  "title": "Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp",
+  "goal": "Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp",
   "status": "implemented",
   "acceptance": [
-    "check-harness --strict matches v14.12.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green.",
-    "2026-12-22, implemented: 14.9.0 -> 14.12.0; check-harness --strict matches v14.12.0. 25 copied files byte for byte; 9 adapted files carry the template diff with every project line kept: .github/workflows/ci.yml, AGENTS.md, docs/BACKLOG-RULES.md, docs/archive/README.md, closure.md, ledger-header.md, records-json.md, records.md, step-fields.md. .harness.json: version, three new copied files, the records level of the planner (F-035-T01)"
+    "check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green.",
+    "2026-12-22, implemented: 14.9.0 -> 14.13.0; check-harness --strict matches v14.13.0. 28 copied files byte for byte; 10 adapted files carry the template diff with every project line kept: .github/workflows/ci.yml, AGENTS.md, docs/BACKLOG-RULES.md, docs/archive/README.md, closure.md, feature-plans.md, ledger-header.md, records-json.md, records.md, step-fields.md. .harness.json: version, three new copied files, the records level of the planner (F-035-T01)"
   ],
   "dependsOn": [],
   "resources": [

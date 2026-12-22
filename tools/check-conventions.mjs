@@ -1,7 +1,7 @@
 // The stack conventions (docs/agents/angular.md) a script can check, and exports nothing uses. A rule nobody checks drifts.
 // Heuristic: the rules are text patterns and the unused-export count is a word count, not type analysis, so a match in a
-// string, an alias or a same-named identifier can mislead it. ESLint owns what it can check; a false result here is
-// fixed in this script (a release), never silenced in the code.
+// string, an alias or a same-named identifier can mislead it; the avoid-any and hand-built role rules use the parser.
+// ESLint owns what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
   existsSync,
   readFileSync,
@@ -153,7 +153,6 @@ const RULES = [
     'use class / style bindings and import only what the template uses',
   ],
   [/\*ng(If|For|Switch)\b/g, 'use @if / @for / @switch'],
-  [/:\s*any\b|\bas any\b|<any>/g, 'avoid any; use unknown'],
   // a static image needs NgOptimizedImage; bound sources (thumbnails, data URLs) are exempt
   [/<img\b[^>]*\ssrc="[^"]+"/g, 'static images use NgOptimizedImage (ngSrc)'],
   // `this.r?.f(this.sig())` skips sig() while r is missing: the effect never subscribes (AGENTS known pitfall)
@@ -162,9 +161,22 @@ const RULES = [
     'read signals before an optional-chained call in effect()',
   ],
 ];
+// B-204: where the TypeScript parser finds the type any; the word in a string, a comment or a template's markup is none.
+const anyTypes = (file) => {
+  if (file.endsWith('.html') || !/\bany\b/.test(text[file])) return [];
+  const source = ts.createSourceFile(file, text[file], ts.ScriptTarget.Latest, true);
+  const found = [];
+  const visit = (node) => {
+    if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(node.getStart());
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+};
 for (const file of app) {
   for (const [pattern, message] of RULES)
     for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
+  for (const index of anyTypes(file)) report(file, index, 'avoid any; use unknown');
   for (const [dir, allowed] of PURE_DIRS)
     if (fromRoot(file).includes(`/${dir}`))
       for (const m of text[file].matchAll(/import\s+([^;]*?)\s+from '@angular\/([^']+)'/g))
@@ -546,6 +558,24 @@ if (ui.roles !== undefined) {
   }
   // HTML comments are blanked (line breaks kept), so commented-out markup is not reported.
   const uncommented = (code) => code.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
+  // B-205: in a .ts file the comments, which are all the parser leaves between two tokens, and the regular expressions
+  // are blanked too. Every string stays: a template may be held in a constant or set as innerHTML.
+  const markupOf = (file, patterns) => {
+    const code = text[file];
+    if (!file.endsWith('.ts') || patterns.every((p) => code.search(p) < 0))
+      return uncommented(code);
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
+    let out = '';
+    const visit = (node) => {
+      const children = node.getChildren(source).filter((child) => !ts.isJSDoc(child)); // comments too
+      for (const child of children) visit(child);
+      if (children.length) return;
+      const kept = ts.isRegularExpressionLiteral(node) ? node.end : node.getStart(source);
+      out += code.slice(out.length, kept).replace(/[^\n]/g, ' ') + code.slice(kept, node.end);
+    };
+    visit(source);
+    return uncommented(out);
+  };
   const used = new Set();
   // F-139-T04: counted, not reported, once docs/ui-baseline.json exists or --baseline writes it the first time
   const ledgerFile = join(root, 'docs/ui-baseline.json');
@@ -553,10 +583,11 @@ if (ui.roles !== undefined) {
   const ledger = existsSync(ledgerFile) || writing ? ledgerFile : null;
   const counts = {};
   for (const { role, part, match } of roles ?? []) {
+    // [role=menu] in a selector (a query, a style) is no markup; [role]="…" and [attr.role]="…" are bindings (B-205)
     const builds = match.map((m) =>
       m.startsWith('[role=')
         ? new RegExp(
-            `(?<![\\w-])(?:attr\\.)?role\\]?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
+            `(?<![\\w-])(?:\\[(?:attr\\.)?role\\]|(?<!\\[\\s*)(?:attr\\.)?role)["']?\\s*[:=]\\s*["'\`]{0,2}${m.slice(6, -1)}(?![\\w-])`,
             'gi',
           )
         : new RegExp(`<${m}(?=[\\s>/])`, 'gi'),
@@ -565,7 +596,7 @@ if (ui.roles !== undefined) {
     for (const file of app.filter((f) => /\.(ts|html)$/.test(f))) {
       const component = file.endsWith('.html') ? text[file.replace(/\.html$/, '.ts')] : text[file];
       if (selector.test(component ?? '')) continue;
-      const code = uncommented(text[file]);
+      const code = markupOf(file, builds);
       const at = [
         ...new Set(
           builds.flatMap((pattern) =>
