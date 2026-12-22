@@ -16,9 +16,11 @@ import type { ImageAttribution, Place, PlaceFields, PlacePatch } from '../../cor
 import {
   filterPlaces,
   groupPlaces,
+  reassignPlaceTaxonomy,
   taxonomyValues,
   validateTaxonomyChange,
   type PlaceGroupBy,
+  type TaxonomyChange,
   type TaxonomyKind,
 } from '../../core/place-taxonomy';
 import { PlacesApi } from '../../data/places-api';
@@ -46,6 +48,12 @@ const emptyForm = (): PlaceFormValue => ({
   privateNotes: '',
   timeSpent: '',
 });
+
+const parseTags = (text: string): string[] =>
+  text
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 
 @Component({
   selector: 'hobo-places-page',
@@ -244,6 +252,7 @@ export class PlacesPage {
     this.formOpen.set(false);
     this.editingId.set(null);
     this.locationQueries.next('');
+    this.placesTitle()?.nativeElement.focus();
   }
 
   protected async deletePlace(place: Place): Promise<void> {
@@ -385,6 +394,7 @@ export class PlacesPage {
       );
       const updates = new Map(changed.map((place) => [place.id, place]));
       this.places.update((places) => places.map((place) => updates.get(place.id) ?? place));
+      if (updates.has(this.editingId() ?? '')) this.reassignForm(checked.value);
       if (kind === 'category' && this.categoryFilter() === source) {
         this.categoryFilter.set(target);
       }
@@ -397,6 +407,17 @@ export class PlacesPage {
     }
   }
 
+  /** Makes the same change in the open form, so saving it does not undo the change (B-011). */
+  private reassignForm({ kind, source, target }: TaxonomyChange): void {
+    this.model.update((model) => {
+      const fields = { category: model.category.trim() || null, tags: parseTags(model.tags) };
+      const changed = reassignPlaceTaxonomy(fields, kind, source, target);
+      return changed
+        ? { ...model, category: changed.category ?? '', tags: changed.tags.join(', ') }
+        : model;
+    });
+  }
+
   protected save(event: SubmitEvent): void {
     event.preventDefault();
     submit(this.placeForm, async () => {
@@ -406,10 +427,7 @@ export class PlacesPage {
         location: this.location(),
         description: value.description,
         category: value.category.trim() || null,
-        tags: value.tags
-          .split(',')
-          .map((tag) => tag.trim())
-          .filter(Boolean),
+        tags: parseTags(value.tags),
         notes: value.notes,
         privateNotes: value.privateNotes,
         timeSpent: value.timeSpent
@@ -430,6 +448,8 @@ export class PlacesPage {
         this.editingId.set(null);
         this.formOpen.set(false);
         this.error.set('');
+        this.placeStatus.set(`${saved.name} was saved.`);
+        this.placesTitle()?.nativeElement.focus();
       } catch {
         this.error.set('Could not save the place. Try again.');
       }
