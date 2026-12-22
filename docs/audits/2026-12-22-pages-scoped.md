@@ -30,7 +30,7 @@ B-007 first (wrong numbers), then B-011 (lost edits), then B-008 and B-012.
 
 ## Backlog references
 
-B-008, B-011, B-012 (new); B-007, F-008-T08, F-008-T09 (open); B-001-T02, F-004-T04 and F-020-T01 closed and F-020-T02 opened in the same PR (#117).
+B-008, B-011, B-012 (new); B-007, F-008-T08, F-008-T09 (open); B-001-T02, F-004-T04 and F-020-T01 closed and F-020-T02 opened in the same PR (#118).
 
 ## Checks performed
 

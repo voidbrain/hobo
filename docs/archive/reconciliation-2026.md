@@ -134,6 +134,6 @@ Kept implemented: B-001-T02 (live providers with the owner's key), F-004-T04 (sc
 
 ## 2026-12-22 — main `989671b`
 
-PRs #113 to #116 merged on green CI; this reconcile is PR #117. Closed B-001-T02, F-004-T04, F-020-T01; archived B-001 and F-004. Opened B-008, B-011, B-012 and F-020-T02.
+PRs #113 to #116 merged on green CI; this reconcile is PR #118. Closed B-001-T02, F-004-T04, F-020-T01; archived B-001 and F-004. Opened B-008, B-011, B-012 and F-020-T02.
 
 No full audit: check:audits reads all eight areas fresh (2026-12-20) and no product file changed since its baseline 775c0a3. Main is on Harness 14.9.0; 14.11.0 is out and was not reconciled here. B-009 and B-010 are unused: the ID reservation skipped them and no pushed branch has them.
