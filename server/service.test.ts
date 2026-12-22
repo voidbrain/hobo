@@ -247,6 +247,18 @@ describe('the Hobo service (F-037-T01)', () => {
     }
   });
 
+  it('says that the old settings are back, and what went wrong first, when Hobo stays down', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
+    await installService(real);
+    const { app, config } = servicePaths(real.home, real.label);
+    writeFileSync(join(app, 'server/main.ts'), 'process.exit(1);');
+    await assert.rejects(
+      setBackupKey({ ...real, patienceMs: 1000 }, publicKey),
+      /new settings \(the service does not answer\); the old ones are back, but Hobo does not answer with them either/,
+    );
+    assert.ok(!existsSync(config));
+  });
+
   it('makes no copies for a rehearsal, so they never pass for the real ones', async () => {
     const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
     mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
