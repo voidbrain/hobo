@@ -239,7 +239,7 @@ describe('the Hobo service (F-037-T01)', () => {
       const started = loads().length;
       await assert.rejects(
         installService({ ...options, sharePort: port }),
-        new RegExp(`port ${port} is in use by another program`),
+        new RegExp(`cannot open port ${port} \\(usually another program has it`),
       );
       await assert.rejects(
         installService({ ...options, sharePort: options.port }),
@@ -397,7 +397,7 @@ ${close}`,
     const other: Server = createServer((_, res) => res.end('other'));
     await new Promise<void>((done) => other.listen(options.port, '127.0.0.1', done));
     try {
-      await assert.rejects(installService(options), /port \d+ is in use/);
+      await assert.rejects(installService(options), /cannot open port \d+/);
     } finally {
       await new Promise((done) => other.close(done));
     }

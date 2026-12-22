@@ -374,7 +374,7 @@ export async function installService(
   const current = installedSharePort(paths.plist);
   const sharePort = options.sharePort === undefined ? current : options.sharePort;
   if (sharePort === port) throw new Error('the share page needs a port of its own');
-  const taken = (used: number) => `port ${used} is in use by another program`;
+  const taken = (used: number) => `Hobo cannot open port ${used} (usually another program has it)`;
   if (!isLoaded(options) && !(await portFree(port))) throw new Error(taken(port));
   // The port it has already is not checked: Hobo may be on it, and runs without it (F-008-T14).
   if (sharePort !== null && sharePort !== current && !(await portFree(sharePort)))
