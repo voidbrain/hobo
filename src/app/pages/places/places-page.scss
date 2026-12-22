@@ -168,6 +168,25 @@ select:focus-visible {
   min-width: 0;
 }
 
+/* Text in a border, so it does not lean on colour alone. */
+.home-tag {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+}
+
+.lost-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .place-actions {
   display: flex;
   flex-wrap: wrap;
@@ -200,6 +219,13 @@ select:focus-visible {
   border-radius: 50%;
   font-size: var(--font-size-small);
   line-height: 1;
+}
+
+@media (max-width: 719.98px) {
+  .place-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 @media (min-width: 720px) {
