@@ -395,7 +395,6 @@ export async function installService(
     if (copied) {
       // A copy no one used: the next install takes it afresh from the original. While its server may still write to
       // it, it is set aside instead, so that no later install runs on it.
-      rmSync(paths.plist, { force: true });
       const stopped = await stop(options).then(
         () => true,
         () => false,
@@ -403,7 +402,7 @@ export async function installService(
       const aside = `${paths.data}.unused-${new Date().toISOString().replace(/[:.]/g, '-')}`;
       if (stopped) rmSync(paths.data, { recursive: true, force: true });
       else renameSync(paths.data, aside);
-      rmSync(paths.app, { recursive: true, force: true });
+      for (const part of [paths.app, paths.plist]) rmSync(part, { recursive: true, force: true });
       const kept = stopped ? '' : ` The unused copy is set aside in ${aside}.`;
       throw fail(
         `${reason}. Nothing is installed; the original is unchanged.${kept} See ${paths.log}`,
