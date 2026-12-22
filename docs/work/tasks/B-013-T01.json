@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-013-T01",
+  "parent": "B-013",
+  "title": "Failing test first, then Save sends only the changed fields",
+  "goal": "Failing test first, then Save sends only the changed fields",
+  "status": "planned",
+  "acceptance": [
+    "A failing page test first: saving an edited place sends only the fields the user changed since the form was opened; a new place still sends them all. In a two-tab browser run a rename made in the other tab survives the save."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/pages/places/places-page.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 119,
+      "note": "recorded (review of #119)"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}

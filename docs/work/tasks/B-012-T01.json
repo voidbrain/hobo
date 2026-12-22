@@ -4,13 +4,14 @@
   "parent": "B-012",
   "title": "Failing test first, then focus and a status message after Save and Cancel",
   "goal": "Failing test first, then focus and a status message after Save and Cancel",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved."
+    "A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved.",
+    "2026-12-22, implemented: Save place and Cancel move focus to the Places title, and Save announces \"<name> was saved.\", as deleting does. The page test failed first; a scratch browser run confirmed the focus after both, by keyboard. No screen reader was used."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "src/app/pages/places/places-page.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,13 +28,17 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 118,
       "note": "recorded (scoped audit 2026-12-22)"
+    },
+    {
+      "pr": 119,
+      "note": "recorded"
     }
   ],
   "areas": [
