@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 8.25 h agent + 3 h owner across 23 open steps of 16 features. Generated from the task files.
+**Remaining effort:** 8.5 h agent + 3 h owner across 24 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -387,6 +387,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-039-T01: [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-023"></a>[🐞 B-023](#top)
+
+**README names the backup command and says NERV's connection is still to be made**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-023-T01 — README names the backup command and says NERV's connection is still to be made (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | README.md says NERV reads and changes trips, although the lasting connection (F-037-T02) is planned, and does not name npm run backup and its schedule templates (F-019). |
+| **Reproduce** | Read README.md beside the code, npm and the step records on origin/main (2026-12-23); compare with package.json and docs/DESIGN.md, Backup. |
+| **Check** | README says NERV can, and names the backup command with a link to its section. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — README names the backup command and says NERV's connection is still to be made | — | 0 h | 0.25 h | Implemented; verification pending | trips | [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-023.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-023-T01: [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
