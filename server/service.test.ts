@@ -343,6 +343,42 @@ ${close}`,
     assert.ok(!existsSync(paths().held));
   });
 
+  /** A version that never answers and keeps its data for three seconds after it is told to stop. */
+  const neverAnswers = () =>
+    writeFileSync(
+      join(repo, 'server/main.ts'),
+      `import { DatabaseSync } from 'node:sqlite';
+       const lock = new DatabaseSync(process.env.HOBO_DATA_DIR + '/server.lock');
+       lock.exec('BEGIN EXCLUSIVE');
+       process.on('SIGTERM', () => setTimeout(() => process.exit(0), 3000));
+       setInterval(() => lock.isOpen, 1000);`,
+    );
+
+  it('never installs on the copy of a failed first install whose version is slow to stop', async () => {
+    neverAnswers();
+    await assert.rejects(
+      installService({ ...options, patienceMs: 1000 }),
+      /^Error: the service does not answer\. Nothing is installed.*set aside in .*data\.unused-/,
+    );
+    for (const part of [paths().data, paths().app, paths().plist])
+      assert.ok(!existsSync(part), part);
+    const aside = readdirSync(paths().base).filter((name) => name.startsWith('data.unused-'));
+    assert.equal(aside.length, 1, 'its server may still write: set aside, not deleted');
+    assert.ok(existsSync(join(paths().base, aside[0]!, 'hobo.sqlite')));
+    cpSync(join(ROOT, 'server/main.ts'), join(repo, 'server/main.ts'), { force: true });
+    assert.equal((await installService(options)).copied, true, 'the next one copies afresh');
+  });
+
+  it('does not come back at the next login when an uninstall gave up waiting', async () => {
+    closesSlowly(3000);
+    await installService(options);
+    await assert.rejects(uninstallService({ ...options, patienceMs: 1000 }), /still uses/);
+    assert.ok(!existsSync(paths().plist));
+    await uninstallService(options);
+    assert.ok(!existsSync(paths().app));
+    assert.ok(existsSync(paths().data));
+  });
+
   it('refuses before it changes anything: data in use, no data, a taken port', async () => {
     const home = paths().base;
     mac.holders = '4242\n';
