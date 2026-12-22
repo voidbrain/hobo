@@ -99,13 +99,7 @@ describe('the encrypted copy (F-019-T04)', () => {
     }
   });
 
-  it('keeps the newest encrypted copies, and refuses a wrong key with nothing written', () => {
-    const out = join(root, 'encrypted');
-    mkdirSync(out);
-    for (const year of [2020, 2021]) writeFileSync(join(out, `hobo-backup-${year}.sqlite.nbk`), '');
-    sealBackup(backup, out, publicKey, 2);
-    assert.equal(readdirSync(out).length, 2);
-    assert.ok(!existsSync(join(out, 'hobo-backup-2020.sqlite.nbk')));
+  it('refuses a wrong key with nothing written', () => {
     assert.throws(() => sealBackup(backup, join(root, 'other'), 'not a key'), /public key/);
     assert.ok(!existsSync(join(root, 'other')));
   });

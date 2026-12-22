@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -26,12 +27,16 @@ import {
   SERVICE_LABEL,
   servicePaths,
   serviceStatus,
+  setBackupKey,
   stableNode,
   uninstallService,
   type ServiceOptions,
 } from './service.ts';
 
 const ROOT = join(import.meta.dirname, '..');
+const publicKey = generateKeyPairSync('x25519')
+  .publicKey.export({ format: 'der', type: 'spki' })
+  .toString('base64');
 const LABEL = 'com.example.hobo-test';
 const PAGE = '<!doctype html><title>Hobo</title><hobo-root></hobo-root>';
 
@@ -179,6 +184,27 @@ describe('the Hobo service (F-037-T01)', () => {
       }),
     });
     assert.match(await reply.text(), /Old Lighthouse/);
+  });
+
+  it('copies to iCloud Drive every night once the key is set, and says how that stands', async () => {
+    const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
+    await installService(options);
+    assert.match((await serviceStatus(options)).backup!.warning!, /backup key is not set/);
+    await assert.rejects(setBackupKey(options, 'wrong'), /not a backup public key/);
+    await setBackupKey(options, publicKey);
+    assert.match((await serviceStatus(options)).backup!.warning!, /iCloud Drive is off/);
+    mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
+    await setBackupKey(options, publicKey);
+    const { backup } = await serviceStatus(options);
+    assert.equal(backup!.warning, null);
+    assert.equal(readdirSync(join(cloud, 'NERV-backups/hobo')).length, 1);
+    assert.equal(statSync(paths().config).mode & 0o777, 0o600);
+    await installService(options);
+    assert.equal(
+      (await serviceStatus(options)).backup!.warning,
+      null,
+      'the key survives an update',
+    );
   });
 
   it('starts with the Mac, on loopback, without a share page whatever the local config says', async () => {
