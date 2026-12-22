@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
+  Injector,
   signal,
   untracked,
   viewChild,
@@ -70,6 +72,8 @@ const emptyEditor = (): TripEditorModel => ({
 export class TripsPage {
   private readonly tripsApi = inject(TripsApi);
   private readonly placesApi = inject(PlacesApi);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly trips = signal<Trip[]>([]);
   protected readonly places = signal<Place[]>([]);
   protected readonly settings = signal<HoboSettings>({ home: null });
@@ -314,6 +318,7 @@ export class TripsPage {
   protected startWhatIf(): void {
     const order = new Map(this.tripDays().map((day) => [day.date, [...day.stops]]));
     this.whatIf.set({ order, omit: new Set() });
+    this.focusNext('#what-if-title');
   }
 
   protected moveWhatIfStop(date: string, index: number, offset: -1 | 1): void {
@@ -324,6 +329,10 @@ export class TripsPage {
     const moved = [...stops];
     [moved[index], moved[target]] = [moved[target]!, moved[index]!];
     this.whatIf.set({ order: new Map(scratch.order).set(date, moved), omit: scratch.omit });
+    this.status.set(
+      `In the what-if, ${this.placeName(moved[target]!)} is now stop ${target + 1} of ${moved.length}.`,
+    );
+    this.focusStop(`.what-if-day[data-day="${date}"] .what-if-stop`, target, offset);
   }
 
   protected toggleWhatIfStop(placeId: string, event: Event): void {
@@ -342,11 +351,13 @@ export class TripsPage {
     this.savedDays.set(days);
     this.whatIf.set(null);
     this.status.set('What-if applied. Save the trip to keep it.');
+    this.focusNext('#what-if-title');
   }
 
   protected discardWhatIf(): void {
     this.whatIf.set(null);
     this.status.set('What-if discarded. The plan is unchanged.');
+    this.focusNext('#what-if-title');
   }
 
   protected toggleShownDay(date: string, event: Event): void {
@@ -396,6 +407,7 @@ export class TripsPage {
     this.selectedDate.set('');
     this.resetFilters();
     this.editorOpen.set(true);
+    this.focusNext('#trip-form-title');
   }
 
   protected editTrip(trip: Trip): void {
@@ -418,6 +430,7 @@ export class TripsPage {
     this.selectedDate.set(trip.startDate);
     this.resetFilters();
     this.editorOpen.set(true);
+    this.focusNext('#trip-form-title');
   }
 
   protected cancel(): void {
@@ -454,7 +467,11 @@ export class TripsPage {
   }
 
   protected removeStop(date: string, index: number): void {
+    const placeId = this.tripDays().find((day) => day.date === date)?.stops[index];
+    if (!placeId) return;
     this.savedDays.set(removeTripStop(this.tripDays(), date, index));
+    this.status.set(`${this.placeName(placeId)} was removed from ${date}.`);
+    this.focusNext(`#day-${date}`);
   }
 
   protected moveStop(date: string, index: number, offset: -1 | 1): void {
@@ -462,12 +479,15 @@ export class TripsPage {
     const nextIndex = index + offset;
     if (!day || nextIndex < 0 || nextIndex >= day.stops.length) return;
     this.applyStopMove(date, index, date, nextIndex);
+    this.focusStop(`[aria-labelledby="day-${date}"] .trip-stop`, nextIndex, offset);
   }
 
   protected moveStopToDay(fromDate: string, index: number, toDate: string): void {
     const target = this.tripDays().find((day) => day.date === toDate);
     if (!target) return;
     this.applyStopMove(fromDate, index, toDate, target.stops.length);
+    // Not on the stop: a second Enter there would send it back.
+    this.focusNext(`#day-${toDate}`);
   }
 
   protected startStopDrag(event: DragEvent, date: string, index: number): void {
@@ -506,6 +526,7 @@ export class TripsPage {
       this.savedDays.set(addTripStop(this.tripDays(), date, place.id));
       this.model.update((model) => ({ ...model, newPlaceName: '' }));
       this.status.set(`${place.name} was added to the trip.`);
+      this.focusNext('#new-place-name');
     } catch {
       this.error.set('Could not create the place. Try again.');
     }
@@ -543,6 +564,26 @@ export class TripsPage {
         );
       }
     });
+  }
+
+  /** Focuses the first of the selectors present once the page has changed: the pressed button may be gone (B-015). */
+  private focusNext(...selectors: string[]): void {
+    afterNextRender(
+      () => {
+        const root = this.host.nativeElement;
+        selectors
+          .map((selector) => root.querySelector<HTMLElement>(selector))
+          .find((element) => element !== null)
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Keeps focus on the moved stop: the control that was pressed, or another one when it is now disabled. */
+  private focusStop(stops: string, index: number, offset: -1 | 1): void {
+    const stop = `${stops}:nth-child(${index + 1})`;
+    this.focusNext(`${stop} [data-move="${offset}"]:enabled`, `${stop} button:enabled`);
   }
 
   private stopsChanged(trip: Trip): boolean {
@@ -654,7 +695,14 @@ export class TripsPage {
     const placeId = days.find((day) => day.date === fromDate)?.stops[fromIndex];
     if (!placeId) return;
     this.savedDays.set(moveTripStop(days, fromDate, fromIndex, toDate, toIndex));
-    this.status.set(`${this.placeName(placeId)} moved to ${toDate}.`);
+    const stops = this.tripDays().find((day) => day.date === toDate)!.stops;
+    const position = `stop ${Math.min(toIndex, stops.length - 1) + 1} of ${stops.length}`;
+    const name = this.placeName(placeId);
+    this.status.set(
+      fromDate === toDate
+        ? `${name} is now ${position}.`
+        : `${name} moved to ${toDate}, ${position}.`,
+    );
   }
 
   private async loadLegs(specs: readonly TripLegSpec[]): Promise<void> {

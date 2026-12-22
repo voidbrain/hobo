@@ -73,6 +73,14 @@ export function servicePaths(home: string, label: string) {
   };
 }
 
+/** Without the `.DS_Store` Finder leaves in a folder it shows. */
+function imageCount(dataDir: string): number {
+  const images = join(dataDir, 'images');
+  return existsSync(images)
+    ? readdirSync(images).filter((name) => !name.startsWith('.')).length
+    : 0;
+}
+
 function countData(dataDir: string): DataCounts {
   const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), {
     readOnly: true,
@@ -83,11 +91,10 @@ function countData(dataDir: string): DataCounts {
       db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)
         ? Number(db.prepare(`SELECT count(*) AS n FROM ${table}`).get()!['n'])
         : 0;
-    const images = join(dataDir, 'images');
     return {
       places: rows('places'),
       trips: rows('trips'),
-      images: existsSync(images) ? readdirSync(images).length : 0,
+      images: imageCount(dataDir),
     };
   } finally {
     db.close();
@@ -244,7 +251,8 @@ const answers = (options: ServiceOptions) =>
 /**
  * What an update keeps until the new version answers, in `before-update/`: the data's snapshot, the old program and
  * its agent file. It is complete before the new version starts, and one rule covers a failed, slow or interrupted
- * update: while a snapshot is in there, nothing is installed; it leaves only when the installed version answers.
+ * update: while a snapshot is in there, nothing is installed; it leaves only when the installed version answers with
+ * no less data than the snapshot holds, or when the owner says so (`keepUpdate`).
  */
 function heldParts(held: string) {
   const backups = join(held, 'backups');
@@ -278,10 +286,52 @@ function release(paths: ReturnType<typeof servicePaths>): void {
   pruneBackups(paths.backups, SNAPSHOTS);
 }
 
-/** An update that answered late is done. */
-async function settle(options: ServiceOptions): Promise<void> {
+export interface LostData {
+  before: DataCounts;
+  now: DataCounts;
+}
+
+/** What the running version shows, when that is less than the held snapshot has; null when all is there. */
+function lostData(
+  paths: ReturnType<typeof servicePaths>,
+  answer: Pick<DataCounts, 'places' | 'trips'>,
+): LostData | null {
+  const { snapshot } = heldParts(paths.held);
+  if (!snapshot) return null;
+  const before = countData(snapshot);
+  const now = { ...answer, images: imageCount(paths.data) };
+  return now.places < before.places || now.trips < before.trips || now.images < before.images
+    ? { before, now }
+    : null;
+}
+
+export const listCounts = (c: DataCounts) =>
+  `${c.places} places, ${c.trips} trips, ${c.images} images`;
+
+export const lostMessage = ({ before, now }: LostData) =>
+  `The new version of Hobo runs, but data is missing: ${listCounts(before)} before the update, ${listCounts(now)} now. Do not install again yet.
+Go back: npm run service -- restore
+(It puts back the data and the version from before the update, and sets today's data aside.)
+Only if you deleted the missing ones yourself: npm run service -- keep`;
+
+/** An update that answered late is done, unless data is missing: then it says what. */
+async function settle(options: ServiceOptions): Promise<LostData | null> {
   const paths = servicePaths(options.home, options.label);
-  if (existsSync(paths.held) && isLoaded(options) && (await served(options.port))) release(paths);
+  if (!existsSync(paths.held) || !isLoaded(options)) return null;
+  const answer = await served(options.port);
+  if (!answer) return null;
+  const lost = lostData(paths, answer);
+  if (!lost) release(paths);
+  return lost;
+}
+
+/** The owner's word that the missing data was deleted by hand: the update is done. */
+export async function keepUpdate(options: ServiceOptions): Promise<void> {
+  const paths = servicePaths(options.home, options.label);
+  if (!heldParts(paths.held).snapshot) throw new Error('there is no update to keep');
+  if (!isLoaded(options) || !(await served(options.port)))
+    throw new Error('the new version does not answer: there is nothing to keep yet');
+  release(paths);
 }
 
 /**
@@ -294,7 +344,8 @@ export async function installService(
 ): Promise<{ copied: boolean; counts: DataCounts }> {
   const { repo, home, label, port, run } = options;
   const paths = servicePaths(home, label);
-  await settle(options);
+  const missing = await settle(options);
+  if (missing) throw new Error(lostMessage(missing));
   if (heldParts(paths.held).snapshot) throw new Error(unfinished(paths));
   const copied = !existsSync(join(paths.data, 'hobo.sqlite'));
   if (copied) assertCanCopy(options);
@@ -365,7 +416,13 @@ export async function installService(
         : `${reason}. The update was not made; the previous version does not answer yet: npm run service -- status`,
     );
   }
-  if (!copied) release(paths);
+  if (!copied) {
+    const answer = await served(port);
+    if (!answer) throw new Error(unfinished(paths));
+    const lost = lostData(paths, answer);
+    if (lost) throw new Error(lostMessage(lost));
+    release(paths);
+  }
   return { copied, counts: countData(paths.data) };
 }
 
@@ -412,6 +469,8 @@ export async function restoreService(options: ServiceOptions): Promise<{
 
   await stop(options);
   await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
+  // First of all, so that a restart of the Mac in the middle of this starts nothing on an empty folder (B-017).
+  rmSync(paths.plist, { force: true });
   let aside: string | null = null;
   let replaced: DataCounts | null = null;
   if (existsSync(paths.data)) {
@@ -435,9 +494,13 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   running: boolean;
   build: string | null;
   counts: DataCounts | null;
+  /** An update that runs with less data than before it; its snapshot is held. */
+  lost: LostData | null;
+  /** A snapshot is held: an update or a restore is not finished. */
+  held: boolean;
 }> {
   const paths = servicePaths(options.home, options.label);
-  await settle(options);
+  const lost = await settle(options);
   const build = join(paths.app, 'build.txt');
   const loaded = isLoaded(options);
   return {
@@ -445,6 +508,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
     running: loaded && (await served(options.port)) !== undefined,
     build: existsSync(build) ? readFileSync(build, 'utf8') : null,
     counts: existsSync(join(paths.data, 'hobo.sqlite')) ? countData(paths.data) : null,
+    lost,
+    held: heldParts(paths.held).snapshot !== null,
   };
 }
 
