@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-020-T05",
+  "parent": "F-020",
+  "title": "NERV's trip totals and the Trips page use one definition of legs and totals",
+  "goal": "NERV and the Trips page cannot give different totals for the same trip, except the rounding at home",
+  "status": "implemented",
+  "acceptance": [
+    "Found in the review of F-020-T02 at 1111007, by reading: the Trips page adds up with summarizeTripLegs, NERV's trip_totals walks the trip and adds up by itself in server/mcp.ts, and computeTripTotals is used only by evaluateWhatIf, which only tests call. The server keeps its own walk because Node cannot load the imports without a file extension in trip-legs.ts",
+    "One definition of the legs of a trip (a point without a location is skipped, the closing leg is on the last day) and of the sums; the page and trip_totals use it, and what neither uses is removed with its tests. The server still rounds a leg to or from home before it is added up",
+    "A test first that gives both the same trip, without home and with an unmapped stop, a day without stops and a leg without an answer, and expects the same totals; the trip_totals tests pass unchanged",
+    "2026-12-22: tripLegEnds and sumTrip in route-totals.ts are the one definition; the Trips page and trip_totals use them. One invented trip (a stop without a location, a day without stops, two stops on one point, a leg without an answer) must give both the same totals. That test passed before the change too: the copies agreed, so no wrong total was found or fixed. computeTripTotals, selectDaysTotals, applyWhatIf and evaluateWhatIf are removed with their tests; whatIfDays keeps its own"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/core/route-totals.ts",
+    "src/app/core/route-totals.fixture.ts",
+    "src/app/core/what-if.ts",
+    "src/app/maps/trip-legs.ts",
+    "server/mcp.ts",
+    "server/trip-totals.test.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 143,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

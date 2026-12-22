@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-020-T04",
+  "parent": "F-020",
+  "title": "One copy of the small checks written twice",
+  "goal": "Each small check has one definition",
+  "status": "planned",
+  "acceptance": [
+    "Found in F-020-T02, by reading: isTimeout is written three times, the same each time (the OpenRouteService, OSRM and Nominatim files); the text check of a name twice (place.ts, trip.ts); the safe name of an image three times, the same each time (place.ts, server/app.ts, server/share.ts)",
+    "Each has one definition that the others import; the existing tests pass unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/map-adapter.ts",
+    "server/ors-provider.ts",
+    "server/osrm-provider.ts",
+    "server/nominatim-geocoder.ts",
+    "src/app/core/trip.ts",
+    "src/app/core/place.ts",
+    "server/app.ts",
+    "server/share.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}

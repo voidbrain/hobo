@@ -1,5 +1,5 @@
 // Framework-free: the legs of a trip, fetched through the map adapter (F-004-T02).
-import type { LegMetrics } from '../core/route-totals';
+import { sumTrip, tripLegEnds, type LegMetrics, type TripSums } from '../core/route-totals';
 import type { Place } from '../core/place';
 import { timeSpentMinutes } from '../core/time-spent';
 import type { TripDay, TripEndpoint } from '../core/trip';
@@ -48,37 +48,20 @@ export type RouteFetcher = (request: RouteRequest) => Promise<RouteResult>;
 export const legMemoKey = (spec: TripLegSpec): string =>
   JSON.stringify([formatPointKey(spec.from), formatPointKey(spec.to)]);
 
-/**
- * The ordered legs: from, each day's stops, then to. A point with no location (a custom name,
- * an unmapped place) is skipped, so the legs join the located points on either side of it.
- * The closing leg belongs to the last day.
- */
+/** The legs of a trip with the names the page shows; which points make a leg is `tripLegEnds`. */
 export function tripLegSpecs(
   from: TripEndpoint | null,
   to: TripEndpoint | null,
   days: readonly TripDay[],
   places: readonly Place[],
 ): TripLegSpec[] {
-  if (days.length === 0) return [];
-  const specs: TripLegSpec[] = [];
-  let cursor: { name: string; point: MapPoint } | null = from?.location
-    ? { name: from.name, point: from.location }
-    : null;
-  const visit = (day: string, name: string, point: MapPoint | null | undefined) => {
-    if (!point) return;
-    if (cursor) {
-      specs.push({ day, fromName: cursor.name, toName: name, from: cursor.point, to: point });
-    }
-    cursor = { name, point };
-  };
-  for (const day of days) {
-    for (const placeId of day.stops) {
-      const place = places.find((candidate) => candidate.id === placeId);
-      visit(day.date, place?.name ?? 'Unknown place', place?.location);
-    }
-  }
-  visit(days[days.length - 1]!.date, to?.name ?? '', to?.location);
-  return specs;
+  return tripLegEnds(from, to, days, places).map((leg) => ({
+    day: leg.day,
+    fromName: leg.from.name,
+    toName: leg.to.name,
+    from: leg.from.location,
+    to: leg.to.location,
+  }));
 }
 
 /**
@@ -164,45 +147,19 @@ export async function fetchMatrixLegs(
   }
 }
 
-export interface DaysSummary {
-  readonly distanceMetres: number;
-  readonly travelMinutes: number;
-  /** Time on site of the stops on the days; a place with no time on site adds none. */
-  readonly stayMinutes: number;
-  readonly totalMinutes: number;
-  /** Legs on the days with no metrics: still loading, or the adapter could not give them. */
-  readonly missingLegs: number;
+export interface DaysSummary extends TripSums {
   readonly legs: readonly TripLeg[];
 }
 
-/** Totals for the days in `shown`, or for the whole trip when `shown` is empty (F-004-T03). */
+/** Totals for the days in `shown`, or for the whole trip when `shown` is empty (F-004-T03), with their legs. */
 export function summarizeTripLegs(
   legs: readonly TripLeg[],
   days: readonly TripDay[],
   places: readonly Place[],
   shown: readonly string[],
 ): DaysSummary {
-  const isShown = (date: string) => shown.length === 0 || shown.includes(date);
-  const shownLegs = legs.filter((leg) => isShown(leg.day));
-  let distanceMetres = 0;
-  let travelMinutes = 0;
-  for (const leg of shownLegs) {
-    distanceMetres += leg.metrics?.distanceMetres ?? 0;
-    travelMinutes += leg.metrics?.travelMinutes ?? 0;
-  }
-  let stayMinutes = 0;
-  for (const day of days.filter((candidate) => isShown(candidate.date))) {
-    for (const placeId of day.stops) {
-      const spent = places.find((place) => place.id === placeId)?.timeSpent;
-      if (spent) stayMinutes += timeSpentMinutes(spent);
-    }
-  }
   return {
-    distanceMetres,
-    travelMinutes,
-    stayMinutes,
-    totalMinutes: travelMinutes + stayMinutes,
-    missingLegs: shownLegs.filter((leg) => !leg.metrics).length,
-    legs: shownLegs,
+    ...sumTrip(legs, days, places, shown, timeSpentMinutes),
+    legs: legs.filter((leg) => shown.length === 0 || shown.includes(leg.day)),
   };
 }

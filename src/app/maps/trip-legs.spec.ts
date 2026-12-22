@@ -1,4 +1,12 @@
 import type { Place } from '../core/place';
+import {
+  expectedTotals,
+  totalsDays,
+  totalsFrom,
+  totalsPlaces,
+  totalsRoute,
+  totalsTo,
+} from '../core/route-totals.fixture';
 import type { TripEndpoint } from '../core/trip';
 import { createMemoryLegCache, cachedMapProvider, type MapProvider } from './map-provider';
 import type { MatrixRequest, MatrixResult, RouteResult } from './map-provider';
@@ -163,6 +171,18 @@ describe('summarizeTripLegs', () => {
       legs: [legs[2]],
     });
   });
+});
+
+it('gives the Trips page the totals trip_totals gives NERV for the same trip (F-020-T05)', async () => {
+  const specs = tripLegSpecs(totalsFrom, totalsTo, totalsDays, totalsPlaces);
+  const { legs } = await fetchTripLegs(specs, totalsRoute, new Map());
+  const totals = (shown: string[]) => {
+    const { legs: _, ...sums } = summarizeTripLegs(legs, totalsDays, totalsPlaces, shown);
+    return sums;
+  };
+  expect(totals([])).toEqual(expectedTotals.trip);
+  for (const { date } of totalsDays)
+    expect(totals([date])).toEqual(expectedTotals[date as keyof typeof expectedTotals]);
 });
 
 describe('fetchMatrixLegs (F-005-T02)', () => {
