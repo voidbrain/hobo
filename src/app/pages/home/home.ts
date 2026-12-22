@@ -32,7 +32,7 @@ import { TripsApi } from '../../data/trips-api';
       @if (backup.warning) {
         <p role="alert">{{ backup.warning }}</p>
       } @else {
-        <p class="muted">Last copy outside this Mac: {{ backup.lastCopy | date: 'mediumDate' }}.</p>
+        <p class="muted">Last copy in the iCloud Drive folder: {{ backup.lastCopy | date: 'mediumDate' }}.</p>
       }
     }
   `,
@@ -70,7 +70,10 @@ export class Home {
     try {
       this.backup.set(await firstValueFrom(this.backupApi.status()));
     } catch {
-      this.backup.set({ lastCopy: null, warning: 'Could not check the copy outside this Mac.' });
+      this.backup.set({
+        lastCopy: null,
+        warning: 'Could not check the copy in the iCloud Drive folder.',
+      });
     }
   }
 

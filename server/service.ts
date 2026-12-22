@@ -14,8 +14,9 @@ import { createServer } from 'node:net';
 import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
-import { createBackup, pruneBackups, restoreBackup } from './backup.ts';
-import { ICLOUD_FOLDER, type CopyStatus } from './nightly-copy.ts';
+import { createBackup, LOCK_WAIT_MS, pruneBackups, restoreBackup } from './backup.ts';
+import { dataFree } from './data-lock.ts';
+import { ICLOUD_FOLDER, installationFolder, type CopyStatus } from './nightly-copy.ts';
 import { assertPublicKey } from './seal.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
@@ -83,7 +84,10 @@ function imageCount(dataDir: string): number {
 }
 
 function countData(dataDir: string): DataCounts {
-  const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), { readOnly: true });
+  const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), {
+    readOnly: true,
+    timeout: LOCK_WAIT_MS,
+  });
   try {
     const rows = (table: string) =>
       db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)
@@ -106,8 +110,18 @@ const escapeXml = (value: string) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
+/** Where this installation's copies go; null for a rehearsal, whose copies could pass for the real ones (F-019-T04). */
+function copyDirOf({ home, label, run }: ServiceOptions): string | null {
+  if (label !== SERVICE_LABEL) return null;
+  const { stdout } = run('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice']);
+  const machine = /"IOPlatformUUID" = "([^"]+)"/.exec(stdout)?.[1];
+  if (!machine) throw new Error('macOS did not say which Mac this is (ioreg)');
+  return join(home, ICLOUD_FOLDER, installationFolder(machine, home));
+}
+
 function plistOf(options: ServiceOptions): string {
   const paths = servicePaths(options.home, options.label);
+  const copyDir = copyDirOf(options);
   const text = (value: string) => `<string>${escapeXml(value)}</string>`;
   // The environment wins over config.local.json: loopback only, and no share page.
   const env = {
@@ -117,7 +131,7 @@ function plistOf(options: ServiceOptions): string {
     HOBO_DATA_DIR: paths.data,
     HOBO_CONFIG_DIR: paths.base,
     HOBO_PAGE_DIR: join(paths.app, 'page'),
-    HOBO_COPY_DIR: join(options.home, ICLOUD_FOLDER),
+    ...(copyDir && { HOBO_COPY_DIR: copyDir }),
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -161,11 +175,17 @@ async function eventually(
   }
 }
 
-/** Unloads the service and waits until launchd has let go of it. */
+/**
+ * Unloads the service and waits until launchd has let go of it, and its program of the data: the port is free
+ * before the last change is written and the database closed (B-018).
+ */
 async function stop(options: ServiceOptions): Promise<void> {
-  if (!isLoaded(options)) return;
-  options.run('launchctl', ['bootout', target(options.label)]);
-  await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
+  if (isLoaded(options)) {
+    options.run('launchctl', ['bootout', target(options.label)]);
+    await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
+  }
+  const { data } = servicePaths(options.home, options.label);
+  await eventually(options, () => dataFree(data), `a Hobo server still uses ${data}`);
 }
 
 async function served(port: number): Promise<Pick<DataCounts, 'places' | 'trips'> | undefined> {
@@ -399,8 +419,15 @@ export async function installService(
       release(paths);
     } else if (existsSync(paths.plist) && !isLoaded(options)) await start(options, paths.plist);
     if (!existsSync(paths.plist)) throw fail(`${reason}. Nothing is installed; the data is kept.`);
-    await answers(options);
-    throw fail(`${reason}. The update was not made; the previous version runs again.`);
+    const back = await answers(options).then(
+      () => true,
+      () => false,
+    );
+    throw fail(
+      back
+        ? `${reason}. The update was not made; the previous version runs again.`
+        : `${reason}. The update was not made; the previous version does not answer yet: npm run service -- status`,
+    );
   }
   if (!copied) {
     const answer = await served(port);
@@ -510,6 +537,7 @@ async function backupStatus(port: number): Promise<CopyStatus | null> {
 
 /** Saves the key the nightly copy is encrypted for and starts Hobo again, which makes the first copy at once. */
 export async function setBackupKey(options: ServiceOptions, publicKey: string): Promise<void> {
+  if (options.label !== SERVICE_LABEL) throw new Error('a rehearsal makes no copies');
   assertPublicKey(publicKey);
   const paths = servicePaths(options.home, options.label);
   if (!isLoaded(options)) throw new Error('install the service first');

@@ -19,6 +19,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startServer } from './app.ts';
 import {
@@ -60,6 +61,7 @@ class FakeMac {
   readonly run = (command: string, args: string[]) => {
     this.calls.push([command, ...args].join(' '));
     if (command === 'lsof') return { status: this.holders ? 0 : 1, stdout: this.holders };
+    if (command === 'ioreg') return { status: 0, stdout: '"IOPlatformUUID" = "0000-INVENTED"' };
     if (command === 'git')
       return { status: 0, stdout: args[0] === 'status' ? '' : `${this.commit}\n` };
     if (command === 'npm') {
@@ -248,6 +250,60 @@ describe('the Hobo service (F-037-T01)', () => {
     const again = await installService(options);
     assert.equal(again.copied, false);
     assert.equal(again.counts.places, 3);
+  });
+
+  /** A version whose port is free `ms` before it has written its last change and closed its data (B-018). */
+  const closesSlowly = (ms: number) => {
+    const app = join(repo, 'server/app.ts');
+    const code = readFileSync(app, 'utf8');
+    const close = '        store.close();\n        lock.close();';
+    assert.ok(code.includes(close));
+    writeFileSync(
+      app,
+      code.replace(
+        close,
+        `        await new Promise((done) => setTimeout(done, ${ms}));
+        const last = new (process.getBuiltinModule('node:sqlite').DatabaseSync)(join(config.dataDir, 'hobo.sqlite'));
+        last.exec('CREATE TABLE last_change (n INTEGER)');
+        last.close();
+${close}`,
+      ),
+    );
+  };
+
+  it('takes the snapshot of an update only once the old version has closed its data', async () => {
+    closesSlowly(800);
+    await installService(options);
+    cpSync(join(ROOT, 'server/app.ts'), join(repo, 'server/app.ts'), { force: true });
+    await installService(options);
+    const [snapshot] = readdirSync(paths().backups);
+    const db = new DatabaseSync(join(paths().backups, snapshot!, 'hobo.sqlite'), {
+      readOnly: true,
+    });
+    try {
+      assert.ok(
+        db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'last_change'").get(),
+        'the last change of the old version is in the snapshot',
+      );
+    } finally {
+      db.close();
+    }
+  });
+
+  it('says so when the old version does not close its data, and changes nothing', async () => {
+    closesSlowly(3000);
+    await installService(options);
+    const [app, plist] = [join(paths().app, 'build.txt'), paths().plist].map((f) =>
+      readFileSync(f),
+    );
+    mac.commit = 'new5678';
+    await assert.rejects(
+      installService({ ...options, patienceMs: 1000 }),
+      /still uses .*data.* The update was not made/,
+    );
+    assert.deepEqual(readFileSync(join(paths().app, 'build.txt')), app);
+    assert.deepEqual(readFileSync(paths().plist), plist);
+    assert.ok(!existsSync(paths().held));
   });
 
   it('refuses before it changes anything: data in use, no data, a taken port', async () => {

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 
-/** How the copy outside this Mac stands (server/nightly-copy.ts). */
+/** How the copy in the iCloud Drive folder stands (server/nightly-copy.ts). */
 export interface BackupStatus {
   lastCopy: string | null;
   warning: string | null;

@@ -50,7 +50,8 @@ const url = `http://127.0.0.1:${port}`;
 
 const printBackup = (backup: CopyStatus | null) => {
   if (backup?.warning) console.log(`WARNING: ${backup.warning}`);
-  else if (backup) console.log(`Last copy outside this Mac: ${backup.lastCopy}, encrypted.`);
+  else if (backup)
+    console.log(`Last copy in the iCloud Drive folder: ${backup.lastCopy}, encrypted.`);
 };
 
 try {

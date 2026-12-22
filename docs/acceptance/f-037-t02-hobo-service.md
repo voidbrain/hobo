@@ -34,7 +34,7 @@ Before you start:
    npm run service -- status; open http://127.0.0.1:4330
    ```
 
-   Expected: `Hobo is running`, the commit of step 1, the same numbers and `WARNING: There is no copy outside this Mac: the backup key is not set.`; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
+   Expected: `Hobo is running`, the commit of step 1, the same numbers and `WARNING: No copy found in the iCloud Drive folder: the backup key is not set.`; the start page shows those numbers of places and trips, and each link opens them. Use this address from now on.
 
 4. Choose your home, before NERV is connected. On the page of step 3 open **Places**; if your home is not in the list, add it with **Add place**. Press **Use as home** next to it.
 

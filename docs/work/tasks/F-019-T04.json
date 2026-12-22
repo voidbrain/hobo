@@ -10,7 +10,8 @@
     "The installed service makes one encrypted file a night (database and place images) for NERV's backup public key; the Mac holds no key that opens it, and no plain copy stays behind, also after a killed run",
     "Only Hobo's own copies are pruned, to seven, and never because the Mac or its data folder is new",
     "service status and the start page give the last copy's date, and warn plainly: no key, iCloud Drive off, folder missing, macOS permission, last copy older than two days",
-    "nerv backup decrypt opens it, and a restore into a clean folder gives back the same places, trips and image bytes, tried on invented data"
+    "nerv backup decrypt opens it, and a restore into a clean folder gives back the same places, trips and image bytes, tried on invented data",
+    "2026-12-22, after the review of 5a045e5: each Mac and user has a folder of its own under NERV-backups/hobo, and a rehearsal label makes no copies, so one installation's copy never counts as another's; status looks at iCloud Drive when asked, so a present problem shows at once also with a fresh copy; an empty or future-dated file is no copy; the text says in the iCloud Drive folder, because the upload is not checked. The tests for each were committed failing first. Sealing large images still blocks the answers for some seconds: F-019-T05."
   ],
   "dependsOn": [
     "F-019-T01"

@@ -141,6 +141,7 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
     renameSync(icloud, `${icloud}-off`);
     const off = await copy.status();
     assert.match(off.warning!, /is of 2026-12-10\. Now: iCloud Drive is off on this Mac\.$/);
+    await copy.tick();
     renameSync(`${icloud}-off`, icloud);
     assert.equal((await copy.status()).warning, null);
   });
@@ -171,6 +172,24 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
     const left = readdirSync(config.copyDir);
     assert.ok(!left.includes(good[0]!), 'the eighth good copy goes');
     for (const file of good.slice(1)) assert.ok(left.includes(file), file);
+  });
+
+  it('says when macOS refuses the folder, or holds the question back, and goes on answering', async () => {
+    const refused = Object.assign(new Error('EPERM'), { code: 'EPERM' });
+    mkdirSync(config.copyDir, { recursive: true });
+    const no = nightlyCopy(config, () => now, { readFolder: () => Promise.reject(refused) });
+    await no.tick();
+    assert.match((await no.status()).warning!, /macOS does not let Hobo use iCloud Drive/);
+    let looks = 0;
+    const readFolder = () => (looks++, new Promise<string[]>(() => {}));
+    const held = nightlyCopy(config, () => now, { patienceMs: 20, readFolder });
+    void held.tick();
+    assert.match((await held.status()).warning!, /if macOS asks/);
+    const asked = nightlyCopy(config, () => now, { patienceMs: 20, readFolder });
+    looks = 0;
+    assert.match((await asked.status()).warning!, /does not answer; if macOS asks/);
+    await asked.status();
+    assert.equal(looks, 1, 'one look at a time');
   });
 
   it('gives every Mac and every user a folder of their own, always the same', () => {

@@ -24,15 +24,15 @@ Twenty minutes, in a Terminal on the Mac that runs Hobo, after [the Hobo service
    cd ~/Projects/NERV/hobo && npm run service -- backup-key 'PUBLIC-KEY'
    ```
 
-   If macOS asks whether node may use iCloud Drive, click Allow. Expected: `Last copy outside this Mac: <today>…, encrypted.` If it warns that the copy is still being made, wait a minute and paste `npm run service -- status`.
+   If macOS asks whether node may use iCloud Drive, click Allow. Expected: `Last copy in the iCloud Drive folder: <today>…, encrypted.` If it warns that the copy is still being made, wait a minute and paste `npm run service -- status`.
 
 4. Try one restore, into a folder of its own. Paste, with your disk's name:
 
    ```sh
-   D=$(mktemp -d) && COPY=$(ls "$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/hobo/"hobo-backup-*.nbk | tail -1) && nerv backup decrypt "$COPY" --key /Volumes/YOUR-DISK/nerv-backup-key.pem --out "$D/hobo.sqlite" && npm run backup -- restore "$D/hobo.sqlite" "$D/data" && rm "$D/hobo.sqlite" && HOBO_PORT=4331 HOBO_DATA_DIR="$D/data" npm run server
+   D=$(mktemp -d) && COPY=$(ls "$HOME/Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/hobo/"mac-*/hobo-backup-*.nbk | tail -1) && nerv backup decrypt "$COPY" --key /Volumes/YOUR-DISK/nerv-backup-key.pem --out "$D/hobo.sqlite" && npm run backup -- restore "$D/hobo.sqlite" "$D/data" && rm "$D/hobo.sqlite" && HOBO_PORT=4331 HOBO_DATA_DIR="$D/data" npm run server
    ```
 
-   It asks for the passphrase. Expected: `Decrypted and verified`, `Restored …`, `Hobo server on http://127.0.0.1:4331`. It keeps running: go on in a second Terminal window.
+   Each Mac has its own `mac-…` folder there; with only one Mac there is one. It asks for the passphrase. Expected: `Decrypted and verified`, `Restored …`, `Hobo server on http://127.0.0.1:4331`. It keeps running: go on in a second Terminal window.
 
 5. Compare. In the second window, paste:
 
@@ -46,4 +46,4 @@ Twenty minutes, in a Terminal on the Mac that runs Hobo, after [the Hobo service
 
 Then tell the agent: `F-019-T03 done`, with the output of step 5.
 
-The copy holds places, trips, settings and images. It does not hold `~/.hobo/config.local.json` with your API keys: on a new Mac you enter those again. Hobo makes a copy every night and keeps seven. The start page and `npm run service -- status` show the last one's date, and warn when it is older than two days.
+The copy holds places, trips, settings and images. It does not hold `~/.hobo/config.local.json` with your API keys: on a new Mac you enter those again. Hobo makes a copy every night and keeps seven. The start page and `npm run service -- status` show the last one's date, and warn when it is older than two days or when something keeps a new one from being made. Hobo sees that the copy is in the iCloud Drive folder, not that Apple has uploaded it: in Finder, a cloud with an arrow next to the file means that it is still waiting.

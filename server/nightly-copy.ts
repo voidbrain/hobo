@@ -1,27 +1,38 @@
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, rmSync } from 'node:fs';
-import { access, copyFile, mkdir, readdir, rename, rm } from 'node:fs/promises';
+import { access, copyFile, mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { createBackup } from './backup.ts';
 import { sealBackup } from './seal.ts';
 
-/** The solution's shared place for copies, one folder per project (owner 2026-12-14, fpvbuddy:F-016-T02). */
+/** The solution's shared place for copies (owner 2026-12-14, fpvbuddy:F-016-T02): a folder per project, in it one per installation. */
 export const ICLOUD_FOLDER = 'Library/Mobile Documents/com~apple~CloudDocs/NERV-backups/hobo';
 const KEEP = 7;
 const STALE_MS = 48 * 3_600_000;
 const EVERY_MS = 10 * 60_000;
 const COPY = /^hobo-backup-(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z\.sqlite\.nbk$/;
 const PARTIAL = '.partial-hobo-';
+/** A run that takes longer than this waits for something, most likely for the owner to answer macOS. */
+const HELD_MS = 5 * 60_000;
+
+/**
+ * This Mac's and this user's own folder: every Mac of one iCloud account sees the same drive, and one must neither
+ * count nor delete the copies of another.
+ */
+export function installationFolder(machine: string, home: string): string {
+  return `mac-${createHash('sha256').update(`${machine}\n${home}`).digest('hex').slice(0, 8)}`;
+}
 
 export interface CopyConfig {
   dataDir: string;
   /** Where the plain snapshot is made: private, on this Mac, gone after each run. */
   workDir: string;
-  /** Where the encrypted copy goes; only its parent's existence shows that iCloud Drive is there. */
+  /** Where the encrypted copy goes: `<iCloud Drive>/NERV-backups/hobo/<installation>`. */
   copyDir: string;
   publicKey: string | null;
 }
 
-/** `warning` is set when the owner has no copy outside this Mac, or none from the last two days. */
+/** `warning` is set when there is no copy, none from the last two days, or something now keeps one from being made. */
 export interface CopyStatus {
   lastCopy: string | null;
   warning: string | null;
@@ -61,32 +72,46 @@ export function nightlyCopy(
 ) {
   const { dataDir, workDir, copyDir, publicKey } = config;
   let lastCopy: string | null = null;
+  /** Why the last run made no copy. What can be seen now, such as the drive being off, `look` says itself. */
   let problem: string | null = null;
-  let running: Promise<void> | null = null;
+  let running: { since: number; done: Promise<void> } | null = null;
+  let looking: Promise<string | null> | null = null;
   const clear = () => rmSync(workDir, { recursive: true, force: true });
   clear();
 
-  const newest = async () => {
-    const names = (await readFolder(copyDir)).filter((name) => COPY.test(name)).sort();
-    lastCopy = names.length ? copyTime(names.at(-1)!) : null;
-    return names;
+  /** Throws when no copy can be made now, else gives this installation's good copies, the oldest first. */
+  const copies = async (): Promise<string[]> => {
+    if (!publicKey) throw new Error('the backup key is not set');
+    const shared = dirname(dirname(copyDir));
+    if (!(await exists(dirname(shared)))) throw new Error('iCloud Drive is off on this Mac');
+    if (!(await exists(shared))) throw new Error(`the folder ${shared} is missing`);
+    const names = (await exists(copyDir)) ? await readFolder(copyDir) : [];
+    const good: string[] = [];
+    // An empty file, or one from a clock that was wrong, is no copy; it is left alone.
+    for (const name of names.sort()) {
+      const time = copyTime(name);
+      if (time && Date.parse(time) <= now().getTime() && (await stat(join(copyDir, name))).size > 0)
+        good.push(name);
+    }
+    lastCopy = good.length ? copyTime(good.at(-1)!) : null;
+    return good;
   };
 
   const run = async () => {
-    if (!publicKey) throw new Error('the backup key is not set');
-    const parent = dirname(copyDir);
-    if (!(await exists(dirname(parent)))) throw new Error('iCloud Drive is off on this Mac');
-    if (!(await exists(parent))) throw new Error(`the folder ${parent} is missing`);
-    await mkdir(copyDir, { recursive: true, mode: 0o700 });
-    await newest();
+    try {
+      await copies();
+    } catch {
+      return; // `status` looks again and says why
+    }
     if (lastCopy && new Date(lastCopy) >= lastNight(now())) return;
+    await mkdir(copyDir, { recursive: true, mode: 0o700 });
     try {
       mkdirSync(workDir, { recursive: true });
       chmodSync(workDir, 0o700);
       const sealed = sealBackup(
         createBackup(dataDir, workDir, 1, now),
         join(workDir, 'encrypted'),
-        publicKey,
+        publicKey!,
       );
       for (const name of await readdir(copyDir))
         if (name.startsWith(PARTIAL)) await rm(join(copyDir, name));
@@ -96,24 +121,46 @@ export function nightlyCopy(
     } finally {
       clear();
     }
-    // Only Hobo's own copies, by their exact names, and only after a new one arrived.
-    for (const old of (await newest()).slice(0, -KEEP)) await rm(join(copyDir, old));
+    // Only this installation's good copies, by their exact names, and only after a new one arrived.
+    for (const old of (await copies()).slice(0, -KEEP)) await rm(join(copyDir, old));
   };
 
-  const tick = (): Promise<void> =>
-    (running ??= run()
-      .then(
-        () => (problem = null),
-        (error: NodeJS.ErrnoException) => {
-          if (['EPERM', 'EACCES'].includes(error.code ?? '')) {
-            lastCopy = null;
-            problem = 'macOS does not let Hobo use iCloud Drive: allow it in Privacy & Security';
-          } else problem = error.message;
-        },
-      )
-      .then(() => {
-        running = null;
-      }));
+  const reasonOf = (error: NodeJS.ErrnoException) =>
+    ['EPERM', 'EACCES'].includes(error.code ?? '')
+      ? 'macOS does not let Hobo use iCloud Drive: allow it in Privacy & Security'
+      : error.message;
+
+  const tick = (): Promise<void> => {
+    running ??= {
+      since: now().getTime(),
+      done: run()
+        .then(
+          () => (problem = null),
+          (error) => (problem = reasonOf(error)),
+        )
+        .then(() => {
+          running = null;
+        }),
+    };
+    return running.done;
+  };
+
+  /** What keeps a copy from being made now; one look at a time, since macOS may hold each one back. */
+  const look = (): Promise<string | null> =>
+    (looking ??= copies()
+      .then(() => null, reasonOf)
+      .finally(() => (looking = null)));
+
+  /** `work`'s result, or undefined when it takes longer than `patienceMs`. */
+  const soon = async <T>(work: Promise<T>): Promise<T | undefined> => {
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<undefined>((done) => {
+      timer = setTimeout(() => done(undefined), patienceMs);
+    });
+    const result = await Promise.race([work, late]);
+    clearTimeout(timer);
+    return result;
+  };
 
   return {
     tick,
@@ -125,25 +172,32 @@ export function nightlyCopy(
       return () => clearInterval(timer);
     },
     async status(): Promise<CopyStatus> {
-      const waited = running;
-      let timer: NodeJS.Timeout | undefined;
-      const held =
-        waited !== null &&
-        (await Promise.race([
-          waited.then(() => false),
-          new Promise<boolean>((done) => (timer = setTimeout(() => done(true), patienceMs))),
-        ]));
-      clearTimeout(timer);
-      const reason = held
-        ? 'the copy is still being made; if macOS asks whether node may use iCloud Drive, allow it'
-        : (problem ?? 'nothing was copied since');
-      if (!lastCopy) return { lastCopy, warning: `There is no copy outside this Mac: ${reason}.` };
-      const stale = now().getTime() - Date.parse(lastCopy) > STALE_MS;
+      if (running) await soon(running.done);
+      const old = () => !lastCopy || now().getTime() - Date.parse(lastCopy) > STALE_MS;
+      let reason: string | null;
+      if (running) {
+        const held = old() || now().getTime() - running.since > HELD_MS;
+        reason = held
+          ? 'the copy is still being made; if macOS asks whether node may use iCloud Drive, allow it'
+          : null;
+      } else {
+        const seen = await soon(look());
+        reason =
+          seen === undefined
+            ? 'iCloud Drive does not answer; if macOS asks whether node may use it, allow it'
+            : (seen ?? problem);
+      }
+      if (!lastCopy)
+        return {
+          lastCopy,
+          warning: `No copy found in the iCloud Drive folder: ${reason ?? 'the next try is within ten minutes'}.`,
+        };
+      reason ??= old() ? 'nothing was copied since' : null;
       return {
         lastCopy,
-        warning: stale
-          ? `The last copy outside this Mac is of ${lastCopy.slice(0, 10)}: ${reason}.`
-          : null,
+        warning:
+          reason &&
+          `The last copy in the iCloud Drive folder is of ${lastCopy.slice(0, 10)}. Now: ${reason}.`,
       };
     },
   };

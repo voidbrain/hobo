@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from '
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve, sep } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import {
   PLACE_LIMITS,
   validateNewPlace,
@@ -31,6 +30,7 @@ import {
   type MapProvider,
 } from '../src/app/maps/map-provider.ts';
 import type { ServerConfig } from './config.ts';
+import { lockData } from './data-lock.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
 import { handleMcpMessage } from './mcp.ts';
@@ -592,21 +592,6 @@ export type StartServerConfig = Pick<ServerConfig, 'host' | 'port' | 'dataDir'> 
     /** The nightly encrypted copy (F-019-T04), made only by the installed service. */
     copy?: CopyConfig;
   };
-
-/**
- * One server per data folder: an open transaction on a small file beside the data. The system
- * releases it when the process ends, however it ends, so no stale lock is left.
- */
-function lockData(dataDir: string): DatabaseSync {
-  const lock = new DatabaseSync(join(dataDir, 'server.lock'));
-  try {
-    lock.exec('BEGIN EXCLUSIVE');
-  } catch (error) {
-    lock.close();
-    throw new Error(`another Hobo server uses ${dataDir}`, { cause: error });
-  }
-  return lock;
-}
 
 /** Opens the store in the data folder (created if missing) and listens. */
 export async function startServer(config: StartServerConfig): Promise<RunningServer> {

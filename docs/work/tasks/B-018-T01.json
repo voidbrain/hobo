@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-018-T01",
+  "parent": "B-018",
+  "title": "Failing tests first, then wait for the old version and for the lock, each with a limit",
+  "goal": "Failing tests first, then wait for the old version and for the lock, each with a limit",
+  "status": "implemented",
+  "acceptance": [
+    "An update or a restore goes on only once the old version has let go of its data; a backup waits up to ten seconds for a locked database; both then say plainly what is wrong and leave no half backup.",
+    "2026-12-22, implemented: stop waits, with the install's limit, until the old server has let go of server.lock, which it does after closing its database; createBackup waits up to ten seconds for a locked database. If either limit passes, the message says what still uses the data, and nothing changes: no half backup, the previous version stays. The backup command and the installed schedule use createBackup too, so they wait as well; restore reads only finished snapshots and waits for the old server like an update. Four tests failed first: a late last change that the snapshot must hold, a server that does not let go, a lock held for a moment, a lock that stays.",
+    "2026-12-22, rehearsed with the real launchd in a scratch home (label com.example.hobo-rehearsal, port 4339): the old version wrote one more place three seconds after it was told to stop; the update waited, the snapshot and the updated service both had it."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 130,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
