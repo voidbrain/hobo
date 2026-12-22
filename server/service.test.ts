@@ -252,6 +252,40 @@ describe('the Hobo service (F-037-T01)', () => {
     }
   });
 
+  it('runs without the share page when another program took its port, and says so (F-008-T14)', async () => {
+    const sharePort = await freePort();
+    await installService({ ...options, sharePort });
+    assert.equal((await serviceStatus(options)).shareMissing, false);
+
+    // The Mac restarts, and another program is first on the share port.
+    mac.run('launchctl', ['bootout', '']);
+    const other = createServer((_req, res) => res.end('another program'));
+    let bound = false;
+    while (!bound)
+      bound = await new Promise<boolean>((done) => {
+        other.once('error', () => setTimeout(done, 50, false));
+        other.listen(sharePort, '127.0.0.1', () => done(true));
+      });
+    try {
+      mac.run('launchctl', ['bootstrap', '', paths().plist]);
+      const end = Date.now() + 5000;
+      let status = await serviceStatus(options);
+      while (!status.running && Date.now() < end) status = await serviceStatus(options);
+      assert.equal(status.running, true, 'Hobo runs');
+      assert.equal(await placeCount(), 2);
+      assert.equal(status.sharePort, sharePort);
+      assert.equal(status.shareMissing, true);
+
+      const update = await installService(options);
+      assert.equal(update.sharePort, sharePort, 'an update goes on, and keeps the port');
+      assert.equal((await serviceStatus(options)).shareMissing, true);
+      await installService({ ...options, sharePort: null });
+      assert.equal((await serviceStatus(options)).shareMissing, false, 'turned off');
+    } finally {
+      await new Promise((done) => other.close(done));
+    }
+  });
+
   it('keeps the service data on a second install, and does not copy the original again', async () => {
     await installService(options);
     await fetch(`http://127.0.0.1:${options.port}/api/places`, {
