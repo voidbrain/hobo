@@ -3,12 +3,53 @@
 Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 11.25 h agent + 2.75 h owner across 27 open steps of 15 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 10.75 h agent + 2.75 h owner across 28 open steps of 15 features and 4 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
+
+### <a id="b-017"></a>[🐞 B-017](#top)
+
+**An installed Hobo can lose sight of its data in an update or a cut restore**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-017-T01 — Failing tests first, then hold the snapshot until a restore is finished and the data is all there (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | Two gaps in npm run service (F-037). (a) restore cut after it set the data aside, then a restart of the Mac: launchd starts the new version on an empty folder; once it answers, status says Hobo is running with 0 places and the update counts as done. (b) An update whose new version answers but lost data counts as done, and its snapshot joins the ordinary ones, of which only five are kept. |
+| **Reproduce** | The B-017 tests in server/service.test.ts, without the fix (main 2578f84). |
+| **Check** | After a cut restore and a restart nothing runs on an empty folder, and restore finishes the job; an update after which there are fewer places, trips or images is reported, keeps its snapshot and blocks the next install until the owner restores or says the change was theirs. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-017-t01"></a>B-017-T01 — Failing tests first, then hold the snapshot until a restore is finished and the data is all there | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #128](https://github.com/voidbrain/hobo/pull/128) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-017.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-017-T01: [PR #128](https://github.com/voidbrain/hobo/pull/128) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
 
 ### <a id="f-037"></a>[✨ F-037](#top)
 
@@ -447,9 +488,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit (Planned).
+💻 **→** Next: B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -461,8 +502,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-015-t01"></a>B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit | — | 0 h | 0.5 h | Planned | trips | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| 🟢 Small | <a id="b-015-t01"></a>B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded; [PR #126](https://github.com/voidbrain/hobo/pull/126) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -471,7 +512,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-015-T01: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded. — |
+| PR / evidence | Steps: B-015-T01: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded; [PR #126](https://github.com/voidbrain/hobo/pull/126) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
