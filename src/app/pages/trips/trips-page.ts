@@ -664,7 +664,7 @@ export class TripsPage {
     this.status.set('');
     try {
       const place = await firstValueFrom(this.placesApi.create({ name }));
-      this.places.update((places) => [...places, place]);
+      this.places.update((places) => [...places.filter(({ id }) => id !== place.id), place]);
       if (run !== this.formRun) {
         this.status.set(`${place.name} was created, but not added to a trip.`);
         return;
@@ -698,11 +698,15 @@ export class TripsPage {
         const saved = id
           ? await firstValueFrom(this.tripsApi.update(id, fields, this.openedVersion))
           : await firstValueFrom(this.tripsApi.create(fields));
+        // A reload may have listed the new trip before this answer came.
         this.trips.update((trips) =>
-          id ? trips.map((trip) => (trip.id === saved.id ? saved : trip)) : [...trips, saved],
+          trips.some((trip) => trip.id === saved.id)
+            ? trips.map((trip) => (trip.id === saved.id ? saved : trip))
+            : [...trips, saved],
         );
         this.status.set('Trip saved.');
         if (run !== this.formRun) return;
+        this.formRun++;
         this.editorOpen.set(false);
         this.editingId.set(null);
         this.pageTitle()?.nativeElement.focus();
