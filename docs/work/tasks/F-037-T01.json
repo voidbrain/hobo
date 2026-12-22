@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "F-037-T01",
+  "parent": "F-037",
+  "title": "Install, status and uninstall of the Hobo service, with the page and the owner's data",
+  "goal": "Hobo's page and tools answer on one fixed local address whenever the Mac is on, from the owner's own data",
+  "status": "planned",
+  "acceptance": [
+    "npm run service -- install, status and uninstall: a launchd service (com.voidbrain.hobo) that starts at login and restarts when it stops, on Homebrew's stable Node link, from its own copy in ~/.hobo/app, never from a checkout",
+    "127.0.0.1:4330 only, whatever the local settings say; no share page and no Funnel",
+    "Data in ~/.hobo/data: the first install copies the existing folder with the backup of F-019 (rows in the -wal file included), compares the counts of places, trips and images, and never changes the original; a later install keeps the service's data",
+    "One server per data folder: a second one is refused; npm run server uses the checkout's own copy and says so",
+    "http://127.0.0.1:4330 opens the built app on the same data as /mcp",
+    "The owner page with the exact commands, checked against NERV's code; rehearsed with a scratch home, another label and another port"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
