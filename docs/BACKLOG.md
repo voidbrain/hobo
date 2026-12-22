@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `9e1230a`. PRs #134–#141 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 11.25 h agent + 2.75 h owner across 33 open steps of 16 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 9.25 h agent + 2.75 h owner across 33 open steps of 16 features and 1 other record. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -450,6 +450,67 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-008"></a>[✨ F-008](#top)
+
+**Share and export**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | 🧑‍🔧 | — |
+
+💻 **→** Next: F-008-T08 — Export GPX and KML from the trip editor (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A trip can be exported (GPX and KML for navigation apps, PDF for print) and shared as a read-only link. There is no hosted backend, so how a share link is served is the owner's decision. |
+| **Reproduce** | A trip cannot leave Hobo. |
+| **Check** | GPX and KML files open in a GPX viewer and Google Earth with the stops and the route; a PDF itinerary lists days, stops, legs and totals; a read-only link shows the trip without editing. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | — | trips | [🧑‍🔧](work/records/F-008.md) | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 |
+| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Export GPX and KML from the trip editor | — | 0 h | 0 h | Implemented; verification pending | — | [F-008-T10](#f-008-t10), [F-008-T11](#f-008-t11) | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded |
+| 🟢 Small | <a id="f-008-t09"></a>F-008-T09 — Document the share listener and refresh the README status | — | 0 h | 0 h | Implemented; verification pending | — | — | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded |
+| 🟢 Small | <a id="f-008-t11"></a>F-008-T11 — Export the trip as it is saved now, and never leave Making the file on screen | — | 0 h | 0 h | Implemented; verification pending | [F-008-T08](#f-008-t08) | [F-008-T12](#f-008-t12) | trips | 🤖 | [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded |
+| 🟢 Small | <a id="f-008-t13"></a>F-008-T13 — The installed service can serve the share page | — | 0 h | 0 h | Implemented; verification pending | — | — | trips | 🤖 | [PR #144](https://github.com/voidbrain/hobo/pull/144) recorded |
+| 🟢 Small | <a id="f-008-t14"></a>F-008-T14 — A taken share port costs the share page, not all of Hobo | — | 0 h | 0 h | Implemented; verification pending | — | — | trips | 🤖 | [PR #145](https://github.com/voidbrain/hobo/pull/145) recorded |
+| 🟢 Small | <a id="f-008-t10"></a>F-008-T10 — Open an exported GPX and KML file in real apps | — | 0 h | 0.5 h | Planned | [F-008-T08](#f-008-t08) | — | trips | ⏳ 🤖 | — |
+| 🟢 Small | <a id="f-008-t12"></a>F-008-T12 — Say when the exported trip differs from what the editor shows | — | 0 h | 0.5 h | Planned | [F-008-T11](#f-008-t11) | — | trips | ⏳ 🤖 | — |
+| 🟢 Small | **Total** | 8.25 h (7 of 14 steps) | 0 h (0 of 14 steps recorded) | 1 h agent + 0.25 h owner | 6 of 14 completed | | | | | |
+
+<details><summary>Done steps (6)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-008-t01"></a>F-008-T01 — GPX and KML export | 2 h | 0 h | Completed | [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI |
+| — | <a id="f-008-t02"></a>F-008-T02 — PDF itinerary | 2 h | 0 h | Completed | [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 |
+| — | <a id="f-008-t03"></a>F-008-T03 — Owner decides how a read-only link is served | 0 h | 0 h | Completed | [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded |
+| — | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | Completed | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 |
+| — | <a id="f-008-t06"></a>F-008-T06 — Share page shows a stop's notes | 0.25 h | 0 h | Completed | [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 |
+| — | <a id="f-008-t07"></a>F-008-T07 — A private-notes field that is never shared | 1.5 h | 0 h | Completed | [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-008.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T02: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T08: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded · F-008-T09: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded · F-008-T11: [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded · F-008-T13: [PR #144](https://github.com/voidbrain/hobo/pull/144) recorded · F-008-T14: [PR #145](https://github.com/voidbrain/hobo/pull/145) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
 ### <a id="f-013"></a>[✨ F-013](#top)
 
 **Self-hosted routing and geocoding (later)**
@@ -588,67 +649,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-008"></a>[✨ F-008](#top)
-
-**Share and export**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h agent + 0.25 h owner | — | — | 🤖 | 🧑‍🔧 | — |
-
-💻 **→** Next: F-008-T08 — Export GPX and KML from the trip editor (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A trip can be exported (GPX and KML for navigation apps, PDF for print) and shared as a read-only link. There is no hosted backend, so how a share link is served is the owner's decision. |
-| **Reproduce** | A trip cannot leave Hobo. |
-| **Check** | GPX and KML files open in a GPX viewer and Google Earth with the stops and the route; a PDF itinerary lists days, stops, legs and totals; a read-only link shows the trip without editing. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | — | trips | [🧑‍🔧](work/records/F-008.md) | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 |
-| 🟢 Small | <a id="f-008-t08"></a>F-008-T08 — Export GPX and KML from the trip editor | — | 0 h | 0 h | Implemented; verification pending | — | [F-008-T10](#f-008-t10), [F-008-T11](#f-008-t11) | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded |
-| 🟢 Small | <a id="f-008-t09"></a>F-008-T09 — Document the share listener and refresh the README status | — | 0 h | 0 h | Implemented; verification pending | — | — | trips | 🤖 | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded |
-| 🟢 Small | <a id="f-008-t11"></a>F-008-T11 — Export the trip as it is saved now, and never leave Making the file on screen | — | 0 h | 0 h | Implemented; verification pending | [F-008-T08](#f-008-t08) | [F-008-T12](#f-008-t12) | trips | 🤖 | [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded |
-| 🟢 Small | <a id="f-008-t13"></a>F-008-T13 — The installed service can serve the share page | — | 0 h | 0 h | Implemented; verification pending | — | — | trips | 🤖 | [PR #144](https://github.com/voidbrain/hobo/pull/144) recorded |
-| 🟡 Medium | <a id="f-008-t14"></a>F-008-T14 — A taken share port costs the share page, not all of Hobo | — | 0 h | 2 h | Planned | — | — | trips | 🤖 | — |
-| 🟢 Small | <a id="f-008-t10"></a>F-008-T10 — Open an exported GPX and KML file in real apps | — | 0 h | 0.5 h | Planned | [F-008-T08](#f-008-t08) | — | trips | ⏳ 🤖 | — |
-| 🟢 Small | <a id="f-008-t12"></a>F-008-T12 — Say when the exported trip differs from what the editor shows | — | 0 h | 0.5 h | Planned | [F-008-T11](#f-008-t11) | — | trips | ⏳ 🤖 | — |
-| 🟡 Medium | **Total** | 8.25 h (7 of 14 steps) | 0 h (0 of 14 steps recorded) | 3 h agent + 0.25 h owner | 6 of 14 completed | | | | | |
-
-<details><summary>Done steps (6)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-008-t01"></a>F-008-T01 — GPX and KML export | 2 h | 0 h | Completed | [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI |
-| — | <a id="f-008-t02"></a>F-008-T02 — PDF itinerary | 2 h | 0 h | Completed | [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 |
-| — | <a id="f-008-t03"></a>F-008-T03 — Owner decides how a read-only link is served | 0 h | 0 h | Completed | [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded |
-| — | <a id="f-008-t04"></a>F-008-T04 — Read-only share link | 2.5 h | 0 h | Completed | [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 |
-| — | <a id="f-008-t06"></a>F-008-T06 — Share page shows a stop's notes | 0.25 h | 0 h | Completed | [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 |
-| — | <a id="f-008-t07"></a>F-008-T07 — A private-notes field that is never shared | 1.5 h | 0 h | Completed | [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-008.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T02: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T08: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded · F-008-T09: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded · F-008-T11: [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded · F-008-T13: [PR #144](https://github.com/voidbrain/hobo/pull/144) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
 
 </details>
 

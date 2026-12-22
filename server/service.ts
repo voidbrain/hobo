@@ -201,6 +201,18 @@ async function served(port: number): Promise<Pick<DataCounts, 'places' | 'trips'
   }
 }
 
+/** True when Hobo runs and says that its share page has no port; an older version does not tell. */
+async function shareIsMissing(port: number): Promise<boolean> {
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/share-page`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    return res.ok && ((await res.json()) as { port: number | null }).port === null;
+  } catch {
+    return false;
+  }
+}
+
 function assertCanCopy({ from, run }: ServiceOptions): void {
   const database = join(from, 'hobo.sqlite');
   if (!existsSync(database)) throw new Error(`no database at ${database}: name its folder, --from`);
@@ -362,10 +374,10 @@ export async function installService(
   const current = installedSharePort(paths.plist);
   const sharePort = options.sharePort === undefined ? current : options.sharePort;
   if (sharePort === port) throw new Error('the share page needs a port of its own');
-  const taken = (used: number) => `port ${used} is in use by another program`;
-  const loaded = isLoaded(options);
-  if (!loaded && !(await portFree(port))) throw new Error(taken(port));
-  if (sharePort !== null && !(loaded && sharePort === current) && !(await portFree(sharePort)))
+  const taken = (used: number) => `Hobo cannot open port ${used} (usually another program has it)`;
+  if (!isLoaded(options) && !(await portFree(port))) throw new Error(taken(port));
+  // The port it has already is not checked: Hobo may be on it, and runs without it (F-008-T14).
+  if (sharePort !== null && sharePort !== current && !(await portFree(sharePort)))
     throw new Error(taken(sharePort));
   if (run('npm', ['run', 'build'], repo).status !== 0) throw new Error('npm run build failed');
   const commit = run('git', ['rev-parse', '--short', 'HEAD'], repo).stdout.trim();
@@ -387,7 +399,6 @@ export async function installService(
   try {
     await stop(options);
     await eventually(options, () => portFree(port), taken(port));
-    if (sharePort !== null) await eventually(options, () => portFree(sharePort), taken(sharePort));
     mkdirSync(paths.backups, { recursive: true, mode: 0o700 });
     if (!copied) {
       for (const old of [holding, paths.held]) rmSync(old, { recursive: true, force: true });
@@ -521,6 +532,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   build: string | null;
   /** The share page's port; null without one. */
   sharePort: number | null;
+  /** Hobo runs without its share page: another program has the port. */
+  shareMissing: boolean;
   counts: DataCounts | null;
   /** An update that runs with less data than before it; its snapshot is held. */
   lost: LostData | null;
@@ -531,11 +544,14 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   const lost = await settle(options);
   const build = join(paths.app, 'build.txt');
   const loaded = isLoaded(options);
+  const running = loaded && (await served(options.port)) !== undefined;
+  const sharePort = installedSharePort(paths.plist);
   return {
     loaded,
-    running: loaded && (await served(options.port)) !== undefined,
+    running,
     build: existsSync(build) ? readFileSync(build, 'utf8') : null,
-    sharePort: installedSharePort(paths.plist),
+    sharePort,
+    shareMissing: running && sharePort !== null && (await shareIsMissing(options.port)),
     counts: existsSync(join(paths.data, 'hobo.sqlite')) ? countData(paths.data) : null,
     lost,
     held: heldParts(paths.held).snapshot !== null,
