@@ -4,7 +4,7 @@ import {
   type MapProvider,
   parseLngLatPair,
 } from '../src/app/maps/map-provider.ts';
-import { MapProviderError } from './map-adapter.ts';
+import { isTimeout, MapProviderError } from './map-adapter.ts';
 
 /** How long one Nominatim call may take before it counts as an upstream error. */
 const DEFAULT_NOMINATIM_TIMEOUT_MS = 10_000;
@@ -25,10 +25,6 @@ interface NominatimOptions {
 /** Nominatim's usage policy: at most one request a second, and a User-Agent that names the application. */
 const MIN_INTERVAL_MS = 1_000;
 const USER_AGENT = 'hobo-trip-planner/1.0';
-
-function isTimeout(error: unknown): boolean {
-  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-}
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null;

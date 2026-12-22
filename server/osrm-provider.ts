@@ -12,7 +12,7 @@ import {
   type RouteResult,
   type TravelProfile,
 } from '../src/app/maps/map-provider.ts';
-import { MapProviderError } from './map-adapter.ts';
+import { isTimeout, MapProviderError } from './map-adapter.ts';
 
 /** How long one OSRM call may take before it counts as an upstream error. */
 export const DEFAULT_OSRM_TIMEOUT_MS = 10_000;
@@ -61,10 +61,6 @@ function coordinatePath(points: readonly MapPoint[]): string {
       return `${lng},${lat}`;
     })
     .join(';');
-}
-
-function isTimeout(error: unknown): boolean {
-  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
 }
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {

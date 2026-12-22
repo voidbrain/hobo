@@ -12,7 +12,7 @@ import {
   type RouteRequest,
   type RouteResult,
 } from '../src/app/maps/map-provider.ts';
-import { MapProviderError } from './map-adapter.ts';
+import { isTimeout, MapProviderError } from './map-adapter.ts';
 
 /** HeiGIT moved the service here; api.openrouteservice.org answers 410 since 2026-11-24 (B-001). */
 const DEFAULT_BASE_URL = 'https://api.heigit.org';
@@ -77,10 +77,6 @@ function extractOrsErrorDetail(
 
 /** ORS directions error codes for "route not found" (2009) and "routable point not found" (2010). */
 const ORS_NO_ROUTE_CODES: ReadonlySet<number> = new Set([2009, 2010]);
-
-function isTimeout(error: unknown): boolean {
-  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-}
 
 function timeoutError(timeoutMs: number): MapProviderError {
   return new MapProviderError(
