@@ -1,10 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
+  afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
+  Injector,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -20,11 +24,16 @@ import {
   removeTripStop,
 } from '../../core/trip';
 import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../../core/trip';
+import { homeCheck } from '../../core/home';
 import type { Place } from '../../core/place';
+import { buildTripExport, exportFileName, toGpx, toKml } from '../../core/trip-export';
+import { describeExport, tripStops } from '../../core/trip-export-message';
 import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { whatIfDays } from '../../core/what-if';
+import { noAnswer, saveAnswer } from '../../data/save-answer';
 import { PlacesApi } from '../../data/places-api';
+import { formatPointKey } from '../../maps/map-provider';
 import type { RouteRequest, RouteResult } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView } from '../../maps/map-view';
@@ -38,6 +47,7 @@ import {
 } from '../../maps/trip-legs';
 import type { LegMemo, TripLeg, TripLegSpec } from '../../maps/trip-legs';
 import { TripsApi } from '../../data/trips-api';
+import { revealAlert } from '../reveal-alert';
 
 interface TripEditorModel {
   name: string;
@@ -61,6 +71,9 @@ const emptyEditor = (): TripEditorModel => ({
   newPlaceName: '',
 });
 
+const SAVE_RUNNING =
+  'Nothing was saved yet: another trip is still being saved. Press Save trip again in a moment.';
+
 @Component({
   selector: 'hobo-trips-page',
   imports: [FormField, MapView],
@@ -70,6 +83,8 @@ const emptyEditor = (): TripEditorModel => ({
 export class TripsPage {
   private readonly tripsApi = inject(TripsApi);
   private readonly placesApi = inject(PlacesApi);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly trips = signal<Trip[]>([]);
   protected readonly places = signal<Place[]>([]);
   protected readonly settings = signal<HoboSettings>({ home: null });
@@ -165,7 +180,52 @@ export class TripsPage {
   protected readonly editingTrip = computed(
     () => this.trips().find((trip) => trip.id === this.editingId()) ?? null,
   );
+  /** `updatedAt` of the trip the form was filled from; `trips` may hold a newer one after a reload (B-020). */
+  private openedVersion = '';
+  /** Counts the forms opened and left: an answer that comes for an earlier one stays out of the open form (B-021). */
+  private formRun = 0;
+  /** The save that waits for its answer, its `formRun` and whether it was saved: the form takes one save at a time. */
+  private saving: { run: number; saved: Promise<boolean> } | null = null;
+  /** The trip Edit is reading again. */
+  protected readonly opening = signal('');
+  /** The server refused to write over a newer or deleted trip: the list is read again once the form is left. */
+  private newerTrip = false;
   protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
+
+  protected readonly exportNotes = signal(false);
+  protected readonly exportStatus = signal('');
+  /** What was read for the last export of `editing`; the page's own may be older, from before another tab changed it. */
+  private readonly exportData = signal<{
+    editing: Trip;
+    trip: Trip;
+    home: TripEndpoint | null;
+    places: Place[];
+  } | null>(null);
+  private readonly exportHomeAndPlaces = computed(
+    () => this.exportData() ?? { home: this.settings().home, places: this.places() },
+  );
+  private readonly isHome = computed(() => {
+    const { home, places } = this.exportHomeAndPlaces();
+    return homeCheck(home, places, formatPointKey);
+  });
+  protected readonly exportHasHome = computed(() => {
+    const read = this.exportData();
+    const editing = this.editingTrip();
+    // Saved or switched to another plan since that export: the page's own is the newer one.
+    const trip = read?.editing === editing ? read?.trip : editing;
+    if (!trip) return false;
+    return [trip.from, trip.to, ...tripStops(trip, this.exportHomeAndPlaces().places)].some(
+      (spot) => spot && this.isHome()(spot),
+    );
+  });
+  /**
+   * Home goes into a file only when chosen: the file is made to be passed on (F-008-T08). The tick goes with its box:
+   * home may leave the trip and come back, in another tab or with another plan.
+   */
+  protected readonly exportHome = linkedSignal({
+    source: this.exportHasHome,
+    computation: () => false,
+  });
   /** Bumped when legs of the other variants arrive, so their totals are read again. */
   private readonly variantLegsVersion = signal(0);
   /** Each variant on the editor's dates and endpoints: the active one as edited, the others as saved. */
@@ -251,6 +311,7 @@ export class TripsPage {
 
   constructor() {
     void this.load();
+    inject(DestroyRef).onDestroy(() => this.formRun++);
     effect(() => {
       const specs = this.legSpecs();
       untracked(() => void this.loadLegs(specs));
@@ -275,7 +336,9 @@ export class TripsPage {
       this.status.set('Save or cancel your stop changes before switching plans.');
       return;
     }
-    await this.applyVariantChange(this.tripsApi.setActiveVariant(trip.id, variantId));
+    await this.applyVariantChange(
+      this.tripsApi.setActiveVariant(trip.id, variantId, this.openedVersion),
+    );
   }
 
   /** Copies the plan being edited into a new plan. */
@@ -286,7 +349,9 @@ export class TripsPage {
       this.status.set('Save or cancel your stop changes before copying the plan.');
       return;
     }
-    await this.applyVariantChange(this.tripsApi.duplicateVariant(trip.id, trip.activeVariantId));
+    await this.applyVariantChange(
+      this.tripsApi.duplicateVariant(trip.id, trip.activeVariantId, this.openedVersion),
+    );
   }
 
   /** Arrow keys, Home and End move between the plan tabs (manual activation). */
@@ -314,6 +379,7 @@ export class TripsPage {
   protected startWhatIf(): void {
     const order = new Map(this.tripDays().map((day) => [day.date, [...day.stops]]));
     this.whatIf.set({ order, omit: new Set() });
+    this.focusNext('#what-if-title');
   }
 
   protected moveWhatIfStop(date: string, index: number, offset: -1 | 1): void {
@@ -324,6 +390,10 @@ export class TripsPage {
     const moved = [...stops];
     [moved[index], moved[target]] = [moved[target]!, moved[index]!];
     this.whatIf.set({ order: new Map(scratch.order).set(date, moved), omit: scratch.omit });
+    this.status.set(
+      `In the what-if, ${this.placeName(moved[target]!)} is now stop ${target + 1} of ${moved.length}.`,
+    );
+    this.focusStop(`.what-if-day[data-day="${date}"] .what-if-stop`, target, offset);
   }
 
   protected toggleWhatIfStop(placeId: string, event: Event): void {
@@ -342,11 +412,13 @@ export class TripsPage {
     this.savedDays.set(days);
     this.whatIf.set(null);
     this.status.set('What-if applied. Save the trip to keep it.');
+    this.focusNext('#what-if-title');
   }
 
   protected discardWhatIf(): void {
     this.whatIf.set(null);
     this.status.set('What-if discarded. The plan is unchanged.');
+    this.focusNext('#what-if-title');
   }
 
   protected toggleShownDay(date: string, event: Event): void {
@@ -385,7 +457,81 @@ export class TripsPage {
     window.print();
   }
 
+  /**
+   * Downloads the saved trip as a file for a navigation app, and says what it holds (F-008-T08). The trip, home and
+   * places are read again first: another tab may have changed them since this page was opened, and a home chosen there
+   * must not slip into the file. The editor keeps its own trip, so nothing unsaved is lost (F-008-T11).
+   */
+  protected async exportTrip(format: 'gpx' | 'kml'): Promise<void> {
+    const editing = this.editingTrip();
+    if (!editing) return;
+    this.exportStatus.set('Making the file…');
+    const before = JSON.stringify(this.exportHomeAndPlaces().home);
+    let trip: Trip;
+    let home: TripEndpoint | null;
+    let places: Place[];
+    try {
+      const [savedTrip, settings, saved] = await Promise.all([
+        firstValueFrom(this.tripsApi.get(editing.id)),
+        firstValueFrom(this.tripsApi.getSettings()),
+        firstValueFrom(this.placesApi.list()),
+      ]);
+      trip = savedTrip;
+      home = settings.home;
+      places = saved;
+    } catch (error) {
+      const deleted = error instanceof HttpErrorResponse && error.status === 404;
+      if (this.editingId() === editing.id)
+        this.exportStatus.set(
+          deleted
+            ? 'No file was made: this trip has been deleted.'
+            : 'No file was made: Hobo could not read the trip, home and places again. Try again.',
+        );
+      return;
+    }
+    if (this.editingTrip() !== editing) {
+      // Another trip has its own message; this one was saved or switched to another plan.
+      if (this.editingId() === editing.id)
+        this.exportStatus.set(
+          'No file was made: the trip changed while the file was being made. Try again.',
+        );
+      return;
+    }
+    this.exportData.set({ editing, trip, home, places });
+    // A tick for one home is no yes for another.
+    if (JSON.stringify(home) !== before) this.exportHome.set(false);
+
+    const isHome = this.isHome();
+    const includeHome = this.exportHome();
+    const includeNotes = this.exportNotes();
+    const built = buildTripExport(trip, places, includeHome ? undefined : isHome);
+    const points = built.points.length;
+    if (!points) {
+      const except = this.exportHasHome() && !includeHome ? ', except home' : '';
+      this.exportStatus.set(
+        `No file was made: this trip has no place with a location to export${except}.`,
+      );
+      return;
+    }
+    const file = exportFileName(trip.name, format);
+    const [text, type] =
+      format === 'gpx'
+        ? [toGpx(built, { includeNotes }), 'application/gpx+xml']
+        : [toKml(built, { includeNotes }), 'application/vnd.google-earth.kml+xml'];
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type }));
+    link.download = file;
+    link.click();
+    // Not at once: the browser may still be reading it.
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+    this.exportStatus.set(
+      describeExport({ file, points, trip, places, home, isHome, includeHome, includeNotes }),
+    );
+  }
+
   protected startNew(): void {
+    this.formRun++;
+    this.opening.set('');
     this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');
@@ -396,14 +542,34 @@ export class TripsPage {
     this.selectedDate.set('');
     this.resetFilters();
     this.editorOpen.set(true);
+    this.focusNext('#trip-form-title');
   }
 
-  protected editTrip(trip: Trip): void {
+  /** Opens the trip as saved now: NERV or another tab may have changed it since the page was loaded (B-021). */
+  protected async editTrip(listed: Trip): Promise<void> {
+    const run = ++this.formRun;
+    this.opening.set(listed.id);
+    const loaded = await this.load(run);
+    if (run !== this.formRun) return;
+    this.opening.set('');
+    if (!loaded) return;
+    const trip = this.trips().find(({ id }) => id === listed.id);
+    if (!trip) {
+      // The pressed button goes with its trip.
+      this.pageTitle()?.nativeElement.focus();
+      this.showError(`${listed.name} has been deleted.`);
+      return;
+    }
+    this.exportData.set(null);
+    this.exportNotes.set(false);
+    this.exportHome.set(false);
+    this.exportStatus.set('');
     this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');
     this.status.set('');
     this.editingId.set(trip.id);
+    this.openedVersion = trip.updatedAt;
     this.model.set({
       name: trip.name,
       startDate: trip.startDate,
@@ -418,15 +584,21 @@ export class TripsPage {
     this.selectedDate.set(trip.startDate);
     this.resetFilters();
     this.editorOpen.set(true);
+    this.focusNext('#trip-form-title');
   }
 
   protected cancel(): void {
+    this.formRun++;
     this.legMemo.clear();
     this.whatIfMemo.clear();
     this.editorOpen.set(false);
     this.editingId.set(null);
     this.error.set('');
     this.pageTitle()?.nativeElement.focus();
+    if (this.newerTrip) {
+      this.newerTrip = false;
+      void this.load();
+    }
   }
 
   protected setPlaceSearch(event: Event): void {
@@ -454,7 +626,11 @@ export class TripsPage {
   }
 
   protected removeStop(date: string, index: number): void {
+    const placeId = this.tripDays().find((day) => day.date === date)?.stops[index];
+    if (!placeId) return;
     this.savedDays.set(removeTripStop(this.tripDays(), date, index));
+    this.status.set(`${this.placeName(placeId)} was removed from ${date}.`);
+    this.focusNext(`#day-${date}`);
   }
 
   protected moveStop(date: string, index: number, offset: -1 | 1): void {
@@ -462,12 +638,15 @@ export class TripsPage {
     const nextIndex = index + offset;
     if (!day || nextIndex < 0 || nextIndex >= day.stops.length) return;
     this.applyStopMove(date, index, date, nextIndex);
+    this.focusStop(`[aria-labelledby="day-${date}"] .trip-stop`, nextIndex, offset);
   }
 
   protected moveStopToDay(fromDate: string, index: number, toDate: string): void {
     const target = this.tripDays().find((day) => day.date === toDate);
     if (!target) return;
     this.applyStopMove(fromDate, index, toDate, target.stops.length);
+    // Not on the stop: a second Enter there would send it back.
+    this.focusNext(`#day-${toDate}`);
   }
 
   protected startStopDrag(event: DragEvent, date: string, index: number): void {
@@ -498,14 +677,20 @@ export class TripsPage {
   protected async createAndAddPlace(): Promise<void> {
     const name = this.model().newPlaceName.trim();
     const date = this.activeDate();
+    const run = this.formRun;
     this.error.set('');
     this.status.set('');
     try {
       const place = await firstValueFrom(this.placesApi.create({ name }));
-      this.places.update((places) => [...places, place]);
+      this.places.update((places) => [...places.filter(({ id }) => id !== place.id), place]);
+      if (run !== this.formRun) {
+        this.status.set(`${place.name} was created, but not added to a trip.`);
+        return;
+      }
       this.savedDays.set(addTripStop(this.tripDays(), date, place.id));
       this.model.update((model) => ({ ...model, newPlaceName: '' }));
       this.status.set(`${place.name} was added to the trip.`);
+      this.focusNext('#new-place-name');
     } catch {
       this.error.set('Could not create the place. Try again.');
     }
@@ -513,7 +698,26 @@ export class TripsPage {
 
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
+    if (this.saving) {
+      if (this.saving.run !== this.formRun) this.showError(SAVE_RUNNING);
+      return;
+    }
     this.status.set('');
+    this.saving = { run: this.formRun, saved: this.send() };
+    await this.saving.saved;
+    this.saving = null;
+  }
+
+  /** For the router: a save that fails after the page is left would tell nobody, so leaving waits for it (B-021). */
+  canLeave(): boolean | Promise<boolean> {
+    if (!this.saving) return true;
+    this.status.set('Saving the trip before leaving…');
+    return this.saving.saved;
+  }
+
+  /** Sends the form; false when it was not saved. */
+  private async send(): Promise<boolean> {
+    let done = false;
     await submit(this.editorForm, async () => {
       const model = this.model();
       const fields: TripFields = {
@@ -525,24 +729,69 @@ export class TripsPage {
         days: this.tripDays(),
       };
       this.error.set('');
+      const run = this.formRun;
       try {
         const id = this.editingId();
         const saved = id
-          ? await firstValueFrom(this.tripsApi.update(id, fields))
-          : await firstValueFrom(this.tripsApi.create(fields));
+          ? await saveAnswer(this.tripsApi.update(id, fields, this.openedVersion))
+          : await saveAnswer(this.tripsApi.create(fields));
+        done = true;
+        // A reload may have listed the new trip before this answer came.
         this.trips.update((trips) =>
-          id ? trips.map((trip) => (trip.id === saved.id ? saved : trip)) : [...trips, saved],
+          trips.some((trip) => trip.id === saved.id)
+            ? trips.map((trip) => (trip.id === saved.id ? saved : trip))
+            : [...trips, saved],
         );
+        if (run !== this.formRun) {
+          this.status.set(`${saved.name} was saved.`);
+          if (this.error() === SAVE_RUNNING) this.error.set('');
+          return;
+        }
+        this.status.set('Trip saved.');
+        this.formRun++;
         this.editorOpen.set(false);
         this.editingId.set(null);
-        this.status.set('Trip saved.');
         this.pageTitle()?.nativeElement.focus();
       } catch (error) {
-        this.error.set(
-          this.apiError(error) ?? 'Could not save the trip. Check its details and try again.',
+        this.status.set('');
+        const unanswered = noAnswer(error, fields.name);
+        if (unanswered) {
+          // It may have been saved: list it now, or once the open form is left.
+          if (this.editorOpen()) this.newerTrip = true;
+          else void this.load(run);
+        }
+        if (run !== this.formRun) {
+          this.showError(unanswered ?? `${fields.name} was not saved.`);
+          return;
+        }
+        this.showError(
+          unanswered ??
+            this.apiError(error) ??
+            'Could not save the trip. Check its details and try again.',
         );
       }
     });
+    return done;
+  }
+
+  /** Focuses the first of the selectors present once the page has changed: the pressed button may be gone (B-015). */
+  private focusNext(...selectors: string[]): void {
+    afterNextRender(
+      () => {
+        const root = this.host.nativeElement;
+        selectors
+          .map((selector) => root.querySelector<HTMLElement>(selector))
+          .find((element) => element !== null)
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Keeps focus on the moved stop: the control that was pressed, or another one when it is now disabled. */
+  private focusStop(stops: string, index: number, offset: -1 | 1): void {
+    const stop = `${stops}:nth-child(${index + 1})`;
+    this.focusNext(`${stop} [data-move="${offset}"]:enabled`, `${stop} button:enabled`);
   }
 
   private stopsChanged(trip: Trip): boolean {
@@ -552,16 +801,20 @@ export class TripsPage {
   }
 
   private async applyVariantChange(request: Observable<Trip>): Promise<void> {
+    const run = this.formRun;
     this.error.set('');
     this.status.set('');
     try {
       const updated = await firstValueFrom(request);
       this.trips.update((trips) => trips.map((trip) => (trip.id === updated.id ? updated : trip)));
+      if (run !== this.formRun) return;
+      this.openedVersion = updated.updatedAt;
       this.savedDays.set(updated.days);
       const active = updated.variants.find((variant) => variant.id === updated.activeVariantId);
       this.status.set(`Editing ${active?.name ?? 'the plan'}.`);
     } catch (error) {
-      this.error.set(this.apiError(error) ?? 'Could not change the plan. Try again.');
+      if (run !== this.formRun) return;
+      this.showError(this.apiError(error) ?? 'Could not change the plan. Try again.');
     }
   }
 
@@ -629,8 +882,24 @@ export class TripsPage {
     );
   }
 
+  private showError(message: string): void {
+    this.error.set(message);
+    revealAlert(this.host.nativeElement, this.injector);
+  }
+
   private apiError(error: unknown): string | null {
     if (!(error instanceof HttpErrorResponse)) return null;
+    if (error.status === 412) {
+      this.newerTrip = true;
+      return (
+        'Nothing was saved: this trip was changed somewhere else after you opened it. What you typed is still here. ' +
+        'To see the newer trip, cancel and edit it again; note first what you want to keep.'
+      );
+    }
+    if (error.status === 404) {
+      this.newerTrip = true;
+      return 'Nothing was saved: this trip has been deleted. What you typed is still here.';
+    }
     const response = error.error as { errors?: unknown } | null;
     return Array.isArray(response?.errors) &&
       response.errors.every((message: unknown) => typeof message === 'string')
@@ -654,7 +923,14 @@ export class TripsPage {
     const placeId = days.find((day) => day.date === fromDate)?.stops[fromIndex];
     if (!placeId) return;
     this.savedDays.set(moveTripStop(days, fromDate, fromIndex, toDate, toIndex));
-    this.status.set(`${this.placeName(placeId)} moved to ${toDate}.`);
+    const stops = this.tripDays().find((day) => day.date === toDate)!.stops;
+    const position = `stop ${Math.min(toIndex, stops.length - 1) + 1} of ${stops.length}`;
+    const name = this.placeName(placeId);
+    this.status.set(
+      fromDate === toDate
+        ? `${name} is now ${position}.`
+        : `${name} moved to ${toDate}, ${position}.`,
+    );
   }
 
   private async loadLegs(specs: readonly TripLegSpec[]): Promise<void> {
@@ -683,7 +959,8 @@ export class TripsPage {
     );
   }
 
-  private async load(): Promise<void> {
+  /** With `run`, a failure is shown only while that form is still the one asked for. */
+  private async load(run?: number): Promise<boolean> {
     try {
       const [trips, settings, places] = await Promise.all([
         firstValueFrom(this.tripsApi.list()),
@@ -693,8 +970,11 @@ export class TripsPage {
       this.trips.set(trips);
       this.settings.set(settings);
       this.places.set(places);
+      return true;
     } catch {
-      this.error.set('Could not load trips and places. Try again.');
+      if (run === undefined || run === this.formRun)
+        this.showError('Could not load trips and places. Try again.');
+      return false;
     }
   }
 }

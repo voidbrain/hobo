@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type { ImageAttribution, Place, PlaceFields, PlacePatch } from '../core/place';
 import type { TaxonomyKind } from '../core/place-taxonomy';
+import { ifUnchanged } from './if-unchanged';
 
 const BASE = '/api/places';
 
@@ -24,8 +25,9 @@ export class PlacesApi {
     return this.http.post<Place>(BASE, fields);
   }
 
-  update(id: string, patch: PlacePatch): Observable<Place> {
-    return this.http.patch<Place>(`${BASE}/${encodeURIComponent(id)}`, patch);
+  /** `readAt` is the `updatedAt` of the place as the caller read it: a place changed since is not written, 412 (B-020). */
+  update(id: string, patch: PlacePatch, readAt: string): Observable<Place> {
+    return this.http.patch<Place>(`${BASE}/${encodeURIComponent(id)}`, patch, ifUnchanged(readAt));
   }
 
   remove(id: string): Observable<void> {

@@ -46,9 +46,10 @@ describe('PlacesApi', () => {
     expect(create.request.body).toEqual({ name: 'Lantern Hill' });
     create.flush(place);
 
-    api.update('p-1', { timeSpent: '2h' }).subscribe((v) => seen.push(v));
+    api.update('p-1', { timeSpent: '2h' }, place.updatedAt).subscribe((v) => seen.push(v));
     const update = http.expectOne({ method: 'PATCH', url: '/api/places/p-1' });
     expect(update.request.body).toEqual({ timeSpent: '2h' });
+    expect(update.request.headers.get('if-match')).toBe(`"${place.updatedAt}"`);
     update.flush({ ...place, timeSpent: '2h' });
 
     api.remove('p-1').subscribe(() => seen.push('removed'));

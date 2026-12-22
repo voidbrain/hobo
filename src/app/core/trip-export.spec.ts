@@ -1,6 +1,7 @@
 import type { Place } from './place';
 import type { Trip } from './trip';
-import { type TripExport, buildTripExport, toGpx, toKml } from './trip-export';
+import { type TripExport, buildTripExport, exportFileName, toGpx, toKml } from './trip-export';
+import { describeExport } from './trip-export-message';
 
 // Invented places and coordinates only.
 const SAMPLE: TripExport = {
@@ -157,6 +158,87 @@ describe('buildTripExport', () => {
     const built = buildTripExport(trip, places);
     expect(built.name).toBe('Sample trip');
     expect(built.points.map((p) => p.name)).toEqual(['Home', 'Gamma', 'Alpha', 'Home']);
+  });
+
+  it('leaves out what it is told to, at the ends and among the stops', () => {
+    const places = [
+      place('a', 'Alpha', { lat: 1, lng: 2 }),
+      place('h', 'Home', { lat: 0, lng: 0 }),
+    ];
+    const built = buildTripExport(tripOf([['a', 'h'], []]), places, (spot) => spot.name === 'Home');
+    expect(built.points.map((p) => p.name)).toEqual(['Alpha']);
+  });
+});
+
+describe('describeExport', () => {
+  const at = { lat: 1, lng: 2 };
+  const end = (name: string, location: Place['location'] = at) => ({
+    name,
+    location,
+    placeId: null,
+  });
+  const home = end('Willow House', { lat: 5, lng: 6 });
+  const quay = { ...place('q', 'Quay', at), notes: 'Ask at the willow  house' };
+  const say = (trip: Partial<Trip>, more: object = {}) =>
+    describeExport({
+      file: 'Trip.gpx',
+      points: 2,
+      trip: { ...tripOf([['q'], []]), from: null, to: null, ...trip },
+      places: [quay],
+      home,
+      isHome: (spot) => spot.name === 'Willow House',
+      includeHome: false,
+      includeNotes: false,
+      ...more,
+    });
+
+  it('names a start and an end without a location, not only the stops', () => {
+    expect(say({ from: end('Camp', null), to: end('Inn', null) }, { places: [] })).toBe(
+      'Trip.gpx was downloaded, with 2 points. Without a location, so not in the file: the start, the end, 1 stop.',
+    );
+  });
+
+  it('says that home is left out, or that it is in the file', () => {
+    expect(say({ from: home })).toBe('Trip.gpx was downloaded, with 2 points. Left out: home.');
+    expect(say({ from: home }, { includeHome: true })).toBe(
+      'Trip.gpx was downloaded, with 2 points. Home is in the file, with its exact point.',
+    );
+  });
+
+  it('says which ends are in the file when no home is chosen', () => {
+    const none = { home: null, isHome: () => false };
+    expect(say({ from: end('A'), to: end('B') }, none)).toContain(
+      'No home is chosen in Places, so the start and end are included.',
+    );
+    expect(say({ to: end('B') }, none)).toContain(
+      'No home is chosen in Places, so the end is included.',
+    );
+    expect(say({}, none)).toBe('Trip.gpx was downloaded, with 2 points.');
+  });
+
+  it("warns where home's name is still in the file", () => {
+    expect(say({ name: 'Willow house to sea' })).toContain(
+      "Home's name is still in the file: in the trip's name, also in the file name.",
+    );
+    expect(say({ from: home }, { includeNotes: true })).toContain(
+      "Home's name is still in the file: in the notes of Quay.",
+    );
+    expect(say({ from: home })).not.toContain('still in the file');
+    expect(say({ to: end('Gate of Willow House') })).toContain(
+      "Home's name is still in the file: in the name of Gate of Willow House.",
+    );
+    expect(say({ name: 'Willow House', from: home }, { includeHome: true })).not.toContain(
+      'still in the file',
+    );
+  });
+});
+
+describe('exportFileName', () => {
+  it('keeps the trip name, without what a file name cannot hold', () => {
+    expect(exportFileName('Coast Loop', 'gpx')).toBe('Coast Loop.gpx');
+    expect(exportFileName('../Alps: 5/12\n"north"', 'kml')).toBe('Alps 5 12 north.kml');
+    expect(exportFileName(' /:. ', 'gpx')).toBe('trip.gpx');
+    expect(exportFileName('x'.repeat(200), 'gpx')).toBe(`${'x'.repeat(80)}.gpx`);
   });
 });
 

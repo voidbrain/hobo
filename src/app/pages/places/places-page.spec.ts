@@ -2,10 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { Subject, of, throwError } from 'rxjs';
+import { Subject, of, throwError, type Observable } from 'rxjs';
 import { afterEach } from 'vitest';
 import autocompleteFixture from '../../../../server/fixtures/ors/geocode-autocomplete.json';
 import { PlacesApi } from '../../data/places-api';
+import { TripsApi } from '../../data/trips-api';
+import type { HoboSettings } from '../../core/trip';
 import type { ImageAttribution, Place } from '../../core/place';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
@@ -38,15 +40,30 @@ const place: Place = {
 };
 
 describe('PlacesPage', () => {
+  /** The place as the server has it: as last listed, or changed since by a rename in Settings or the page. */
+  const savedPlace = (id: string): Place => {
+    const last = (mock: { results: { value: unknown }[] }) => {
+      let seen: Place[] = [];
+      (mock.results.at(-1)?.value as Observable<Place[]> | undefined)?.subscribe((v) => (seen = v));
+      return seen.find((saved) => saved.id === id);
+    };
+    return last(api.reassignTaxonomy.mock) ?? last(api.list.mock)!;
+  };
   const api = {
     list: vi.fn(() => of([place])),
     create: vi.fn(() => of(place)),
+    get: vi.fn((id: string) => of(savedPlace(id))),
     update: vi.fn(() => of(place)),
     remove: vi.fn(() => of(undefined)),
     reassignTaxonomy: vi.fn(() => of([] as Place[])),
     uploadImage: vi.fn((_id: string, _data: Blob) => of(place)),
     removeImage: vi.fn((_id: string, _name: string) => of(undefined)),
     imageCredits: vi.fn((_id: string) => of({} as Record<string, ImageAttribution>)),
+  };
+
+  const tripsApi = {
+    getSettings: vi.fn(() => of({ home: null } as HoboSettings)),
+    updateSettings: vi.fn((patch: Partial<HoboSettings>) => of({ home: null, ...patch })),
   };
 
   afterEach(() => vi.restoreAllMocks());
@@ -59,6 +76,7 @@ describe('PlacesPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: PlacesApi, useValue: api },
+        { provide: TripsApi, useValue: tripsApi },
       ],
     });
   });
@@ -192,7 +210,11 @@ describe('PlacesPage', () => {
       await fixture.whenStable();
 
       // The rename is already on the server: only the user's own edits are sent (B-013).
-      expect(api.update).toHaveBeenCalledWith('place-1', { tags, notes: 'Bring a torch' });
+      expect(api.update).toHaveBeenCalledWith(
+        'place-1',
+        { tags, notes: 'Bring a torch' },
+        place.updatedAt,
+      );
     },
   );
 
@@ -223,6 +245,7 @@ describe('PlacesPage', () => {
     expect(api.update).toHaveBeenCalledWith(
       'place-1',
       expect.objectContaining({ category: 'Castles' }),
+      place.updatedAt,
     );
   });
 
@@ -284,7 +307,8 @@ describe('PlacesPage', () => {
       await fixture.whenStable();
 
       const saved = expect.objectContaining({ name: 'Old Mill', ...to });
-      if (form === 'edit') expect(api.update).toHaveBeenCalledWith('place-1', saved);
+      if (form === 'edit')
+        expect(api.update).toHaveBeenCalledWith('place-1', saved, place.updatedAt);
       else expect(api.create).toHaveBeenCalledWith(saved);
     },
   );
@@ -312,6 +336,80 @@ describe('PlacesPage', () => {
       .click();
     await fixture.whenStable();
     expect(document.activeElement).toBe(title);
+  });
+
+  describe('home (F-003-T05)', () => {
+    const mill = { ...place, id: 'place-mill', name: 'Mill Pond', location: pickedPoint };
+    const quay = { ...place, id: 'place-quay', name: 'Old Quay' };
+    const millHome = { name: mill.name, location: mill.location, placeId: mill.id };
+    const open = async (home: HoboSettings['home'], places: Place[] = [mill, quay]) => {
+      api.list.mockReturnValueOnce(of(places));
+      tripsApi.getSettings.mockReturnValueOnce(of({ home }));
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const button = (name: string) =>
+        [...root.querySelectorAll('button')].find(
+          (candidate) => candidate.getAttribute('aria-label') === name,
+        );
+      const press = async (name: string) => {
+        button(name)!.focus();
+        button(name)!.click();
+        await fixture.whenStable();
+      };
+      const tagged = () =>
+        [...root.querySelectorAll('.home-tag')].map((tag) => tag.closest('h2')?.textContent);
+      const said = () => root.querySelector('[role="status"]')?.textContent?.trim();
+      return { root, button, press, tagged, said };
+    };
+
+    it('makes a saved place home, tags it, says so and keeps the focus', async () => {
+      const { press, tagged, said } = await open(null);
+      expect(tagged()).toEqual([]);
+      await press('Use as home: Mill Pond');
+      expect(tripsApi.updateSettings).toHaveBeenCalledWith({ home: millHome });
+      expect(tagged()).toEqual([expect.stringContaining('Mill Pond')]);
+      expect(said()).toBe('Mill Pond is now home. New trips start and end there.');
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove as home: Mill Pond');
+    });
+
+    it('removes home and says that saved trips stay as they are', async () => {
+      const { press, tagged, said } = await open(millHome);
+      await press('Remove as home: Mill Pond');
+      expect(tripsApi.updateSettings).toHaveBeenCalledWith({ home: null });
+      expect(tagged()).toEqual([]);
+      expect(said()).toBe(
+        'Mill Pond is no longer home. Saved trips stay as they are. NERV can see it like any other place.',
+      );
+    });
+
+    it('says what happens to the old home, and that a place with no location gives no distances', async () => {
+      const { press, tagged, said } = await open(millHome);
+      await press('Use as home: Old Quay');
+      expect(tagged()).toEqual([expect.stringContaining('Old Quay')]);
+      expect(said()).toBe(
+        'Old Quay is now home. New trips start and end there. Add its location to get distances. ' +
+          'Mill Pond is no longer home. Saved trips stay as they are. NERV can see it like any other place.',
+      );
+    });
+
+    it('can still remove a home whose place was deleted', async () => {
+      const { root, press } = await open({ ...millHome, placeId: null }, [quay]);
+      expect(root.querySelector('#home-not-saved')?.textContent).toContain('Mill Pond');
+      await press('Remove as home: Mill Pond');
+      expect(root.querySelector('#home-not-saved')).toBeNull();
+      expect(document.activeElement?.id).toBe('places-title');
+    });
+
+    it('keeps the old home and says so when the change fails', async () => {
+      const { root, press, tagged } = await open(millHome);
+      tripsApi.updateSettings.mockReturnValueOnce(throwError(() => new Error('offline')));
+      await press('Use as home: Old Quay');
+      expect(tagged()).toEqual([expect.stringContaining('Mill Pond')]);
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+        'Could not change home. Try again.',
+      );
+    });
   });
 
   it('creates a place from its name and optional details', async () => {
@@ -515,7 +613,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
     const description = root.querySelector<HTMLTextAreaElement>('#place-description')!;
@@ -529,6 +627,7 @@ describe('PlacesPage', () => {
     expect(api.update).toHaveBeenCalledWith(
       'place-1',
       expect.objectContaining({ description: 'A mountain fortress' }),
+      place.updatedAt,
     );
     expect(root.textContent).toContain('A mountain fortress');
   });
@@ -548,7 +647,7 @@ describe('PlacesPage', () => {
     root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
     await fixture.whenStable();
 
-    expect(api.update).toHaveBeenCalledWith('place-1', { notes: 'Bring a torch' });
+    expect(api.update).toHaveBeenCalledWith('place-1', { notes: 'Bring a torch' }, place.updatedAt);
   });
 
   it.each([
@@ -602,7 +701,286 @@ describe('PlacesPage', () => {
     root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
     await fixture.whenStable();
 
-    expect(api.update).toHaveBeenCalledWith('place-1', sent);
+    expect(api.update).toHaveBeenCalledWith('place-1', sent, place.updatedAt);
+  });
+
+  describe('refuses to save over a newer value of the same field (B-020)', () => {
+    const REFUSED =
+      'Nothing was saved: this place was changed somewhere else in the meantime. What you typed is still here. ' +
+      'To see the newer place, cancel and edit it again; note first what you want to keep.';
+    async function editNotes(typed: string) {
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const notes = () => root.querySelector<HTMLTextAreaElement>('#place-notes')!;
+      root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+      await fixture.whenStable();
+      notes().value = typed;
+      notes().dispatchEvent(new Event('input', { bubbles: true }));
+      const save = async () => {
+        root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+        await fixture.whenStable();
+      };
+      await save();
+      return {
+        root,
+        notes,
+        save,
+        settle: () => fixture.whenStable(),
+        alert: () => root.querySelector('[role="alert"]')?.textContent?.trim(),
+      };
+    }
+    const newer = { ...place, notes: 'Closed on Monday', updatedAt: '2026-11-27T11:00:00.000Z' };
+
+    it('keeps what was typed, says why each time, and opens the newer place after Cancel', async () => {
+      api.get.mockReturnValueOnce(of(newer)).mockReturnValueOnce(of(newer));
+      const page = await editNotes('Bring a torch');
+      expect(page.alert()).toBe(REFUSED);
+      expect(page.notes().value).toBe('Bring a torch');
+      await page.save();
+      expect(api.update).not.toHaveBeenCalled();
+
+      const cancel = [...page.root.querySelectorAll<HTMLElement>('#place-form button')].find(
+        (b) => b.textContent?.trim() === 'Cancel',
+      )!;
+      cancel.click();
+      await page.settle();
+      page.root.querySelector<HTMLButtonElement>('.edit-place')!.click();
+      await page.settle();
+      expect(page.notes().value).toBe('Closed on Monday');
+    });
+
+    it('saves when another field changed, or both sides typed the same', async () => {
+      api.get.mockReturnValueOnce(of({ ...newer, notes: '', category: 'Castles' }));
+      await editNotes('Bring a torch');
+      expect(api.update).toHaveBeenLastCalledWith(
+        'place-1',
+        { notes: 'Bring a torch' },
+        newer.updatedAt,
+      );
+      api.get.mockReturnValueOnce(of(newer));
+      await editNotes('Closed on Monday');
+      expect(api.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('is refused too when the place changes between that check and the save', async () => {
+      api.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 412 })));
+      const page = await editNotes('Bring a torch');
+      expect(page.alert()).toBe(REFUSED);
+      expect(page.notes().value).toBe('Bring a torch');
+    });
+
+    it('says that the place has been deleted', async () => {
+      api.get.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 404 })));
+      const page = await editNotes('Bring a torch');
+      expect(page.alert()).toBe(
+        'Nothing was saved: this place has been deleted. What you typed is still here.',
+      );
+    });
+  });
+
+  describe('keeps a late save to the form that asked for it (B-021)', () => {
+    const other: Place = { ...place, id: 'place-2', name: 'Lago Verde', notes: 'Quiet' };
+    async function open(places = [place, other]) {
+      api.list.mockReturnValueOnce(of(places));
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const settle = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await fixture.whenStable();
+      };
+      const press = async (name: string) => {
+        [...root.querySelectorAll<HTMLElement>('button')]
+          .find((b) => b.textContent?.trim() === name)!
+          .click();
+        await settle();
+      };
+      const field = (id: string) => root.querySelector<HTMLTextAreaElement>(id);
+      const type = async (id: string, value: string) => {
+        field(id)!.value = value;
+        field(id)!.dispatchEvent(new Event('input', { bubbles: true }));
+        await settle();
+      };
+      const save = async () => {
+        root.querySelector<HTMLFormElement>('#place-form')!.requestSubmit();
+        await settle();
+      };
+      return {
+        root,
+        settle,
+        press,
+        type,
+        save,
+        value: (id: string) => field(id)?.value,
+        alert: () => root.querySelector('[role="alert"]')?.textContent?.trim(),
+      };
+    }
+
+    it('leaves the next form open, and Save pressed meanwhile says that nothing was saved', async () => {
+      const page = await open();
+      const late = new Subject<Place>();
+      api.update.mockReturnValueOnce(late);
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      await page.save();
+      expect(page.alert()).toBeUndefined();
+      await page.press('Cancel');
+      await page.press('Edit Lago Verde');
+      await page.type('#place-notes', 'Typed meanwhile');
+      await page.save();
+      expect(api.update).toHaveBeenCalledTimes(1);
+      expect(page.alert()).toBe(
+        'Nothing was saved yet: another place is still being saved. Press Save place again in a moment.',
+      );
+      late.next({ ...place, notes: 'Bring a torch' });
+      late.complete();
+      await page.settle();
+      expect(page.value('#place-notes')).toBe('Typed meanwhile');
+      expect(page.root.textContent).toContain('Rocca Calascio was saved.');
+      expect(page.alert()).toBeUndefined();
+      await page.save();
+      expect(api.update).toHaveBeenLastCalledWith(
+        'place-2',
+        { notes: 'Typed meanwhile' },
+        other.updatedAt,
+      );
+    });
+
+    it('compares with the place it was opened from, and names a place that was not saved', async () => {
+      const page = await open();
+      const late = new Subject<Place>();
+      api.get.mockReturnValueOnce(late);
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      await page.press('Cancel');
+      await page.press('Edit Lago Verde');
+      // Changed elsewhere to the very notes the second place was opened with.
+      late.next({ ...place, notes: 'Quiet' });
+      late.complete();
+      await page.settle();
+      expect(api.update).not.toHaveBeenCalled();
+      expect(page.alert()).toBe('Rocca Calascio was not saved.');
+      expect(page.value('#place-notes')).toBe('Quiet');
+    });
+
+    it('saves changed tags when a saved tag has a comma in it', async () => {
+      const comma = { ...place, tags: ['x, y'] };
+      const page = await open([comma]);
+      api.get.mockReturnValueOnce(of(comma));
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-tags', 'x, y, z');
+      await page.save();
+      expect(page.alert()).toBeUndefined();
+      expect(api.update).toHaveBeenLastCalledWith(
+        'place-1',
+        { tags: ['x', 'y', 'z'] },
+        place.updatedAt,
+      );
+    });
+
+    it('opens the newer place on Edit after a save refused by the server', async () => {
+      const page = await open();
+      api.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 412 })));
+      api.list.mockReturnValueOnce(of([{ ...place, notes: 'Closed on Monday' }, other]));
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      expect(page.value('#place-notes')).toBe('Bring a torch');
+      await page.press('Cancel');
+      await page.press('Edit Rocca Calascio');
+      expect(page.value('#place-notes')).toBe('Closed on Monday');
+    });
+
+    it('stops waiting for a save after 30 seconds', async () => {
+      const page = await open();
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        api.update.mockReturnValueOnce(new Subject<Place>());
+        await page.press('Edit Rocca Calascio');
+        await page.type('#place-notes', 'Bring a torch');
+        await page.save();
+        vi.advanceTimersByTime(30_000);
+        await page.settle();
+        expect(page.alert()).toBe(
+          'No answer after 30 seconds: Rocca Calascio may or may not have been saved. Check in another tab before you save it again.',
+        );
+        expect(page.value('#place-notes')).toBe('Bring a torch');
+        await page.save();
+        expect(api.update).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    async function afterThirtySeconds(
+      run: (page: Awaited<ReturnType<typeof open>>) => Promise<void>,
+    ) {
+      const page = await open();
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        await page.press('Edit Rocca Calascio');
+        await page.type('#place-notes', 'Bring a torch');
+        await page.save();
+        vi.advanceTimersByTime(30_000);
+        await page.settle();
+        await run(page);
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it('opens the place as saved on Edit after a save without an answer', async () => {
+      api.update.mockImplementationOnce(() => {
+        api.list.mockReturnValueOnce(of([{ ...place, notes: 'Read after the save' }, other]));
+        return new Subject<Place>();
+      });
+      await afterThirtySeconds(async (page) => {
+        expect(page.alert()).toContain('may or may not have been saved');
+        await page.press('Cancel');
+        await page.press('Edit Rocca Calascio');
+        expect(page.value('#place-notes')).toBe('Read after the save');
+      });
+    });
+
+    it('says that nothing was saved when the place could not be read first', async () => {
+      api.get.mockReturnValueOnce(new Subject<Place>());
+      await afterThirtySeconds(async (page) => {
+        expect(page.alert()).toBe(
+          'Nothing was saved: no answer after 30 seconds. What you typed is still here. Try again.',
+        );
+        expect(page.value('#place-notes')).toBe('Bring a torch');
+        expect(api.update).not.toHaveBeenCalled();
+      });
+    });
+
+    it('keeps the refusal in view when the list cannot be read again', async () => {
+      const page = await open();
+      api.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 412 })));
+      api.list.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
+      await page.press('Edit Rocca Calascio');
+      await page.type('#place-notes', 'Bring a torch');
+      await page.save();
+      expect(page.alert()).toContain('Nothing was saved: this place was changed somewhere else');
+    });
+
+    it('a late new place does not close the next new form', async () => {
+      const page = await open();
+      const late = new Subject<Place>();
+      api.create.mockReturnValueOnce(late);
+      await page.press('Add place');
+      await page.type('#place-name', 'First');
+      await page.save();
+      await page.press('Cancel');
+      await page.press('Add place');
+      await page.type('#place-name', 'Second');
+      late.next({ ...place, id: 'place-3', name: 'First' });
+      late.complete();
+      await page.settle();
+      expect(page.value('#place-name')).toBe('Second');
+    });
   });
 
   it('shows an existing location on the edit map and displays its coordinates', async () => {
@@ -610,7 +988,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
     expect(root.textContent).toContain('Selected coordinates: 45.20000, 9.30000');
@@ -618,12 +996,29 @@ describe('PlacesPage', () => {
     expect(map.markers()).toEqual([{ location: pickedPoint, label: place.name }]);
   });
 
+  it('returns focus to the location search after clearing the location (B-015)', async () => {
+    api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-place')?.click();
+    await fixture.whenStable();
+    const clear = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Clear location',
+    )!;
+    clear.focus();
+    clear.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('location-search');
+  });
+
   it('clears a saved location by sending null when the edited place is saved', async () => {
     api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
     root.querySelector<HTMLButtonElement>('button.secondary')!.click();
     const name = root.querySelector<HTMLInputElement>('#place-name')!;
@@ -634,7 +1029,11 @@ describe('PlacesPage', () => {
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
 
-    expect(api.update).toHaveBeenCalledWith('place-1', expect.objectContaining({ location: null }));
+    expect(api.update).toHaveBeenCalledWith(
+      'place-1',
+      expect.objectContaining({ location: null }),
+      place.updatedAt,
+    );
   });
 
   it('closes the form when editing is cancelled', async () => {

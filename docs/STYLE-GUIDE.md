@@ -80,10 +80,12 @@ Shared parts follow the Bricks-ready contract above and move to 🧱 Bricks unde
 | Map | `hobo-map-view` (`src/app/maps/map-view.ts`) | markers, routes, tiles | Local: Bricks has no map component yet (F-010) |
 | Photo picker and thumbnails | `hobo-place-images` (`src/app/pages/places/place-images.ts`), in the place editor | thumbnails with a Remove button each; a credit line under an image that has one (author · licence · source, the source linked; `--font-size-small`, `--color-muted`, link `--color-accent`; F-018-T04); busy and error states | Local: Bricks has no photo strip yet (🧱 Bricks:F-063, after its `bx-file-drop` F-043-T01); B-003 wired it |
 | Tabs | plan tabs in the trip editor (`src/app/pages/trips/trips-page.html`, `role="tablist"`, arrow keys, Home, End, manual activation) | one tab per trip plan | Local: Hobo does not depend on `@voidbrain/bricks` yet (F-010-T02); 🧱 Bricks `bx-tabs` replaces it with the adoption (F-006-T02) |
+| Tag next to a name | `.home-tag` in the places list (`src/app/pages/places/places-page.html`) | one: `Home`, text in a 1px `--color-accent` border | Local: Hobo does not depend on `@voidbrain/bricks` yet (F-010-T02) |
 
 ## Accessibility
 
 - Every interactive element is reachable and operable by keyboard, with a visible focus and an accessible name.
+- When the pressed control goes away or is disabled, focus moves to what comes next: the title of the part that opened or changed, the field to fill again, or the item that moved. It never falls back to the page (B-015).
 - Colour never carries meaning alone. Text meets WCAG AA contrast on its real background.
 - Images that carry meaning have alt text; decorative ones have `alt=""`.
 

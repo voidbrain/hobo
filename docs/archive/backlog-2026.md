@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 5 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 11 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -1139,6 +1139,222 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Decisions | — |
 | Opened | 2026-12-22 |
 | Verification | Page tests and e2e/place-save.spec.ts in CI; two-tab browser run 2026-12-22 on the local server |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-007
+
+**A trip keeps the old location of a saved place used as its start or end**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #122 merged 2026-12-22 on green CI, review APPROVE at 7f646ee; main CI run 51065855200 on fc1933d green.
+
+| | |
+|---|---|
+| **Issue** | A trip's from/to (and settings.home) store a copy of a saved place's location next to its placeId. Moving that place (PATCH /api/places/:id with a new location) updates neither: store.update replaces only the place row. The trip editor routes a place: choice from the place's current location, while hobo_trip_totals (MCP) and every other reader of the stored trip route from the old copy, so the app and trip_totals give different numbers again (the B-006 goal), and the home choice routes from the old copy in both. Found by the 2026-12-20 full audit (UTC). |
+| **Reproduce** | Audit repro on main 775c0a3 (invented data): create place Base camp at 45.1,12.1; create a trip with from and to {name, location, placeId} of that place; update the place's location to 46.5,11.3; getTrip(...).from.location is still 45.1,12.1. |
+| **Check** | A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #122 merged 2026-12-22 on green CI, review APPROVE at 7f646ee; main CI run 51065855200 on fc1933d green. 2026-12-20: opened by the full audit (PR #115); first step B-007-T01. 2026-12-22: B-007-T01 implemented, waits on its merge; evidence in the step.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-20 |
+| Verification | Server tests and e2e/moved-place.spec.ts in CI; the exports read the same stored trip (F-008-T08) |
+| Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+### B-014
+
+**The start page says there is nothing yet when places and trips exist**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #123 merged 2026-12-22 on green CI, review APPROVE at 2ced729; main CI run 51082194229 on 2578f84 green.
+
+| | |
+|---|---|
+| **Issue** | The start page is still the scaffold: it always shows "Nothing here yet: places come first" and a fixed list of times on site. Found 2026-12-22 in the rehearsal of F-037 with two places and one trip saved. |
+| **Reproduce** | Save a place and a trip, open /. |
+| **Check** | The start page shows or leads to the saved places and trips; the empty text appears only without data. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #123 merged 2026-12-22 on green CI, review APPROVE at 2ced729; main CI run 51082194229 on 2578f84 green. 2026-12-22: opened; first step B-014-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Page and browser tests in CI; seen in a browser on 5d4bde9 |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-015
+
+**Keyboard focus is lost after creating a place in the trip editor and after opening a trip**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #126 merged 2026-12-22 on green CI, review APPROVE at 7d3f03b; main CI run 51088097824 on 696c212 green.
+
+| | |
+|---|---|
+| **Issue** | On Trips, focus falls to the page body when Create place and add stop succeeds (the button disables itself as the name field empties) and when Edit opens a saved trip (the pressed button leaves the page). A keyboard or screen-reader user loses their place. The same fault on Places was B-012. |
+| **Reproduce** | At /trips, with the keyboard: open Edit on a saved trip and read document.activeElement: it is BODY. In the editor type a name in Add a place by name, Tab to Create place and add stop, press Enter: it is BODY again. Seen 2026-12-22 on main fc1933d in Chromium (F-003-T04). |
+| **Check** | After Create place and add stop, focus is on Add a place by name; after Edit, focus is in the opened editor; both by keyboard in a browser. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #126 merged 2026-12-22 on green CI, review APPROVE at 7d3f03b; main CI run 51088097824 on 696c212 green. 2026-12-22: opened; first step B-015-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Page tests in CI; keyboard walk in Chromium 2026-12-22; no screen reader |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-017
+
+**An installed Hobo can lose sight of its data in an update or a cut restore**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #128 merged 2026-12-22 on green CI, review APPROVE at 9363bfd; main CI run 51088097824 on 696c212 green.
+
+| | |
+|---|---|
+| **Issue** | Two gaps in npm run service (F-037). (a) restore cut after it set the data aside, then a restart of the Mac: launchd starts the new version on an empty folder; once it answers, status says Hobo is running with 0 places and the update counts as done. (b) An update whose new version answers but lost data counts as done, and its snapshot joins the ordinary ones, of which only five are kept. |
+| **Reproduce** | The B-017 tests in server/service.test.ts, without the fix (main 2578f84). |
+| **Check** | After a cut restore and a restart nothing runs on an empty folder, and restore finishes the job; an update after which there are fewer places, trips or images is reported, keeps its snapshot and blocks the next install until the owner restores or says the change was theirs. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #128 merged 2026-12-22 on green CI, review APPROVE at 9363bfd; main CI run 51088097824 on 696c212 green. 2026-12-22: opened; first step B-017-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Service tests in CI; rehearsed with the real launchd in a scratch home, not on the owner's install; the Mac restart was simulated |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-018
+
+**An update can start its snapshot before the old version has closed the database**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #130 merged 2026-12-22 on green CI, review APPROVE at fddef37; main CI run 51096933891 on 5d4bde9 green.
+
+| | |
+|---|---|
+| **Issue** | The Mac's Hobo stops for an update: its port is free before its last write is done and its database is closed. The update waits only for the port, so the snapshot stops with 'database is locked' (seen in CI on #127), or misses the last change. The install stops safely, but the owner sees an error that a second try does not give. |
+| **Reproduce** | Update a service that needs a moment to close its data after its port is free: server/service.test.ts and server/backup.test.ts do it with a delayed close and a held lock. |
+| **Check** | An update or a restore goes on only once the old version has let go of its data; a backup waits up to ten seconds for a locked database; both then say plainly what is wrong and leave no half backup. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #130 merged 2026-12-22 on green CI, review APPROVE at fddef37; main CI run 51096933891 on 5d4bde9 green. 2026-12-22: opened; first step B-018-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Service and backup tests in CI; the late write rehearsed with the real launchd in a scratch home, not on the owner's install |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-020
+
+**Save trip drops what was added while the editor was open**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #138 (B-020-T01) and #140 (B-020-T02) merged 2026-12-22 on green CI, reviews APPROVE at 832ab47 and 0d629e4; main CI run 51119199577 on 19849f5 green.
+
+| | |
+|---|---|
+| **Issue** | The trip editor saves every field of the trip as it was opened, with no check for a newer version. A stop that NERV or another tab added meanwhile is lost, and nothing says so. |
+| **Reproduce** | At /trips open Edit on a saved trip and change its name. Add a place to the trip with hobo_add_place_to_trip, or in another tab. Press Save trip: Trip saved, and the added stop is gone. |
+| **Check** | Save is refused with a plain message in view, the typed values stay in the form, and the added stop stays in the trip. After Cancel and Edit the newer trip opens and can be saved. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #138 (B-020-T01) and #140 (B-020-T02) merged 2026-12-22 on green CI, reviews APPROVE at 832ab47 and 0d629e4; main CI run 51119199577 on 19849f5 green. 2026-12-22: opened; first step B-020-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Seen in a browser against a temporary Hobo with invented data, and in e2e/trip-stale-save.spec.ts and e2e/place-save.spec.ts. Two changes in the same millisecond are not noticed. |
 | Reviewed | 2026-12-22 |
 
 </details>

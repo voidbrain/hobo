@@ -4,7 +4,7 @@
   "parent": "F-037",
   "title": "Install, status and uninstall of the Hobo service, with the page and the owner's data",
   "goal": "Hobo's page and tools answer on one fixed local address whenever the Mac is on, from the owner's own data",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "npm run service -- install, status and uninstall: a launchd service (com.voidbrain.hobo) that starts at login and restarts when it stops, on Homebrew's stable Node link, from its own copy in ~/.hobo/app, never from a checkout",
     "127.0.0.1:4330 only, whatever the local settings say; no share page and no Funnel",
@@ -12,7 +12,8 @@
     "One server per data folder: a second one is refused; npm run server uses the checkout's own copy and says so",
     "http://127.0.0.1:4330 opens the built app on the same data as /mcp",
     "The owner page with the exact commands, checked against NERV's code; rehearsed with a scratch home, another label and another port",
-    "2026-12-22, implemented: server/service.test.ts (8 tests, committed first, failing); rehearsal with the real launchd (scratch home, invented data, label com.example.hobo-rehearsal, port 4339): refused while the original was open, copied 2 places and 1 trip with its hobo.sqlite and -wal unchanged, kept the data on a second install, back after a kill, page and trips seen in a browser, a scratch NERV home listed and granted the 6 tools, uninstalled. Not done: a restart of the Mac and NERV's answer in chat (F-037-T02)"
+    "2026-12-22, implemented: server/service.test.ts (8 tests, committed first, failing); rehearsal with the real launchd (scratch home, invented data, label com.example.hobo-rehearsal, port 4339): refused while the original was open, copied 2 places and 1 trip with its hobo.sqlite and -wal unchanged, kept the data on a second install, back after a kill, page and trips seen in a browser, a scratch NERV home listed and granted the 6 tools, uninstalled. Not done: a restart of the Mac and NERV's answer in chat (F-037-T02)",
+    "2026-12-22, closed: #123 merged 2026-12-22 on green CI, review APPROVE at 2ced729; main CI run 51082194229 on 2578f84 green. Seen on 5d4bde9 with the real launchd in a scratch home, a rehearsal label and port 4339: refused while the original was open, copied, page, status, update, uninstall, and the six grants in a scratch NERV home. A CI run failed later on a locked database in an update: fixed by B-018. Left to F-037-T02, the owner's: the real label and address, NERV's answer in chat, a restart of the Mac."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,7 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
     "agentHours": 0,

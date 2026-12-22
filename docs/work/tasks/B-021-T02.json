@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-021-T02",
+  "parent": "B-021",
+  "title": "A save that fails after the page is left tells nobody",
+  "goal": "The person learns that a trip was not saved, also after leaving Trips",
+  "status": "implemented",
+  "acceptance": [
+    "Found in the review of B-021 at 69bbd19 by reading, not tried: press Save trip with a slow answer and go to another page; when the save then fails, nothing says so and Angular logs NG0911, because the message belongs to a page that is gone",
+    "The failure is said where the person is, or the page is not left without a warning while a save runs; no Angular error in the console. A failing test first",
+    "2026-12-22: while a save runs, going to another Hobo page waits for its answer and says Saving the trip before leaving; if the save fails the person stays on Trips, with the message and what was typed. Tested through the real routes, failing first. Closing the tab or the browser is not held back"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/app.routes.ts",
+    "src/app/pages/trips/trips-page.ts",
+    "src/app/app.routes.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 140,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}

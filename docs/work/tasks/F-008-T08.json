@@ -4,10 +4,13 @@
   "parent": "F-008",
   "title": "Export GPX and KML from the trip editor",
   "goal": "The owner can save a trip as a GPX or KML file; today the serializers have no caller",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Finding 2 of docs/audits/2026-12-20-full.md: buildTripExport, toGpx and toKml (src/app/core/trip-export.ts, F-008-T01) are imported only by their spec; no page or route produces a file, so F-008's Check (files open in a GPX viewer and Google Earth) is not met",
-    "A failing page test first: the trip editor offers Export GPX and Export KML (notes only when chosen), which download the saved trip through trip-export.ts; a browser test downloads one; the control starts in Bricks if it needs a new component"
+    "A failing page test first: the trip editor offers Export GPX and Export KML (notes only when chosen), which download the saved trip through trip-export.ts; a browser test downloads one; the control starts in Bricks if it needs a new component",
+    "2026-12-22 (from F-003-T05): a trip's start or end that is home is left out of the GPX and KML file unless the owner chooses to include it, with a test; the file is made to be passed on, and trip-export.ts writes both ends with exact coordinates",
+    "2026-12-22, implemented on feat/f-008-t08-export: the editor of a saved trip has Export for a navigation app, with Export GPX and Export KML. The file is the trip as last saved, active plan. Home (as a start, an end or a stop) and place notes go in only when ticked, and the choice is forgotten when the editor opens again; private notes never go in. The message says how many points the file has and what is left out. The meaning of home moved from server/home-privacy.ts to src/app/core/home.ts, so NERV's answers and the files cannot disagree; the server tests are unchanged. Tests failed first; a browser test downloads both files. Files made in Chromium validate against the GPX 1.1 and KML 2.2 schemas; axe is clean in light and dark at 1440 and 390 px. Native controls only, so nothing for Bricks. Not opened in a GPX viewer or Google Earth yet: F-008-T10.",
+    "2026-12-22, after the review of 4a2e1e1: home and places are read again for each export, so a home chosen in another tab is left out and then offered, a tick for one home does not count for another, and no file is made if the read fails. The message names a start or end without a location, says when home is in the file or when none is chosen, and warns where home's name still is (trip name and file name, a place's name, ticked notes). Its element stays in the page and empties after a tick. Ten tests failed first; a browser test chooses home after the page was opened."
   ],
   "dependsOn": [],
   "resources": [
@@ -25,16 +28,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-20 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-20",
-    "agentHours": 1.5
+    "reviewed": "2026-12-22",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 115,
       "note": "recorded (audit 2026-12-20)"
+    },
+    {
+      "pr": 134,
+      "note": "recorded"
     }
   ],
   "areas": [

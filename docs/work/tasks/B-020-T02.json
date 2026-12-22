@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "B-020-T02",
+  "parent": "B-020",
+  "title": "A place field changed on both sides is lost without a word",
+  "goal": "Save place never drops a newer value of the same field in silence",
+  "status": "closed",
+  "acceptance": [
+    "Found while fixing B-020 by reading, not tried: Save place sends only the fields changed in the form (B-013), so other fields keep their newer value, but when the same field, for example the notes, was changed in another tab too, the last save wins and nothing says so",
+    "The save of that place is refused with the message trips give, the typed text stays in the form and the newer value stays saved; fields changed on one side only still merge. A failing test first",
+    "Checked with it: images are added and removed one by one on the server, and share links are made and revoked one by one, so neither overwrites; home is one value the person sets on purpose, the last choice wins",
+    "2026-12-22: the loss was shown first by a browser test. Save place reads the place again; a field changed here and elsewhere to different values is refused with the message in view, the form stays, and Cancel then Edit opens the newer place. Fields changed on one side only still merge, and the same text on both sides saves. The write names the version just read, so a change in between is refused too. A place deleted elsewhere is named as deleted"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/app.ts",
+    "src/app/data/places-api.ts",
+    "src/app/pages/places/places-page.ts",
+    "e2e/place-save.spec.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 140,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
