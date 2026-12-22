@@ -14,7 +14,8 @@ import { createServer } from 'node:net';
 import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
-import { createBackup, pruneBackups, restoreBackup } from './backup.ts';
+import { createBackup, LOCK_WAIT_MS, pruneBackups, restoreBackup } from './backup.ts';
+import { dataFree } from './data-lock.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
@@ -81,7 +82,10 @@ function imageCount(dataDir: string): number {
 }
 
 function countData(dataDir: string): DataCounts {
-  const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), { readOnly: true });
+  const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), {
+    readOnly: true,
+    timeout: LOCK_WAIT_MS,
+  });
   try {
     const rows = (table: string) =>
       db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)
@@ -158,11 +162,17 @@ async function eventually(
   }
 }
 
-/** Unloads the service and waits until launchd has let go of it. */
+/**
+ * Unloads the service and waits until launchd has let go of it, and its program of the data: the port is free
+ * before the last change is written and the database closed (B-018).
+ */
 async function stop(options: ServiceOptions): Promise<void> {
-  if (!isLoaded(options)) return;
-  options.run('launchctl', ['bootout', target(options.label)]);
-  await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
+  if (isLoaded(options)) {
+    options.run('launchctl', ['bootout', target(options.label)]);
+    await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
+  }
+  const { data } = servicePaths(options.home, options.label);
+  await eventually(options, () => dataFree(data), `a Hobo server still uses ${data}`);
 }
 
 async function served(port: number): Promise<Pick<DataCounts, 'places' | 'trips'> | undefined> {
@@ -383,11 +393,20 @@ export async function installService(
     rmSync(next, { recursive: true, force: true });
     rmSync(holding, { recursive: true, force: true });
     if (copied) {
-      // A copy no one used: the next install takes it afresh from the original.
-      await stop(options);
-      for (const part of [paths.data, paths.app, paths.plist])
-        rmSync(part, { recursive: true, force: true });
-      throw fail(`${reason}. Nothing is installed; the original is unchanged. See ${paths.log}`);
+      // A copy no one used: the next install takes it afresh from the original. While its server may still write to
+      // it, it is set aside instead, so that no later install runs on it.
+      const stopped = await stop(options).then(
+        () => true,
+        () => false,
+      );
+      const aside = `${paths.data}.unused-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+      if (stopped) rmSync(paths.data, { recursive: true, force: true });
+      else renameSync(paths.data, aside);
+      for (const part of [paths.app, paths.plist]) rmSync(part, { recursive: true, force: true });
+      const kept = stopped ? '' : ` The unused copy is set aside in ${aside}.`;
+      throw fail(
+        `${reason}. Nothing is installed; the original is unchanged.${kept} See ${paths.log}`,
+      );
     }
     if (started) throw fail(unfinished(paths));
     if (existsSync(paths.held)) {
@@ -396,8 +415,15 @@ export async function installService(
       release(paths);
     } else if (existsSync(paths.plist) && !isLoaded(options)) await start(options, paths.plist);
     if (!existsSync(paths.plist)) throw fail(`${reason}. Nothing is installed; the data is kept.`);
-    await answers(options);
-    throw fail(`${reason}. The update was not made; the previous version runs again.`);
+    const back = await answers(options).then(
+      () => true,
+      () => false,
+    );
+    throw fail(
+      back
+        ? `${reason}. The update was not made; the previous version runs again.`
+        : `${reason}. The update was not made; the previous version does not answer yet: npm run service -- status`,
+    );
   }
   if (!copied) {
     const answer = await served(port);
@@ -499,7 +525,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
 /** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */
 export async function uninstallService(options: ServiceOptions): Promise<void> {
   const paths = servicePaths(options.home, options.label);
-  await stop(options);
+  // First, so that Hobo does not start at the next login if the wait below runs out.
   rmSync(paths.plist, { force: true });
+  await stop(options);
   rmSync(paths.app, { recursive: true, force: true });
 }

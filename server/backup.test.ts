@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import {
   chmodSync,
   mkdirSync,
@@ -11,6 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
 import type { Place } from '../src/app/core/place.ts';
@@ -123,6 +125,57 @@ describe('backup and restore', () => {
       'hobo-backup-2026-01-04T00-00-00-000Z',
     ]);
     assert.ok(readFileSync(join(backups, readdirSync(backups)[0]!, 'hobo.sqlite')).length > 0);
+  });
+
+  /** Another program that keeps the database to itself for `ms`, and writes one place before it lets go. */
+  async function lockedFor(ms: number, dataDir: string) {
+    const other = spawn(
+      process.execPath,
+      [
+        '-e',
+        `const db = new (require('node:sqlite').DatabaseSync)(process.argv[1]);
+         db.exec('PRAGMA locking_mode = EXCLUSIVE; CREATE TABLE last_change (n INTEGER)');
+         console.log('locked');
+         setTimeout(() => { db.exec('INSERT INTO last_change VALUES (7)'); db.close(); }, ${ms});`,
+        join(dataDir, 'hobo.sqlite'),
+      ],
+      { stdio: ['ignore', 'pipe', 'inherit'] },
+    );
+    await once(other.stdout, 'data');
+    return other;
+  }
+
+  it('waits for a database another program holds for a moment, and has its last change (B-018)', async () => {
+    const dataDir = join(root, 'data');
+    await read(dataDir, false);
+    const other = await lockedFor(500, dataDir);
+    const ended = once(other, 'exit');
+    const backup = createBackup(dataDir, join(root, 'backups'));
+    await ended;
+    const db = new DatabaseSync(join(backup, 'hobo.sqlite'), { readOnly: true });
+    try {
+      assert.equal(db.prepare('SELECT n FROM last_change').get()?.['n'], 7);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('says so when the database stays locked, and leaves no backup (B-018)', async () => {
+    const dataDir = join(root, 'data');
+    await read(dataDir, false);
+    const other = await lockedFor(60_000, dataDir);
+    const ended = once(other, 'exit');
+    const backups = join(root, 'backups');
+    try {
+      assert.throws(
+        () => createBackup(dataDir, backups, 1, undefined, 200),
+        /another program keeps .*hobo\.sqlite locked.*no backup was made/i,
+      );
+    } finally {
+      other.kill();
+      await ended;
+    }
+    assert.deepEqual(readdirSync(backups), []);
   });
 
   it('a failed backup leaves no folder, so retention keeps the good ones', async () => {

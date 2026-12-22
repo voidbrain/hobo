@@ -18,6 +18,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startServer } from './app.ts';
 import {
@@ -212,6 +213,96 @@ describe('the Hobo service (F-037-T01)', () => {
     const again = await installService(options);
     assert.equal(again.copied, false);
     assert.equal(again.counts.places, 3);
+  });
+
+  /** A version whose port is free `ms` before it has written its last change and closed its data (B-018). */
+  const closesSlowly = (ms: number) => {
+    const app = join(repo, 'server/app.ts');
+    const code = readFileSync(app, 'utf8');
+    const close = '        store.close();\n        lock.close();';
+    assert.ok(code.includes(close));
+    writeFileSync(
+      app,
+      code.replace(
+        close,
+        `        await new Promise((done) => setTimeout(done, ${ms}));
+        const last = new (process.getBuiltinModule('node:sqlite').DatabaseSync)(join(config.dataDir, 'hobo.sqlite'));
+        last.exec('CREATE TABLE last_change (n INTEGER)');
+        last.close();
+${close}`,
+      ),
+    );
+  };
+
+  it('takes the snapshot of an update only once the old version has closed its data', async () => {
+    closesSlowly(800);
+    await installService(options);
+    cpSync(join(ROOT, 'server/app.ts'), join(repo, 'server/app.ts'), { force: true });
+    await installService(options);
+    const [snapshot] = readdirSync(paths().backups);
+    const db = new DatabaseSync(join(paths().backups, snapshot!, 'hobo.sqlite'), {
+      readOnly: true,
+    });
+    try {
+      assert.ok(
+        db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'last_change'").get(),
+        'the last change of the old version is in the snapshot',
+      );
+    } finally {
+      db.close();
+    }
+  });
+
+  it('says so when the old version does not close its data, and changes nothing', async () => {
+    closesSlowly(3000);
+    await installService(options);
+    const [app, plist] = [join(paths().app, 'build.txt'), paths().plist].map((f) =>
+      readFileSync(f),
+    );
+    mac.commit = 'new5678';
+    await assert.rejects(
+      installService({ ...options, patienceMs: 1000 }),
+      /still uses .*data.* The update was not made/,
+    );
+    assert.deepEqual(readFileSync(join(paths().app, 'build.txt')), app);
+    assert.deepEqual(readFileSync(paths().plist), plist);
+    assert.ok(!existsSync(paths().held));
+  });
+
+  /** A version that never answers and keeps its data for three seconds after it is told to stop. */
+  const neverAnswers = () =>
+    writeFileSync(
+      join(repo, 'server/main.ts'),
+      `import { DatabaseSync } from 'node:sqlite';
+       const lock = new DatabaseSync(process.env.HOBO_DATA_DIR + '/server.lock');
+       lock.exec('BEGIN EXCLUSIVE');
+       process.on('SIGTERM', () => setTimeout(() => process.exit(0), 3000));
+       setInterval(() => lock.isOpen, 1000);`,
+    );
+
+  it('never installs on the copy of a failed first install whose version is slow to stop', async () => {
+    neverAnswers();
+    await assert.rejects(
+      installService({ ...options, patienceMs: 1000 }),
+      /^Error: the service does not answer\. Nothing is installed.*set aside in .*data\.unused-/,
+    );
+    for (const part of [paths().data, paths().app, paths().plist])
+      assert.ok(!existsSync(part), part);
+    const aside = readdirSync(paths().base).filter((name) => name.startsWith('data.unused-'));
+    assert.equal(aside.length, 1, 'its server may still write: set aside, not deleted');
+    assert.ok(existsSync(join(paths().base, aside[0]!, 'hobo.sqlite')));
+    cpSync(join(ROOT, 'server/main.ts'), join(repo, 'server/main.ts'), { force: true });
+    assert.equal((await installService(options)).copied, true, 'the next one copies afresh');
+  });
+
+  it('does not come back at the next login when an uninstall gave up waiting', async () => {
+    closesSlowly(3000);
+    await installService(options);
+    await assert.rejects(uninstallService({ ...options, patienceMs: 1000 }), /still uses/);
+    assert.ok(!existsSync(paths().plist));
+    await uninstallService(options);
+    assert.ok(!existsSync(paths().app));
+    assert.ok(existsSync(paths().data));
   });
 
   it('refuses before it changes anything: data in use, no data, a taken port', async () => {
