@@ -4,10 +4,11 @@
   "parent": "B-007",
   "title": "Failing test first, then saved-place endpoints follow the place's location",
   "goal": "Failing test first, then saved-place endpoints follow the place's location",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike.",
-    "2026-12-22, implemented: the store reads an endpoint with a placeId (from, to, settings.home) with the current location of that place, so trips saved before are right too and no stored data is migrated. Failing first: a server test across store, settings, trip_totals and the export serializer; one that a moved home place keeps its last location when deleted; and e2e/moved-place.spec.ts, the editor with a home that moved. The endpoint name stays as written. No export exists in the app yet (F-008-T08); its serializer reads the same trip."
+    "2026-12-22, implemented: the store reads an endpoint with a placeId (from, to, settings.home) with the current location of that place, so trips saved before are right too and no stored data is migrated. Failing first: a server test across store, settings, trip_totals and the export serializer; one that a moved home place keeps its last location when deleted; and e2e/moved-place.spec.ts, the editor with a home that moved. The endpoint name stays as written. No export exists in the app yet (F-008-T08); its serializer reads the same trip.",
+    "2026-12-22, closed (derived closing, F-034-T02): #115 merged 2026-12-21 and #122 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -43,6 +44,10 @@
     {
       "pr": 122,
       "note": "recorded"
+    },
+    {
+      "pr": 131,
+      "note": "derived closing 2026-12-22"
     }
   ],
   "areas": [
