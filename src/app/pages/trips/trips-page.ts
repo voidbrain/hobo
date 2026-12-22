@@ -69,6 +69,9 @@ const emptyEditor = (): TripEditorModel => ({
   newPlaceName: '',
 });
 
+const SAVE_RUNNING =
+  'Nothing was saved yet: another trip is still being saved. Press Save trip again in a moment.';
+
 @Component({
   selector: 'hobo-trips-page',
   imports: [FormField, MapView],
@@ -694,10 +697,7 @@ export class TripsPage {
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (this.savingRun !== null) {
-      if (this.savingRun !== this.formRun)
-        this.showError(
-          'Nothing was saved yet: another trip is still being saved. Press Save trip again in a moment.',
-        );
+      if (this.savingRun !== this.formRun) this.showError(SAVE_RUNNING);
       return;
     }
     this.status.set('');
@@ -727,6 +727,7 @@ export class TripsPage {
         );
         if (run !== this.formRun) {
           this.status.set(`${saved.name} was saved.`);
+          if (this.error() === SAVE_RUNNING) this.error.set('');
           return;
         }
         this.status.set('Trip saved.');
