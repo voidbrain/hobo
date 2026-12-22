@@ -66,6 +66,9 @@ const parseTags = (text: string): string[] =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
+const SAVE_RUNNING =
+  'Nothing was saved yet: another place is still being saved. Press Save place again in a moment.';
+
 /** A field changed in the form has another new value on the server. */
 class NewerPlaceError extends Error {}
 
@@ -122,6 +125,10 @@ export class PlacesPage {
   protected readonly photosTitle = viewChild<ElementRef<HTMLElement>>('photosTitle');
   protected readonly error = signal('');
   protected readonly placeStatus = signal('');
+  /** Counts the forms opened and left: an answer that comes for an earlier one stays out of the open form (B-021). */
+  private formRun = 0;
+  /** The save that waits for its answer, its `formRun` and whether it was saved: the form takes one save at a time. */
+  private saving: { run: number; saved: Promise<boolean> } | null = null;
   protected readonly model = signal<PlaceFormValue>(emptyForm());
   protected readonly placeForm = form(this.model, (path) => required(path.name));
   protected readonly imagesBusy = signal(false);
@@ -180,6 +187,7 @@ export class PlacesPage {
   }
 
   protected startNew(): void {
+    this.formRun++;
     this.error.set('');
     this.placeStatus.set('');
     this.formOpen.set(true);
@@ -194,6 +202,7 @@ export class PlacesPage {
   }
 
   protected edit(place: Place): void {
+    this.formRun++;
     this.error.set('');
     this.imagesError.set('');
     this.placeStatus.set('');
@@ -275,6 +284,7 @@ export class PlacesPage {
   }
 
   protected cancel(): void {
+    this.formRun++;
     this.error.set('');
     this.formOpen.set(false);
     this.editingId.set(null);
@@ -503,39 +513,75 @@ export class PlacesPage {
     );
   }
 
-  protected save(event: SubmitEvent): void {
+  protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    submit(this.placeForm, async () => {
-      const fields = this.formFields();
+    if (this.saving) {
+      if (this.saving.run !== this.formRun) this.showError(SAVE_RUNNING);
+      return;
+    }
+    this.placeStatus.set('');
+    this.saving = { run: this.formRun, saved: this.send() };
+    await this.saving.saved;
+    this.saving = null;
+  }
 
+  /** For the router: a save that fails after the page is left would tell nobody, so leaving waits for it (B-021). */
+  canLeave(): boolean | Promise<boolean> {
+    if (!this.saving) return true;
+    this.placeStatus.set('Saving the place before leaving…');
+    return this.saving.saved;
+  }
+
+  /** Sends the form; false when it was not saved. */
+  private async send(): Promise<boolean> {
+    let done = false;
+    await submit(this.placeForm, async () => {
+      const fields = this.formFields();
+      const run = this.formRun;
       try {
         const currentId = this.editingId();
         const saved = currentId
           ? await this.saveChanges(currentId, this.changedFields(fields))
           : await firstValueFrom(this.api.create(fields));
+        done = true;
         this.places.update((places) =>
           currentId
             ? places.map((place) => (place.id === saved.id ? saved : place))
             : [...places, saved],
         );
+        this.placeStatus.set(`${saved.name} was saved.`);
+        if (run !== this.formRun) {
+          if (this.error() === SAVE_RUNNING) this.error.set('');
+          return;
+        }
+        this.formRun++;
         this.editingId.set(null);
         this.formOpen.set(false);
         this.error.set('');
-        this.placeStatus.set(`${saved.name} was saved.`);
         this.placesTitle()?.nativeElement.focus();
       } catch (error) {
-        this.error.set(this.saveError(error));
-        revealAlert(this.host.nativeElement, this.injector);
+        this.placeStatus.set('');
+        this.showError(
+          run === this.formRun ? this.saveError(error) : `${fields.name} was not saved.`,
+        );
       }
     });
+    return done;
+  }
+
+  private showError(message: string): void {
+    this.error.set(message);
+    revealAlert(this.host.nativeElement, this.injector);
   }
 
   /** Reads the place again first: what changed elsewhere stays, and a field changed on both sides is not written (B-020). */
   private async saveChanges(id: string, changes: PlacePatch): Promise<Place> {
+    // Another form may be open when the answer comes: its fields say nothing about this place.
+    const opened = this.openedFields;
     const now = await firstValueFrom(this.api.get(id));
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     const lost = (Object.keys(changes) as (keyof Omit<PlaceFields, 'images'>)[]).some(
-      (key) => !same(now[key], this.openedFields[key]) && !same(now[key], changes[key]),
+      (key) => !same(now[key], opened[key]) && !same(now[key], changes[key]),
     );
     if (lost) {
       // For Edit after Cancel: the open form keeps what it was opened with.
