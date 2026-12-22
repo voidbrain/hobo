@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-008-T12",
+  "parent": "F-008",
+  "title": "Say when the exported trip differs from what the editor shows",
+  "goal": "The person knows that the file holds something else than the screen",
+  "status": "planned",
+  "acceptance": [
+    "Found in the review of #137 at 499ca36: an export takes the trip as saved now, so after a change in another tab the file can hold other stops or another active plan than the editor shows, and the message does not say so",
+    "When they differ, the message after the export says that the trip was changed elsewhere; a failing page test first"
+  ],
+  "dependsOn": [
+    "F-008-T11"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}

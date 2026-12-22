@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-020",
+  "kind": "bug",
+  "title": "Save trip drops what was added while the editor was open",
+  "priority": "P1",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

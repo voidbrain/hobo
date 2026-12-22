@@ -72,8 +72,10 @@ Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `ad
 | `GET /api/trips` | | 200, trips in the order they were added |
 | `POST /api/trips` | a new trip (`from` and `to` default to `settings.home`) | 201 with the trip and its `location` header; 400 with `errors` |
 | `GET /api/trips/:id` | | 200 or 404 |
-| `PATCH /api/trips/:id` | fields to change; changing `startDate`/`endDate` reconciles `days`: dates still in range keep their stops, stops on dates outside the new range are dropped | 200, 400 or 404 |
+| `PATCH /api/trips/:id` | fields to change; changing `startDate`/`endDate` reconciles `days`: dates still in range keep their stops, stops on dates outside the new range are dropped | 200, 400, 404 or 412 |
 | `DELETE /api/trips/:id` | | 204 or 404 |
+
+A write to a trip or its variants may name the version it read, `If-Match: "<updatedAt>"`. When the trip has changed since, the answer is 412 and nothing is written. The trip editor always sends it, so it cannot drop a stop that NERV or another tab added while it was open (B-020); without the header the write goes through.
 
 An endpoint with a `placeId` is always read with that place's current location, whatever location was stored or sent with it; its `name` stays as written, except that `settings.home` also has the place's current name. This holds for `from`, `to` and `settings.home`, so the editor, `trip_totals` and the exports agree after a place moves.
 

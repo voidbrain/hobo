@@ -31,6 +31,9 @@ const trip: Trip = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
+/** The version of `trip` the caller read: the server refuses the write when the trip is newer (B-020). */
+const IF_MATCH = '"2026-01-01T00:00:00.000Z"';
+
 describe('TripsApi', () => {
   let api: TripsApi;
   let http: HttpTestingController;
@@ -67,10 +70,12 @@ describe('TripsApi', () => {
       .subscribe((v) => seen.push(v));
     http.expectOne({ method: 'POST', url: '/api/trips' }).flush(trip);
 
-    api.update('t-1', { name: 'Coast Loop Extended' }).subscribe((v) => seen.push(v));
-    http
-      .expectOne({ method: 'PATCH', url: '/api/trips/t-1' })
-      .flush({ ...trip, name: 'Coast Loop Extended' });
+    api
+      .update('t-1', { name: 'Coast Loop Extended' }, trip.updatedAt)
+      .subscribe((v) => seen.push(v));
+    const update = http.expectOne({ method: 'PATCH', url: '/api/trips/t-1' });
+    expect(update.request.headers.get('if-match')).toBe(IF_MATCH);
+    update.flush({ ...trip, name: 'Coast Loop Extended' });
 
     api.remove('t-1').subscribe(() => seen.push('removed'));
     http
@@ -91,12 +96,13 @@ describe('TripsApi', () => {
   it('duplicates, renames, activates and removes variants through the local server', () => {
     const seen: unknown[] = [];
 
-    api.duplicateVariant('t 1', 'v-1', 'Rainy day').subscribe((v) => seen.push(v));
+    api.duplicateVariant('t 1', 'v-1', trip.updatedAt, 'Rainy day').subscribe((v) => seen.push(v));
     const dup = http.expectOne({ method: 'POST', url: '/api/trips/t%201/variants' });
     expect(dup.request.body).toEqual({ from: 'v-1', name: 'Rainy day' });
+    expect(dup.request.headers.get('if-match')).toBe(IF_MATCH);
     dup.flush(trip);
 
-    api.duplicateVariant('t-1', 'v-1').subscribe((v) => seen.push(v));
+    api.duplicateVariant('t-1', 'v-1', trip.updatedAt).subscribe((v) => seen.push(v));
     const dupDefault = http.expectOne({ method: 'POST', url: '/api/trips/t-1/variants' });
     expect(dupDefault.request.body).toEqual({ from: 'v-1' });
     dupDefault.flush(trip);
@@ -106,9 +112,10 @@ describe('TripsApi', () => {
     expect(rename.request.body).toEqual({ name: 'Sunny' });
     rename.flush(trip);
 
-    api.setActiveVariant('t-1', 'v-2').subscribe((v) => seen.push(v));
+    api.setActiveVariant('t-1', 'v-2', trip.updatedAt).subscribe((v) => seen.push(v));
     const activate = http.expectOne({ method: 'PATCH', url: '/api/trips/t-1/variants/v-2' });
     expect(activate.request.body).toEqual({ active: true });
+    expect(activate.request.headers.get('if-match')).toBe(IF_MATCH);
     activate.flush(trip);
 
     api.removeVariant('t-1', 'v-2').subscribe((v) => seen.push(v));
