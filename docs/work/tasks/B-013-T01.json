@@ -4,9 +4,10 @@
   "parent": "B-013",
   "title": "Failing test first, then Save sends only the changed fields",
   "goal": "Failing test first, then Save sends only the changed fields",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing page test first: saving an edited place sends only the fields the user changed since the form was opened; a new place still sends them all. In a two-tab browser run a rename made in the other tab survives the save."
+    "A failing page test first: saving an edited place sends only the fields the user changed since the form was opened; a new place still sends them all. In a two-tab browser run a rename made in the other tab survives the save.",
+    "2026-12-22, implemented: Save compares the form with the fields it was opened with and sends only what differs; a new place still sends all. The page test failed first; a two-tab browser run on the local server kept a category and a tag renamed in the other tab, with the notes saved. The B-011 page test expected the untouched category in the update: this step changes that requirement on purpose, so its expectation changed. If both tabs change the same field, the last save still wins."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
