@@ -8,7 +8,7 @@ import {
   type PlaceFields,
 } from '../src/app/core/place.ts';
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
-import { TRIP_LIMITS, type Trip } from '../src/app/core/trip.ts';
+import { TRIP_LIMITS, type Trip, type TripEndpoint } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
 import { homePrivacy } from './home-privacy.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
