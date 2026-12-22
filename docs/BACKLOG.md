@@ -3,12 +3,54 @@
 Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 11.25 h agent + 2.25 h owner across 24 open steps of 14 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 11.25 h agent + 2.75 h owner across 27 open steps of 15 features and 3 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
+
+### <a id="f-037"></a>[✨ F-037](#top)
+
+**Hobo runs as a background service on the Mac, connected to NERV**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔺 P1 | 🟢 Small | 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+
+💻 **→** Next: F-037-T01 — Install, status and uninstall of the Hobo service, with the page and the owner's data (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | NERV can use Hobo's tools (POST /mcp, F-011, F-018) only while someone runs npm run server: nothing starts the server with the Mac, and the owner's data sits in the development checkout (server/data, ignored by git). F-011-T02 was a trial. Owner 2026-12-22 in chat: "Hobo to NERV yes, intent from beginning". |
+| **Reproduce** | Restart the Mac and ask NERV for a trip's totals: no server answers. |
+| **Check** | One command installs a launchd service on a fixed loopback port that starts with the Mac, runs from its own copy (not a checkout) and keeps its data in a fixed folder; the existing places, trips and images are copied, counted and never changed; the page the owner opens shows the same data; NERV answers a trip question from chat through it. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
+|---|---|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-037-t01"></a>F-037-T01 — Install, status and uninstall of the Hobo service, with the page and the owner's data | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-037-T02](#f-037-t02) | trips | 🤖 | [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page |
+| 🟢 Small | <a id="f-037-t02"></a>F-037-T02 — Owner: install the Hobo service and connect it to NERV | — | 0 h | 0.5 h owner | Planned | [F-037-T01](#f-037-t01) | — | trips | ⏳ 🧑‍🔧 | [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page |
+| 🟢 Small | **Total** | 3 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h owner | 0 of 2 completed | | | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-037.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-037-T01: [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page · F-037-T02: [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
 
 ### <a id="b-007"></a>[🐞 B-007](#top)
 
@@ -353,6 +395,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+### <a id="b-014"></a>[🐞 B-014](#top)
+
+**The start page says there is nothing yet when places and trips exist**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-014-T01 — The start page reflects the saved places and trips, failing test first (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The start page is still the scaffold: it always shows "Nothing here yet: places come first" and a fixed list of times on site. Found 2026-12-22 in the rehearsal of F-037 with two places and one trip saved. |
+| **Reproduce** | Save a place and a trip, open /. |
+| **Check** | The start page shows or leads to the saved places and trips; the empty text appears only without data. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-014-t01"></a>B-014-T01 — The start page reflects the saved places and trips, failing test first | 0.5 h | 0 h | 0 h | Implemented; verification pending | trips | [PR #123](https://github.com/voidbrain/hobo/pull/123) recorded and fixed (from #124) |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-014.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-014-T01: [PR #123](https://github.com/voidbrain/hobo/pull/123) recorded and fixed (from #124). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

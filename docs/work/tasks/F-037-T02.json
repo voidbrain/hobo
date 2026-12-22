@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "F-037-T02",
+  "parent": "F-037",
+  "title": "Owner: install the Hobo service and connect it to NERV",
+  "goal": "NERV answers from the owner's own places and trips, also after a restart of the Mac",
+  "status": "planned",
+  "acceptance": [
+    "The steps in docs/acceptance/f-037-t02-hobo-service.md, each with its expected answer; the outcome is recorded in F-037"
+  ],
+  "dependsOn": [
+    "F-037-T01"
+  ],
+  "resources": [
+    "docs/acceptance/f-037-t02-hobo-service.md"
+  ],
+  "capabilities": [
+    "owner-release"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h owner",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "ownerHours": 0.5,
+    "ownerKind": "procedure"
+  },
+  "category": "owner-check",
+  "prs": [
+    {
+      "pr": 123,
+      "note": "owner page"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
