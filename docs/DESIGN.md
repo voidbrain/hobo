@@ -12,7 +12,7 @@ browser (Angular app) ──/api──▶ server/ (Node 24, node:sqlite) ──�
 
 - The app reaches data and map operations only through the local service (`src/app/data/places-api.ts`, `src/app/data/trips-api.ts`, `src/app/maps/maps-api.ts`); `ng serve` proxies `/api` to it (`proxy.conf.json`). No IndexedDB store.
 - The service listens on `127.0.0.1:4310` by default and answers only to local host names. It accepts JSON bodies only (`content-type: application/json`, at most 1 MB), so a cross-site page cannot post to it without a preflight it never allows.
-- Settings: defaults, then `server/config.local.json` (git-ignored; see `server/config.example.json`), then `HOBO_HOST`, `HOBO_PORT`, `HOBO_DATA_DIR`, `HOBO_MAP_PROVIDER`, `HOBO_ORS_API_KEY`, `HOBO_ORS_BASE_URL`, `HOBO_ORS_TIMEOUT_MS` (default 10000), `HOBO_OSRM_BASE_URL`, `HOBO_OSRM_TIMEOUT_MS` (default 10000), `HOBO_NOMINATIM_BASE_URL` (place search without a key; unset keeps the routing provider's own search), `HOBO_LEG_CACHE_MAX_AGE_DAYS`. API keys never leave `server/`. The data folder (`server/data/` by default) is git-ignored.
+- Settings: defaults, then `server/config.local.json` (git-ignored; see `server/config.example.json`), then `HOBO_HOST`, `HOBO_PORT`, `HOBO_DATA_DIR`, `HOBO_MAP_PROVIDER`, `HOBO_ORS_API_KEY`, `HOBO_ORS_BASE_URL`, `HOBO_ORS_TIMEOUT_MS` (default 10000), `HOBO_OSRM_BASE_URL`, `HOBO_OSRM_TIMEOUT_MS` (default 10000), `HOBO_NOMINATIM_BASE_URL` (place search without a key; unset keeps the routing provider's own search), `HOBO_LEG_CACHE_MAX_AGE_DAYS`, `HOBO_SHARE_PORT` ([share page](#share-page); unset or empty: no share page). API keys never leave `server/`. The data folder (`server/data/` by default) is git-ignored.
 - The server runs its TypeScript directly with Node's type stripping, so the shared model under `src/app/core/` imports other files only with `import type`.
 
 ## Place
@@ -79,7 +79,23 @@ A write to a trip, its variants or a place's fields may name the version it read
 
 An endpoint with a `placeId` is always read with that place's current location, whatever location was stored or sent with it; its `name` stays as written, except that `settings.home` also has the place's current name. This holds for `from`, `to` and `settings.home`, so the editor, `trip_totals` and the exports agree after a place moves.
 
-Deleting a place removes its `id` from stored trip stops and clears `placeId` on `from`, `to` and `settings.home`, which keep the place's last location, in the same SQLite transaction.
+A place that a trip uses, as a stop, start or end, is not deleted (409, above). Deleting the place used as home clears `placeId` on `settings.home`, which keeps the place's last location, in the same SQLite transaction.
+
+## Share page
+
+A trip can be shown read-only to someone without Hobo, by a secret link: `/s/<token>`, where the token is 256 random bits. Links are made and revoked through the API only; the app has no button for it.
+
+| Method and path | Body | Answer |
+|---|---|---|
+| `GET /api/trips/:id/shares` | | 200 with every share of the trip, revoked and expired ones too: `{ token, tripId, createdAt, expiresAt, revokedAt }`; 404 |
+| `POST /api/trips/:id/shares` | `{}`, or `{ expiresAt }`: a future date and time, or `null` for no expiry | 201 with the share; 400 or 404 |
+| `DELETE /api/trips/:id/shares/:token` | | 204, also when it was already revoked; 404 |
+
+- **Its own listener:** `server/share.ts` runs only when `sharePort` is set (`server/config.local.json` or `HOBO_SHARE_PORT`), always on `127.0.0.1`, whatever `host` says. It answers `GET` and `HEAD` of `/s/<token>` and `/s/<token>/img/<name>` and nothing else, and the editing port has no `/s`. So a tunnel such as Tailscale Funnel, pointed at the share port, can reach the share pages and never the app or `/api`. The installed service has no share page (below).
+- **Shown:** the trip's name and dates and, for each day of the active plan, its stops in order: name, category, description, notes and photos. The page reads the trip as it is now, so a later change shows at once.
+- **Left out:** private notes, coordinates, the trip's start and end points, tags, time on site, distances and times, the other plans and photo credits. A stop is shown under its own name even when it is the place used as home, and notes are shown as written: an address typed there is public to whoever has the link.
+- **Photos:** only those of the shown stops, stripped of EXIF and GPS again on the way out.
+- **Refusals:** an unknown, revoked or expired token gets the same 404. Deleting the trip deletes its shares. Pages are not cached or indexed, and run no script.
 
 ## Map provider adapter and leg cache
 
