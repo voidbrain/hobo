@@ -41,8 +41,6 @@ export interface ServiceOptions {
   run: Run;
   /** How long launchd and the service may take to answer. */
   patienceMs: number;
-  /** Install although an update failed: the owner chose to go on with the data as it is. */
-  goOn?: boolean;
 }
 
 export interface DataCounts {
@@ -234,13 +232,15 @@ const answers = (options: ServiceOptions) =>
   );
 
 /**
- * What an update keeps until it succeeds, in `before-update/`: the data's snapshot, the old program and its agent
- * file. It is complete before the new version starts, so an update that fails or is cut short leaves it there; no
- * later install replaces it.
+ * What an update keeps until the new version answers, in `before-update/`: the data's snapshot, the old program and
+ * its agent file. It is complete before the new version starts, and one rule covers a failed, slow or interrupted
+ * update: while a snapshot is in there, nothing is installed; it leaves only when the installed version answers.
  */
 function heldParts(held: string) {
   const backups = join(held, 'backups');
-  const name = existsSync(backups) ? readdirSync(backups)[0] : undefined;
+  const name = existsSync(backups)
+    ? readdirSync(backups).find((entry) => entry.startsWith('hobo-backup-'))
+    : undefined;
   return {
     backups,
     snapshot: name ? join(backups, name) : null,
@@ -249,35 +249,43 @@ function heldParts(held: string) {
   };
 }
 
-function failedUpdate(paths: ReturnType<typeof servicePaths>): string {
+function unfinished(paths: ReturnType<typeof servicePaths>): string {
   const { snapshot, app } = heldParts(paths.held);
-  return `An update of Hobo failed after its new version started. Do not install again: go back first.
+  return `The new version of Hobo has not answered. Do not install again yet.
+It may only be slow: npm run service -- status. If that says Hobo is running, the update worked.
+If not, go back: npm run service -- restore
+(It puts back the data and the version from before the update, and sets today's data aside.)
 The data's snapshot is in ${snapshot}; the version before the update is in ${app}
-To go back: npm run service -- restore
-(It stops Hobo, sets today's data aside, puts back that data and version, and starts them.)
-What went wrong: ${paths.log}
-Only to go on with the data as it is now: npm run service -- install --go-on`;
+What went wrong: ${paths.log}`;
 }
 
-/** The kept snapshot joins the others; the rest of what an update kept goes. */
+/** The kept snapshot joins the others; only then the rest of what an update kept goes. */
 function release(paths: ReturnType<typeof servicePaths>): void {
   const { snapshot } = heldParts(paths.held);
+  mkdirSync(paths.backups, { recursive: true, mode: 0o700 });
   if (snapshot) renameSync(snapshot, join(paths.backups, basename(snapshot)));
   rmSync(paths.held, { recursive: true, force: true });
+  pruneBackups(paths.backups, SNAPSHOTS);
+}
+
+/** An update that answered late is done. */
+async function settle(options: ServiceOptions): Promise<void> {
+  const paths = servicePaths(options.home, options.label);
+  if (existsSync(paths.held) && isLoaded(options) && (await served(options.port))) release(paths);
 }
 
 /**
  * Installs the service, or updates it to this checkout; the data is copied only when it has none yet.
  * The new version is complete before the old one stops. If it then never started, the old one runs again;
- * once it started it may have changed the data, so nothing more is installed until the owner goes back or on.
+ * once it started it may have changed the data, so nothing more is installed until it answers or the owner goes back.
  */
 export async function installService(
   options: ServiceOptions,
 ): Promise<{ copied: boolean; counts: DataCounts }> {
   const { repo, home, label, port, run } = options;
   const paths = servicePaths(home, label);
-  const failedBefore = existsSync(paths.held);
-  if (failedBefore && !options.goOn) throw new Error(failedUpdate(paths));
+  await settle(options);
+  if (heldParts(paths.held).snapshot) throw new Error(unfinished(paths));
   const copied = !existsSync(join(paths.data, 'hobo.sqlite'));
   if (copied) assertCanCopy(options);
   const taken = `port ${port} is in use by another program`;
@@ -297,21 +305,20 @@ export async function installService(
   }
   if (copied) copyData(options.from, paths.base, paths.data);
 
-  const keep = !copied && !failedBefore;
   const holding = `${paths.held}.next`;
   let started = false;
   try {
     await stop(options);
     await eventually(options, () => portFree(port), taken);
     mkdirSync(paths.backups, { recursive: true, mode: 0o700 });
-    if (keep) {
-      rmSync(holding, { recursive: true, force: true });
+    if (!copied) {
+      for (const old of [holding, paths.held]) rmSync(old, { recursive: true, force: true });
       const parts = heldParts(holding);
       createBackup(paths.data, parts.backups, 1);
       if (existsSync(paths.app)) cpSync(paths.app, parts.app, { recursive: true });
       if (existsSync(paths.plist)) copyFileSync(paths.plist, parts.plist);
       renameSync(holding, paths.held);
-    } else if (!copied) createBackup(paths.data, paths.backups, SNAPSHOTS);
+    }
     rmSync(paths.app, { recursive: true, force: true });
     renameSync(next, paths.app);
     mkdirSync(join(home, 'Library/LaunchAgents'), { recursive: true });
@@ -331,54 +338,79 @@ export async function installService(
         rmSync(part, { recursive: true, force: true });
       throw fail(`${reason}. Nothing is installed; the original is unchanged. See ${paths.log}`);
     }
-    if (failedBefore || started) throw fail(`${reason}.\n${failedUpdate(paths)}`);
+    if (started) throw fail(unfinished(paths));
     if (existsSync(paths.held)) {
-      await putBack(options);
+      const old = copyHeld(paths);
+      await putBack(options, old);
       release(paths);
     } else if (existsSync(paths.plist) && !isLoaded(options)) await start(options, paths.plist);
     if (!existsSync(paths.plist)) throw fail(`${reason}. Nothing is installed; the data is kept.`);
     await answers(options);
     throw fail(`${reason}. The update was not made; the previous version runs again.`);
   }
-  if (existsSync(paths.held)) release(paths);
-  // After a failed update the kept snapshot is the oldest: it stays until the next update succeeds.
-  if (keep) pruneBackups(paths.backups, SNAPSHOTS);
+  if (!copied) release(paths);
   return { copied, counts: countData(paths.data) };
 }
 
-/** The program and agent file from before the update, started again; none if there was none. */
-async function putBack(options: ServiceOptions): Promise<void> {
-  const paths = servicePaths(options.home, options.label);
+/** A copy of the program from before the update, ready to take its place; null if there was none. */
+function copyHeld(paths: ReturnType<typeof servicePaths>): string | null {
   const { app, plist } = heldParts(paths.held);
+  if (!existsSync(app) || !existsSync(plist)) return null;
+  const old = `${paths.app}.old`;
+  rmSync(old, { recursive: true, force: true });
+  cpSync(app, old, { recursive: true });
+  return old;
+}
+
+/** Starts the version from before the update; without one, nothing is installed. */
+async function putBack(options: ServiceOptions, old: string | null): Promise<void> {
+  const paths = servicePaths(options.home, options.label);
   rmSync(paths.app, { recursive: true, force: true });
   rmSync(paths.plist, { force: true });
-  if (!existsSync(app) || !existsSync(plist)) return;
-  cpSync(app, paths.app, { recursive: true });
-  copyFileSync(plist, paths.plist);
+  if (!old) return;
+  renameSync(old, paths.app);
+  copyFileSync(heldParts(paths.held).plist, paths.plist);
   if (!isLoaded(options)) await start(options, paths.plist);
 }
 
-/** Back to the data and the version from before a failed update; the data as it is now is set aside, not deleted. */
-export async function restoreService(
-  options: ServiceOptions,
-): Promise<{ aside: string; counts: DataCounts; running: boolean }> {
+/**
+ * Back to the data and the version from before an update that did not answer. Everything is copied before Hobo stops;
+ * the present data is set aside, not deleted. Safe to run again when it was cut.
+ */
+export async function restoreService(options: ServiceOptions): Promise<{
+  counts: DataCounts;
+  running: boolean;
+  /** Where the replaced data is, and what it holds; null when there was none, or it cannot be read. */
+  aside: string | null;
+  replaced: DataCounts | null;
+}> {
   const paths = servicePaths(options.home, options.label);
   const { snapshot } = heldParts(paths.held);
   if (!snapshot) throw new Error('there is no failed update to go back from');
-  await stop(options);
-  await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
   const incoming = join(paths.base, 'incoming');
   rmSync(incoming, { recursive: true, force: true });
   restoreBackup(snapshot, incoming);
   chmodSync(incoming, 0o700);
-  const aside = `${paths.data}.failed-${new Date().toISOString().replace(/[:.]/g, '-')}`;
-  if (existsSync(paths.data)) renameSync(paths.data, aside);
+  const old = copyHeld(paths);
+
+  await stop(options);
+  await eventually(options, () => portFree(options.port), `port ${options.port} is still in use`);
+  let aside: string | null = null;
+  let replaced: DataCounts | null = null;
+  if (existsSync(paths.data)) {
+    try {
+      replaced = countData(paths.data);
+    } catch {
+      // unreadable: kept as it is
+    }
+    aside = `${paths.data}.failed-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    renameSync(paths.data, aside);
+  }
   renameSync(incoming, paths.data);
-  await putBack(options);
-  const running = existsSync(paths.plist);
-  if (running) await answers(options);
+  await putBack(options, old);
+  if (old) await answers(options);
   release(paths);
-  return { aside, counts: countData(paths.data), running };
+  return { counts: countData(paths.data), running: old !== null, aside, replaced };
 }
 
 export async function serviceStatus(options: ServiceOptions): Promise<{
@@ -388,6 +420,7 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   counts: DataCounts | null;
 }> {
   const paths = servicePaths(options.home, options.label);
+  await settle(options);
   const build = join(paths.app, 'build.txt');
   const loaded = isLoaded(options);
   return {
