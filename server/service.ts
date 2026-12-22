@@ -288,6 +288,7 @@ export async function installService(
       rmSync(paths.app, { recursive: true, force: true });
       if (existsSync(previous)) renameSync(previous, paths.app);
     }
+    rmSync(next, { recursive: true, force: true });
     // A copy no server ever used: the next install takes it afresh from the original.
     if (copied) rmSync(paths.data, { recursive: true, force: true });
     if (oldPlist === null || !existsSync(paths.app)) {
