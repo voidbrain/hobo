@@ -91,10 +91,10 @@ A trip can be shown read-only to someone without Hobo, by a secret link: `/s/<to
 | `POST /api/trips/:id/shares` | `{}`, or `{ expiresAt }`: a future date and time, or `null` for no expiry | 201 with the share; 400 or 404 |
 | `DELETE /api/trips/:id/shares/:token` | | 204, also when it was already revoked; 404 |
 
-- **Its own listener:** `server/share.ts` runs only when `sharePort` is set (`server/config.local.json` or `HOBO_SHARE_PORT`), always on `127.0.0.1`, whatever `host` says. It answers `GET` and `HEAD` of `/s/<token>` and `/s/<token>/img/<name>` and nothing else, and the editing port has no `/s`. So a tunnel such as Tailscale Funnel, pointed at the share port, can reach the share pages and never the app or `/api`. The installed service has no share page (below).
+- **Its own listener:** `server/share.ts` runs only when `sharePort` is set (`server/config.local.json` or `HOBO_SHARE_PORT`), always on `127.0.0.1`, whatever `host` says. It answers `GET` and `HEAD` of `/s/<token>` and `/s/<token>/img/<name>` and nothing else, and the editing port does not serve share pages. So a tunnel such as Tailscale Funnel, pointed at the share port, can reach the share pages and never the app or `/api`. The installed service has no share page (below).
 - **Shown:** the trip's name and dates and, for each day of the active plan, its stops in order: name, category, description, notes and photos. The page reads the trip as it is now, so a later change shows at once.
 - **Left out:** private notes, coordinates, the trip's start and end points, tags, time on site, distances and times, the other plans and photo credits. A stop is shown under its own name even when it is the place used as home, and notes are shown as written: an address typed there is public to whoever has the link.
-- **Photos:** only those of the shown stops, stripped of EXIF and GPS again on the way out.
+- **Photos:** only those of the shown stops, stripped of EXIF and GPS again on the way out; their file names are visible in the page.
 - **Refusals:** an unknown, revoked or expired token gets the same 404. Deleting the trip deletes its shares. Pages are not cached or indexed, and run no script.
 
 ## Map provider adapter and leg cache
