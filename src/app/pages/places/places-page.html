@@ -156,6 +156,20 @@
     </form>
   }
 
+  @if (loaded() && home() && !homePlace()) {
+    <p id="home-not-saved" class="lost-home">
+      Home is {{ home()?.name }}, which is no longer a saved place.
+      <button
+        type="button"
+        class="secondary"
+        [attr.aria-label]="'Remove as home: ' + home()?.name"
+        (click)="removeLostHome()"
+      >
+        Remove as home
+      </button>
+    </p>
+  }
+
   @if (places().length === 0) {
     <p>No places yet. Add one with a name to get started.</p>
   } @else {
@@ -274,7 +288,12 @@
             @for (place of group.places; track place.id) {
               <li>
                 <div>
-                  <h2>{{ place.name }}</h2>
+                  <h2>
+                    {{ place.name }}
+                    @if (place.id === home()?.placeId) {
+                      <span class="home-tag">Home</span>
+                    }
+                  </h2>
                   @if (place.description) {
                     <p>{{ place.description }}</p>
                   }
@@ -290,6 +309,17 @@
                   }
                 </div>
                 <div class="place-actions">
+                  <button
+                    type="button"
+                    class="secondary"
+                    [attr.aria-label]="
+                      (place.id === home()?.placeId ? 'Remove as home: ' : 'Use as home: ') +
+                      place.name
+                    "
+                    (click)="setHome(place.id === home()?.placeId ? null : place)"
+                  >
+                    {{ place.id === home()?.placeId ? 'Remove as home' : 'Use as home' }}
+                  </button>
                   <button type="button" class="secondary edit-place" (click)="edit(place)">
                     Edit {{ place.name }}
                   </button>
