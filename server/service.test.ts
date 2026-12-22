@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   realpathSync,
   rmSync,
   statSync,
@@ -299,13 +300,18 @@ describe('the Hobo service (F-037-T01)', () => {
     breakVersion();
     mac.commit = 'bad5678';
     const quick = { ...options, patienceMs: 1000 };
-    for (let i = 0; i < 6; i++)
-      await assert.rejects(installService({ ...quick, goOn: true }), /service -- restore/);
+    for (let i = 0; i < 6; i++) {
+      await assert.rejects(installService(quick), /service -- restore/);
+      // Finder leaves these in any folder it shows.
+      writeFileSync(join(paths().held, 'backups/.DS_Store'), '');
+    }
 
-    const { aside } = await restoreService(options);
+    const back = await restoreService(options);
     assert.equal(await placeCount(), 2);
     assert.equal((await serviceStatus(options)).build, 'abc1234');
-    assert.ok(existsSync(join(aside, 'hobo.sqlite')), 'the damaged data is kept aside');
+    assert.equal(back.counts.places, 2);
+    assert.equal(back.replaced?.places, 0, 'says what the set-aside data held');
+    assert.ok(existsSync(join(back.aside!, 'hobo.sqlite')));
     await assert.rejects(restoreService(options), /no failed update/);
 
     repairVersion();
@@ -315,18 +321,59 @@ describe('the Hobo service (F-037-T01)', () => {
     assert.equal((await serviceStatus(options)).build, 'good999');
   });
 
-  it('frees the kept snapshot into the rotation once an update succeeds', async () => {
+  it('counts an update that answers late as done: no going back, and the next one is taken', async () => {
+    await installService(options);
+    const main = readFileSync(join(ROOT, 'server/main.ts'), 'utf8');
+    writeFileSync(
+      join(repo, 'server/main.ts'),
+      `await new Promise((done) => setTimeout(done, 2500));\n${main.replace(/^import .*;$/gm, '')}`.replace(
+        /^/,
+        `${main.match(/^import .*;$/gm)!.join('\n')}\n`,
+      ),
+    );
+    await assert.rejects(installService({ ...options, patienceMs: 500 }), /service -- status/);
+    const kept = readdirSync(join(paths().held, 'backups'))[0]!;
+    for (let i = 0; i < 40 && !(await serviceStatus(options)).running; i++)
+      await new Promise((done) => setTimeout(done, 250));
+    assert.ok(!existsSync(paths().held));
+    assert.ok(existsSync(join(paths().backups, kept, 'hobo.sqlite')), 'its snapshot is kept');
+    repairVersion();
+    assert.equal((await installService(options)).counts.places, 2);
+  });
+
+  it('finishes a restore that was cut, and never installs over it', async () => {
     await installService(options);
     breakVersion();
-    for (let i = 0; i < 6; i++)
-      await assert.rejects(installService({ ...options, patienceMs: 1000, goOn: true }));
-    const kept = readdirSync(join(paths().held, 'backups'));
+    const quick = { ...options, patienceMs: 1000 };
+    await assert.rejects(installService(quick));
+    // Cut between setting the data aside and putting the snapshot in its place.
+    await uninstallService(options);
+    renameSync(paths().data, `${paths().data}.failed-cut`);
     repairVersion();
-    await installService({ ...options, goOn: true });
-    assert.ok(!existsSync(paths().held));
-    assert.equal(kept.length, 1);
-    assert.ok(existsSync(join(paths().backups, kept[0]!, 'hobo.sqlite')));
+    await assert.rejects(installService(quick), /service -- restore/);
+    assert.ok(!existsSync(paths().data), 'the old checkout data was not copied in');
+    assert.equal((await restoreService(options)).counts.places, 2);
+    assert.equal(await placeCount(), 2);
+  });
+
+  it('keeps Hobo running when the snapshot cannot be copied back', async () => {
     await installService(options);
+    breakVersion();
+    await assert.rejects(installService({ ...options, patienceMs: 1000 }));
+    const snapshot = join(paths().held, 'backups', readdirSync(join(paths().held, 'backups'))[0]!);
+    rmSync(join(snapshot, 'hobo.sqlite'));
+    const before = loads();
+    await assert.rejects(restoreService(options));
+    assert.deepEqual(loads(), before, 'not stopped');
+    assert.ok(existsSync(paths().data));
+  });
+
+  it('takes the next update after a cleanup that was cut', async () => {
+    await installService(options);
+    mkdirSync(join(paths().held, 'backups'), { recursive: true });
+    writeFileSync(join(paths().held, 'agent.plist'), 'left over');
+    assert.equal((await installService(options)).counts.places, 2);
+    assert.ok(!existsSync(paths().held));
   });
 
   it('leaves nothing of a first install that started and never answered', async () => {
