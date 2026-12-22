@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-015",
+  "kind": "bug",
+  "title": "Keyboard focus is lost after creating a place in the trip editor and after opening a trip",
+  "priority": "P3",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

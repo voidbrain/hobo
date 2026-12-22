@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-014-T01",
+  "parent": "B-014",
+  "title": "The start page reflects the saved places and trips, failing test first",
+  "goal": "The start page reflects the saved places and trips, failing test first",
+  "status": "implemented",
+  "acceptance": [
+    "The start page shows or leads to the saved places and trips; the empty text appears only without data.",
+    "2026-12-22, implemented: links with the numbers saved, \"Nothing here yet\" only without data, a failed load says so; src/app/pages/home/home.spec.ts and e2e/start-page.spec.ts committed first, failing; screenshots looked at in light (desktop) and dark (phone). No approved design exists for the start page"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0,
+    "baselineAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 123,
+      "note": "recorded and fixed (from #124)"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
