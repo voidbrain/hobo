@@ -436,7 +436,10 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
 
   const getSettings = (): HoboSettings => {
     const row = getSetting.get('home') as { value: string } | undefined;
-    return { home: followPlace(row ? (JSON.parse(row.value) as TripEndpoint | null) : null) };
+    const home = followPlace(row ? (JSON.parse(row.value) as TripEndpoint | null) : null);
+    const place = home?.placeId ? get(home.placeId) : undefined;
+    // Home is a choice of place, so it also has the name that place has now (F-003-T05).
+    return { home: home && place ? { ...home, name: place.name } : home };
   };
 
   const getTrip = (id: string) => {

@@ -10,6 +10,7 @@ import {
 import { timeSpentMinutes } from '../src/app/core/time-spent.ts';
 import { TRIP_LIMITS, type Trip } from '../src/app/core/trip.ts';
 import { formatPointKey, type MapPoint, type MapProvider } from '../src/app/maps/map-provider.ts';
+import { homePrivacy } from './home-privacy.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
 import { MAX_IMAGE_BYTES, sanitizeImage } from './images.ts';
 import { MapProviderError } from './map-adapter.ts';
@@ -47,7 +48,7 @@ export const MCP_TOOLS = [
   {
     name: 'list_places',
     description:
-      'List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name.',
+      "List the saved places (name, category, tags, location, time on site, imageCount and firstImageUrl: the path of the first image on this service, null when the place has none). Optional filters: category, tag, text in the name. The owner's home is only called Home (isHome), with no location or details: they are private, not missing.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -62,7 +63,7 @@ export const MCP_TOOLS = [
   {
     name: 'get_trip',
     description:
-      'One trip with its dates, start, end and the stops of each day (active variant). Give the trip id or its name.',
+      "One trip with its dates, start, end and the stops of each day (active variant). Give the trip id or its name. The owner's home is only called Home (isHome), with no location: it is private, not missing.",
     inputSchema: {
       type: 'object',
       properties: { trip: { type: 'string', description: 'Trip id or name' } },
@@ -74,7 +75,7 @@ export const MCP_TOOLS = [
   {
     name: 'trip_totals',
     description:
-      'Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given.',
+      'Distance (metres), travel, stay and total minutes of a trip: per day and for the whole trip, or for one day when `day` (YYYY-MM-DD) is given. Each leg to or from Home is rounded to 10 km and 15 minutes, and at least that; homeLegsRounded counts them: when it is above 0, say the numbers are approximate.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -197,12 +198,15 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
   const category = text(args, 'category')?.toLocaleLowerCase();
   const tag = text(args, 'tag')?.toLocaleLowerCase();
   const query = text(args, 'query')?.toLocaleLowerCase();
+  const home = homePrivacy(store.getSettings().home);
+  // Hidden first, then filtered: a guess of home's name, category or tag finds nothing.
   const places = store
     .list()
+    .map(home.place)
     .filter((p) => !category || p.category?.toLocaleLowerCase() === category)
     .filter((p) => !tag || p.tags.some((t) => t.toLocaleLowerCase() === tag))
     .filter((p) => !query || p.name.toLocaleLowerCase().includes(query))
-    .map(({ id, name, description, category: c, tags, location, timeSpent, images }) => ({
+    .map(({ id, name, description, category: c, tags, location, timeSpent, images, isHome }) => ({
       id,
       name,
       description,
@@ -214,6 +218,7 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
       firstImageUrl: images[0]
         ? `/api/places/${encodeURIComponent(id)}/images/${encodeURIComponent(images[0])}`
         : null,
+      ...(isHome && { isHome }),
     }));
   return ok(places);
 }
@@ -221,14 +226,15 @@ function listPlaces(store: PlaceStore, args: Record<string, unknown>): ToolResul
 function getTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
   const trip = findTrip(store, text(args, 'trip'));
   if (typeof trip === 'string') return fail(trip);
-  const names = new Map(store.list().map((p) => [p.id, p.name]));
+  const home = homePrivacy(store.getSettings().home);
+  const names = new Map(store.list().map((p) => [p.id, home.placeName(p)]));
   return ok({
     id: trip.id,
     name: trip.name,
     startDate: trip.startDate,
     endDate: trip.endDate,
-    from: trip.from,
-    to: trip.to,
+    from: home.end(trip.from),
+    to: home.end(trip.to),
     activeVariant: trip.variants.find((v) => v.id === trip.activeVariantId)?.name ?? null,
     days: trip.days.map((d) => ({
       date: d.date,
@@ -240,6 +246,8 @@ function getTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
 interface Leg {
   day: string;
   metrics: { distanceMetres: number; travelMinutes: number } | null;
+  /** To or from home: its metrics are rounded. */
+  atHome: boolean;
 }
 
 /** Runs `work` on every item, at most `limit` at a time. */
@@ -260,9 +268,16 @@ async function eachLimited<T>(
  * a point with no location is skipped and the closing leg belongs to the last day. With `day`, only
  * that day's legs are routed. A point pair is asked for once, at most ROUTE_CONCURRENCY at a time, and
  * the service's cached provider answers each, so a repeated question does not spend the quota again.
+ * A leg to or from home is rounded before it is added up, so no sum gives it away (F-003-T05).
  * (trip-legs.ts has extensionless imports Node cannot load, so the server keeps its own walk.)
  */
-async function tripLegs(trip: Trip, places: Place[], maps: MapProvider, day: string | undefined) {
+async function tripLegs(
+  trip: Trip,
+  places: Place[],
+  maps: MapProvider,
+  day: string | undefined,
+  home: ReturnType<typeof homePrivacy>,
+) {
   const points: { day: string; point: MapPoint }[] = [];
   const visit = (date: string, point: MapPoint | null | undefined) => {
     if (point) points.push({ day: date, point });
@@ -296,7 +311,11 @@ async function tripLegs(trip: Trip, places: Place[], maps: MapProvider, day: str
       routed.set(k, null);
     }
   });
-  const legs: Leg[] = pairs.map((pair) => ({ day: pair.day, metrics: routed.get(key(pair))! }));
+  const legs: Leg[] = pairs.map((pair) => {
+    const metrics = routed.get(key(pair))!;
+    const atHome = home.isHomePoint(pair.from) !== home.isHomePoint(pair.to);
+    return { day: pair.day, metrics: metrics && atHome ? home.leg(metrics) : metrics, atHome };
+  });
   return { legs, failure };
 }
 
@@ -327,7 +346,13 @@ async function tripTotals(
   }
   if (!maps) return fail('routing is not configured on this service');
   const places: Place[] = store.list();
-  const { legs, failure } = await tripLegs(trip, places, maps, day);
+  const { legs, failure } = await tripLegs(
+    trip,
+    places,
+    maps,
+    day,
+    homePrivacy(store.getSettings().home),
+  );
   const days = trip.days
     .filter((d) => !day || d.date === day)
     .map((d) => {
@@ -346,10 +371,12 @@ async function tripTotals(
         stayMinutes,
         totalMinutes: travelMinutes + stayMinutes,
         missingLegs: dayLegs.filter((l) => !l.metrics).length,
+        homeLegsRounded: dayLegs.filter((l) => l.metrics && l.atHome).length,
       };
     });
-  const sum = (key: 'distanceMetres' | 'travelMinutes' | 'stayMinutes' | 'missingLegs') =>
-    days.reduce((total, d) => total + d[key], 0);
+  const sum = (
+    key: 'distanceMetres' | 'travelMinutes' | 'stayMinutes' | 'missingLegs' | 'homeLegsRounded',
+  ) => days.reduce((total, d) => total + d[key], 0);
   const travelMinutes = sum('travelMinutes');
   const stayMinutes = sum('stayMinutes');
   return ok({
@@ -362,6 +389,7 @@ async function tripTotals(
       stayMinutes,
       totalMinutes: travelMinutes + stayMinutes,
       missingLegs: sum('missingLegs'),
+      homeLegsRounded: sum('homeLegsRounded'),
     },
     providerError: providerError(failure),
   });

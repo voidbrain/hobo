@@ -597,7 +597,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
     const description = root.querySelector<HTMLTextAreaElement>('#place-description')!;
@@ -692,7 +692,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
     expect(root.textContent).toContain('Selected coordinates: 45.20000, 9.30000');
@@ -722,7 +722,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
     root.querySelector<HTMLButtonElement>('button.secondary')!.click();
     const name = root.querySelector<HTMLInputElement>('#place-name')!;
