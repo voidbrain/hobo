@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-021",
-  "kind": "bug",
-  "title": "A late answer for one trip lands in the form of another",
-  "priority": "P2",
-  "opened": "2026-12-22",
-  "reviewed": "2026-12-22"
-}
