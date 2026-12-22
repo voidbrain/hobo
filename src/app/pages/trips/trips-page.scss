@@ -27,7 +27,9 @@ h1 {
   font-size: var(--font-size-title);
 }
 
-h1:focus {
+h1:focus,
+h2:focus,
+h3:focus {
   outline: 2px solid var(--color-accent);
   outline-offset: var(--space-1);
 }

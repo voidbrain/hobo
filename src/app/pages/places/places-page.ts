@@ -23,7 +23,9 @@ import {
   type TaxonomyChange,
   type TaxonomyKind,
 } from '../../core/place-taxonomy';
+import type { TripEndpoint } from '../../core/trip';
 import { PlacesApi } from '../../data/places-api';
+import { TripsApi } from '../../data/trips-api';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView, type MapMarker } from '../../maps/map-view';
@@ -63,9 +65,16 @@ const parseTags = (text: string): string[] =>
 })
 export class PlacesPage {
   private readonly api = inject(PlacesApi);
+  private readonly tripsApi = inject(TripsApi);
   private readonly mapsApi = inject(MapsApi);
   private readonly locationQueries = new Subject<string>();
   protected readonly places = signal<Place[]>([]);
+  protected readonly loaded = signal(false);
+  /** The owner's home: a saved place, or what is left of one that was deleted. */
+  protected readonly home = signal<TripEndpoint | null>(null);
+  protected readonly homePlace = computed(() =>
+    this.places().find((place) => place.id === this.home()?.placeId),
+  );
   protected readonly categoryFilter = signal('');
   protected readonly tagFilter = signal('');
   protected readonly groupBy = signal<PlaceGroupBy>('none');
@@ -124,6 +133,7 @@ export class PlacesPage {
 
   constructor() {
     void this.loadPlaces();
+    void this.loadHome();
     this.locationQueries
       .pipe(
         distinctUntilChanged(),
@@ -258,6 +268,35 @@ export class PlacesPage {
     this.placesTitle()?.nativeElement.focus();
   }
 
+  /** Makes the place home, or removes home with null. Saved trips keep the start and end they have. */
+  protected async setHome(place: Place | null): Promise<void> {
+    const before = this.homePlace()?.name ?? this.home()?.name;
+    this.error.set('');
+    this.placeStatus.set('');
+    try {
+      const home = place && { name: place.name, location: place.location, placeId: place.id };
+      this.home.set((await firstValueFrom(this.tripsApi.updateSettings({ home }))).home);
+      this.placeStatus.set(
+        [
+          place && `${place.name} is now home. New trips start and end there.`,
+          place && !place.location && 'Add its location to get distances.',
+          before &&
+            `${before} is no longer home. Saved trips stay as they are. NERV can see it like any other place.`,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      );
+    } catch {
+      this.error.set('Could not change home. Try again.');
+    }
+  }
+
+  /** For a home whose place was deleted: its line goes away with the button, so focus moves on. */
+  protected async removeLostHome(): Promise<void> {
+    await this.setHome(null);
+    if (!this.home()) this.placesTitle()?.nativeElement.focus();
+  }
+
   protected async deletePlace(place: Place): Promise<void> {
     if (!globalThis.confirm(`Delete "${place.name}"? This cannot be undone.`)) return;
     this.error.set('');
@@ -316,6 +355,7 @@ export class PlacesPage {
   protected clearLocation(): void {
     this.location.set(null);
     this.locationLabel.set('');
+    this.locationSearch()?.nativeElement.focus();
   }
 
   protected setCategoryFilter(event: Event): void {
@@ -475,9 +515,18 @@ export class PlacesPage {
     });
   }
 
+  private async loadHome(): Promise<void> {
+    try {
+      this.home.set((await firstValueFrom(this.tripsApi.getSettings())).home);
+    } catch {
+      this.error.set('Could not load which place is home. Reload the page.');
+    }
+  }
+
   private async loadPlaces(): Promise<void> {
     try {
       this.places.set(await firstValueFrom(this.api.list()));
+      this.loaded.set(true);
     } catch {
       this.error.set('Could not load places. Try again.');
     }

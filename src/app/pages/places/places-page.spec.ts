@@ -6,6 +6,8 @@ import { Subject, of, throwError } from 'rxjs';
 import { afterEach } from 'vitest';
 import autocompleteFixture from '../../../../server/fixtures/ors/geocode-autocomplete.json';
 import { PlacesApi } from '../../data/places-api';
+import { TripsApi } from '../../data/trips-api';
+import type { HoboSettings } from '../../core/trip';
 import type { ImageAttribution, Place } from '../../core/place';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
@@ -49,6 +51,11 @@ describe('PlacesPage', () => {
     imageCredits: vi.fn((_id: string) => of({} as Record<string, ImageAttribution>)),
   };
 
+  const tripsApi = {
+    getSettings: vi.fn(() => of({ home: null } as HoboSettings)),
+    updateSettings: vi.fn((patch: Partial<HoboSettings>) => of({ home: null, ...patch })),
+  };
+
   afterEach(() => vi.restoreAllMocks());
 
   beforeEach(() => {
@@ -59,6 +66,7 @@ describe('PlacesPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: PlacesApi, useValue: api },
+        { provide: TripsApi, useValue: tripsApi },
       ],
     });
   });
@@ -314,6 +322,80 @@ describe('PlacesPage', () => {
     expect(document.activeElement).toBe(title);
   });
 
+  describe('home (F-003-T05)', () => {
+    const mill = { ...place, id: 'place-mill', name: 'Mill Pond', location: pickedPoint };
+    const quay = { ...place, id: 'place-quay', name: 'Old Quay' };
+    const millHome = { name: mill.name, location: mill.location, placeId: mill.id };
+    const open = async (home: HoboSettings['home'], places: Place[] = [mill, quay]) => {
+      api.list.mockReturnValueOnce(of(places));
+      tripsApi.getSettings.mockReturnValueOnce(of({ home }));
+      const fixture = TestBed.createComponent(PlacesPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const button = (name: string) =>
+        [...root.querySelectorAll('button')].find(
+          (candidate) => candidate.getAttribute('aria-label') === name,
+        );
+      const press = async (name: string) => {
+        button(name)!.focus();
+        button(name)!.click();
+        await fixture.whenStable();
+      };
+      const tagged = () =>
+        [...root.querySelectorAll('.home-tag')].map((tag) => tag.closest('h2')?.textContent);
+      const said = () => root.querySelector('[role="status"]')?.textContent?.trim();
+      return { root, button, press, tagged, said };
+    };
+
+    it('makes a saved place home, tags it, says so and keeps the focus', async () => {
+      const { press, tagged, said } = await open(null);
+      expect(tagged()).toEqual([]);
+      await press('Use as home: Mill Pond');
+      expect(tripsApi.updateSettings).toHaveBeenCalledWith({ home: millHome });
+      expect(tagged()).toEqual([expect.stringContaining('Mill Pond')]);
+      expect(said()).toBe('Mill Pond is now home. New trips start and end there.');
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove as home: Mill Pond');
+    });
+
+    it('removes home and says that saved trips stay as they are', async () => {
+      const { press, tagged, said } = await open(millHome);
+      await press('Remove as home: Mill Pond');
+      expect(tripsApi.updateSettings).toHaveBeenCalledWith({ home: null });
+      expect(tagged()).toEqual([]);
+      expect(said()).toBe(
+        'Mill Pond is no longer home. Saved trips stay as they are. NERV can see it like any other place.',
+      );
+    });
+
+    it('says what happens to the old home, and that a place with no location gives no distances', async () => {
+      const { press, tagged, said } = await open(millHome);
+      await press('Use as home: Old Quay');
+      expect(tagged()).toEqual([expect.stringContaining('Old Quay')]);
+      expect(said()).toBe(
+        'Old Quay is now home. New trips start and end there. Add its location to get distances. ' +
+          'Mill Pond is no longer home. Saved trips stay as they are. NERV can see it like any other place.',
+      );
+    });
+
+    it('can still remove a home whose place was deleted', async () => {
+      const { root, press } = await open({ ...millHome, placeId: null }, [quay]);
+      expect(root.querySelector('#home-not-saved')?.textContent).toContain('Mill Pond');
+      await press('Remove as home: Mill Pond');
+      expect(root.querySelector('#home-not-saved')).toBeNull();
+      expect(document.activeElement?.id).toBe('places-title');
+    });
+
+    it('keeps the old home and says so when the change fails', async () => {
+      const { root, press, tagged } = await open(millHome);
+      tripsApi.updateSettings.mockReturnValueOnce(throwError(() => new Error('offline')));
+      await press('Use as home: Old Quay');
+      expect(tagged()).toEqual([expect.stringContaining('Mill Pond')]);
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+        'Could not change home. Try again.',
+      );
+    });
+  });
+
   it('creates a place from its name and optional details', async () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
@@ -515,7 +597,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
     const description = root.querySelector<HTMLTextAreaElement>('#place-description')!;
@@ -610,7 +692,7 @@ describe('PlacesPage', () => {
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
     expect(root.textContent).toContain('Selected coordinates: 45.20000, 9.30000');
@@ -618,12 +700,29 @@ describe('PlacesPage', () => {
     expect(map.markers()).toEqual([{ location: pickedPoint, label: place.name }]);
   });
 
+  it('returns focus to the location search after clearing the location (B-015)', async () => {
+    api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
+    const fixture = TestBed.createComponent(PlacesPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.edit-place')?.click();
+    await fixture.whenStable();
+    const clear = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Clear location',
+    )!;
+    clear.focus();
+    clear.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('location-search');
+  });
+
   it('clears a saved location by sending null when the edited place is saved', async () => {
     api.list.mockReturnValueOnce(of([{ ...place, location: pickedPoint }]));
     const fixture = TestBed.createComponent(PlacesPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.place-list button')?.click();
+    root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
     root.querySelector<HTMLButtonElement>('button.secondary')!.click();
     const name = root.querySelector<HTMLInputElement>('#place-name')!;

@@ -87,7 +87,7 @@ Expected: confirmation is keyboard-operable; successful deletion is announced an
 
 ## F-003-T02 — Trip editor
 
-1. Set a home place in **Settings**, or leave it unset to check the empty home label. Create two saved test places: `Harbour` in category `Coast` with tag `water`, and `Ridge View` in category `Outdoors` with tag `viewpoint`.
+1. On **Places**, press **Use as home** next to a place, or leave home unset to check the label **Home (not set)**. Create two saved test places: `Harbour` in category `Coast` with tag `water`, and `Ridge View` in category `Outdoors` with tag `viewpoint`.
 2. Open `http://localhost:4200/trips`, choose **Add trip**, enter `Coast Loop`, and set the start date to `2026-12-02` and end date to `2026-12-03`. Choose `Harbour` as the starting point and **Custom name** as the ending point; enter `Ridge Trailhead`.
 3. Search for `ridge`, select category `Outdoors` and tag `viewpoint`. Choose `2026-12-03` in **Add a stop to this day**, then choose **Add Ridge View**. Confirm it appears on December 3. Clear the search and filters; add `Harbour` to December 2.
 4. In **Add a place by name**, enter `New Lookout` and choose **Create place and add stop**. Confirm it is added to the selected day. Save the trip and confirm **Trip saved.** is announced.
