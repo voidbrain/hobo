@@ -511,6 +511,27 @@ describe('TripsPage', () => {
       expect(page.text('alert')).toBe('Other Loop was not saved.');
     });
 
+    it('stops waiting for a save after 30 seconds', async () => {
+      const page = await open(tripWithStops);
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        tripsApi.update.mockReturnValueOnce(new Subject<Trip>());
+        submit(page.root);
+        await page.settle();
+        vi.advanceTimersByTime(30_000);
+        await page.settle();
+        expect(page.text('alert')).toBe(
+          'No answer after 30 seconds: Coast Loop may or may not have been saved. Check in another tab before you save it again.',
+        );
+        expect(page.name()).toBe('Coast Loop');
+        submit(page.root);
+        await page.settle();
+        expect(tripsApi.update).toHaveBeenCalledTimes(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('lists a new trip once when its answer comes after Edit has read the list again', async () => {
       const page = await open(savedTrip);
       await page.press('Cancel');

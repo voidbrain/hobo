@@ -40,7 +40,7 @@ The store adds `id` (a UUID), `createdAt` and `updatedAt` (ISO timestamps). Vali
 | `GET /api/places` | | 200, places in the order they were added |
 | `POST /api/places` | a new place (a name is enough) | 201 with the place and its `location` header; 400 with `errors` |
 | `GET /api/places/:id` | | 200 or 404 |
-| `PATCH /api/places/:id` | the fields to change; `null` clears category, location and time spent | 200, 400 or 404 |
+| `PATCH /api/places/:id` | the fields to change; `null` clears category, location and time spent | 200, 400, 404 or 412 |
 | `POST /api/places/taxonomy` | `{ kind: "category" | "tag", source, target }`; `target: null` clears the category or removes the tag; all matching places change in one transaction, merged tags are de-duplicated | 200 with changed places; 400 for invalid fields or a no-op destination |
 | `DELETE /api/places/:id` | | 204 or 404; 409 with every trip name when a trip references the place (also unlinks unreferenced place images) |
 | `POST /api/places/:id/images` | raw JPEG, PNG or WebP bytes (`<= 5 MB`) | 201 with updated place (content-sniffed by magic bytes & container structure, EXIF/GPS/XMP/comments stripped, saved under `<dataDir>/images/<uuid>.<ext>`); 400, 404, 413 (refused from `Content-Length` before the body is read) or 415 |
@@ -75,7 +75,7 @@ Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `ad
 | `PATCH /api/trips/:id` | fields to change; changing `startDate`/`endDate` reconciles `days`: dates still in range keep their stops, stops on dates outside the new range are dropped | 200, 400, 404 or 412 |
 | `DELETE /api/trips/:id` | | 204 or 404 |
 
-A write to a trip or its variants may name the version it read, `If-Match: "<updatedAt>"`. When the trip has changed since, the answer is 412 and nothing is written. The trip editor always sends it, so it cannot drop a stop that NERV or another tab added while it was open (B-020); without the header the write goes through.
+A write to a trip, its variants or a place's fields may name the version it read, `If-Match: "<updatedAt>"`. When it has changed since, the answer is 412 and nothing is written. The trip editor always sends it, so it cannot drop a stop that NERV or another tab added while it was open (B-020); without the header the write goes through. The place form reads the place again on Save and sends only the fields changed in it: a field that changed only elsewhere stays, and one that changed on both sides is refused. Both pages take one save at a time and are left only once it is answered; after 30 seconds without an answer they say that it may or may not have been saved (B-021).
 
 An endpoint with a `placeId` is always read with that place's current location, whatever location was stored or sent with it; its `name` stays as written, except that `settings.home` also has the place's current name. This holds for `from`, `to` and `settings.home`, so the editor, `trip_totals` and the exports agree after a place moves.
 
