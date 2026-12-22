@@ -4,13 +4,19 @@
   "parent": "F-008",
   "title": "A taken share port costs the share page, not all of Hobo",
   "goal": "Another program on the share port does not take away the trips and NERV's tools",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Found in the review of F-008-T13 at a539956: when another program has the share port, Hobo does not start at all. A failing test first: Hobo then runs without the share page, the log says why, and service status says that the share page is missing, with the port and the way out; the page and the tools answer as usual. DESIGN, The service on the Mac, says so"
+    "Found in the review of F-008-T13 at a539956: when another program has the share port, Hobo does not start at all. A failing test first: Hobo then runs without the share page, the log says why, and service status says that the share page is missing, with the port and the way out; the page and the tools answer as usual. DESIGN, The service on the Mac, says so",
+    "2026-12-22: Hobo starts without its share page when that port is taken, tries again every 30 s, and tells through GET /api/share-page; service status and install print that the page is missing, with the port and the way out. An update goes on in that state and keeps the port. Tests failed first. Not tried with the real launchd"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "server/app.ts",
+    "server/service.ts",
+    "server/service-cli.ts",
+    "server/share.test.ts",
+    "server/service.test.ts",
+    "docs/DESIGN.md"
   ],
   "capabilities": [
     "bounded-edit"
@@ -24,13 +30,18 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "2 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 2
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 145,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "trips"
   ]

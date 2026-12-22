@@ -57,8 +57,14 @@ const options: ServiceOptions = {
 };
 const paths = servicePaths(options.home, options.label);
 const url = `http://127.0.0.1:${port}`;
-const sayShare = (sharePort: number | null) => {
-  if (sharePort !== null) console.log(`Share page (read-only) on http://127.0.0.1:${sharePort}/s/`);
+const sayShare = async () => {
+  const { running, sharePort, shareMissing } = await serviceStatus(options);
+  if (!running || sharePort === null) return;
+  console.log(
+    shareMissing
+      ? `The share page is missing: another program has port ${sharePort}. Free that port, and the page is back within a minute; or do without it: npm run service -- install --share-port off`
+      : `Share page (read-only) on http://127.0.0.1:${sharePort}/s/`,
+  );
 };
 
 try {
@@ -66,14 +72,14 @@ try {
   if (positionals.length !== 1)
     throw new Error('usage: service install | status | restore | keep | uninstall');
   if (positionals[0] === 'install') {
-    const { copied, counts, sharePort } = await installService(options);
+    const { copied, counts } = await installService(options);
     console.log(
       copied
         ? `Copied ${list(counts)} from ${options.from} to ${paths.data}; the original is unchanged.`
         : `Kept the service's data: ${list(counts)} in ${paths.data}.`,
     );
     console.log(`Hobo is running: page ${url}, tools for NERV ${url}/mcp`);
-    sayShare(sharePort);
+    await sayShare();
   } else if (positionals[0] === 'status') {
     const status = await serviceStatus(options);
     console.log(
@@ -83,11 +89,7 @@ try {
           ? `Hobo is installed but does not answer: see ${paths.log}`
           : 'The Hobo service is not installed.',
     );
-    if (status.running) sayShare(status.sharePort);
-    else if (status.loaded && status.sharePort !== null)
-      console.log(
-        `Its share page uses port ${status.sharePort}. If another program has that port, free it, or run: npm run service -- install --share-port off`,
-      );
+    await sayShare();
     if (status.build) console.log(`Build ${status.build}`);
     if (status.counts) console.log(`Data: ${list(status.counts)} in ${paths.data}`);
     if (status.held && !status.loaded)
