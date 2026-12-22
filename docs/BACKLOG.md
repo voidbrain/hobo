@@ -1,59 +1,51 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 21 December 2026 against main `775c0a3`. PRs #107–#112 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 22 December 2026 against main `989671b`. PRs #113–#116 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 13.75 h agent + 2.25 h owner across 24 open steps of 14 features and 2 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 12.75 h agent + 2.25 h owner across 25 open steps of 13 features and 4 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
 
-### <a id="b-001"></a>[🐞 B-001](#top)
+### <a id="b-011"></a>[🐞 B-011](#top)
 
-**Place search fails: OpenRouteService moved to api.heigit.org**
+**Saving an open place form undoes a category or tag change made meanwhile**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-001-T02 — Agent searches Treviso and checks a live route (Implemented; verification pending).
+💻 **→** Next: B-011-T01 — Failing test first, then an open place form keeps a category or tag change (Planned).
 
 | | |
 |---|---|
-| **Issue** | Owner walkthrough 2026-11-28: searching `Treviso` showed "Could not search for places" although the OpenRouteService key was set. Cause: HeiGIT retired `api.openrouteservice.org` on 2026-11-24 ([notice](https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912)); every call there answers HTTP 410, so search, routes and matrices all failed. The page also hid the server's reason behind a generic message. |
-| **Reproduce** | Before the fix, with the key set: `npm run server`, then `curl "http://127.0.0.1:4310/api/maps/autocomplete?q=Treviso"` answers `{"code":"upstream_error","errors":["OpenRouteService refused the request (status 410)."]}`; without a key, `curl -i https://api.openrouteservice.org/geocode/search?text=x` answers 410 "Deprecated HeiGIT API URL". Owner re-check: [manual check](manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move). |
-| **Check** | The server calls `https://api.heigit.org/openrouteservice/v2/…` for routes and matrices and `https://api.heigit.org/pelias/v1/search` and `/autocomplete` for search; a 410 says the address is gone and names `openRouteServiceBaseUrl`; a failed search shows the server's reason after "Could not search for places:"; with the owner's key, searching Treviso lists results and a live route works. |
+| **Issue** | On the places page the category and tag tools stay usable while a place form is open. The form keeps the category and tags it was opened with, and Save sends every field, so a rename, merge or delete applied meanwhile is silently undone for that place. |
+| **Reproduce** | Browser repro on main 989671b, invented data, 2026-12-22: three places in category Old; Edit Quiet Cove; Manage categories and tags, rename Old to New, Apply to places (status: Updated 3 places.); the form still shows Old; Save place: the server has category Old for Quiet Cove again. Tags take the same path by reading, not reproduced. |
+| **Check** | A failing page test first: with a place form open, a category or tag change is applied and the place is saved without touching those fields; the server keeps the new value. An edit the user made in the form is not lost. |
 
 **Steps**
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-001-t02"></a>B-001-T02 — Agent searches Treviso and checks a live route | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | trips | [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21 |
-| 🟢 Small | **Total** | 1.5 h | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-001-t01"></a>B-001-T01 — Call OpenRouteService at api.heigit.org and show why a search failed | 1 h | 0 h | Completed | — |
-
-</details>
+| 🟢 Small | <a id="b-011-t01"></a>B-011-T01 — Failing test first, then an open place form keeps a category or tag change | — | 0 h | 1 h | Planned | trips | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22) |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/B-001.md)
+[Full notes & evidence](work/records/B-011.md)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-001-T02: [PR #38](https://github.com/voidbrain/hobo/pull/38) owner check became agent work; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21. — |
+| PR / evidence | Steps: B-011-T01: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22). — |
 | Components | — |
 | Decisions | — |
-| Opened | 2026-12-02 |
+| Opened | 2026-12-22 |
 | Verification | Pending |
-| Reviewed | 2026-12-02 |
+| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -100,57 +92,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: F-003-T01: [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API; step review: 2026-11-26 Claude (Opus, fresh worktree) reviewed PR #6 written by Gemini: no blockers. Added API tests for 400/404/405 answers, unknown home and endpoint places, a single day with no home, time-zone independence across a daylight-saving change, and clearing a deleted place from home and trip endpoints; documented that dates carry no time zone and that shrinking a trip drops stops outside the new range. · F-003-T04: [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="f-004"></a>[✨ F-004](#top)
-
-**Routing totals per leg, per day and per trip**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | For a trip, Hobo shows km and time per leg and in total, filtered by one day, several days or the whole trip. Time is A→B travel + time at B + B→C travel and so on; home and the end point have no stay. |
-| **Reproduce** | A trip with stops shows no distance or time. |
-| **Check** | Each leg shows km and travel time; each day and the selected days show km, travel time, time on site and total; the whole trip shows the same; numbers match a hand calculation on an invented trip. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-004-t04"></a>F-004-T04 — Trip editor map without the map-centre picker; browser check of the summary and route | 1 h | 0 h | 1 h | Implemented; verification pending | trips | [PR #80](https://github.com/voidbrain/hobo/pull/80) implemented; awaiting CI; screenshot with the owner; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21 |
-| 🟢 Small | **Total** | 6.5 h | 0 h (0 of 4 steps recorded) | 1 h | 3 of 4 completed | | |
-
-<details><summary>Done steps (3)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-004-t01"></a>F-004-T01 — Pure totals | 1.5 h | 0 h | Completed | [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts |
-| — | <a id="f-004-t02"></a>F-004-T02 — Legs through the adapter | 2 h | 0 h | Completed | [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job; [PR #79](https://github.com/voidbrain/hobo/pull/79) closing sweep 2026-12-14 |
-| — | <a id="f-004-t03"></a>F-004-T03 — Day filter, summary and route on the map | 2 h | 0 h | Completed | [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-004.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-004-T01: [PR #4](https://github.com/voidbrain/hobo/pull/4) pure route totals in src/app/core/route-totals.ts · F-004-T02: [PR #67](https://github.com/voidbrain/hobo/pull/67) implemented; started by a NERV API job; [PR #79](https://github.com/voidbrain/hobo/pull/79) closing sweep 2026-12-14 · F-004-T03: [PR #69](https://github.com/voidbrain/hobo/pull/69) implemented; started by a NERV API job, reworked by a steward · F-004-T04: [PR #80](https://github.com/voidbrain/hobo/pull/80) implemented; awaiting CI; screenshot with the owner; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -457,6 +398,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="b-008"></a>[🐞 B-008](#top)
+
+**A trip with two plans asks for each shared leg twice**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-008-T01 — Failing test first, then one request per distinct leg while it is in flight (Planned).
+
+| | |
+|---|---|
+| **Issue** | With two or more plans the trip editor starts two leg loads at once (loadLegs and loadVariantLegs in trips-page.ts). fetchTripLegs only skips legs already in the memo, not legs being fetched, so each leg the plans share is asked for twice. By reading, cachedMapProvider.route has no shared in-flight request either, so on a cold leg cache the provider is asked twice too, which spends the OpenRouteService quota (AGENTS.md, Known pitfalls). |
+| **Reproduce** | Browser repro on main 989671b, invented data and a mocked /api/maps/route with 300 ms delay, 2026-12-22: a trip with 3 legs and one plan sends 3 requests; after copying the plan, opening the editor sends 6 requests for the same 3 legs. |
+| **Check** | A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-008-t01"></a>B-008-T01 — Failing test first, then one request per distinct leg while it is in flight | — | 0 h | 1 h | Planned | trips | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22) |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-008.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-008-T01: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-012"></a>[🐞 B-012](#top)
+
+**Keyboard focus is lost after saving or cancelling a place**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-012-T01 — Failing test first, then focus and a status message after Save and Cancel (Planned).
+
+| | |
+|---|---|
+| **Issue** | Save place and Cancel remove the place form and leave focus on the page body; Save announces nothing. The trips page moves focus to its title and says Trip saved., and deleting a place does both, so a keyboard or screen-reader user loses their position only here. |
+| **Reproduce** | Browser repro on main 989671b, invented data, 2026-12-22: Edit Quiet Cove, focus Cancel, Enter: document.activeElement is BODY. Edit again, focus Save place, Enter: BODY, and the status text is empty. |
+| **Check** | A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-012-t01"></a>B-012-T01 — Failing test first, then focus and a status message after Save and Cancel | — | 0 h | 0.5 h | Planned | trips | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22) |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-012.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-012-T01: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
 ### <a id="f-013"></a>[✨ F-013](#top)
 
 **Self-hosted routing and geocoding (later)**
@@ -502,6 +525,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-26 |
+
+</details>
+
+---
+
+### <a id="f-020"></a>[✨ F-020](#top)
+
+**Reconcile to the current 🦺 Harness release, with built backlog views**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-020-T02 — Adopt docs/entities.json, the registry of shared concepts (Planned).
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness F-140 (NERV owner 2026-12-10, "yes"): every project stops committing docs/BACKLOG.md and builds it on the backlog-views branch, so parallel PRs no longer conflict on it; this project is on Harness 10.27.0, and built views arrive with its reconcile. |
+| **Reproduce** | `npm run check:freshness` reports the harness release behind. |
+| **Check** | `F-020-T01`: reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling); docs/BACKLOG.md no longer tracked, ignored, and published on backlog-views; check:fast and the tests pass. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-020-t02"></a>F-020-T02 — Adopt docs/entities.json, the registry of shared concepts | — | 0 h | 1 h | Planned | maintenance | [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22) |
+| 🟢 Small | **Total** | 3 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 1 h | 1 of 2 completed | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | Completed | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21; [PR #118](https://github.com/voidbrain/hobo/pull/118) closing sweep 2026-12-22 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-020.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-020-T01: [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21; [PR #118](https://github.com/voidbrain/hobo/pull/118) closing sweep 2026-12-22 · F-020-T02: [PR #118](https://github.com/voidbrain/hobo/pull/118) recorded (scoped audit 2026-12-22). — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
 
 </details>
 
@@ -558,47 +630,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
-
-</details>
-
----
-
-### <a id="f-020"></a>[✨ F-020](#top)
-
-**Reconcile to the current 🦺 Harness release, with built backlog views**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟡 Medium | 3 h | `project-harness:F-140-T01` | — | 🤖 | — | — |
-
-💻 **→** Next: F-020-T01 — Reconcile to the current Harness release, with built backlog views (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | 🦺 Harness F-140 (NERV owner 2026-12-10, "yes"): every project stops committing docs/BACKLOG.md and builds it on the backlog-views branch, so parallel PRs no longer conflict on it; this project is on Harness 10.27.0, and built views arrive with its reconcile. |
-| **Reproduce** | `npm run check:freshness` reports the harness release behind. |
-| **Check** | `F-020-T01`: reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling); docs/BACKLOG.md no longer tracked, ignored, and published on backlog-views; check:fast and the tests pass. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | PRs |
-|---|---|---|---|---|---|---|---|---|
-| 🟡 Medium | <a id="f-020-t01"></a>F-020-T01 — Reconcile to the current Harness release, with built backlog views | 3 h | 0 h | 3 h | Implemented; verification pending | `project-harness:F-140-T01` | — | [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21 |
-| 🟡 Medium | **Total** | 3 h | 0 h (0 of 1 steps recorded) | 3 h | 0 of 1 completed | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-020.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-020-T01: [PR #42](https://github.com/voidbrain/hobo/pull/42) recorded; [PR #43](https://github.com/voidbrain/hobo/pull/43) recorded; [PR #46](https://github.com/voidbrain/hobo/pull/46) recorded; [PR #47](https://github.com/voidbrain/hobo/pull/47) reconciled to 13.1.1: records as JSON, built views, required checks; UI baseline waits on project-harness:F-139-T04; audit.enforce stays off (audit overdue); [PR #51](https://github.com/voidbrain/hobo/pull/51) Harness 13.2.0; [PR #52](https://github.com/voidbrain/hobo/pull/52) Harness 14.0.0; [PR #54](https://github.com/voidbrain/hobo/pull/54) reconciliation sweep: implemented in part; [PR #58](https://github.com/voidbrain/hobo/pull/58) UI baseline moved to F-024-T02; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #116](https://github.com/voidbrain/hobo/pull/116) closing sweep 2026-12-21. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-10 |
-| Verification | Pending |
-| Reviewed | 2026-12-10 |
 
 </details>
 

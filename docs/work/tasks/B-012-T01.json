@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "B-012-T01",
+  "parent": "B-012",
+  "title": "Failing test first, then focus and a status message after Save and Cancel",
+  "goal": "Failing test first, then focus and a status message after Save and Cancel",
+  "status": "planned",
+  "acceptance": [
+    "A failing page test first: after Save place and after Cancel, focus is on the Places title; Save announces that the place was saved."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 118,
+      "note": "recorded (scoped audit 2026-12-22)"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
