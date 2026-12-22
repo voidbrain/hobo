@@ -54,13 +54,18 @@ export function createBackup(
     throw error;
   }
 
+  pruneBackups(backupDir, keep);
+  return target;
+}
+
+/** Deletes all but the newest `keep` backups. */
+export function pruneBackups(backupDir: string, keep: number): void {
   const all = readdirSync(backupDir)
     .filter((name) => name.startsWith(PREFIX))
     .sort();
   for (const old of all.slice(0, Math.max(0, all.length - keep))) {
     rmSync(join(backupDir, old), { recursive: true, force: true });
   }
-  return target;
 }
 
 /** Copies a backup (its folder, or the file `nerv backup decrypt` wrote) into `dataDir`, which must be missing or empty. */

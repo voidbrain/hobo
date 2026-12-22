@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startServer } from './app.ts';
 import {
   installService,
+  restoreService,
   SERVICE_LABEL,
   servicePaths,
   serviceStatus,
@@ -269,6 +270,75 @@ describe('the Hobo service (F-037-T01)', () => {
     });
     assert.deepEqual(loads(), ['bootstrap', 'bootout', 'bootstrap']);
     assert.equal((await serviceStatus(options)).build, 'new5678');
+  });
+
+  /** A version that empties the places, then stops without ever answering. */
+  const breakVersion = () =>
+    writeFileSync(
+      join(repo, 'server/main.ts'),
+      `import { DatabaseSync } from 'node:sqlite';
+       new DatabaseSync(process.env.HOBO_DATA_DIR + '/hobo.sqlite').exec('DELETE FROM places');
+       process.exit(1);`,
+    );
+  const repairVersion = () =>
+    cpSync(join(ROOT, 'server/main.ts'), join(repo, 'server/main.ts'), { force: true });
+
+  it('refuses another install after a version that started and never answered', async () => {
+    await installService(options);
+    breakVersion();
+    const quick = { ...options, patienceMs: 1000 };
+    await assert.rejects(installService(quick), /Do not install again[\s\S]*service -- restore/);
+    const before = loads();
+    repairVersion();
+    await assert.rejects(installService(quick), /Do not install again[\s\S]*service -- restore/);
+    assert.deepEqual(loads(), before, 'nothing was stopped or started');
+  });
+
+  it('brings back data and version after six failed updates in a row, then takes a good one', async () => {
+    await installService(options);
+    breakVersion();
+    mac.commit = 'bad5678';
+    const quick = { ...options, patienceMs: 1000 };
+    for (let i = 0; i < 6; i++)
+      await assert.rejects(installService({ ...quick, goOn: true }), /service -- restore/);
+
+    const { aside } = await restoreService(options);
+    assert.equal(await placeCount(), 2);
+    assert.equal((await serviceStatus(options)).build, 'abc1234');
+    assert.ok(existsSync(join(aside, 'hobo.sqlite')), 'the damaged data is kept aside');
+    await assert.rejects(restoreService(options), /no failed update/);
+
+    repairVersion();
+    mac.commit = 'good999';
+    await installService(options);
+    assert.equal(await placeCount(), 2);
+    assert.equal((await serviceStatus(options)).build, 'good999');
+  });
+
+  it('frees the kept snapshot into the rotation once an update succeeds', async () => {
+    await installService(options);
+    breakVersion();
+    for (let i = 0; i < 6; i++)
+      await assert.rejects(installService({ ...options, patienceMs: 1000, goOn: true }));
+    const kept = readdirSync(join(paths().held, 'backups'));
+    repairVersion();
+    await installService({ ...options, goOn: true });
+    assert.ok(!existsSync(paths().held));
+    assert.equal(kept.length, 1);
+    assert.ok(existsSync(join(paths().backups, kept[0]!, 'hobo.sqlite')));
+    await installService(options);
+  });
+
+  it('leaves nothing of a first install that started and never answered', async () => {
+    breakVersion();
+    await assert.rejects(
+      installService({ ...options, patienceMs: 1000 }),
+      /Nothing is installed; the original is unchanged/,
+    );
+    assert.ok(!existsSync(paths().data) && !existsSync(paths().plist));
+    assert.equal((await serviceStatus(options)).loaded, false);
+    repairVersion();
+    assert.deepEqual((await installService(options)).counts, { places: 2, trips: 1, images: 1 });
   });
 
   it('copies the original afresh after a first install that never started', async () => {
