@@ -14,7 +14,8 @@ import { createServer } from 'node:net';
 import { basename, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
-import { createBackup, pruneBackups, restoreBackup } from './backup.ts';
+import { createBackup, LOCK_WAIT_MS, pruneBackups, restoreBackup } from './backup.ts';
+import { dataFree } from './data-lock.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
@@ -73,7 +74,10 @@ export function servicePaths(home: string, label: string) {
 }
 
 function countData(dataDir: string): DataCounts {
-  const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), { readOnly: true });
+  const db = new DatabaseSync(join(dataDir, 'hobo.sqlite'), {
+    readOnly: true,
+    timeout: LOCK_WAIT_MS,
+  });
   try {
     const rows = (table: string) =>
       db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)
@@ -151,11 +155,17 @@ async function eventually(
   }
 }
 
-/** Unloads the service and waits until launchd has let go of it. */
+/**
+ * Unloads the service and waits until launchd has let go of it, and its program of the data: the port is free
+ * before the last change is written and the database closed (B-018).
+ */
 async function stop(options: ServiceOptions): Promise<void> {
-  if (!isLoaded(options)) return;
-  options.run('launchctl', ['bootout', target(options.label)]);
-  await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
+  if (isLoaded(options)) {
+    options.run('launchctl', ['bootout', target(options.label)]);
+    await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
+  }
+  const { data } = servicePaths(options.home, options.label);
+  await eventually(options, () => dataFree(data), `a Hobo server still uses ${data}`);
 }
 
 async function served(port: number): Promise<Pick<DataCounts, 'places' | 'trips'> | undefined> {
@@ -345,8 +355,15 @@ export async function installService(
       release(paths);
     } else if (existsSync(paths.plist) && !isLoaded(options)) await start(options, paths.plist);
     if (!existsSync(paths.plist)) throw fail(`${reason}. Nothing is installed; the data is kept.`);
-    await answers(options);
-    throw fail(`${reason}. The update was not made; the previous version runs again.`);
+    const back = await answers(options).then(
+      () => true,
+      () => false,
+    );
+    throw fail(
+      back
+        ? `${reason}. The update was not made; the previous version runs again.`
+        : `${reason}. The update was not made; the previous version does not answer yet: npm run service -- status`,
+    );
   }
   if (!copied) release(paths);
   return { copied, counts: countData(paths.data) };

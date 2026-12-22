@@ -225,7 +225,7 @@ describe('the Hobo service (F-037-T01)', () => {
       code.replace(
         close,
         `        await new Promise((done) => setTimeout(done, ${ms}));
-        const last = new DatabaseSync(join(config.dataDir, 'hobo.sqlite'));
+        const last = new (process.getBuiltinModule('node:sqlite').DatabaseSync)(join(config.dataDir, 'hobo.sqlite'));
         last.exec('CREATE TABLE last_change (n INTEGER)');
         last.close();
 ${close}`,
