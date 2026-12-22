@@ -414,8 +414,132 @@ describe('TripsPage', () => {
     });
   });
 
+  describe('keeps an answer to the form that asked for it (B-021)', () => {
+    const twoPlans: Trip = {
+      ...tripWithStops,
+      variants: [
+        { ...savedTrip.variants[0]!, days: tripWithStops.days },
+        { ...savedTrip.variants[0]!, id: 'variant-2', name: 'Plan 2' },
+      ],
+    };
+    const other: Trip = { ...savedTrip, id: 'trip-2', name: 'Other Loop' };
+    async function open(trip: Trip) {
+      tripsApi.list.mockReturnValue(of([trip, other]));
+      const fixture = TestBed.createComponent(TripsPage);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const settle = async () => {
+        await nextTurn();
+        await fixture.whenStable();
+      };
+      const press = async (name: string) => {
+        [...root.querySelectorAll<HTMLElement>('button')]
+          .find((b) => b.textContent?.trim() === name)!
+          .click();
+        await settle();
+      };
+      const answer = async <T>(late: Subject<T>, value: T) => {
+        late.next(value);
+        late.complete();
+        await settle();
+      };
+      await press(`Edit ${trip.name}`);
+      return {
+        root,
+        settle,
+        press,
+        answer,
+        stops: () => root.querySelectorAll('.trip-stop').length,
+        name: () => root.querySelector<HTMLInputElement>('#trip-name')?.value,
+        text: (role: string) => root.querySelector(`[role="${role}"]`)?.textContent?.trim(),
+      };
+    }
+
+    it.each(['Edit Other Loop', 'Add trip'])('a late plan switch leaves %s alone', async (next) => {
+      const page = await open(twoPlans);
+      const late = new Subject<Trip>();
+      tripsApi.setActiveVariant.mockReturnValueOnce(late);
+      await page.press('Plan 2');
+      await page.press('Cancel');
+      await page.press(next);
+      if (next === 'Add trip') {
+        setInput(page.root, 'trip-start', '2026-12-02');
+        setInput(page.root, 'trip-end', '2026-12-03');
+        await page.settle();
+      }
+      const before = page.stops();
+      await page.answer(late, { ...twoPlans, updatedAt: '2026-11-27T11:00:00.000Z' });
+      expect(page.stops()).toBe(before);
+      expect(page.root.textContent).not.toContain('Editing Plan 1.');
+    });
+
+    it('a place created for a trip that was left is not added to the next one', async () => {
+      const page = await open(tripWithStops);
+      const late = new Subject<Place>();
+      placesApi.create.mockReturnValueOnce(late);
+      setInput(page.root, 'new-place-name', 'Late Mill');
+      await page.settle();
+      await page.press('Create place and add stop');
+      await page.press('Cancel');
+      await page.press('Edit Other Loop');
+      await page.answer(late, { ...harbour, id: 'place-late', name: 'Late Mill' });
+      expect(page.stops()).toBe(1);
+      expect(page.root.textContent).toContain('Late Mill was created, but not added to a trip.');
+    });
+
+    it('a late save does not close the next form, and a late refusal names its trip', async () => {
+      const page = await open(tripWithStops);
+      const late = new Subject<Trip>();
+      tripsApi.update.mockReturnValueOnce(late);
+      submit(page.root);
+      await page.settle();
+      await page.press('Cancel');
+      await page.press('Edit Other Loop');
+      await page.answer(late, tripWithStops);
+      expect(page.name()).toBe('Other Loop');
+
+      const refused = new Subject<Trip>();
+      tripsApi.update.mockReturnValueOnce(refused);
+      submit(page.root);
+      await page.settle();
+      await page.press('Cancel');
+      await page.press('Edit Coast Loop');
+      refused.error(new HttpErrorResponse({ status: 412 }));
+      await page.settle();
+      expect(page.name()).toBe('Coast Loop');
+      expect(page.text('alert')).toBe('Other Loop was not saved.');
+    });
+
+    it('Edit opens the trip and its places as saved now', async () => {
+      const mill = { ...harbour, id: 'place-mill', name: 'New Mill' };
+      const page = await open(savedTrip);
+      await page.press('Cancel');
+      const days = [{ date: '2026-12-02', stops: [mill.id] }];
+      tripsApi.list.mockReturnValue(of([{ ...savedTrip, name: 'Renamed Loop', days }]));
+      placesApi.list.mockReturnValue(of([harbour, ridge, mill]));
+      await page.press('Edit Coast Loop');
+      expect(page.name()).toBe('Renamed Loop');
+      expect(page.root.querySelector('.trip-stop')?.textContent).toContain('New Mill');
+    });
+
+    it('says that a trip is deleted, on Edit and on Save', async () => {
+      const page = await open(savedTrip);
+      tripsApi.update.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 404 })));
+      submit(page.root);
+      await page.settle();
+      expect(page.text('alert')).toBe(
+        'Nothing was saved: this trip has been deleted. What you typed is still here.',
+      );
+      await page.press('Cancel');
+      tripsApi.list.mockReturnValue(of([other]));
+      await page.press('Edit Coast Loop');
+      expect(page.root.querySelector('#trip-form')).toBeNull();
+      expect(page.text('alert')).toBe('Coast Loop has been deleted.');
+    });
+  });
+
   it('the trip editor map has no "Use map centre" button (F-004-T04)', async () => {
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -427,7 +551,7 @@ describe('TripsPage', () => {
   });
 
   it('shows km and time per leg through the adapter, and asks again only for a new leg', async () => {
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -454,7 +578,7 @@ describe('TripsPage', () => {
   it('shows a leg as loading, not as failed, while its route is asked for', async () => {
     const pending = new Subject<RouteResult>();
     mapsApi.route.mockReturnValue(pending);
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -476,7 +600,7 @@ describe('TripsPage', () => {
     mapsApi.route.mockReturnValue(
       throwError(() => new MapsApiError(429, 'quota_exceeded', ['Routing quota used up.'])),
     );
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -504,7 +628,7 @@ describe('TripsPage', () => {
     const stay = { ...harbour, timeSpent: '2h' as const };
     const located = { ...ridge, location: { lat: 45.6, lng: 12.5 } };
     placesApi.list.mockReturnValue(of([stay, located]));
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -552,7 +676,7 @@ describe('TripsPage', () => {
     mapsApi.route.mockReturnValue(
       throwError(() => new MapsApiError(429, 'quota_exceeded', ['Routing quota used up.'])),
     );
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -633,7 +757,7 @@ describe('TripsPage', () => {
 
   it('edits a saved trip and updates it through TripsApi', async () => {
     const otherTrip = { ...savedTrip, id: 'trip-2', name: 'Other trip' };
-    tripsApi.list.mockReturnValueOnce(of([otherTrip, savedTrip]));
+    tripsApi.list.mockReturnValue(of([otherTrip, savedTrip]));
     const updated = { ...savedTrip, name: 'Coast Loop Extended' };
     tripsApi.update.mockReturnValueOnce(of(updated));
     const fixture = TestBed.createComponent(TripsPage);
@@ -658,7 +782,7 @@ describe('TripsPage', () => {
 
   describe('keeps keyboard focus when the pressed button goes away (B-015)', () => {
     const open = async (trip: Trip = tripWithStops) => {
-      tripsApi.list.mockReturnValueOnce(of([trip]));
+      tripsApi.list.mockReturnValue(of([trip]));
       const fixture = TestBed.createComponent(TripsPage);
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
@@ -776,7 +900,7 @@ describe('TripsPage', () => {
   });
 
   it('reorders and moves stops with keyboard controls, then persists the order', async () => {
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -813,7 +937,7 @@ describe('TripsPage', () => {
   });
 
   it('reorders and moves stops by dragging them to a day position', async () => {
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -861,7 +985,7 @@ describe('TripsPage', () => {
   });
 
   it('reports a load failure without hiding the Trips page', async () => {
-    tripsApi.list.mockReturnValueOnce(throwError(() => new Error('offline')));
+    tripsApi.list.mockReturnValue(throwError(() => new Error('offline')));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
 
@@ -935,7 +1059,7 @@ describe('TripsPage', () => {
   });
 
   it('removes a stop from its day', async () => {
-    tripsApi.list.mockReturnValueOnce(of([savedTrip]));
+    tripsApi.list.mockReturnValue(of([savedTrip]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -954,7 +1078,7 @@ describe('TripsPage', () => {
 
   it('edits trips with no endpoints and can clear both endpoint choices', async () => {
     const trip = { ...savedTrip, from: null, to: null };
-    tripsApi.list.mockReturnValueOnce(of([trip]));
+    tripsApi.list.mockReturnValue(of([trip]));
     tripsApi.update.mockReturnValueOnce(of(trip));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
@@ -982,7 +1106,7 @@ describe('TripsPage', () => {
       from: { name: harbour.name, location: harbour.location, placeId: harbour.id },
       to: null,
     };
-    tripsApi.list.mockReturnValueOnce(of([trip]));
+    tripsApi.list.mockReturnValue(of([trip]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -1018,7 +1142,7 @@ describe('TripsPage', () => {
   });
 
   it('creates a trip with null endpoints when no home place is configured', async () => {
-    tripsApi.getSettings.mockReturnValueOnce(of({ home: null }));
+    tripsApi.getSettings.mockReturnValue(of({ home: null }));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -1035,13 +1159,13 @@ describe('TripsPage', () => {
   });
 
   it('edits custom endpoints when no home place is configured', async () => {
-    tripsApi.getSettings.mockReturnValueOnce(of({ home: null }));
+    tripsApi.getSettings.mockReturnValue(of({ home: null }));
     const trip = {
       ...savedTrip,
       from: { name: 'Trailhead', location: null, placeId: null },
       to: null,
     };
-    tripsApi.list.mockReturnValueOnce(of([trip]));
+    tripsApi.list.mockReturnValue(of([trip]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -1054,7 +1178,7 @@ describe('TripsPage', () => {
   });
 
   it('cancels trip editing and returns to the saved trips', async () => {
-    tripsApi.list.mockReturnValueOnce(of([savedTrip]));
+    tripsApi.list.mockReturnValue(of([savedTrip]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -1073,7 +1197,7 @@ describe('TripsPage', () => {
       from: { name: 'Harbour Base', location: { lat: 45.4, lng: 13.2 }, placeId: null },
       to: { name: 'Old Summit', location: null, placeId: null },
     };
-    tripsApi.list.mockReturnValueOnce(of([trip]));
+    tripsApi.list.mockReturnValue(of([trip]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -1107,7 +1231,7 @@ describe('TripsPage', () => {
 
   it('shows an unknown stop label when a referenced place is unavailable', async () => {
     const trip = { ...savedTrip, days: [{ date: savedTrip.startDate, stops: ['missing-place'] }] };
-    tripsApi.list.mockReturnValueOnce(of([trip]));
+    tripsApi.list.mockReturnValue(of([trip]));
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -1269,8 +1393,8 @@ describe('TripsPage', () => {
     http.verify();
   });
   it('never shows or prints the private notes of a place (F-008-T07)', async () => {
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
-    placesApi.list.mockReturnValueOnce(
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
+    placesApi.list.mockReturnValue(
       of([{ ...harbour, privateNotes: 'Spare key under the blue pot' }, ridge]),
     );
     const fixture = TestBed.createComponent(TripsPage);
@@ -1284,7 +1408,7 @@ describe('TripsPage', () => {
   });
 
   it('prints the itinerary with its name, dates and ends (F-008-T02)', async () => {
-    tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+    tripsApi.list.mockReturnValue(of([tripWithStops]));
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(TripsPage);
     await fixture.whenStable();
@@ -1330,7 +1454,7 @@ describe('TripsPage', () => {
     };
 
     const openEditor = async (trip: Trip) => {
-      tripsApi.list.mockReturnValueOnce(of([trip]));
+      tripsApi.list.mockReturnValue(of([trip]));
       const fixture = TestBed.createComponent(TripsPage);
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
@@ -1492,7 +1616,7 @@ describe('TripsPage', () => {
         }),
       );
       placesApi.list.mockReturnValue(of([harbour, located]));
-      tripsApi.list.mockReturnValueOnce(of([tripWithStops]));
+      tripsApi.list.mockReturnValue(of([tripWithStops]));
       const fixture = TestBed.createComponent(TripsPage);
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
