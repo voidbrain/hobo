@@ -92,8 +92,8 @@ function wholeMs(raw: unknown, name: string): number {
 /**
  * Defaults, then `config.local.json` in `dir` (git-ignored), then HOBO_HOST, HOBO_PORT,
  * HOBO_DATA_DIR, HOBO_MAP_PROVIDER, HOBO_ORS_API_KEY, HOBO_ORS_BASE_URL,
- * HOBO_ORS_TIMEOUT_MS, HOBO_OSRM_BASE_URL, HOBO_OSRM_TIMEOUT_MS, HOBO_NOMINATIM_BASE_URL and
- * HOBO_LEG_CACHE_MAX_AGE_DAYS.
+ * HOBO_ORS_TIMEOUT_MS, HOBO_OSRM_BASE_URL, HOBO_OSRM_TIMEOUT_MS, HOBO_NOMINATIM_BASE_URL,
+ * HOBO_LEG_CACHE_MAX_AGE_DAYS and HOBO_SHARE_PORT.
  * A relative dataDir is relative to `dir`. API keys never leave `server/`.
  */
 export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): ServerConfig {

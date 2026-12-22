@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 11 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 12 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -1355,6 +1355,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Decisions | — |
 | Opened | 2026-12-22 |
 | Verification | Seen in a browser against a temporary Hobo with invented data, and in e2e/trip-stale-save.spec.ts and e2e/place-save.spec.ts. Two changes in the same millisecond are not noticed. |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-021
+
+**A late answer for one trip lands in the form of another**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #139 (B-021-T01), #140 (B-021-T02, B-021-T03) and #141 (B-021-T04) merged 2026-12-22 on green CI, reviews APPROVE at 0962442, bdc8686, 0d629e4 and d1ab010; main CI run 51122131892 on 9e1230a green.
+
+| | |
+|---|---|
+| **Issue** | The trip editor takes the answer of a plan switch or copy into whatever form is open when it comes. After Cancel, that is the form of another trip or a new one: it then shows the first trip's stops, and a new trip can be saved with them. |
+| **Reproduce** | At /trips edit a trip with two plans and switch the plan. Before the answer comes press Cancel, then Add trip. When the answer comes, the new form's days hold the first trip's stops where the dates match. |
+| **Check** | An answer for a form that was left changes only that trip in the list, never the open form. Edit opens the trip as saved now. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #139 (B-021-T01), #140 (B-021-T02, B-021-T03) and #141 (B-021-T04) merged 2026-12-22 on green CI, reviews APPROVE at 0962442, bdc8686, 0d629e4 and d1ab010; main CI run 51122131892 on 9e1230a green. 2026-12-22: opened; first step B-021-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Tried by the reviewer in a browser against a temporary Hobo with invented data; page tests for each case. Closing the browser tab during a save is not held back. |
 | Reviewed | 2026-12-22 |
 
 </details>

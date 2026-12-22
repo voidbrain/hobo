@@ -2,7 +2,7 @@
 
 Hobo is a personal trip planner. Add places as you find them (name, description, images, category, tags, notes, location and time on site), then filter and group them by category and tag and manage those values. Delete unused places after confirmation; places used by trips are protected. Build trips from places: dates, a start and an end (home by default), and stops in order. Hobo computes kilometres and time per leg, per day and for the whole trip, lets you try another order or set of stops without touching the saved plan, and keeps variants of a trip side by side. Data stays on your own machine.
 
-Status: scaffold. The plan, in steps with estimates, is the [backlog](https://github.com/voidbrain/hobo/blob/backlog-views/docs/BACKLOG.md).
+Status: working, for one person on one machine, without sign-in. A trip can also be exported as GPX or KML, printed, or shown read-only by a secret link ([share page](docs/DESIGN.md#share-page), off until its port is set), and NERV reads and changes trips over MCP. Open work, in steps with estimates, is the [backlog](https://github.com/voidbrain/hobo/blob/backlog-views/docs/BACKLOG.md).
 
 ## Run it
 

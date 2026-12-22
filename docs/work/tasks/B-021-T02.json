@@ -4,7 +4,7 @@
   "parent": "B-021",
   "title": "A save that fails after the page is left tells nobody",
   "goal": "The person learns that a trip was not saved, also after leaving Trips",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Found in the review of B-021 at 69bbd19 by reading, not tried: press Save trip with a slow answer and go to another page; when the save then fails, nothing says so and Angular logs NG0911, because the message belongs to a page that is gone",
     "The failure is said where the person is, or the page is not left without a warning while a save runs; no Angular error in the console. A failing test first",
@@ -29,7 +29,7 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-22.",
     "reviewed": "2026-12-22",
     "agentHours": 0
   },

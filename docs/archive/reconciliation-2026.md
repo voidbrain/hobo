@@ -153,3 +153,7 @@ Closing sweep #135, records only: PRs #122, #123, #125 to #128, #130 and #132 me
 ## 2026-12-22 — main `19849f5`
 
 Closed B-020 with #141: PRs #138 and #140 merged on green CI, both reviews approve. B-021 stays open for B-021-T04, which #141 carries; its other steps (#139, #140) are merged and close with it in the next sweep. #133 (F-019) is an open draft.
+
+## 2026-12-22 — main `9e1230a`
+
+Closed B-021 with #142: PRs #139, #140 and #141 merged on green CI. #142 carries F-008-T09 and F-020-T02, both implemented and open until it is merged, and records B-022, F-008-T13, F-020-T03, F-020-T04 and F-020-T05. #133 (F-019) is an open draft.
