@@ -7,7 +7,8 @@
   "status": "implemented",
   "acceptance": [
     "An answer for a form that was left changes only that trip in the list, never the open form. Edit opens the trip as saved now.",
-    "2026-12-22: found in the review of B-020 at 832ab47 for a plan switch; the new-trip case, only read there, was reproduced by a failing test, and a late place creation and a late save did the same. Each answer now belongs to the form that asked: a late one updates the lists, and says what was not added or not saved. Edit reads trips, places and home again first, so a stop NERV added shows with its name. A trip deleted elsewhere is named as deleted on Edit and on Save"
+    "2026-12-22: found in the review of B-020 at 832ab47 for a plan switch; the new-trip case, only read there, was reproduced by a failing test, and a late place creation and a late save did the same. Each answer now belongs to the form that asked: a late one updates the lists, and says what was not added or not saved. Edit reads trips, places and home again first, so a stop NERV added shows with its name. A trip deleted elsewhere is named as deleted on Edit and on Save",
+    "2026-12-22, after the review of 0f0fe55: the form takes one save at a time, so Save pressed while another trip is being saved now says that nothing was saved yet, where it was silent; a late save names its trip instead of saying Trip saved in another form. A failed read for Edit stays out of a new form, the Edit button says Opening while it reads, and focus goes to the page title when the trip was deleted"
   ],
   "dependsOn": [],
   "resources": [

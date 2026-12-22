@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -178,6 +179,10 @@ export class TripsPage {
   private openedVersion = '';
   /** Counts the forms opened and left: an answer that comes for an earlier one stays out of the open form (B-021). */
   private formRun = 0;
+  /** The `formRun` whose save waits for its answer: the form takes one save at a time. */
+  private savingRun: number | null = null;
+  /** The trip Edit is reading again. */
+  protected readonly opening = signal('');
   /** The server refused to write over a newer or deleted trip: the list is read again once the form is left. */
   private newerTrip = false;
   protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
@@ -301,6 +306,7 @@ export class TripsPage {
 
   constructor() {
     void this.load();
+    inject(DestroyRef).onDestroy(() => this.formRun++);
     effect(() => {
       const specs = this.legSpecs();
       untracked(() => void this.loadLegs(specs));
@@ -520,6 +526,7 @@ export class TripsPage {
 
   protected startNew(): void {
     this.formRun++;
+    this.opening.set('');
     this.whatIf.set(null);
     this.shownDays.set([]);
     this.error.set('');
@@ -536,9 +543,15 @@ export class TripsPage {
   /** Opens the trip as saved now: NERV or another tab may have changed it since the page was loaded (B-021). */
   protected async editTrip(listed: Trip): Promise<void> {
     const run = ++this.formRun;
-    if (!(await this.load()) || run !== this.formRun) return;
+    this.opening.set(listed.id);
+    const loaded = await this.load(run);
+    if (run !== this.formRun) return;
+    this.opening.set('');
+    if (!loaded) return;
     const trip = this.trips().find(({ id }) => id === listed.id);
     if (!trip) {
+      // The pressed button goes with its trip.
+      this.pageTitle()?.nativeElement.focus();
       this.showError(`${listed.name} has been deleted.`);
       return;
     }
@@ -680,6 +693,13 @@ export class TripsPage {
 
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
+    if (this.savingRun !== null) {
+      if (this.savingRun !== this.formRun)
+        this.showError(
+          'Nothing was saved yet: another trip is still being saved. Press Save trip again in a moment.',
+        );
+      return;
+    }
     this.status.set('');
     await submit(this.editorForm, async () => {
       const model = this.model();
@@ -693,6 +713,7 @@ export class TripsPage {
       };
       this.error.set('');
       const run = this.formRun;
+      this.savingRun = run;
       try {
         const id = this.editingId();
         const saved = id
@@ -704,8 +725,11 @@ export class TripsPage {
             ? trips.map((trip) => (trip.id === saved.id ? saved : trip))
             : [...trips, saved],
         );
+        if (run !== this.formRun) {
+          this.status.set(`${saved.name} was saved.`);
+          return;
+        }
         this.status.set('Trip saved.');
-        if (run !== this.formRun) return;
         this.formRun++;
         this.editorOpen.set(false);
         this.editingId.set(null);
@@ -718,6 +742,8 @@ export class TripsPage {
         this.showError(
           this.apiError(error) ?? 'Could not save the trip. Check its details and try again.',
         );
+      } finally {
+        this.savingRun = null;
       }
     });
   }
@@ -914,7 +940,8 @@ export class TripsPage {
     );
   }
 
-  private async load(): Promise<boolean> {
+  /** With `run`, a failure is shown only while that form is still the one asked for. */
+  private async load(run?: number): Promise<boolean> {
     try {
       const [trips, settings, places] = await Promise.all([
         firstValueFrom(this.tripsApi.list()),
@@ -926,7 +953,8 @@ export class TripsPage {
       this.places.set(places);
       return true;
     } catch {
-      this.showError('Could not load trips and places. Try again.');
+      if (run === undefined || run === this.formRun)
+        this.showError('Could not load trips and places. Try again.');
       return false;
     }
   }

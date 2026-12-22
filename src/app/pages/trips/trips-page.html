@@ -558,7 +558,7 @@
             <p class="muted">{{ trip.startDate }} – {{ trip.endDate }}</p>
           </div>
           <button type="button" class="secondary edit-trip" (click)="editTrip(trip)">
-            Edit {{ trip.name }}
+            {{ opening() === trip.id ? 'Opening ' + trip.name + '…' : 'Edit ' + trip.name }}
           </button>
         </li>
       }
