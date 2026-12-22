@@ -101,12 +101,12 @@ export class PlacesPage {
   protected readonly placeStatus = signal('');
   protected readonly model = signal<PlaceFormValue>(emptyForm());
   protected readonly placeForm = form(this.model, (path) => required(path.name));
-  /** The fields of the edited place as the form was opened with them. */
-  private openedFields: PlacePatch = {};
   protected readonly imagesBusy = signal(false);
   protected readonly imagesError = signal('');
   protected readonly imageCredits = signal<Readonly<Record<string, ImageAttribution>>>({});
   protected readonly location = signal<MapPoint | null>(null);
+  /** The fields of the edited place as the form was opened with them, renames made here included. */
+  private openedFields = this.formFields();
   protected readonly locationLabel = signal('');
   protected readonly locationQuery = signal('');
   protected readonly suggestions = signal<GeocodeCandidate[]>([]);
@@ -419,9 +419,11 @@ export class PlacesPage {
         ? { ...model, category: changed.category ?? '', tags: changed.tags.join(', ') }
         : model;
     });
+    this.openedFields =
+      reassignPlaceTaxonomy(this.openedFields, kind, source, target) ?? this.openedFields;
   }
 
-  private formFields(): Pick<PlaceFields, 'name'> & PlacePatch {
+  private formFields(): Omit<PlaceFields, 'images'> {
     const value = this.model();
     return {
       name: value.name,
@@ -438,11 +440,11 @@ export class PlacesPage {
   }
 
   /** What differs from the form as opened, so a change made elsewhere meanwhile is kept (B-013). */
-  private changedFields(fields: PlacePatch): PlacePatch {
+  private changedFields(fields: Omit<PlaceFields, 'images'>): PlacePatch {
     return Object.fromEntries(
       Object.entries(fields).filter(
         ([key, value]) =>
-          JSON.stringify(value) !== JSON.stringify(this.openedFields[key as keyof PlacePatch]),
+          JSON.stringify(value) !== JSON.stringify(this.openedFields[key as keyof typeof fields]),
       ),
     );
   }
