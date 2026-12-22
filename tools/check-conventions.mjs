@@ -373,8 +373,23 @@ if (existsSync(registry)) {
       };
       // file\0name (name * : the module as a whole, by a default or namespace import) -> the pages importing it
       const importers = new Map();
+      // comments blanked (line breaks kept): an apostrophe in one inside the braces is not a quote; a string is
+      // matched first and kept, so a comment opener inside it opens none (B-215-T02)
+      const blankComments = (code) =>
+        code.replace(
+          /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+          (m) => (m[0] === '/' ? m.replace(/[^\n]/g, ' ') : m),
+        );
+      // whether a module declares a shared thing: an exported type, interface or class, its default export included,
+      // declared there or by name below (`export default Name;`)
+      const KIND = '(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)';
+      const declaresType = (code) => {
+        if (new RegExp(`^\\s*export\\s+(?:default\\s+)?${KIND}[\\s{]`, 'm').test(code)) return true;
+        const name = code.match(/^\s*export\s+default\s+(\w+)\s*;?\s*$/m)?.[1];
+        return !!name && new RegExp(`^\\s*${KIND}\\s+${name}\\b`, 'm').test(code);
+      };
       for (const page of tsApp)
-        for (const m of text[page].matchAll(
+        for (const m of blankComments(text[page]).matchAll(
           /import\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"](\.[^'"]*)['"]/g,
         )) {
           const target = resolveImport(page, m[2]);
@@ -396,21 +411,56 @@ if (existsSync(registry)) {
             importers.set(key, (importers.get(key) ?? new Set()).add(page));
           }
         }
-      for (const [key, pages] of importers) {
-        if (pages.size < 2) continue;
-        const [file, name] = key.split('\0');
-        let index = 0;
-        if (name !== '*') {
-          const declaration = text[file].match(
-            new RegExp(
-              `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
-              'm',
-            ),
-          );
-          // a function, a constant, or a name this file only re-exports is not a shared type, interface or class
-          if (!declaration) continue;
-          index = declaration.index + declaration[0].indexOf('export');
+      // F-157-T02: a name is followed through `export [type] { X [as Y] } from` barrels to the file that declares it
+      const declared = (file, name, seen = new Set()) => {
+        if (seen.has(`${file}\0${name}`)) return null;
+        seen.add(`${file}\0${name}`);
+        const code = blankComments(text[file]);
+        const declaration = code.match(
+          new RegExp(
+            `^\\s*export\\s+(?:declare\\s+)?(?:abstract\\s+)?(?:type|interface|class)\\s+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`,
+            'm',
+          ),
+        );
+        if (declaration)
+          return { file, name, index: declaration.index + declaration[0].indexOf('export') };
+        for (const m of code.matchAll(
+          /^\s*export\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"](\.[^'"]*)['"]/gm,
+        )) {
+          const target = resolveImport(file, m[2]);
+          if (!target) continue;
+          for (const item of m[1].split(',')) {
+            const [local, exported = local] = item
+              .trim()
+              .replace(/^type\s+/, '')
+              .split(/\s+as\s+/);
+            if (exported === name && IDENT.test(local)) {
+              const found = declared(target, local, seen);
+              if (found) return found;
+            }
+          }
         }
+        return null;
+      };
+      const shared = new Map();
+      for (const [key, importing] of importers) {
+        const [at, imported] = key.split('\0');
+        // a module imported whole counts only when it declares a type, interface or class; a function-only one never
+        const found =
+          imported === '*'
+            ? declaresType(blankComments(text[at]))
+              ? { file: at, name: '*', index: 0 }
+              : null
+            : declared(at, imported);
+        if (!found) continue;
+        const id = `${found.file}\0${found.name}`;
+        const entry = shared.get(id) ?? { ...found, pages: new Set() };
+        for (const p of importing) entry.pages.add(p);
+        shared.set(id, entry);
+      }
+      for (const { file, name, index, pages } of shared.values()) {
+        if (pages.size < 2) continue;
+        const key = `${file}\0${name}`;
         if (
           listedFiles.has(file) ||
           (name !== '*' && (listedNames.has(name) || allowedNames.has(key)))
