@@ -8,7 +8,10 @@
   "acceptance": [
     "Found 2026-12-22 in F-003-T04 (main fc1933d): F-003 says from and to default to the home set in settings, but no page sets it; only PATCH /api/settings does, so the trip editor offers Home (not set), and a trip saved with it reopens as No starting point",
     "A failing test first: the app offers a control to choose a saved place as home and to clear it, saved through PATCH /api/settings; a new trip then starts and ends at Home with that name; the control starts in Bricks if it needs a new component",
-    "The F-003-T02 section of docs/manual-checks/places-and-trips.md says where home is set"
+    "The F-003-T02 section of docs/manual-checks/places-and-trips.md says where home is set",
+    "2026-12-22, proposed, not built: Use as home on each saved place in the list, a Home tag on the chosen one and Remove as home there; no Settings page. On a phone the buttons go under the text. Bricks is not a dependency of Hobo yet (F-010-T02), so it reuses the list's own buttons. The coordinator looks at the pictures (1440 and 390 px) first.",
+    "Privacy: home is stored only in Hobo's local database (settings.home); share pages already leave out a trip's start and end, but a home place added as a stop shows like any stop. The GPX and KML builder includes start and end with coordinates: F-008-T08 leaves home out unless chosen.",
+    "What the answering model sees today (checked 2026-12-22 on the running MCP endpoint with invented data): get_trip returns from and to with the name and exact coordinates, and list_places returns every saved place with its coordinates; nothing marks one as home, and trip_totals returns no coordinates. So with home set, the model gets the home's exact position as the start and end of each trip that uses it. Open, before the build: whether MCP answers name it Home and leave out its coordinates; trip_totals would still work, as Hobo computes it"
   ],
   "dependsOn": [],
   "resources": [
