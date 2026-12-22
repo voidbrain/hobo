@@ -4,14 +4,15 @@
   "parent": "F-020",
   "title": "Adopt docs/entities.json, the registry of shared concepts",
   "goal": "check:conventions reports a shared concept defined twice",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "docs/entities.json lists the shared concepts of src/ and server/ with the file that owns each; check:conventions passes with it and fails on a seeded second definition",
-    "2026-12-22: split from F-020-T01 (NERV owner 2026-12-10, \"yes\" to the optional harness parts); not adopted on main 989671b"
+    "2026-12-22: split from F-020-T01 (NERV owner 2026-12-10, \"yes\" to the optional harness parts); not adopted on main 989671b",
+    "2026-12-22: 25 concepts listed, 20 of them held by check:conventions, which passes; a second TripDay seeded in src/ failed it, and one seeded in server/ did not. The check reads src/ only, so the five concepts server/ owns are listed without file and names, which checks nothing (F-020-T03). Assigned by the coordinator without a claim: Hobo has no claims registry"
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "docs/entities.json"
   ],
   "capabilities": [
     "bounded-edit"
@@ -25,10 +26,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
+    "estimate": "0 remaining",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
