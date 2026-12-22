@@ -1,6 +1,6 @@
 import type { Place } from './place';
 import type { Trip } from './trip';
-import { type TripExport, buildTripExport, toGpx, toKml } from './trip-export';
+import { type TripExport, buildTripExport, exportFileName, toGpx, toKml } from './trip-export';
 
 // Invented places and coordinates only.
 const SAMPLE: TripExport = {
@@ -157,6 +157,24 @@ describe('buildTripExport', () => {
     const built = buildTripExport(trip, places);
     expect(built.name).toBe('Sample trip');
     expect(built.points.map((p) => p.name)).toEqual(['Home', 'Gamma', 'Alpha', 'Home']);
+  });
+
+  it('leaves out what it is told to, at the ends and among the stops', () => {
+    const places = [
+      place('a', 'Alpha', { lat: 1, lng: 2 }),
+      place('h', 'Home', { lat: 0, lng: 0 }),
+    ];
+    const built = buildTripExport(tripOf([['a', 'h'], []]), places, (spot) => spot.name === 'Home');
+    expect(built.points.map((p) => p.name)).toEqual(['Alpha']);
+  });
+});
+
+describe('exportFileName', () => {
+  it('keeps the trip name, without what a file name cannot hold', () => {
+    expect(exportFileName('Coast Loop', 'gpx')).toBe('Coast Loop.gpx');
+    expect(exportFileName('../Alps: 5/12\n"north"', 'kml')).toBe('Alps 5 12 north.kml');
+    expect(exportFileName(' /:. ', 'gpx')).toBe('trip.gpx');
+    expect(exportFileName('x'.repeat(200), 'gpx')).toBe(`${'x'.repeat(80)}.gpx`);
   });
 });
 
