@@ -54,7 +54,7 @@ const TIME_SPENT_VALUES = { '2h': true, 'half-day': true, 'full-day': true } sat
 >;
 
 // An image reference is a file name in the data folder: no path separators, no leading dot.
-const IMAGE_REF = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
+export const SAFE_IMAGE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
 
 const FIELDS: readonly (keyof PlaceFields)[] = [
   'name',
@@ -117,7 +117,7 @@ function checkField(key: keyof PlaceFields, value: unknown): Checked<PlaceFields
       if (!Array.isArray(value)) return { error: 'images must be a list' };
       if (value.length > PLACE_LIMITS.images)
         return { error: `more than ${PLACE_LIMITS.images} images` };
-      if (value.some((ref) => typeof ref !== 'string' || !IMAGE_REF.test(ref)))
+      if (value.some((ref) => typeof ref !== 'string' || !SAFE_IMAGE_NAME.test(ref)))
         return { error: 'an image reference must be a plain file name' };
       return { value: [...new Set(value as string[])] };
     }

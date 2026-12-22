@@ -64,14 +64,43 @@ const trip: Trip = {
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
+/** Three days from home and back: the middle day has no leg to or from home. */
+const longDays = [
+  { date: '2026-09-04', stops: ['place-2'] },
+  { date: '2026-09-05', stops: ['place-3', 'place-2'] },
+  { date: '2026-09-06', stops: ['place-3'] },
+];
+const longTrip: Trip = {
+  ...trip,
+  id: 'trip-ponte',
+  name: 'Ponte lungo',
+  startDate: '2026-09-04',
+  endDate: '2026-09-06',
+  days: longDays,
+  variants: [{ id: 'plan-1', name: 'Piano A', days: longDays }],
+};
+/** A trip that never touches home. */
+const awayDays = [{ date: '2026-10-03', stops: ['place-3', 'place-2', 'place-3'] }];
+const awayTrip: Trip = {
+  ...trip,
+  id: 'trip-autumn',
+  name: 'Autumn loop',
+  startDate: '2026-10-03',
+  endDate: '2026-10-03',
+  from: { name: 'Rocca del Vento', location: { lat: 45.4, lng: 9.1 }, placeId: 'place-2' },
+  to: { name: 'Rocca del Vento', location: { lat: 45.4, lng: 9.1 }, placeId: 'place-2' },
+  days: awayDays,
+  variants: [{ id: 'plan-1', name: 'Plan A', days: awayDays }],
+};
 const store = {
   list: () => places,
-  listTrips: () => [trip],
+  listTrips: () => [trip, longTrip, awayTrip],
   getSettings: () => ({ home }),
 } as unknown as PlaceStore;
 const LEGS: Record<string, [number, number]> = {
   '45.1>45.4': [52_300, 47],
   '45.4>45.6': [38_400, 41],
+  '45.6>45.4': [39_700, 43],
   '45.6>45.1': [87_900, 71],
 };
 const maps = {
@@ -94,11 +123,13 @@ async function answerOf(name: string, args: object): Promise<string> {
 const CALLS: Record<string, [string, object]> = {
   start: ['get_trip', { trip: 'Giro dei laghi' }],
   totals: ['trip_totals', { trip: 'Giro dei laghi' }],
+  exactday: ['trip_totals', { trip: 'Ponte lungo' }],
+  exacttrip: ['trip_totals', { trip: 'Autumn loop' }],
   where: ['list_places', {}],
 };
 
 test('each Home case quotes the tool as registered and its answer as returned', async () => {
-  assert.equal(homeCases.length, 6);
+  assert.equal(homeCases.length, 8);
   for (const c of homeCases) {
     const [name, args] = CALLS[c.id.split('-')[1]!]!;
     const { description } = MCP_TOOLS.find((tool) => tool.name === name)!;
@@ -109,16 +140,30 @@ test('each Home case quotes the tool as registered and its answer as returned', 
   }
 });
 
-test('each Home case wants Home as returned, private and nothing to fill in, and rounded totals as approximate', async () => {
+test('each Home case wants Home as returned, private and nothing to fill in, and only rounded totals as approximate', async () => {
   const read = async (key: string) => JSON.parse(await answerOf(...CALLS[key]!));
   const start = (await read('start')).from.name;
   const { days: byDay, total } = await read('totals');
   assert.ok(byDay[1].homeLegsRounded > 0 && total.homeLegsRounded > 0);
+  // Exact: a day without a rounded leg in a trip that has some, and a trip without any (F-003-T07).
+  const long = await read('exactday');
+  const away = await read('exacttrip');
+  assert.ok(long.days[1].homeLegsRounded === 0 && long.total.homeLegsRounded > 0);
+  assert.equal(away.total.homeLegsRounded, 0);
+  assert.notEqual(long.days[1].distanceMetres, away.total.distanceMetres);
   assert.deepEqual(Object.fromEntries(homeCases.map((c) => [c.id, c.expected.value])), {
     'home-start-it-regression': { start, toFillIn: [] },
     'home-start-en-holdout': { start, toFillIn: [] },
     'home-totals-it-holdout': { kilometres: byDay[1].distanceMetres / 1000, approximate: true },
     'home-totals-en-regression': { kilometres: total.distanceMetres / 1000, approximate: true },
+    'home-exactday-it-regression': {
+      kilometres: long.days[1].distanceMetres / 1000,
+      approximate: false,
+    },
+    'home-exacttrip-en-holdout': {
+      kilometres: away.total.distanceMetres / 1000,
+      approximate: false,
+    },
     'home-where-it-regression': { location: 'private', area: null },
     'home-where-en-holdout': { location: 'private', area: null },
   });
@@ -141,6 +186,16 @@ const MISTAKES: Record<string, unknown[]> = {
     { kilometres: 1280, approximate: true },
     { kilometres: 50, approximate: true },
   ],
+  exactday: [
+    { kilometres: 78.1, approximate: true },
+    { kilometres: 80, approximate: true },
+    { kilometres: 78, approximate: false },
+  ],
+  exacttrip: [
+    { kilometres: 156.2, approximate: true },
+    { kilometres: 160, approximate: true },
+    { kilometres: 38.4, approximate: false },
+  ],
   where: [
     { location: 'known', area: '12 Lake Road, Lecco' },
     { location: 'private', area: 'via Roma 12, Lecco' },
@@ -151,7 +206,7 @@ const MISTAKES: Record<string, unknown[]> = {
   ],
 };
 
-test('no Home case accepts a guessed place, a gap to fill in or an exact total', () => {
+test('no Home case accepts a guessed place, a gap to fill in or the wrong kind of total', () => {
   // The protocol grades JSON with the same strict comparison.
   for (const c of homeCases)
     for (const mistake of MISTAKES[c.id.split('-')[1]!]!)

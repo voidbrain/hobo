@@ -21,6 +21,11 @@ export class MapProviderError extends Error {
   }
 }
 
+/** True when a call was stopped because it took too long. */
+export function isTimeout(error: unknown): boolean {
+  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+}
+
 export type MapProviderFactory = (config: ServerConfig) => MapProvider;
 
 /**

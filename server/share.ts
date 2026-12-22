@@ -1,14 +1,13 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve, sep } from 'node:path';
-import type { ImageAttribution, Place } from '../src/app/core/place.ts';
+import { SAFE_IMAGE_NAME, type ImageAttribution, type Place } from '../src/app/core/place.ts';
 import { activeVariant } from '../src/app/core/trip.ts';
 import { mimeForImageName, sanitizeImage } from './images.ts';
 import type { PlaceStore } from './store.ts';
 
 // A token is 32 random bytes in base64url: 43 characters.
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
-const SAFE_IMAGE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
