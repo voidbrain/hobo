@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 10.25 h agent + 2.75 h owner across 30 open steps of 15 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 10.75 h agent + 2.75 h owner across 31 open steps of 16 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -372,6 +372,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-15 |
+
+</details>
+
+---
+
+### <a id="f-038"></a>[✨ F-038](#top)
+
+**Hobo's service tells NERV what it is: name, version and last use**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-038-T01 — The installed copy's file and the health answer (Planned).
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-22 in chat: "on nerv or standalone a dashboard to open apps? even run if npm not running?", then "launcher ok". NERV plans one Apps page (nerv:F-265) that starts, stops and opens each app without a terminal. Hobo's service (F-037, pull request 123) starts with the Mac and runs from its own copy; NERV cannot yet ask it which app and version answers. |
+| **Reproduce** | Ask the service which app and version it is: no answer names them. |
+| **Check** | The installed copy holds the small file that names the app, and the service answers with its id, version and last use; no place, trip or key is in either; the service stays always on. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-038-t01"></a>F-038-T01 — The installed copy's file and the health answer | 0.5 h | 0 h | 0.5 h | Planned | trips | [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded |
+| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-038.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-038-T01: [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Pending |
+| Reviewed | 2026-12-22 |
 
 </details>
 

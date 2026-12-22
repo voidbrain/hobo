@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "F-038",
+  "kind": "feature",
+  "title": "Hobo's service tells NERV what it is: name, version and last use",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}
