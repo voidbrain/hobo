@@ -532,6 +532,34 @@ describe('TripsPage', () => {
       }
     });
 
+    it.each([false, true])(
+      'lists a new trip that was saved without an answer, left before the 30 seconds: %s',
+      async (early) => {
+        const page = await open(savedTrip);
+        await page.press('Cancel');
+        await page.press('Add trip');
+        setInput(page.root, 'trip-name', 'Brand New');
+        setInput(page.root, 'trip-start', '2026-12-02');
+        setInput(page.root, 'trip-end', '2026-12-03');
+        await page.settle();
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+        try {
+          tripsApi.create.mockReturnValueOnce(new Subject<Trip>());
+          submit(page.root);
+          await page.settle();
+          tripsApi.list.mockReturnValue(of([savedTrip, { ...other, name: 'Brand New' }]));
+          if (early) await page.press('Cancel');
+          vi.advanceTimersByTime(30_000);
+          await page.settle();
+          expect(page.text('alert')).toContain('Brand New may or may not have been saved');
+          if (!early) await page.press('Cancel');
+          expect(page.root.textContent).toContain('Edit Brand New');
+        } finally {
+          vi.useRealTimers();
+        }
+      },
+    );
+
     it('lists a new trip once when its answer comes after Edit has read the list again', async () => {
       const page = await open(savedTrip);
       await page.press('Cancel');
