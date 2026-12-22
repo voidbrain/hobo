@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "F-035-T01",
+  "parent": "F-035",
+  "title": "A PR that changes only records skips the heavy CI steps",
+  "goal": "A PR that changes only records skips the heavy CI steps",
+  "status": "planned",
+  "acceptance": [
+    "After the Harness release that carries project-harness:F-164-T01: verification is on at the records level and CI runs the plan step; these take its condition: the tests, type check and the browser steps of e2e (a required check: its job keeps running)",
+    "No test file was found naming docs/; confirm by reading. What a test reads is given a fixture, listed in notRecords or run on every PR; a records change that breaks a test turns its own PR red",
+    "Shown by one CI run of each: a records-only PR (heavy steps skipped, all check names reported) and a code PR (everything ran); no job is renamed and no repository setting changes"
+  ],
+  "dependsOn": [
+    "project-harness:F-164-T01"
+  ],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 117,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
