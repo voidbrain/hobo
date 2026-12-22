@@ -1,96 +1,14 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 22 December 2026 against main `6fab7d9`. PRs #117–#120 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 22 December 2026 against main `3867823`. PRs #122, #123, #125–#130 and #132 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 10.75 h agent + 2.75 h owner across 31 open steps of 16 features and 5 other records. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
+**Remaining effort:** 10.75 h agent + 2.75 h owner across 23 open steps of 16 features. 0.75 h of actual effort recorded on 1 step. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
 
 Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = remaining agent time (🟢 up to 1 h · 🟡 4 h · 🔴 8 h · 🟣 more); `h` = agent hours, owner time apart; a step status is not the record's acceptance.
-
-### <a id="b-017"></a>[🐞 B-017](#top)
-
-**An installed Hobo can lose sight of its data in an update or a cut restore**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-017-T01 — Failing tests first, then hold the snapshot until a restore is finished and the data is all there (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Two gaps in npm run service (F-037). (a) restore cut after it set the data aside, then a restart of the Mac: launchd starts the new version on an empty folder; once it answers, status says Hobo is running with 0 places and the update counts as done. (b) An update whose new version answers but lost data counts as done, and its snapshot joins the ordinary ones, of which only five are kept. |
-| **Reproduce** | The B-017 tests in server/service.test.ts, without the fix (main 2578f84). |
-| **Check** | After a cut restore and a restart nothing runs on an empty folder, and restore finishes the job; an update after which there are fewer places, trips or images is reported, keeps its snapshot and blocks the next install until the owner restores or says the change was theirs. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-017-t01"></a>B-017-T01 — Failing tests first, then hold the snapshot until a restore is finished and the data is all there | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #128](https://github.com/voidbrain/hobo/pull/128) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-017.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-017-T01: [PR #128](https://github.com/voidbrain/hobo/pull/128) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-018"></a>[🐞 B-018](#top)
-
-**An update can start its snapshot before the old version has closed the database**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔺 P1 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-018-T01 — Failing tests first, then wait for the old version and for the lock, each with a limit (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The Mac's Hobo stops for an update: its port is free before its last write is done and its database is closed. The update waits only for the port, so the snapshot stops with 'database is locked' (seen in CI on #127), or misses the last change. The install stops safely, but the owner sees an error that a second try does not give. |
-| **Reproduce** | Update a service that needs a moment to close its data after its port is free: server/service.test.ts and server/backup.test.ts do it with a delayed close and a held lock. |
-| **Check** | An update or a restore goes on only once the old version has let go of its data; a backup waits up to ten seconds for a locked database; both then say plainly what is wrong and leave no half backup. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-018-t01"></a>B-018-T01 — Failing tests first, then wait for the old version and for the lock, each with a limit | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #130](https://github.com/voidbrain/hobo/pull/130) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-018.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-018-T01: [PR #130](https://github.com/voidbrain/hobo/pull/130) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
 
 ### <a id="f-037"></a>[✨ F-037](#top)
 
@@ -98,9 +16,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔺 P1 | 🟢 Small | 0.5 h owner | — | — | 🤖 | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔺 P1 | 🟢 Small | 0.5 h owner | — | — | — | 🧑‍🔧 | — |
 
-💻 **→** Next: F-037-T01 — Install, status and uninstall of the Hobo service, with the page and the owner's data (Implemented; verification pending).
+🧑 **→** Next: [🧑‍🔧](acceptance/f-037-t02-hobo-service.md) F-037-T02 — Owner: install the Hobo service and connect it to NERV (Planned).
 
 | | |
 |---|---|
@@ -110,11 +28,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
-|---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-037-t01"></a>F-037-T01 — Install, status and uninstall of the Hobo service, with the page and the owner's data | 3 h | 0 h | 0 h | Implemented; verification pending | — | [F-037-T02](#f-037-t02) | trips | 🤖 | [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page |
-| 🟢 Small | <a id="f-037-t02"></a>F-037-T02 — Owner: install the Hobo service and connect it to NERV | — | 0 h | 0.5 h owner | Planned | [F-037-T01](#f-037-t01) | — | trips | ⏳ 🧑‍🔧 | [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page |
-| 🟢 Small | **Total** | 3 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h owner | 0 of 2 completed | | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-037-t02"></a>F-037-T02 — Owner: install the Hobo service and connect it to NERV | — | 0 h | 0.5 h owner | Planned | trips | [🧑‍🔧](acceptance/f-037-t02-hobo-service.md) | [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page |
+| 🟢 Small | **Total** | 3 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h owner | 1 of 2 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-037-t01"></a>F-037-T01 — Install, status and uninstall of the Hobo service, with the page and the owner's data | 3 h | 0 h | Completed | [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -134,47 +59,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-007"></a>[🐞 B-007](#top)
-
-**A trip keeps the old location of a saved place used as its start or end**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-007-T01 — Failing test first, then saved-place endpoints follow the place's location (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | A trip's from/to (and settings.home) store a copy of a saved place's location next to its placeId. Moving that place (PATCH /api/places/:id with a new location) updates neither: store.update replaces only the place row. The trip editor routes a place: choice from the place's current location, while hobo_trip_totals (MCP) and every other reader of the stored trip route from the old copy, so the app and trip_totals give different numbers again (the B-006 goal), and the home choice routes from the old copy in both. Found by the 2026-12-20 full audit (UTC). |
-| **Reproduce** | Audit repro on main 775c0a3 (invented data): create place Base camp at 45.1,12.1; create a trip with from and to {name, location, placeId} of that place; update the place's location to 46.5,11.3; getTrip(...).from.location is still 45.1,12.1. |
-| **Check** | A failing test first (server, across store and MCP trip_totals): after a saved place's location changes, a trip whose from/to or settings.home names it by placeId routes from the new location in the editor, trip_totals and exports alike. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-007-t01"></a>B-007-T01 — Failing test first, then saved-place endpoints follow the place's location | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #122](https://github.com/voidbrain/hobo/pull/122) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-007.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-007-T01: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #122](https://github.com/voidbrain/hobo/pull/122) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-20 |
-| Verification | Pending |
-| Reviewed | 2026-12-20 |
-
-</details>
-
----
-
 ### <a id="f-003"></a>[✨ F-003](#top)
 
 **Trips: dates, start and end, stops**
@@ -183,7 +67,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔶 P2 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-003-T04 — Agent walks through the trip-editor manual check in a browser (Implemented; verification pending).
+💻 **→** Next: F-003-T06 — Gauntlet cases for Home in the answers (Planned).
 
 | | |
 |---|---|
@@ -195,18 +79,18 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-003-t04"></a>F-003-T04 — Agent walks through the trip-editor manual check in a browser | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded; [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
-| 🟢 Small | <a id="f-003-t05"></a>F-003-T05 — Set the home place in the app | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #132](https://github.com/voidbrain/hobo/pull/132) recorded |
 | 🟢 Small | <a id="f-003-t06"></a>F-003-T06 — Gauntlet cases for Home in the answers | — | 0 h | 1 h | Planned | trips | — |
-| 🟢 Small | **Total** | 7 h (3 of 6 steps) | 0.75 h (1 of 6 steps recorded) | 1 h | 3 of 6 completed | | |
+| 🟢 Small | **Total** | 7 h (3 of 6 steps) | 0.75 h (1 of 6 steps recorded) | 1 h | 5 of 6 completed | | |
 
-<details><summary>Done steps (3)</summary>
+<details><summary>Done steps (5)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-003-t01"></a>F-003-T01 — Trip model and API | 2 h | 0 h | Completed | [PR #6](https://github.com/voidbrain/hobo/pull/6) trip model, pure helpers, SQLite persistence, home settings and trips API |
 | — | <a id="f-003-t02"></a>F-003-T02 — Trip editor | 3 h | 0.75 h (measured) | Completed | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
 | — | <a id="f-003-t03"></a>F-003-T03 — Reorder stops and move them between days | 2 h | 0 h | Completed | — |
+| — | <a id="f-003-t04"></a>F-003-T04 — Agent walks through the trip-editor manual check in a browser | — | 0 h | Completed | [PR #114](https://github.com/voidbrain/hobo/pull/114) recorded; [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded |
+| — | <a id="f-003-t05"></a>F-003-T05 — Set the home place in the app | — | 0 h | Completed | [PR #132](https://github.com/voidbrain/hobo/pull/132) recorded |
 
 </details>
 
@@ -519,88 +403,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-27 |
-
-</details>
-
----
-
-### <a id="b-014"></a>[🐞 B-014](#top)
-
-**The start page says there is nothing yet when places and trips exist**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-014-T01 — The start page reflects the saved places and trips, failing test first (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The start page is still the scaffold: it always shows "Nothing here yet: places come first" and a fixed list of times on site. Found 2026-12-22 in the rehearsal of F-037 with two places and one trip saved. |
-| **Reproduce** | Save a place and a trip, open /. |
-| **Check** | The start page shows or leads to the saved places and trips; the empty text appears only without data. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-014-t01"></a>B-014-T01 — The start page reflects the saved places and trips, failing test first | 0.5 h | 0 h | 0 h | Implemented; verification pending | trips | [PR #123](https://github.com/voidbrain/hobo/pull/123) recorded and fixed (from #124) |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-014.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-014-T01: [PR #123](https://github.com/voidbrain/hobo/pull/123) recorded and fixed (from #124). — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-015"></a>[🐞 B-015](#top)
-
-**Keyboard focus is lost after creating a place in the trip editor and after opening a trip**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | On Trips, focus falls to the page body when Create place and add stop succeeds (the button disables itself as the name field empties) and when Edit opens a saved trip (the pressed button leaves the page). A keyboard or screen-reader user loses their place. The same fault on Places was B-012. |
-| **Reproduce** | At /trips, with the keyboard: open Edit on a saved trip and read document.activeElement: it is BODY. In the editor type a name in Add a place by name, Tab to Create place and add stop, press Enter: it is BODY again. Seen 2026-12-22 on main fc1933d in Chromium (F-003-T04). |
-| **Check** | After Create place and add stop, focus is on Add a place by name; after Edit, focus is in the opened editor; both by keyboard in a browser. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-015-t01"></a>B-015-T01 — Failing page test first, then keep focus after creating a place and after Edit | — | 0 h | 0 h | Implemented; verification pending | trips | [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded; [PR #126](https://github.com/voidbrain/hobo/pull/126) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-015.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-015-T01: [PR #125](https://github.com/voidbrain/hobo/pull/125) recorded; [PR #126](https://github.com/voidbrain/hobo/pull/126) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
