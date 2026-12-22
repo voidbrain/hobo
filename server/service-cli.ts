@@ -56,7 +56,9 @@ const printBackup = (backup: CopyStatus | null) => {
 try {
   if (process.platform !== 'darwin') throw new Error('the service needs macOS (launchd)');
   if (positionals.length !== (positionals[0] === 'backup-key' ? 2 : 1))
-    throw new Error('usage: service install | status | restore | keep | backup-key KEY | uninstall');
+    throw new Error(
+      'usage: service install | status | restore | keep | backup-key KEY | uninstall',
+    );
   if (positionals[0] === 'install') {
     const { copied, counts } = await installService(options);
     console.log(
@@ -102,7 +104,10 @@ try {
   } else if (positionals[0] === 'uninstall') {
     await uninstallService(options);
     console.log(`The Hobo service is removed. Its data stays in ${paths.data}.`);
-  } else throw new Error('usage: service install | status | restore | keep | backup-key KEY | uninstall');
+  } else
+    throw new Error(
+      'usage: service install | status | restore | keep | backup-key KEY | uninstall',
+    );
 } catch (error) {
   console.error((error as Error).message);
   process.exitCode = 1;

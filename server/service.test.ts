@@ -188,24 +188,34 @@ describe('the Hobo service (F-037-T01)', () => {
   });
 
   it('copies to iCloud Drive every night once the key is set, and says how that stands', async () => {
+    const real = { ...options, label: SERVICE_LABEL };
     const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
-    await installService(options);
-    assert.match((await serviceStatus(options)).backup!.warning!, /backup key is not set/);
-    await assert.rejects(setBackupKey(options, 'wrong'), /not a backup public key/);
-    await setBackupKey(options, publicKey);
-    assert.match((await serviceStatus(options)).backup!.warning!, /iCloud Drive is off/);
+    await installService(real);
+    assert.match((await serviceStatus(real)).backup!.warning!, /backup key is not set/);
+    await assert.rejects(setBackupKey(real, 'wrong'), /not a backup public key/);
+    await setBackupKey(real, publicKey);
+    assert.match((await serviceStatus(real)).backup!.warning!, /iCloud Drive is off/);
     mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
-    await setBackupKey(options, publicKey);
-    const { backup } = await serviceStatus(options);
+    await setBackupKey(real, publicKey);
+    const { backup } = await serviceStatus(real);
     assert.equal(backup!.warning, null);
-    assert.equal(readdirSync(join(cloud, 'NERV-backups/hobo')).length, 1);
-    assert.equal(statSync(paths().config).mode & 0o777, 0o600);
+    const [folder, ...others] = readdirSync(join(cloud, 'NERV-backups/hobo'));
+    assert.match(folder!, /^mac-[0-9a-f]{8}$/);
+    assert.deepEqual(others, []);
+    assert.equal(readdirSync(join(cloud, 'NERV-backups/hobo', folder!)).length, 1);
+    assert.equal(statSync(servicePaths(real.home, real.label).config).mode & 0o777, 0o600);
+    await installService(real);
+    assert.equal((await serviceStatus(real)).backup!.warning, null, 'the key survives an update');
+  });
+
+  it('makes no copies for a rehearsal, so they never pass for the real ones', async () => {
+    const cloud = join(options.home, 'Library/Mobile Documents/com~apple~CloudDocs');
+    mkdirSync(join(cloud, 'NERV-backups'), { recursive: true });
     await installService(options);
-    assert.equal(
-      (await serviceStatus(options)).backup!.warning,
-      null,
-      'the key survives an update',
-    );
+    assert.doesNotMatch(readFileSync(paths().plist, 'utf8'), /HOBO_COPY_DIR/);
+    assert.equal((await serviceStatus(options)).backup, null);
+    await assert.rejects(setBackupKey(options, publicKey), /a rehearsal makes no copies/);
+    assert.deepEqual(readdirSync(join(cloud, 'NERV-backups')), []);
   });
 
   it('starts with the Mac, on loopback, without a share page whatever the local config says', async () => {

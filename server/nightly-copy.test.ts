@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -16,7 +17,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startServer } from './app.ts';
-import { nightlyCopy, type CopyConfig } from './nightly-copy.ts';
+import { installationFolder, nightlyCopy, type CopyConfig } from './nightly-copy.ts';
 import { sealBackup } from './seal.ts';
 
 const publicKey = generateKeyPairSync('x25519')
@@ -45,7 +46,7 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
     config = {
       dataDir: join(root, 'data'),
       workDir: join(root, 'copying'),
-      copyDir: join(icloud, 'NERV-backups/hobo'),
+      copyDir: join(icloud, 'NERV-backups/hobo/mac-0000aaaa'),
       publicKey,
     };
     data(config.dataDir, 'Invented Ridge');
@@ -71,7 +72,7 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
   });
 
   it('prunes only its own copies, to seven, and none because this Mac is new', async () => {
-    mkdirSync(config.copyDir);
+    mkdirSync(config.copyDir, { recursive: true });
     const others = ['notes.txt', 'nerv-2026-12-01.sqlite.nbk', 'hobo-backup-notes.txt'];
     for (const name of others) writeFileSync(join(config.copyDir, name), 'not ours');
     const old = 'hobo-backup-2026-12-01T03-30-00-000Z.sqlite.nbk';
@@ -91,7 +92,7 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
   it('clears what a killed run left, and keeps plain data private while it works', async () => {
     mkdirSync(config.workDir, { mode: 0o755 });
     writeFileSync(join(config.workDir, 'plain.sqlite'), 'Invented Ridge');
-    mkdirSync(config.copyDir);
+    mkdirSync(config.copyDir, { recursive: true });
     writeFileSync(join(config.copyDir, '.partial-hobo-1'), 'half');
     const copy = service();
     assert.ok(!existsSync(config.workDir), 'cleared at the start');
@@ -107,7 +108,7 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
     };
     assert.match(
       await warning({ publicKey: null }),
-      /no copy outside this Mac.*backup key is not set/i,
+      /^No copy found in the iCloud Drive folder: the backup key is not set\.$/,
     );
     assert.match(await warning({ publicKey: 'wrong' }), /not a backup public key/);
     rmSync(join(icloud, 'NERV-backups'), { recursive: true });
@@ -117,21 +118,80 @@ describe('the nightly encrypted copy in iCloud Drive (F-019-T04)', () => {
     assert.match(await warning({}), /iCloud Drive is off/);
   });
 
-  it('warns once the last copy is older than two days, with the reason', async () => {
+  it('warns at once when a copy cannot be made, also while the last one is fresh', async () => {
     const copy = service();
     await copy.tick();
     rmSync(join(config.dataDir, 'hobo.sqlite'));
-    now = at(12, 11);
+    now = at(11, 11);
     await copy.tick();
-    assert.equal((await copy.status()).warning, null);
-    now = at(12, 13);
     assert.match(
       (await copy.status()).warning!,
-      /last copy outside this Mac is of 2026-12-10.*no database/,
+      /^The last copy in the iCloud Drive folder is of 2026-12-10\. Now: .*no database/,
     );
     data(config.dataDir, 'Invented Ridge');
     await copy.tick();
     assert.equal((await copy.status()).warning, null);
+  });
+
+  it('warns at once when iCloud Drive goes off after a copy, without waiting for the next look', async () => {
+    const copy = service();
+    await copy.tick();
+    now = at(11, 1);
+    assert.equal((await copy.status()).warning, null);
+    renameSync(icloud, `${icloud}-off`);
+    const off = await copy.status();
+    assert.match(off.warning!, /is of 2026-12-10\. Now: iCloud Drive is off on this Mac\.$/);
+    renameSync(`${icloud}-off`, icloud);
+    assert.equal((await copy.status()).warning, null);
+  });
+
+  it('warns once the last copy is older than two days, also without a known reason', async () => {
+    const copy = service();
+    await copy.tick();
+    now = at(12, 11);
+    assert.equal((await copy.status()).warning, null);
+    now = at(12, 13);
+    assert.match(
+      (await copy.status()).warning!,
+      /is of 2026-12-10\. Now: nothing was copied since\.$/,
+    );
+  });
+
+  it('counts neither an empty file nor one from the future as a copy, and keeps the good ones', async () => {
+    mkdirSync(config.copyDir, { recursive: true });
+    const name = (day: string) => `hobo-backup-${day}T03-30-00-000Z.sqlite.nbk`;
+    const good = [3, 4, 5, 6, 7, 8, 9].map((d) => name(`2026-12-0${d}`));
+    for (const file of good) writeFileSync(join(config.copyDir, file), 'sealed');
+    writeFileSync(join(config.copyDir, name('2026-12-10')), '');
+    writeFileSync(join(config.copyDir, name('2027-05-01')), 'sealed with a wrong clock');
+    const copy = service();
+    assert.equal((await copy.status()).lastCopy, '2026-12-09T03:30:00.000Z');
+    await copy.tick();
+    assert.equal((await copy.status()).lastCopy, now.toISOString());
+    const left = readdirSync(config.copyDir);
+    assert.ok(!left.includes(good[0]!), 'the eighth good copy goes');
+    for (const file of good.slice(1)) assert.ok(left.includes(file), file);
+  });
+
+  it('gives every Mac and every user a folder of their own, always the same', () => {
+    const folder = installationFolder('MACHINE-ONE', '/Users/invented');
+    assert.match(folder, /^mac-[0-9a-f]{8}$/);
+    assert.equal(installationFolder('MACHINE-ONE', '/Users/invented'), folder);
+    assert.notEqual(installationFolder('MACHINE-TWO', '/Users/invented'), folder);
+    assert.notEqual(installationFolder('MACHINE-ONE', '/Users/other'), folder);
+  });
+
+  it('leaves the copies of another Mac alone and does not take them for its own', async () => {
+    const other = { ...config, copyDir: join(icloud, 'NERV-backups/hobo/mac-1111bbbb') };
+    await nightlyCopy(other, () => now).tick();
+    const copy = service();
+    assert.equal((await copy.status()).lastCopy, null);
+    for (let day = 10; day < 20; day++) {
+      now = at(day, 12);
+      await copy.tick();
+    }
+    assert.equal(copies().length, 7);
+    assert.equal(readdirSync(other.copyDir).length, 1);
   });
 
   it('refuses more than NERV can open, with nothing written', async () => {
