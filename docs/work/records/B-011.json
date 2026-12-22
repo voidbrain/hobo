@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "B-011",
+  "kind": "bug",
+  "title": "Saving an open place form undoes a category or tag change made meanwhile",
+  "priority": "P2",
+  "opened": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

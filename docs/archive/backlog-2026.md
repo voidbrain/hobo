@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 1 | 0 |
+| [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 2 | 1 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
 <!-- archive-recap:end -->
@@ -922,6 +922,80 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-20 |
 | Verification | Pending |
 | Reviewed | 2026-12-20 |
+
+</details>
+
+---
+
+## Closed 2026-12-22
+
+### B-001
+
+**Place search fails: OpenRouteService moved to api.heigit.org**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P1 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #35 (fix) and #86 (live check) merged on green CI; search and route checked live with the owner's key 2026-12-14; closed in #118. No review: records-only closure.
+
+| | |
+|---|---|
+| **Issue** | Owner walkthrough 2026-11-28: searching `Treviso` showed "Could not search for places" although the OpenRouteService key was set. Cause: HeiGIT retired `api.openrouteservice.org` on 2026-11-24 ([notice](https://ask.openrouteservice.org/t/deprecating-api-openrouteservice-org-in-favour-of-api-heigit-org/7912)); every call there answers HTTP 410, so search, routes and matrices all failed. The page also hid the server's reason behind a generic message. |
+| **Reproduce** | Before the fix, with the key set: `npm run server`, then `curl "http://127.0.0.1:4310/api/maps/autocomplete?q=Treviso"` answers `{"code":"upstream_error","errors":["OpenRouteService refused the request (status 410)."]}`; without a key, `curl -i https://api.openrouteservice.org/geocode/search?text=x` answers 410 "Deprecated HeiGIT API URL". Owner re-check: [manual check](../manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move). |
+| **Check** | The server calls `https://api.heigit.org/openrouteservice/v2/…` for routes and matrices and `https://api.heigit.org/pelias/v1/search` and `/autocomplete` for search; a 410 says the address is gone and names `openRouteServiceBaseUrl`; a failed search shows the server's reason after "Could not search for places:"; with the owner's key, searching Treviso lists results and a live route works. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #35 (fix) and #86 (live check) merged on green CI; search and route checked live with the owner's key 2026-12-14; closed in #118. No review: records-only closure. 2026-12-14: B-001-T02 implemented (agent check, queue H, branch `queue-h/hobo`): a throwaway server from the branch on port 4391 with a temporary data folder and the owner's key passed through the environment (key not printed or stored). `GET /api/maps/autocomplete?q=Treviso` listed "Treviso, TV, Italy" (45.664277, 12.241299), "Provincia di Treviso", "Quinto di Treviso", "Monastier di Treviso" and more; `POST /api/maps/route` Treviso (45.664, 12.241) to Padova (45.406, 11.877) answered `{"provider":"openrouteservice","profile":"driving-car",…,"distanceMetres":54532,"travelMinutes":57,…}`. The manual check's old destination (45.44, 12.33) is in the Venice lagoon and answers `unreachable_route` (no car road), so the check now uses Padova. Checked at the API the places page and route call use; no browser screenshot. Search for Treviso and check a live route once the fix is merged: [manual check](../manual-checks/places-and-trips.md#b-001--place-search-after-the-openrouteservice-move). 2026-12-02: cause found with one diagnostic search through a local server using the owner's config (key not read or printed): ORS answered 410 for both search and autocomplete; unauthenticated probes show `api.heigit.org/pelias/v1/search` and `/openrouteservice/v2/directions/driving-car` answer 401 (exist, need the key). B-001-T01 moves the default address and paths, maps 410 to a clear message, and shows the server's reason on the places page. The key and account are not the cause. The app is English only, so the message is English; an Italian version waits on the app gaining Italian text. Next: B-001-T02, the owner's re-check. Verification: Unit/integration · Pending (CI); Human · Pending (B-001-T02) PR / evidence: B-001-T01: PR pending. Test: `server/ors.test.ts` "OpenRouteService address after the HeiGIT move (B-001)"; `src/app/pages/places/places-page.spec.ts` "shows what went wrong when the map service refuses a search (B-001)"; [#35](https://github.com/voidbrain/hobo/pull/35)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-02 |
+| Verification | Live API 2026-12-14 (owner's key): Treviso listed, route answered; browser 2026-12-22 with a mocked provider: result listed, no error |
+| Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### F-004
+
+**Routing totals per leg, per day and per trip**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-22: #4, #67, #69 and #80 merged on green CI; browser check with screenshot 2026-12-22 in #118.
+
+| | |
+|---|---|
+| **Issue** | For a trip, Hobo shows km and time per leg and in total, filtered by one day, several days or the whole trip. Time is A→B travel + time at B + B→C travel and so on; home and the end point have no stay. |
+| **Reproduce** | A trip with stops shows no distance or time. |
+| **Check** | Each leg shows km and travel time; each day and the selected days show km, travel time, time on site and total; the whole trip shows the same; numbers match a hand calculation on an invented trip. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-22: #4, #67, #69 and #80 merged on green CI; browser check with screenshot 2026-12-22 in #118. 2026-12-14: F-004-T03 implemented in [#69](https://github.com/voidbrain/hobo/pull/69) (a NERV API job started it, a steward reworked it on F-004-T02's legs): tick days in the editor to see km, travel time, time on site and total (none ticked is the whole trip), and those days' legs and stops on `hobo-map-view`. `summarizeTripLegs` in `src/app/maps/trip-legs.ts` sums T02's legs; the leg memo now keeps each leg's line, so no leg is fetched twice. A place with no time on site adds none. Unit and component tests only; F-004-T04 hides the unbound map-centre picker in the editor and adds the browser screenshot. 2026-12-14: F-004-T02 implemented in [#67](https://github.com/voidbrain/hobo/pull/67) (a NERV API job started it): `src/app/maps/trip-legs.ts` builds a trip's legs from its located points and fetches them through `MapsApi.route` (so the server's adapter and leg cache are read first); a client memo keyed by point pair means a changed stop refetches only the legs touching it. The editor in `src/app/pages/trips/` shows km and time per leg under each day. A stop or endpoint with no location is skipped, and its neighbours are joined. Stay time and day totals are F-004-T03. Open: the day-legs list has no Bricks component or styles of its own (check Bricks for a list row first). 2026-11-27: F-004-T01 ([#4](https://github.com/voidbrain/hobo/pull/4), CI 45717300407) closed on green CI; F-004-T02 waits on F-003-T02, then F-004-T03. 2026-11-25: F-004-T01 implemented in `src/app/core/route-totals.ts` (`src/app/core/route-totals.spec.ts`, committed failing first in `e62fc97`; review fix: a plan with no days no longer reports a leg outside every day). Verification: Unit/integration · 2026-11-27 · F-004-T01 (#4 CI 45717300407) green; adapter/UI steps pending PR / evidence: [#1](https://github.com/voidbrain/hobo/pull/1); [#4](https://github.com/voidbrain/hobo/pull/4) (F-004-T01, CI 45717300407)
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Unit and integration in CI; browser 2026-12-22 on main 989671b: one day ticked shows 20 km, 20 min, 4 h on site, 4 h 20 min and its two legs |
+| Reviewed | 2026-11-27 |
 
 </details>
 

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-020-T02",
+  "parent": "F-020",
+  "title": "Adopt docs/entities.json, the registry of shared concepts",
+  "goal": "check:conventions reports a shared concept defined twice",
+  "status": "planned",
+  "acceptance": [
+    "docs/entities.json lists the shared concepts of src/ and server/ with the file that owns each; check:conventions passes with it and fails on a seeded second definition",
+    "2026-12-22: split from F-020-T01 (NERV owner 2026-12-10, \"yes\" to the optional harness parts); not adopted on main 989671b"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 118,
+      "note": "recorded (scoped audit 2026-12-22)"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
