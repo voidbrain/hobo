@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "B-021-T04",
+  "parent": "B-021",
+  "title": "After a save without an answer, Edit can show the old place",
+  "goal": "After a save without a clear answer the person sees what is really saved, and the message about the save stays",
+  "status": "planned",
+  "acceptance": [
+    "Found in the review of B-021-T03 at 0d629e4, tried: the server saved new notes but its answer never came; after the 30 second message, Cancel and Edit still showed the old notes. Nothing is lost, but it looks as if the save failed",
+    "After a timeout the places list is read again, as after a 412; when only the reading before a place save gets no answer, the message says that nothing was saved; a failed reading of the list after a refused save does not replace the refusal. Trips is checked for the same cases. A failing test first"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/pages/places/places-page.ts",
+    "src/app/pages/trips/trips-page.ts",
+    "src/app/data/save-answer.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-22",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}

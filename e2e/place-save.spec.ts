@@ -32,3 +32,28 @@ test('saving a place keeps a category and tag changed elsewhere meanwhile (B-013
     notes: 'Bring a torch',
   });
 });
+
+/** B-020: the same field changed on both sides: neither text is lost in silence. */
+test('saving a place is refused when its notes were changed elsewhere meanwhile (B-020)', async ({
+  page,
+  request,
+}) => {
+  await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
+  const place = await (
+    await request.post('/api/places', { data: { name: 'Stale Hollow', notes: 'Old' } })
+  ).json();
+  await page.goto('/places');
+  await page.getByRole('button', { name: 'Edit Stale Hollow' }).click();
+  await page.locator('#place-notes').fill('Typed here');
+  await request.patch(`/api/places/${place.id}`, { data: { notes: 'Typed elsewhere' } });
+  await page.getByRole('button', { name: 'Save place' }).click();
+  await expect(page.getByRole('alert')).toContainText('Nothing was saved');
+  await expect(page.getByRole('alert')).toBeInViewport();
+  await expect(page.locator('#place-notes')).toHaveValue('Typed here');
+  const saved = await (await request.get(`/api/places/${place.id}`)).json();
+  expect(saved.notes).toBe('Typed elsewhere');
+
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit Stale Hollow' }).click();
+  await expect(page.locator('#place-notes')).toHaveValue('Typed elsewhere');
+});

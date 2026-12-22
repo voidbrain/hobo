@@ -31,6 +31,7 @@ import { describeExport, tripStops } from '../../core/trip-export-message';
 import { formatDistanceKm } from '../../core/route-totals';
 import { formatMinutes } from '../../core/time-spent';
 import { whatIfDays } from '../../core/what-if';
+import { noAnswer, saveAnswer } from '../../data/save-answer';
 import { PlacesApi } from '../../data/places-api';
 import { formatPointKey } from '../../maps/map-provider';
 import type { RouteRequest, RouteResult } from '../../maps/map-provider';
@@ -46,6 +47,7 @@ import {
 } from '../../maps/trip-legs';
 import type { LegMemo, TripLeg, TripLegSpec } from '../../maps/trip-legs';
 import { TripsApi } from '../../data/trips-api';
+import { revealAlert } from '../reveal-alert';
 
 interface TripEditorModel {
   name: string;
@@ -182,8 +184,8 @@ export class TripsPage {
   private openedVersion = '';
   /** Counts the forms opened and left: an answer that comes for an earlier one stays out of the open form (B-021). */
   private formRun = 0;
-  /** The `formRun` whose save waits for its answer: the form takes one save at a time. */
-  private savingRun: number | null = null;
+  /** The save that waits for its answer, its `formRun` and whether it was saved: the form takes one save at a time. */
+  private saving: { run: number; saved: Promise<boolean> } | null = null;
   /** The trip Edit is reading again. */
   protected readonly opening = signal('');
   /** The server refused to write over a newer or deleted trip: the list is read again once the form is left. */
@@ -696,11 +698,26 @@ export class TripsPage {
 
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (this.savingRun !== null) {
-      if (this.savingRun !== this.formRun) this.showError(SAVE_RUNNING);
+    if (this.saving) {
+      if (this.saving.run !== this.formRun) this.showError(SAVE_RUNNING);
       return;
     }
     this.status.set('');
+    this.saving = { run: this.formRun, saved: this.send() };
+    await this.saving.saved;
+    this.saving = null;
+  }
+
+  /** For the router: a save that fails after the page is left would tell nobody, so leaving waits for it (B-021). */
+  canLeave(): boolean | Promise<boolean> {
+    if (!this.saving) return true;
+    this.status.set('Saving the trip before leaving…');
+    return this.saving.saved;
+  }
+
+  /** Sends the form; false when it was not saved. */
+  private async send(): Promise<boolean> {
+    let done = false;
     await submit(this.editorForm, async () => {
       const model = this.model();
       const fields: TripFields = {
@@ -713,12 +730,12 @@ export class TripsPage {
       };
       this.error.set('');
       const run = this.formRun;
-      this.savingRun = run;
       try {
         const id = this.editingId();
         const saved = id
-          ? await firstValueFrom(this.tripsApi.update(id, fields, this.openedVersion))
-          : await firstValueFrom(this.tripsApi.create(fields));
+          ? await saveAnswer(this.tripsApi.update(id, fields, this.openedVersion))
+          : await saveAnswer(this.tripsApi.create(fields));
+        done = true;
         // A reload may have listed the new trip before this answer came.
         this.trips.update((trips) =>
           trips.some((trip) => trip.id === saved.id)
@@ -736,17 +753,19 @@ export class TripsPage {
         this.editingId.set(null);
         this.pageTitle()?.nativeElement.focus();
       } catch (error) {
+        this.status.set('');
         if (run !== this.formRun) {
-          this.showError(`${fields.name} was not saved.`);
+          this.showError(noAnswer(error, fields.name) ?? `${fields.name} was not saved.`);
           return;
         }
         this.showError(
-          this.apiError(error) ?? 'Could not save the trip. Check its details and try again.',
+          noAnswer(error, fields.name) ??
+            this.apiError(error) ??
+            'Could not save the trip. Check its details and try again.',
         );
-      } finally {
-        this.savingRun = null;
       }
     });
+    return done;
   }
 
   /** Focuses the first of the selectors present once the page has changed: the pressed button may be gone (B-015). */
@@ -857,16 +876,9 @@ export class TripsPage {
     );
   }
 
-  /** The message stands above a long form: it comes into view, or Save would seem to do nothing (B-020). */
   private showError(message: string): void {
     this.error.set(message);
-    afterNextRender(
-      () =>
-        this.host.nativeElement
-          .querySelector('[role="alert"]')
-          ?.scrollIntoView?.({ block: 'center' }),
-      { injector: this.injector },
-    );
+    revealAlert(this.host.nativeElement, this.injector);
   }
 
   private apiError(error: unknown): string | null {

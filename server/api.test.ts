@@ -81,6 +81,27 @@ describe('places API', () => {
     );
   });
 
+  it('leaves a place alone that changed after the caller read it (B-020)', async () => {
+    const read = (await (
+      await call('/api/places', { method: 'POST', body: JSON.stringify({ name: 'Quiet Bay' }) })
+    ).json()) as Place;
+    const write = (version: string, notes: string) =>
+      call(`/api/places/${read.id}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', 'if-match': `"${version}"` },
+        body: JSON.stringify({ notes }),
+      });
+    // Two writes within one millisecond would share a version.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const first = (await (await write(read.updatedAt, 'First')).json()) as Place;
+    const refused = await write(read.updatedAt, 'Second');
+    assert.equal(refused.status, 412);
+    assert.deepEqual(await refused.json(), {
+      errors: ['this place was changed after it was read: read it again'],
+    });
+    assert.deepEqual(await (await call(`/api/places/${read.id}`)).json(), first);
+  });
+
   it('renames, merges and clears category and tag uses across saved places', async () => {
     const create = async (name: string, category: string | null, tags: string[]) =>
       (await (

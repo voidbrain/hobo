@@ -2,11 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type { HoboSettings, NewTripInput, Trip, TripPatch } from '../core/trip';
+import { ifUnchanged } from './if-unchanged';
 
 const TRIPS_BASE = '/api/trips';
 const SETTINGS_BASE = '/api/settings';
-
-const ifUnchanged = (readAt: string) => ({ headers: { 'if-match': `"${readAt}"` } });
 
 /** Client service for trips and local home settings (`server/`, proxied at `/api` while developing). */
 @Service()

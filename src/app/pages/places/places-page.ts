@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import {
@@ -24,11 +32,13 @@ import {
   type TaxonomyKind,
 } from '../../core/place-taxonomy';
 import type { TripEndpoint } from '../../core/trip';
+import { noAnswer, saveAnswer } from '../../data/save-answer';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
 import type { GeocodeCandidate, MapPoint } from '../../maps/map-provider';
 import { MapsApi, MapsApiError } from '../../maps/maps-api';
 import { MapView, type MapMarker } from '../../maps/map-view';
+import { revealAlert } from '../reveal-alert';
 import { PlaceImages } from './place-images';
 
 interface PlaceFormValue {
@@ -57,6 +67,12 @@ const parseTags = (text: string): string[] =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
+const SAVE_RUNNING =
+  'Nothing was saved yet: another place is still being saved. Press Save place again in a moment.';
+
+/** A field changed in the form has another new value on the server. */
+class NewerPlaceError extends Error {}
+
 @Component({
   selector: 'hobo-places-page',
   imports: [FormField, MapView, PlaceImages],
@@ -67,6 +83,8 @@ export class PlacesPage {
   private readonly api = inject(PlacesApi);
   private readonly tripsApi = inject(TripsApi);
   private readonly mapsApi = inject(MapsApi);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly locationQueries = new Subject<string>();
   protected readonly places = signal<Place[]>([]);
   protected readonly loaded = signal(false);
@@ -108,6 +126,10 @@ export class PlacesPage {
   protected readonly photosTitle = viewChild<ElementRef<HTMLElement>>('photosTitle');
   protected readonly error = signal('');
   protected readonly placeStatus = signal('');
+  /** Counts the forms opened and left: an answer that comes for an earlier one stays out of the open form (B-021). */
+  private formRun = 0;
+  /** The save that waits for its answer, its `formRun` and whether it was saved: the form takes one save at a time. */
+  private saving: { run: number; saved: Promise<boolean> } | null = null;
   protected readonly model = signal<PlaceFormValue>(emptyForm());
   protected readonly placeForm = form(this.model, (path) => required(path.name));
   protected readonly imagesBusy = signal(false);
@@ -116,6 +138,8 @@ export class PlacesPage {
   protected readonly location = signal<MapPoint | null>(null);
   /** The fields of the edited place as the form was opened with them, renames made here included. */
   private openedFields = this.formFields();
+  /** The place itself as opened: the form can write it differently, as with a comma in a tag. */
+  private openedPlace: Place | null = null;
   protected readonly locationLabel = signal('');
   protected readonly locationQuery = signal('');
   protected readonly suggestions = signal<GeocodeCandidate[]>([]);
@@ -166,6 +190,7 @@ export class PlacesPage {
   }
 
   protected startNew(): void {
+    this.formRun++;
     this.error.set('');
     this.placeStatus.set('');
     this.formOpen.set(true);
@@ -180,6 +205,7 @@ export class PlacesPage {
   }
 
   protected edit(place: Place): void {
+    this.formRun++;
     this.error.set('');
     this.imagesError.set('');
     this.placeStatus.set('');
@@ -203,6 +229,7 @@ export class PlacesPage {
       timeSpent: place.timeSpent ?? '',
     });
     this.openedFields = this.formFields();
+    this.openedPlace = place;
   }
 
   /** A failed read leaves the photos without credits; the photos themselves still show. */
@@ -261,6 +288,7 @@ export class PlacesPage {
   }
 
   protected cancel(): void {
+    this.formRun++;
     this.error.set('');
     this.formOpen.set(false);
     this.editingId.set(null);
@@ -461,6 +489,9 @@ export class PlacesPage {
     });
     this.openedFields =
       reassignPlaceTaxonomy(this.openedFields, kind, source, target) ?? this.openedFields;
+    this.openedPlace =
+      this.openedPlace &&
+      (reassignPlaceTaxonomy(this.openedPlace, kind, source, target) ?? this.openedPlace);
   }
 
   private formFields(): Omit<PlaceFields, 'images'> {
@@ -489,30 +520,96 @@ export class PlacesPage {
     );
   }
 
-  protected save(event: SubmitEvent): void {
+  protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    submit(this.placeForm, async () => {
-      const fields = this.formFields();
+    if (this.saving) {
+      if (this.saving.run !== this.formRun) this.showError(SAVE_RUNNING);
+      return;
+    }
+    this.placeStatus.set('');
+    this.saving = { run: this.formRun, saved: this.send() };
+    await this.saving.saved;
+    this.saving = null;
+  }
 
+  /** For the router: a save that fails after the page is left would tell nobody, so leaving waits for it (B-021). */
+  canLeave(): boolean | Promise<boolean> {
+    if (!this.saving) return true;
+    this.placeStatus.set('Saving the place before leaving…');
+    return this.saving.saved;
+  }
+
+  /** Sends the form; false when it was not saved. */
+  private async send(): Promise<boolean> {
+    let done = false;
+    await submit(this.placeForm, async () => {
+      const fields = this.formFields();
+      const run = this.formRun;
       try {
         const currentId = this.editingId();
         const saved = currentId
-          ? await firstValueFrom(this.api.update(currentId, this.changedFields(fields)))
-          : await firstValueFrom(this.api.create(fields));
+          ? await this.saveChanges(currentId, this.changedFields(fields))
+          : await saveAnswer(this.api.create(fields));
+        done = true;
         this.places.update((places) =>
           currentId
             ? places.map((place) => (place.id === saved.id ? saved : place))
             : [...places, saved],
         );
+        this.placeStatus.set(`${saved.name} was saved.`);
+        if (run !== this.formRun) {
+          if (this.error() === SAVE_RUNNING) this.error.set('');
+          return;
+        }
+        this.formRun++;
         this.editingId.set(null);
         this.formOpen.set(false);
         this.error.set('');
-        this.placeStatus.set(`${saved.name} was saved.`);
         this.placesTitle()?.nativeElement.focus();
-      } catch {
-        this.error.set('Could not save the place. Try again.');
+      } catch (error) {
+        this.placeStatus.set('');
+        if (error instanceof HttpErrorResponse && error.status === 412) void this.loadPlaces();
+        this.showError(
+          noAnswer(error, fields.name) ??
+            (run === this.formRun ? this.saveError(error) : `${fields.name} was not saved.`),
+        );
       }
     });
+    return done;
+  }
+
+  private showError(message: string): void {
+    this.error.set(message);
+    revealAlert(this.host.nativeElement, this.injector);
+  }
+
+  /** Reads the place again first: what changed elsewhere stays, and a field changed on both sides is not written (B-020). */
+  private async saveChanges(id: string, changes: PlacePatch): Promise<Place> {
+    // Another form may be open when the answer comes: its fields say nothing about this place.
+    const opened = this.openedPlace!;
+    const now = await saveAnswer(this.api.get(id));
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    const lost = (Object.keys(changes) as (keyof Omit<PlaceFields, 'images'>)[]).some(
+      (key) => !same(now[key], opened[key]) && !same(now[key], changes[key]),
+    );
+    if (lost) {
+      // For Edit after Cancel: the open form keeps what it was opened with.
+      this.replacePlace(now);
+      throw new NewerPlaceError();
+    }
+    return saveAnswer(this.api.update(id, changes, now.updatedAt));
+  }
+
+  private saveError(error: unknown): string {
+    const status = error instanceof HttpErrorResponse ? error.status : 0;
+    if (error instanceof NewerPlaceError || status === 412)
+      return (
+        'Nothing was saved: this place was changed somewhere else in the meantime. What you typed is still here. ' +
+        'To see the newer place, cancel and edit it again; note first what you want to keep.'
+      );
+    if (status === 404)
+      return 'Nothing was saved: this place has been deleted. What you typed is still here.';
+    return 'Could not save the place. Try again.';
   }
 
   private async loadHome(): Promise<void> {
