@@ -4,13 +4,14 @@
   "parent": "B-008",
   "title": "Failing test first, then one request per distinct leg while it is in flight",
   "goal": "Failing test first, then one request per distinct leg while it is in flight",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again."
+    "A failing test first: opening a trip whose two plans share every leg sends one request per distinct leg; a failed leg can still be asked for again.",
+    "2026-12-22, implemented: the trip editor shares a route request while it is in flight, so plans that share a leg wait for one request; a failed leg is asked for again. The page test failed first (4 requests for 2 legs); a scratch browser run sent 2 requests for 2 legs with two plans. The server cache is unchanged: the page no longer sends it the same leg twice at once."
   ],
   "dependsOn": [],
   "resources": [
-    "AGENTS.md"
+    "src/app/pages/trips/trips-page.ts"
   ],
   "capabilities": [
     "bounded-edit"
@@ -27,7 +28,7 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
