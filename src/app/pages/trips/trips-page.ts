@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
@@ -176,8 +177,6 @@ export class TripsPage {
   protected readonly variants = computed(() => this.editingTrip()?.variants ?? []);
 
   protected readonly exportNotes = signal(false);
-  /** Home goes into a file only when chosen: the file is made to be passed on (F-008-T08). */
-  protected readonly exportHome = signal(false);
   protected readonly exportStatus = signal('');
   /** What was read for the last export of `editing`; the page's own may be older, from before another tab changed it. */
   private readonly exportData = signal<{
@@ -202,6 +201,14 @@ export class TripsPage {
     return [trip.from, trip.to, ...tripStops(trip, this.exportHomeAndPlaces().places)].some(
       (spot) => spot && this.isHome()(spot),
     );
+  });
+  /**
+   * Home goes into a file only when chosen: the file is made to be passed on (F-008-T08). The tick goes with its box:
+   * home may leave the trip and come back, in another tab or with another plan.
+   */
+  protected readonly exportHome = linkedSignal({
+    source: this.exportHasHome,
+    computation: () => false,
   });
   /** Bumped when legs of the other variants arrive, so their totals are read again. */
   private readonly variantLegsVersion = signal(0);
@@ -437,8 +444,6 @@ export class TripsPage {
   protected async exportTrip(format: 'gpx' | 'kml'): Promise<void> {
     const editing = this.editingTrip();
     if (!editing) return;
-    // A tick counts only while its box is on screen: home may leave the trip and come back in another tab.
-    if (!this.exportHasHome()) this.exportHome.set(false);
     this.exportStatus.set('Making the file…');
     const before = JSON.stringify(this.exportHomeAndPlaces().home);
     let trip: Trip;
