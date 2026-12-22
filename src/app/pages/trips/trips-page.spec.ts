@@ -565,6 +565,7 @@ describe('TripsPage', () => {
       );
       await page.answer(late, tripWithStops);
       expect(page.root.textContent).toContain('Coast Loop was saved.');
+      expect(page.text('alert')).toBeUndefined();
       expect(page.root.textContent).not.toContain('Trip saved.');
       expect(page.name()).toBe('Other Loop North');
       submit(page.root);
