@@ -3,12 +3,12 @@
   "id": "F-020-T05",
   "parent": "F-020",
   "title": "NERV's trip totals and the Trips page use one definition of legs and totals",
-  "goal": "NERV and the Trips page cannot give different totals for the same trip",
+  "goal": "NERV and the Trips page cannot give different totals for the same trip, except the rounding at home",
   "status": "planned",
   "acceptance": [
     "Found in the review of F-020-T02 at 1111007, by reading: the Trips page adds up with summarizeTripLegs, NERV's trip_totals walks the trip and adds up by itself in server/mcp.ts, and computeTripTotals is used only by evaluateWhatIf, which only tests call. The server keeps its own walk because Node cannot load the imports without a file extension in trip-legs.ts",
     "One definition of the legs of a trip (a point without a location is skipped, the closing leg is on the last day) and of the sums; the page and trip_totals use it, and what neither uses is removed with its tests. The server still rounds a leg to or from home before it is added up",
-    "A test first that gives both the same trip, with an unmapped stop, a day without stops and a leg without an answer, and expects the same totals; the trip_totals tests pass unchanged"
+    "A test first that gives both the same trip, without home and with an unmapped stop, a day without stops and a leg without an answer, and expects the same totals; the trip_totals tests pass unchanged"
   ],
   "dependsOn": [],
   "resources": [

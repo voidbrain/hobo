@@ -174,7 +174,7 @@
       "repeats": [
         "src/app/core/what-if.ts (evaluateWhatIf adds up through computeTripTotals and is used by tests only; the page adds up with summarizeTripLegs)"
       ],
-      "proposal": "Keep whatIfDays and applyWhatIf, which the Trips page uses; evaluateWhatIf goes with F-020-T05.",
+      "proposal": "Keep whatIfDays, which the Trips page uses, and applyWhatIf, which only whatIfDays and evaluateWhatIf call; evaluateWhatIf goes with F-020-T05.",
       "file": "src/app/core/what-if.ts",
       "names": [
         "WhatIfChange",
@@ -248,7 +248,7 @@
         "server/mcp.ts (tripLegs, its own walk over the trip's points, and tripTotals, its own sums: what NERV's trip_totals answers)",
         "src/app/core/route-totals.ts (computeTripTotals, a third way to add up a trip, used by tests and evaluateWhatIf only)"
       ],
-      "proposal": "The owner in use for the page. NERV and the page agree only because both copies do the same: join them (F-020-T05). Until then change both.",
+      "proposal": "The owner in use for the page. NERV and the page agree, except the rounding at home, only because both copies do the same: join them (F-020-T05). Until then change both.",
       "file": "src/app/maps/trip-legs.ts",
       "names": [
         "TripLegSpec",
@@ -397,7 +397,7 @@
       "truth": "Derived from the settings and the places",
       "module": "server/home-privacy.ts (homePrivacy)",
       "repeats": [],
-      "proposal": "Keep: a privacy rule. Every read tool goes through it, and it takes what counts as home from the home concept. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep: a privacy rule. list_places, get_trip and trip_totals go through it; hobo_find_place answers with search results, not saved places. It takes what counts as home from the home concept. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
     }
   ]
 }
