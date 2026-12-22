@@ -394,7 +394,7 @@ export class PlacesPage {
       );
       const updates = new Map(changed.map((place) => [place.id, place]));
       this.places.update((places) => places.map((place) => updates.get(place.id) ?? place));
-      if (updates.has(this.editingId() ?? '')) this.reassignForm(checked.value);
+      if (this.formOpen()) this.reassignForm(checked.value);
       if (kind === 'category' && this.categoryFilter() === source) {
         this.categoryFilter.set(target);
       }
