@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "F-040-T01",
+  "parent": "F-040",
+  "title": "Review the trip-planner skill and try its method on one invented trip",
+  "goal": "Review the trip-planner skill and try its method on one invented trip",
+  "status": "planned",
+  "acceptance": [
+    "A decision, with evidence from one invented trip, on whether Hobo takes over the method; if yes, the steps that build it are written here."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 2
+  },
+  "category": "evaluation",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
