@@ -5,7 +5,7 @@ The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes
 ### Architecture
 
 - `src/app/core/` is plain TypeScript with no framework imports (only `signal`, `computed`, `untracked` allowed), so it stays unit-testable (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`). Put logic there (totals, what-if, variants) and keep components thin.
-- Map, routing and geocoding go through one provider adapter (planned, F-007): providers run in `server/`, the Leaflet map component in `src/app/maps/`; nothing else calls a provider. Distances in metres and times in whole minutes inside; `km` and `h min` only in the UI.
+- Map, routing and geocoding go through one provider adapter: providers run in `server/`, the Leaflet map component in `src/app/maps/`; nothing else calls a provider. Distances in metres and times in whole minutes inside; `km` and `h min` only in the UI.
 - Data lives in a small Node 24 `server/` with SQLite on the owner's machine; the Angular app talks to it only through `src/app/data/` ([design](docs/DESIGN.md)). IndexedDB is at most an optional offline cache later.
 - API keys live only in `server/` config (`server/config.local.json` or `.env`, both git-ignored), never in git and never in `public/` or the browser.
 
@@ -22,7 +22,7 @@ The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes
 
 ### Checks before you finish
 
-Branch protection on `main` (owner setting): a PR is required and the `check` job of the `CI` workflow must pass.
+Branch protection on `main` (owner setting): a PR is required and the `check` and `e2e` jobs of the `CI` workflow must pass.
 Before you open, update or merge a PR, read [pull requests](docs/agents/pull-requests.md).
 
 <!-- safety:start -->
@@ -38,7 +38,8 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 ```bash
 npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
 npm run lint              # ESLint: TypeScript, Angular templates and accessibility, the framework-free core
-npm test                  # Vitest unit tests (ng test)
+npm test                  # Vitest unit tests (ng test), then the server's (node --test)
+npm run e2e               # Playwright browser suite, also the required CI job e2e
 npm run build
 npm run typecheck
 npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, work items, rules

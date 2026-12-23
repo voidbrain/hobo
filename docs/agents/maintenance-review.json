@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-23T06:13:12.463Z",
+  "reviewed": "2026-12-23T09:18:30.005Z",
   "policy": "6505d84dd420a304cb7578c051f57e0d2d58002d35185b5235553b2d822018d3",
   "inputs": {
-    "AGENTS.md": "f628c15a823b2273c79ba4d8b247eaec6e68a9df00104d05aaa93522d9fe7030",
+    "AGENTS.md": "57d14d73f63b2e08c21760b4062c0a091095d8a1371a8b24016dbd3896d1bd7d",
     "docs/BACKLOG-RULES.md": "321155487e6e48e0e3a61a15c302b10bf61b3f7ef33a37505464e7cd65ecaf93",
     "docs/agents/architecture-review.md": "85b25c304497685212f58599b92df3d85bf0d947ec231736feab00ae63610fb6",
-    "docs/agents/areas.md": "aac881427631098dc7ca2eed937048802ce21b9b9983e5e80807055f462bab29",
+    "docs/agents/areas.md": "a6f4f7ce963b8f294023458eaaf6672e46e8c36a6ffa4d0da4e5275ce1126a7e",
     "docs/agents/audit-outputs.md": "2d760d4cef06075adf7dfccf05bd25316c367f839deeafa458c1d203e8ed8089",
     "docs/agents/audit.md": "1580298b4adbb8d0a9462b8bf0a2533c8dffea75a167e6fd7677fa9c020e61f5",
     "docs/agents/change-impact.md": "c6b7748bac2022ee9f860e6282f5039fe14ff5e1a82e97383221a703d3ff712b",
@@ -100,6 +100,12 @@
     }
   },
   "outcomes": [
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "AGENTS.md",
+      "evidence": "B-024-T01 (2026-12-23): the required jobs and the command list name e2e, as on GitHub; the map providers are no longer called planned; the API key rules are unchanged."
+    },
     {
       "kind": "rule",
       "disposition": "implemented",
