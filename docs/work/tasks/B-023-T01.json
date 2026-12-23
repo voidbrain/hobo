@@ -4,10 +4,11 @@
   "parent": "B-023",
   "title": "README names the backup command and says NERV's connection is still to be made",
   "goal": "README names the backup command and says NERV's connection is still to be made",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "README says NERV can, and names the backup command with a link to its section.",
-    "2026-12-23, implemented: checked against server/backup-cli.ts, server/schedule/ and docs/DESIGN.md, Backup; the backup was not run."
+    "2026-12-23, implemented: checked against server/backup-cli.ts, server/schedule/ and docs/DESIGN.md, Backup; the backup was not run.",
+    "2026-12-24, closed (derived closing, F-034-T02): #151 merged 2026-12-22, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -31,7 +32,7 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement.",
     "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
