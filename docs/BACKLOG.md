@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 8.5 h agent + 3 h owner across 24 open steps of 16 features and 1 other record. Generated from the task files.
+**Remaining effort:** 9 h agent + 3 h owner across 25 open steps of 16 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -362,7 +362,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | [F-035-T01](#f-035-t01) | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | [F-035-T01](#f-035-t01) | 🤖 | — | — |
 
 💻 **→** Next: F-039-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp (Implemented; verification pending).
 
@@ -377,7 +377,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
 | 🟢 Small | <a id="f-039-t01"></a>F-039-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | 0.5 h | Implemented; verification pending | — | [F-035-T01](#f-035-t01) | maintenance | [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | | | |
+| 🟢 Small | <a id="f-039-t02"></a>F-039-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | 0.5 h | Implemented; verification pending | — | — | maintenance | [PR #152](https://github.com/voidbrain/hobo/pull/152) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h | 0 of 2 completed | | | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -386,7 +387,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-039-T01: [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded. — |
+| PR / evidence | Steps: F-039-T01: [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded · F-039-T02: [PR #152](https://github.com/voidbrain/hobo/pull/152) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |

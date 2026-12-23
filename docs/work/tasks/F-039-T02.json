@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "F-039-T02",
+  "parent": "F-039",
+  "title": "Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit",
+  "goal": "Hobo's sweep and lander never remove the only name of a commit, and a landing is written into its steps",
+  "status": "implemented",
+  "acceptance": [
+    "check-harness --strict matches v14.14.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green",
+    "2026-12-23, implemented: 14.13.0 -> 14.14.0; check-harness --strict matches v14.14.0. 11 copied files byte for byte; 5 adapted pages carry the template diff: docs/archive/README.md, closure.md, ledger-header.md, records-json.md, records.md. They had no project text, so they equal the template. .harness.json: version"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "docs/agents/maintenance-review.json",
+    "tools/worktree-sweep.mjs",
+    "tools/merge-when-green.mjs",
+    "tools/check-freshness.mjs",
+    "tools/check-pr-record.mjs",
+    "tools/reconcile-draft.mjs",
+    "tools/check-backlog.mjs",
+    "tools/work-items.mjs",
+    "tools/check-conventions.mjs",
+    "docs/agents/parallel-work.md",
+    "docs/agents/parallel-work-landing.md",
+    "docs/agents/session-start.md",
+    "docs/archive/README.md",
+    "docs/backlog/closure.md",
+    "docs/backlog/ledger-header.md",
+    "docs/backlog/records-json.md",
+    "docs/backlog/records.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed, from the NERV reconcile. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 152,
+      "note": "recorded"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ],
+  "relates": [
+    {
+      "step": "F-039-T01",
+      "kind": "distinct",
+      "why": "An earlier Harness release, already on main; this step takes only 14.14.0"
+    }
+  ]
+}
