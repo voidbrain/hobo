@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9.5 h agent + 2.5 h owner across 25 open steps of 16 features and 2 other records. Generated from the task files.
+**Remaining effort:** 11.5 h agent + 2.5 h owner across 26 open steps of 17 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -820,6 +820,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-040"></a>[✨ F-040](#top)
+
+**Draft a trip from one sentence, with every opening hour sourced and dated**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-040-T01 — Review the trip-planner skill and try its method on one invented trip (Planned).
+
+| | |
+|---|---|
+| **Issue** | Hobo stores places and trips but the owner plans each day by hand. The trip-planner-skill (https://github.com/skywain/trip-planner-skill, MIT, read at 3f957770c6978180e3a626f5751dabb06c4657de) turns one sentence into an hour-by-hour plan and refuses opening hours without a source and a date. Owner 2026-12-23 in chat: "ok" to a backlog item that tries its method in Hobo. Take the method and its checks, not its eight page designs. Nothing is installed yet. |
+| **Reproduce** | Ask for a trip in one sentence: Hobo has no way to make a first draft. |
+| **Check** | A decision, with evidence from one invented trip, on whether Hobo takes over the method; if yes, the steps that build it are written here. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-040-t01"></a>F-040-T01 — Review the trip-planner skill and try its method on one invented trip | — | 0 h | 2 h | Planned | trips | [PR #155](https://github.com/voidbrain/hobo/pull/155) record |
+| 🟡 Medium | **Total** | — | 0 h (0 of 1 steps recorded) | 2 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-040.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-040-T01: [PR #155](https://github.com/voidbrain/hobo/pull/155) record. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 
