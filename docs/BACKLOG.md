@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9.25 h agent + 2.5 h owner across 24 open steps of 16 features and 1 other record. Generated from the task files.
+**Remaining effort:** 9.5 h agent + 2.5 h owner across 25 open steps of 16 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -54,6 +54,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-024"></a>[🐞 B-024](#top)
+
+**Agent rules describe the project as it is on main**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-024-T01 — Agent rules describe the project as it is on main (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | AGENTS.md leaves out the required e2e job and its command, and calls the map providers planned although they are built. |
+| **Reproduce** | Read the lines named in the Issue at the commit before this fix, against the files, scripts, records and GitHub settings they describe (prompt audit, 2026-12-23). |
+| **Check** | The required jobs match GitHub's branch protection, the command list has npm run e2e, and the map lines describe src/app/maps/ and server/. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — Agent rules describe the project as it is on main | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #154](https://github.com/voidbrain/hobo/pull/154) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-024.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-024-T01: [PR #154](https://github.com/voidbrain/hobo/pull/154) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | Pending |
+| Reviewed | 2026-12-23 |
 
 </details>
 

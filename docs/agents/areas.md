@@ -11,7 +11,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 
 ## Map and routing providers
 
-- Code: `src/app/maps/` (planned, F-007): one `MapProvider` interface (routing, matrix, geocoding/autocomplete, tiles); OpenRouteService first, self-hosted OSRM and Nominatim or Photon later, Google optional.
+- Code: `src/app/maps/`: one `MapProvider` interface (routing, matrix, geocoding/autocomplete, tiles); OpenRouteService by default, or self-hosted OSRM and Nominatim, chosen in the server's config.
 - Components and the domain core never call a provider directly; they go through the adapter, so a provider swap touches one folder.
 - Leg results are cached by (provider, profile, from, to); a what-if never re-queries a cached leg.
 - Routing, matrix and geocoding providers run in `server/`; the app reaches them through the local API. API keys come from `server/config.local.json` (git-ignored) or a local env, never from git, `public/` or the browser. Tests use recorded fixtures, never a live provider.
@@ -21,7 +21,7 @@ Detailed rules and lessons for each part of the project, kept out of AGENTS.md s
 
 - Code: `src/app/` components and pages, `src/styles.scss` tokens. Read [docs/agents/angular.md](angular.md) and the [style guide](../STYLE-GUIDE.md) first.
 - Components stay thin: state and derivations in signals over `core/` functions.
-- Shared components are written for 🧱 bricks (coordinator coordinator:F-012; Hobo's F-010 tracks the move): inputs and outputs only, tokens only, no app services.
+- Shared components are written for 🧱 bricks (coordinator:F-012; Hobo's F-010 tracks the move): inputs and outputs only, tokens only, no app services.
 
 ## Storage
 
