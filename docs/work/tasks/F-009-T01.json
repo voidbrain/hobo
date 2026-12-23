@@ -41,5 +41,11 @@
   "category": "owner-check",
   "areas": [
     "later"
+  ],
+  "prs": [
+    {
+      "pr": 153,
+      "note": "recorded"
+    }
   ]
 }
