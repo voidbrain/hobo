@@ -2,16 +2,18 @@
   "version": 1,
   "id": "F-007-T04",
   "parent": "F-007",
-  "title": "Owner adds an OpenRouteService key and checks a live route",
+  "title": "Agent checks a live route with the OpenRouteService key",
   "goal": "The app works against the real provider",
   "status": "planned",
   "acceptance": [
     "Create a free ORS key, put it in `server/config.local.json`",
-    "Compute a route between two invented points and see km and time"
+    "Compute a route between two invented points and see km and time",
+    "2026-12-23 (owner-step check): the key is the owner's part and F-021-T01 covers it (a new token, put in the local config, the server restarted). After it an agent asks the running server for a route between two invented points and records km and time; it never reads the key"
   ],
   "dependsOn": [
     "F-007-T03",
-    "B-001-T01"
+    "B-001-T01",
+    "F-021-T01"
   ],
   "resources": [
     "docs/work/records/F-007.md"
@@ -26,20 +28,23 @@
   "escalation": [
     "A material scope or effort increase goes to the owner"
   ],
-  "ownerLink": "docs/work/records/F-007.md",
   "effort": {
     "size": "small",
-    "estimate": "0.25 h owner",
-    "basis": "Planned 2026-11-25 in the upfront step plan: owner time only. Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 0,
-    "ownerHours": 0.25,
+    "estimate": "0.25 h agent",
+    "basis": "Planned 2026-11-25 in the upfront step plan: owner time only. Not a measurement. 2026-12-23: owner step turned into agent work, estimated. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.25,
     "baselineAgentHours": 0,
-    "estimateAgentHours": 0,
-    "ownerKind": "procedure"
+    "estimateAgentHours": 0.25
   },
-  "category": "owner-check",
+  "category": "evaluation",
   "areas": [
     "trips"
+  ],
+  "prs": [
+    {
+      "pr": 153,
+      "note": "recorded"
+    }
   ]
 }

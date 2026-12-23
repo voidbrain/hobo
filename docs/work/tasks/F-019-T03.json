@@ -6,10 +6,12 @@
   "goal": "A real Hobo restore has been verified end to end and dated",
   "status": "planned",
   "acceptance": [
-    "Owner restores an off-host backup into a clean directory, opens Hobo against it and verifies places, trips and images; date recorded in F-019 and coordinator docs/BACKUPS.md"
+    "Owner restores an off-host backup into a clean directory, opens Hobo against it and verifies places, trips and images; date recorded in F-019 and coordinator docs/BACKUPS.md",
+    "2026-12-23 (owner-step check): there is no off-host copy to restore yet: the schedule is installed by hand once the service holds the data. Waits for F-037-T02"
   ],
   "dependsOn": [
-    "F-019-T02"
+    "F-019-T02",
+    "F-037-T02"
   ],
   "resources": [
     "docs/work/records/F-019.md",
@@ -38,6 +40,10 @@
     {
       "pr": 34,
       "note": "plan"
+    },
+    {
+      "pr": 153,
+      "note": "recorded"
     }
   ],
   "areas": [

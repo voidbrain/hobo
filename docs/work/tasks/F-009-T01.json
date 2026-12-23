@@ -6,10 +6,12 @@
   "goal": "A dated decision to plan it or keep it deferred",
   "status": "planned",
   "acceptance": [
-    "Decision after F-008 is in use; if yes, a step plan is added with the owner's agreement"
+    "Decision after F-008 is in use; if yes, a step plan is added with the owner's agreement",
+    "2026-12-23 (owner-step check): the step decides after sharing is in use: waits for F-008-T05, which turns sharing on"
   ],
   "dependsOn": [
-    "F-008-T04"
+    "F-008-T04",
+    "F-008-T05"
   ],
   "resources": [
     "docs/work/records/F-009.md"
@@ -39,5 +41,11 @@
   "category": "owner-check",
   "areas": [
     "later"
+  ],
+  "prs": [
+    {
+      "pr": 153,
+      "note": "recorded"
+    }
   ]
 }
