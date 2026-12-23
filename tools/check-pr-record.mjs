@@ -1,6 +1,6 @@
 // F-107-T02 (ported from nerv's F-105): a pull request names itself in the backlog before it merges, so the records
 // never fall behind main. Reads the PR number from the GitHub event (or --pr N) and looks for it in the record sources
-// (their note fragments included), the task files' `prs` entries, an authored docs/BACKLOG.md and docs/archive on the
+// (their note fragments included), the task files' `prs` and `history` entries, an authored docs/BACKLOG.md and docs/archive on the
 // branch. Skips runs with no PR and bot-authored PRs.
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 export const PLACES = [
   'docs/work/records/*.md',
   'docs/work/notes/<ID>/*.md',
-  'docs/work/tasks/*.json (prs)',
+  'docs/work/tasks/*.json (prs, history)',
   'docs/BACKLOG.md',
   'docs/archive/*.md',
 ];
@@ -35,7 +35,8 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * The files on the branch that name PR `pr`: a bare `#N` (not `nerv#N` or `other/#N`, which name another repository's
- * PR), a link to `github.com/<repo>/pull/N` when `repo` (owner/name) is known, or `"pr": N` in a task file.
+ * PR), a link to `github.com/<repo>/pull/N` when `repo` (owner/name) is known, or `"pr": N` (or a `"train": N` in its
+ * history) in a task file.
  */
 export function findPrReferences(root, pr, repo = '') {
   if (!Number.isInteger(pr) || pr < 1) throw new Error(`Invalid PR number: ${pr}`);
@@ -57,7 +58,10 @@ export function findPrReferences(root, pr, repo = '') {
     } catch {
       continue;
     }
-    if (Array.isArray(task.prs) && task.prs.some((entry) => entry?.pr === pr)) found.push(shown(root, path));
+    // F-155-T03: a merge train names itself in the history of the steps it lands
+    const history = Array.isArray(task.history) && task.history.some((e) => e?.pr === pr || e?.train === pr);
+    if (history || (Array.isArray(task.prs) && task.prs.some((entry) => entry?.pr === pr)))
+      found.push(shown(root, path));
   }
   return found;
 }
