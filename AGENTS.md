@@ -22,7 +22,7 @@ The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes
 
 ### Checks before you finish
 
-Branch protection on `main` (owner setting): a PR is required and the `check` and `e2e` jobs of the `CI` workflow must pass.
+Branch protection on `main` (owner setting): a PR is required and the `check` and `e2e` jobs of the `CI` workflow must pass. <!-- project -->
 Before you open, update or merge a PR, read [pull requests](docs/agents/pull-requests.md).
 
 <!-- safety:start -->
