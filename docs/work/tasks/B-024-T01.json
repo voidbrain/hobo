@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "B-024-T01",
+  "parent": "B-024",
+  "title": "Agent rules describe the project as it is on main",
+  "goal": "Agent rules describe the project as it is on main",
+  "status": "implemented",
+  "acceptance": [
+    "The required jobs match GitHub's branch protection, the command list has npm run e2e, and the map lines describe src/app/maps/ and server/.",
+    "2026-12-23, implemented: each changed line was checked against the files, scripts, records or GitHub setting it describes, on main of this day; words only, no rule loosened."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md",
+    "contract:agents-md",
+    "docs/agents/areas.md",
+    "docs/agents/maintenance-review.json",
+    "docs/work/records/B-024.json",
+    "docs/work/records/B-024.md",
+    "docs/work/tasks/B-024-T01.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-23 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-23",
+    "agentHours": 0.25
+  },
+  "category": "docs",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
