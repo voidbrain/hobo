@@ -4,10 +4,11 @@
   "parent": "F-039",
   "title": "Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit",
   "goal": "Hobo's sweep and lander never remove the only name of a commit, and a landing is written into its steps",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "check-harness --strict matches v14.14.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green",
-    "2026-12-23, implemented: 14.13.0 -> 14.14.0; check-harness --strict matches v14.14.0. 11 copied files byte for byte; 5 adapted pages carry the template diff: docs/archive/README.md, closure.md, ledger-header.md, records-json.md, records.md. They had no project text, so they equal the template. .harness.json: version"
+    "2026-12-23, implemented: 14.13.0 -> 14.14.0; check-harness --strict matches v14.14.0. 11 copied files byte for byte; 5 adapted pages carry the template diff: docs/archive/README.md, closure.md, ledger-header.md, records-json.md, records.md. They had no project text, so they equal the template. .harness.json: version",
+    "2026-12-24, closed (derived closing, F-034-T02): #152 merged 2026-12-23, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -45,13 +46,17 @@
     "estimate": "0.5 h agent",
     "basis": "Estimated 2026-12-23 at agent speed, from the NERV reconcile. Not a measurement.",
     "reviewed": "2026-12-23",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 152,
       "note": "recorded"
+    },
+    {
+      "pr": 156,
+      "note": "derived closing 2026-12-24"
     }
   ],
   "areas": [
