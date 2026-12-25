@@ -11,9 +11,10 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
+import { appManifest, readAppVersion, type AppManifest } from './app-health.ts';
 import { createBackup, LOCK_WAIT_MS, pruneBackups, restoreBackup } from './backup.ts';
 import { dataFree } from './data-lock.ts';
 
@@ -70,7 +71,8 @@ export function servicePaths(home: string, label: string) {
     backups: join(base, 'backups'),
     held: join(base, 'before-update'),
     config: join(base, 'config.local.json'),
-    log: join(base, 'service.log'),
+    logs: join(base, 'logs'),
+    log: join(base, 'logs', 'service.log'),
     plist: join(home, 'Library/LaunchAgents', `${label}.plist`),
   };
 }
@@ -240,7 +242,7 @@ function copyData(from: string, base: string, data: string): void {
 }
 
 /** The service's own copy of the server and the built page, so no branch switch or `npm ci` reaches it. */
-function copyApp(repo: string, next: string, build: string): void {
+function copyApp(repo: string, next: string, build: string, manifest: AppManifest): void {
   rmSync(next, { recursive: true, force: true });
   const local = [join(repo, 'server/data'), join(repo, 'server/config.local.json')];
   for (const part of ['package.json', 'server', 'src/app/core', 'src/app/maps'])
@@ -250,6 +252,9 @@ function copyApp(repo: string, next: string, build: string): void {
     });
   cpSync(join(repo, 'dist/hobo/browser'), join(next, 'page'), { recursive: true });
   writeFileSync(join(next, 'build.txt'), build);
+  const manifestPath = join(next, 'app.json');
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600 });
+  chmodSync(manifestPath, 0o600);
 }
 
 /** Loads the agent. When it returns, launchd has it and its program may have run. */
@@ -380,13 +385,21 @@ export async function installService(
   if (sharePort !== null && sharePort !== current && !(await portFree(sharePort)))
     throw new Error(taken(sharePort));
   if (run('npm', ['run', 'build'], repo).status !== 0) throw new Error('npm run build failed');
+  const head = run('git', ['rev-parse', 'HEAD'], repo);
+  const fullCommit = head.status === 0 ? head.stdout.trim() : '';
+  const manifest = appManifest({
+    version: readAppVersion(repo),
+    checkout: resolve(repo),
+    commit: fullCommit,
+    address: `http://127.0.0.1:${port}`,
+  });
   const commit = run('git', ['rev-parse', '--short', 'HEAD'], repo).stdout.trim();
   const dirty = run('git', ['status', '--porcelain'], repo).stdout.trim() ? ' with changes' : '';
 
   if (copied) assertCanCopy(options);
   mkdirSync(paths.base, { recursive: true, mode: 0o700 });
   const next = `${paths.app}.next`;
-  copyApp(repo, next, commit + dirty);
+  copyApp(repo, next, commit + dirty, manifest);
   const localConfig = join(repo, 'server/config.local.json');
   if (!existsSync(paths.config) && existsSync(localConfig)) {
     copyFileSync(localConfig, paths.config);
@@ -400,6 +413,12 @@ export async function installService(
     await stop(options);
     await eventually(options, () => portFree(port), taken(port));
     mkdirSync(paths.backups, { recursive: true, mode: 0o700 });
+    mkdirSync(paths.logs, { recursive: true, mode: 0o700 });
+    const legacyLog = join(paths.base, 'service.log');
+    if (existsSync(legacyLog) && !existsSync(paths.log)) {
+      copyFileSync(legacyLog, paths.log);
+      chmodSync(paths.log, 0o600);
+    }
     if (!copied) {
       for (const old of [holding, paths.held]) rmSync(old, { recursive: true, force: true });
       const parts = heldParts(holding);
@@ -520,6 +539,7 @@ export async function restoreService(options: ServiceOptions): Promise<{
     renameSync(paths.data, aside);
   }
   renameSync(incoming, paths.data);
+  mkdirSync(paths.logs, { recursive: true, mode: 0o700 });
   await putBack(options, old);
   if (old) await answers(options);
   release(paths);

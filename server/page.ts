@@ -35,6 +35,7 @@ export function pageFile(
       'cache-control': 'no-cache',
       'x-content-type-options': 'nosniff',
       'x-frame-options': 'DENY',
+      'content-security-policy': "frame-ancestors 'none'",
     },
   };
 }

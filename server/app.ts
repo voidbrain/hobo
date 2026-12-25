@@ -30,11 +30,12 @@ import {
   validateRouteRequest,
   type MapProvider,
 } from '../src/app/maps/map-provider.ts';
+import { createHealthTracker, readAppVersion } from './app-health.ts';
 import type { ServerConfig } from './config.ts';
 import { lockData } from './data-lock.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
-import { handleMcpMessage } from './mcp.ts';
+import { handleMcpMessage, isMcpWriteCall, type McpWriteOptions } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
@@ -177,15 +178,35 @@ function assertPlacesExist(store: PlaceStore, ids: readonly string[]) {
   }
 }
 
-/** The local API: /api/places (with /:id/images), /api/settings, /api/trips (with /:id/variants) and /api/maps; and the built app from `pageDir`, when set (F-037). */
+function isRealMcpUse(message: unknown, reply: unknown): boolean {
+  if (typeof message !== 'object' || message === null || Array.isArray(message)) return false;
+  if ((message as { method?: unknown }).method === 'ping') return false;
+  return typeof reply === 'object' && reply !== null && 'result' in reply;
+}
+
+export interface PlacesHandlerOptions {
+  version?: string;
+  address?: () => string;
+  now?: () => Date;
+  fetchImage?: McpWriteOptions['fetchImage'];
+}
+
+/** The local API: /api/places (with /:id/images), /api/settings, /api/trips (with /:id/variants) and /api/maps; /app/health and /app/ping; and the built app from `pageDir`, when set (F-037). */
 export function placesHandler(
   store: PlaceStore,
   imagesDir?: string,
   maps?: MapProvider,
   pageDir?: string,
   sharePort: () => number | null = () => null,
+  options: PlacesHandlerOptions = {},
 ) {
+  const health = createHealthTracker(
+    options.version ?? readAppVersion(join(import.meta.dirname, '..')),
+    options.now,
+  );
+
   return async (req: IncomingMessage, res: ServerResponse) => {
+    let releaseBusy: (() => void) | undefined;
     try {
       const host = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
       if (!LOCAL_HOSTS.has(host))
@@ -193,12 +214,56 @@ export function placesHandler(
       const url = new URL(req.url ?? '/', 'http://localhost');
       const path = url.pathname;
 
+      if (/^\/app\/health\/?$/.test(path)) {
+        if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
+        return send(res, 200, health.snapshot(), { 'cache-control': 'no-store' });
+      }
+
+      if (/^\/app\/ping\/?$/.test(path)) {
+        if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
+        const expectedOrigin = options.address?.();
+        const origin = req.headers.origin;
+        const site = req.headers['sec-fetch-site'];
+        if (
+          !expectedOrigin ||
+          origin !== expectedOrigin ||
+          (site !== undefined && site !== 'same-origin')
+        ) {
+          throw new HttpError(403, ['use ping comes only from the Hobo page']);
+        }
+        health.markUsed();
+        return send(res, 204, undefined, { 'cache-control': 'no-store' });
+      }
+
       if (/^\/mcp\/?$/.test(path)) {
         if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
-        const reply = await handleMcpMessage(await readJson(req, MAX_MCP_BODY), store, maps, {
-          imagesDir,
-        });
+        const expectedOrigin = options.address?.();
+        const origin = req.headers.origin;
+        const site = req.headers['sec-fetch-site'];
+        if (
+          (origin !== undefined && origin !== expectedOrigin) ||
+          (site !== undefined && site !== 'same-origin' && site !== 'none')
+        ) {
+          throw new HttpError(403, ['MCP requests cannot come from another site']);
+        }
+        // readJson requires application/json, which a cross-site page cannot add without CORS permission.
+        const message = await readJson(req, MAX_MCP_BODY);
+        const runMcp = () =>
+          handleMcpMessage(message, store, maps, {
+            imagesDir,
+            fetchImage: options.fetchImage,
+          });
+        const reply = isMcpWriteCall(message) ? await health.trackBusy(runMcp) : await runMcp();
+        if (isRealMcpUse(message, reply)) health.markUsed();
         return reply === undefined ? send(res, 202) : send(res, 200, reply);
+      }
+
+      if (
+        path.startsWith('/api/') &&
+        !path.startsWith('/api/maps/') &&
+        (req.method === 'POST' || req.method === 'PATCH' || req.method === 'DELETE')
+      ) {
+        releaseBusy = health.beginBusy();
       }
 
       if (/^\/api\/places\/taxonomy\/?$/.test(path)) {
@@ -560,7 +625,7 @@ export function placesHandler(
         throw new HttpError(405, ['use PATCH or DELETE']);
       }
 
-      if (pageDir && !/^\/api(\/|$)/.test(path)) {
+      if (pageDir && !/^\/(api|app)(\/|$)/.test(path)) {
         if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
         const file = pageFile(pageDir, path);
         if (file) {
@@ -583,6 +648,8 @@ export function placesHandler(
       }
       console.error(error);
       return send(res, 500, { errors: ['internal error'] });
+    } finally {
+      releaseBusy?.();
     }
   };
 }
@@ -601,6 +668,8 @@ export type StartServerConfig = Pick<ServerConfig, 'host' | 'port' | 'dataDir'> 
     pageDir?: string;
     /** How often a share port that was taken is tried again. */
     shareRetryMs?: number;
+    now?: () => Date;
+    fetchImage?: McpWriteOptions['fetchImage'];
   };
 
 /** Opens the store in the data folder (created if missing) and listens. */
@@ -652,11 +721,23 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
       ),
   });
   const imagesDir = join(config.dataDir, 'images');
+  const version = readAppVersion(join(import.meta.dirname, '..'));
+  let appAddress = '';
   let shareServer: Server | undefined;
   const portOf = (s: Server) => (s.address() as AddressInfo).port;
   const server = createServer(
-    placesHandler(store, imagesDir, mapProvider, config.pageDir, () =>
-      shareServer ? portOf(shareServer) : null,
+    placesHandler(
+      store,
+      imagesDir,
+      mapProvider,
+      config.pageDir,
+      () => (shareServer ? portOf(shareServer) : null),
+      {
+        version,
+        address: () => appAddress,
+        now: config.now,
+        fetchImage: config.fetchImage,
+      },
     ),
   );
   const listen = (s: Server, port: number, host: string) =>
@@ -696,13 +777,14 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
   };
 
   await listen(server, config.port, config.host);
+  const host = config.host.includes(':') ? `[${config.host}]` : config.host;
+  appAddress = `http://${host}:${portOf(server)}`;
   if (resolvedConfig.sharePort !== null) {
     opening = openShare(resolvedConfig.sharePort);
     await opening;
   }
-  const host = config.host.includes(':') ? `[${config.host}]` : config.host;
   return {
-    url: `http://${host}:${portOf(server)}`,
+    url: appAddress,
     get shareUrl() {
       return shareServer ? `http://127.0.0.1:${portOf(shareServer)}` : undefined;
     },
