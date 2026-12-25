@@ -166,6 +166,19 @@ export const MCP_TOOLS = [
   },
 ];
 
+const WRITE_TOOLS = new Set(
+  MCP_TOOLS.filter((tool) => tool.annotations.readOnlyHint === false).map((tool) => tool.name),
+);
+
+/** True when `message` calls a tool that saves data or uploads an image. */
+export function isMcpWriteCall(message: unknown): boolean {
+  if (typeof message !== 'object' || message === null || Array.isArray(message)) return false;
+  const { method, params } = message as RpcRequest;
+  if (method !== 'tools/call' || typeof params !== 'object' || params === null) return false;
+  const name = (params as Record<string, unknown>)['name'];
+  return typeof name === 'string' && WRITE_TOOLS.has(name);
+}
+
 /** What the write tools need besides the store; `fetchImage` is replaced in tests. */
 export interface McpWriteOptions {
   imagesDir?: string;

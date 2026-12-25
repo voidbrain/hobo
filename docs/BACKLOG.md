@@ -405,9 +405,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-038-T01 — The installed copy's file and the health answer (Ready).
+💻 **→** Next: F-038-T01 — The installed copy's file and the health answer (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -419,7 +419,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-038-t01"></a>F-038-T01 — The installed copy's file and the health answer | 0.5 h | 0 h | 0.5 h | Ready | trips | [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready |
+| 🟢 Small | <a id="f-038-t01"></a>F-038-T01 — The installed copy's file and the health answer | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | trips | [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready; [PR #158](https://github.com/voidbrain/hobo/pull/158) implemented |
 | 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
@@ -429,7 +429,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-038-T01: [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready. — |
+| PR / evidence | Steps: F-038-T01: [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready; [PR #158](https://github.com/voidbrain/hobo/pull/158) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
