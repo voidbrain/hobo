@@ -1,1 +1,1 @@
-{"version":1,"fence":0,"claims":[]}
+{"version":1,"fence":1,"claims":[{"task":"F-038-T01","owner":"claude-mosaico","baseline":"ccb2b1bf0b9111bbde9563848ee5e44ef7101488","branch":"agy/f-038-t01","resources":["server"],"profile":null,"fence":1,"leaseId":"dc5b6fae-8e0e-4e09-ad4d-01517d9f5148","expires":1798236440871,"state":"active"}]}
