@@ -4,7 +4,7 @@
   "parent": "F-038",
   "title": "The installed copy's file and the health answer",
   "goal": "The installed copy's file and the health answer",
-  "status": "planned",
+  "status": "ready",
   "acceptance": [
     "The install of F-037 (pull request 123) also writes the small file, and the service answers the health question on its loopback address; built once pull request 123 is on main, in the same service",
     "NERV's app contract (nerv:F-265-T02) names the file and the health answer. This step does not wait for it: until it is written, the file and the answer hold the app's id, name, version, loopback address, launchd label and last use, an open page counting as use",
@@ -38,6 +38,10 @@
     {
       "pr": 127,
       "note": "recorded"
+    },
+    {
+      "pr": 157,
+      "note": "made ready"
     }
   ],
   "areas": [
