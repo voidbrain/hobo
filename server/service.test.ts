@@ -50,6 +50,7 @@ class FakeMac {
   child?: ChildProcess;
   label = '';
   commit = 'abc1234';
+  fullCommit = '0123456789abcdef0123456789abcdef01234567';
   onBuild = () => {};
   readonly calls: string[] = [];
   holders = '';
@@ -57,7 +58,13 @@ class FakeMac {
     this.calls.push([command, ...args].join(' '));
     if (command === 'lsof') return { status: this.holders ? 0 : 1, stdout: this.holders };
     if (command === 'git')
-      return { status: 0, stdout: args[0] === 'status' ? '' : `${this.commit}\n` };
+      return {
+        status: 0,
+        stdout:
+          args[0] === 'status'
+            ? ''
+            : `${args.includes('--short') ? this.commit : this.fullCommit}\n`,
+      };
     if (command === 'npm') {
       this.onBuild();
       return { status: 0, stdout: '' };
@@ -711,6 +718,100 @@ ${close}`,
     mkdirSync(join(dir, 'brew/opt'));
     symlinkSync('../Cellar/node/1.0.0_1', join(dir, 'brew/opt/node'));
     assert.equal(stableNode(node), join(dir, 'brew/opt/node/bin/node'));
+  });
+
+  it('writes app.json (0600) and serves /app/health cleanly (F-038-T01)', async () => {
+    writeFileSync(
+      join(repo, 'server/config.local.json'),
+      JSON.stringify({ openRouteServiceApiKey: 'invented-secret-key' }),
+    );
+    await installService(options);
+
+    const manifestPath = join(paths().app, 'app.json');
+    assert.equal(statSync(manifestPath).mode & 0o777, 0o600);
+    const rawManifest = readFileSync(manifestPath, 'utf8');
+    const manifest = JSON.parse(rawManifest) as Record<string, unknown>;
+    const version = (
+      JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string }
+    ).version;
+
+    const expectedKeys = [
+      'address',
+      'contract',
+      'data',
+      'icon',
+      'id',
+      'name',
+      'runs',
+      'source',
+      'version',
+      'what',
+    ];
+    assert.deepEqual(Object.keys(manifest).sort(), expectedKeys);
+    assert.equal('build' in manifest, false);
+    assert.equal(manifest['contract'], 1);
+    assert.equal(manifest['id'], 'hobo');
+    assert.equal(manifest['name'], 'Hobo');
+    assert.equal(manifest['icon'], '🗺️');
+    const what = manifest['what'] as Record<string, unknown>;
+    assert.deepEqual(Object.keys(what).sort(), ['en', 'it']);
+    assert.equal(typeof what['en'], 'string');
+    assert.equal(typeof what['it'], 'string');
+    assert.ok((what['en'] as string).length > 0 && (what['it'] as string).length > 0);
+    assert.equal(manifest['version'], version);
+    assert.deepEqual(manifest['source'], { checkout: repo, commit: mac.fullCommit });
+    assert.match((manifest['source'] as { commit: string }).commit, /^[0-9a-f]{40}$/);
+    assert.equal(manifest['address'], `http://127.0.0.1:${options.port}`);
+    assert.equal(manifest['runs'], 'always');
+    assert.equal(manifest['data'], 'own');
+
+    const healthRes = await get('/app/health');
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.headers.get('cache-control'), 'no-store');
+    const rawHealth = await healthRes.text();
+    const health = JSON.parse(rawHealth) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(health).sort(), ['app', 'busy', 'lastUse', 'version']);
+    assert.equal(health['app'], 'hobo');
+    assert.equal(health['version'], version);
+    assert.equal(health['busy'], false);
+    assert.ok(!Number.isNaN(Date.parse(health['lastUse'] as string)));
+
+    // Neither app.json nor /app/health holds a place, trip, API key or owner data folder.
+    for (const text of [rawManifest, rawHealth]) {
+      assert.doesNotMatch(text, /Old Lighthouse|Fern Cafe|Coast Weekend|invented-secret-key/);
+      assert.ok(!text.includes(paths().data));
+    }
+    assert.ok(!rawHealth.includes(repo));
+
+    // Page answers from the installed service carry frame-ancestors 'none'.
+    const pageRes = await get('/');
+    assert.equal(pageRes.headers.get('content-security-policy'), "frame-ancestors 'none'");
+  });
+
+  it('writes logs under logs/ and keeps the old log on an update (F-038-T01)', async () => {
+    const beforeData = contents();
+    await installService(options);
+    const plist = readFileSync(paths().plist, 'utf8');
+    assert.equal(paths().log, join(paths().base, 'logs', 'service.log'));
+    for (const key of ['StandardOutPath', 'StandardErrorPath']) {
+      const pattern = new RegExp(`<key>${key}</key><string>[^<]*/logs/service\\.log</string>`);
+      assert.match(plist, pattern);
+    }
+    assert.equal(statSync(paths().logs).mode & 0o777, 0o700);
+
+    // An update from a pre-logs install keeps the legacy log and copies it into logs/.
+    const legacyLog = join(paths().base, 'service.log');
+    rmSync(paths().log, { force: true });
+    writeFileSync(legacyLog, 'before logs folder\n');
+    await installService(options);
+    assert.equal(readFileSync(legacyLog, 'utf8'), 'before logs folder\n');
+    assert.match(readFileSync(paths().log, 'utf8'), /before logs folder/);
+
+    // A later update keeps what is already in logs/service.log.
+    writeFileSync(paths().log, 'first run\n');
+    await installService(options);
+    assert.match(readFileSync(paths().log, 'utf8'), /first run/);
+    assert.deepEqual(contents(), beforeData, 'the original data folder is unchanged');
   });
 });
 
