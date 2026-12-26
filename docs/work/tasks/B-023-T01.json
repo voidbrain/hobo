@@ -4,10 +4,11 @@
   "parent": "B-023",
   "title": "README names the backup command and says NERV's connection is still to be made",
   "goal": "README names the backup command and says NERV's connection is still to be made",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "README says NERV can, and names the backup command with a link to its section.",
-    "2026-12-23, implemented: checked against server/backup-cli.ts, server/schedule/ and docs/DESIGN.md, Backup; the backup was not run."
+    "2026-12-23, implemented: checked against server/backup-cli.ts, server/schedule/ and docs/DESIGN.md, Backup; the backup was not run.",
+    "2026-12-26, verified on main by a reader who did not build it, closed: README.md:5 \"NERV can read and change trips over MCP, once you connect it\"; :15 and :20 name the backup command with a link to DESIGN.md#backup; server/backup-cli.ts exists. Docs only."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,10 +29,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-23 at agent speed: review and landing remain. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "docs",
   "prs": [
