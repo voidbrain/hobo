@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 11.5 h agent + 2.5 h owner across 26 open steps of 17 features and 2 other records. Generated from the task files.
+**Remaining effort:** 9 h agent + 2.5 h owner across 21 open steps of 14 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -65,9 +65,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-024-T01 — Agent rules describe the project as it is on main (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -77,10 +77,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-024-t01"></a>B-024-T01 — Agent rules describe the project as it is on main | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #154](https://github.com/voidbrain/hobo/pull/154) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-024-t01"></a>B-024-T01 — Agent rules describe the project as it is on main | — | 0 h | Completed | [PR #154](https://github.com/voidbrain/hobo/pull/154) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -405,9 +412,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-038-T01 — The installed copy's file and the health answer (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -417,10 +424,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-038-t01"></a>F-038-T01 — The installed copy's file and the health answer | 0.5 h | 0 h | 0.5 h | Implemented; verification pending | trips | [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready; [PR #158](https://github.com/voidbrain/hobo/pull/158) implemented |
-| 🟢 Small | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-038-t01"></a>F-038-T01 — The installed copy's file and the health answer | 0.5 h | 0 h | Completed | [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready; [PR #158](https://github.com/voidbrain/hobo/pull/158) implemented |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -507,9 +521,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-023-T01 — README names the backup command and says NERV's connection is still to be made (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -519,10 +533,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-023-t01"></a>B-023-T01 — README names the backup command and says NERV's connection is still to be made | — | 0 h | 0.25 h | Implemented; verification pending | trips | [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-023-t01"></a>B-023-T01 — README names the backup command and says NERV's connection is still to be made | — | 0 h | Completed | [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded; [PR #159](https://github.com/voidbrain/hobo/pull/159) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -531,7 +552,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-023-T01: [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded. — |
+| PR / evidence | Steps: B-023-T01: [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded; [PR #159](https://github.com/voidbrain/hobo/pull/159) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -741,9 +762,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | `project-harness:F-164-T01` | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-035-T01 — A PR that changes only records skips the heavy CI steps (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -753,10 +774,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
-|---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-035-t01"></a>F-035-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | 1 h | Implemented; verification pending | `project-harness:F-164-T01` | — | maintenance | [PR #117](https://github.com/voidbrain/hobo/pull/117) recorded; [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-035-t01"></a>F-035-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | Completed | [PR #117](https://github.com/voidbrain/hobo/pull/117) recorded; [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -782,9 +810,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: F-039-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -794,16 +822,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Feature steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-039-t02"></a>F-039-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | 0.5 h | Implemented; verification pending | maintenance | [PR #152](https://github.com/voidbrain/hobo/pull/152) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 0.5 h | 1 of 2 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-039-t01"></a>F-039-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | Completed | [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded; [PR #150](https://github.com/voidbrain/hobo/pull/150) derived closing 2026-12-23 |
+| — | <a id="f-039-t02"></a>F-039-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | Completed | [PR #152](https://github.com/voidbrain/hobo/pull/152) recorded |
 
 </details>
 

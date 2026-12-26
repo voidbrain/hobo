@@ -4,12 +4,13 @@
   "parent": "F-035",
   "title": "A PR that changes only records skips the heavy CI steps",
   "goal": "A PR that changes only records skips the heavy CI steps",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "After the Harness release that carries project-harness:F-164-T01: verification is on at the records level and CI runs the plan step; these take its condition: the tests, type check and the browser steps of e2e (a required check: its job keeps running)",
     "No test file was found naming docs/; confirm by reading. What a test reads is given a fixture, listed in notRecords or run on every PR; a records change that breaks a test turns its own PR red",
     "Shown by one CI run of each: a records-only PR (heavy steps skipped, all check names reported) and a code PR (everything ran); no job is renamed and no repository setting changes",
-    "2026-12-22, implemented with the reconcile to 14.13.0 (F-039-T01): verification is on at the records level; in check the tests, server tests, coverage table, type check and build, and in e2e the browser tests, take the plan's and the tree's condition, on steps only, so both required checks still report. The two browser install steps take the plan's condition alone: they read the cache's output, and main would then never skip. All but the browser tests passed on a commit without docs/work, docs/archive, docs/audits and docs/BACKLOG.md and on one with garbage in every such file, with an identical build; the browser tests name no docs/ path, so notRecords is empty. Open: one CI run of each kind"
+    "2026-12-22, implemented with the reconcile to 14.13.0 (F-039-T01): verification is on at the records level; in check the tests, server tests, coverage table, type check and build, and in e2e the browser tests, take the plan's and the tree's condition, on steps only, so both required checks still report. The two browser install steps take the plan's condition alone: they read the cache's output, and main would then never skip. All but the browser tests passed on a commit without docs/work, docs/archive, docs/audits and docs/BACKLOG.md and on one with garbage in every such file, with an identical build; the browser tests name no docs/ path, so notRecords is empty. Open: one CI run of each kind",
+    "2026-12-26, verified on main by a reader who did not build it, closed: .harness.json:269 records level; ci.yml conditions on steps. The open runs exist: #157 (records only) skipped tests, types, build and browser, both checks reported; #158 (code) ran all of them."
   ],
   "dependsOn": [
     "project-harness:F-164-T01",
@@ -30,10 +31,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 1
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Closed 2026-12-26 (verification).",
+    "reviewed": "2026-12-26",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
