@@ -4,7 +4,7 @@
   "parent": "F-042",
   "title": "The stops of every plan move along when a trip's start moves",
   "goal": "Day 1 stays day 1, in every plan, in the form and through the API",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "When the start moves, every stop of every plan moves by the same number of days, and with it what the form ties to a day; when only the end changes nothing moves",
     "A shorter trip leaves out only the stops past its last day, and the warning names those and only those; a longer trip gets empty days at its end",
@@ -44,7 +44,12 @@
     "agentHours": 1.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 169,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "trips"
   ]
