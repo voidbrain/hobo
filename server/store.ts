@@ -457,6 +457,7 @@ export function openPlaceStore(file: string, now = () => new Date().toISOString(
     const variants = applyTripPatchToVariants(current.variants, current.activeVariantId, {
       startDate: next.startDate,
       endDate: next.endDate,
+      startWas: current.startDate,
       datesChanged: 'startDate' in patch || 'endDate' in patch,
       days,
     });
