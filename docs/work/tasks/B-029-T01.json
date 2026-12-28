@@ -4,7 +4,7 @@
   "parent": "B-029",
   "title": "Keep a list of needed image parts instead of a list of removed ones",
   "goal": "Keep a list of needed image parts instead of a list of removed ones",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "PNG and WebP keep a named list of parts needed to show the picture (colour, transparency and animation included) and drop every other; pictures look the same; photos saved before are cleaned when they are served on the share page, as now."
   ],
@@ -30,7 +30,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 165,
+      "note": "opened by NERV from coding/b-029-t01-291dec03"
+    }
+  ],
   "areas": [
     "trips"
   ]
