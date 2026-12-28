@@ -1750,6 +1750,76 @@ describe('TripsPage', () => {
       expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2);
     });
 
+    it('says before saving how many stops the new dates remove, in every plan (F-042-T01)', async () => {
+      const [first, second] = twoPlans.variants;
+      const { fixture, root } = await openEditor({
+        ...twoPlans,
+        variants: [
+          first!,
+          { ...second!, days: [{ date: '2026-12-02', stops: [harbour.id, ridge.id] }] },
+        ],
+      });
+      const warning = () => root.querySelector('#dates-warning')!.textContent!.trim();
+      const atSave = () => root.querySelector('#save-warning')?.textContent?.trim();
+      const setDates = async (start: string, end: string) => {
+        setInput(root, 'trip-start', start);
+        setInput(root, 'trip-end', end);
+        await fixture.whenStable();
+      };
+      expect(root.querySelector('#dates-warning')!.getAttribute('role')).toBe('status');
+      expect(warning()).toBe('');
+      expect(atSave()).toBeUndefined();
+
+      await setDates('2027-01-02', '2027-01-03');
+      expect(warning()).toBe(
+        '3 stops (1 in Plan 1, 2 in Plan 2) are on days outside these dates. Saving removes them from the trip. To keep them, change the dates back.',
+      );
+      expect(atSave()).toBe(warning());
+      expect(root.querySelector('button[type="submit"]')!.getAttribute('aria-describedby')).toBe(
+        'save-warning',
+      );
+
+      await setDates('2027-01-02', '2026-12-03');
+      expect(warning()).toBe('');
+      await setDates('2026-12-02', '2026-12-03');
+      expect(warning()).toBe('');
+    });
+
+    it('keeps the stops of the old dates in the form when another stop is added (F-042-T01)', async () => {
+      const { fixture, root } = await openEditor(tripWithStops);
+      setInput(root, 'trip-start', '2026-12-03');
+      await fixture.whenStable();
+      const warning = () => root.querySelector('#dates-warning')!.textContent!.trim();
+      expect(warning()).toMatch(/^2 stops are on days outside these dates\./);
+
+      root.querySelector<HTMLButtonElement>('#place-candidates button')!.click();
+      await fixture.whenStable();
+      expect(warning()).toMatch(/^2 stops are/);
+
+      setInput(root, 'trip-start', '2026-12-02');
+      await fixture.whenStable();
+      expect(warning()).toBe('');
+      expect(root.querySelectorAll('.trip-stop')).toHaveLength(3);
+    });
+
+    it('says it of one stop, also for a trip that is not saved yet (F-042-T01)', async () => {
+      const { fixture, root } = await openEditor(savedTrip);
+      root.querySelector<HTMLButtonElement>('.form-actions .secondary')!.click();
+      await fixture.whenStable();
+      root.querySelector<HTMLButtonElement>('#add-trip')!.click();
+      await fixture.whenStable();
+      setInput(root, 'trip-start', '2026-12-02');
+      setInput(root, 'trip-end', '2026-12-02');
+      await fixture.whenStable();
+      root.querySelector<HTMLButtonElement>('#place-candidates button')!.click();
+      setInput(root, 'trip-start', '2026-12-05');
+      setInput(root, 'trip-end', '2026-12-05');
+      await fixture.whenStable();
+      expect(root.querySelector('#dates-warning')!.textContent!.trim()).toBe(
+        '1 stop is on a day outside these dates. Saving removes it from the trip. To keep it, change the dates back.',
+      );
+    });
+
     it('asks once for a leg two plans share, and again after it failed (B-008)', async () => {
       const shared = {
         ...twoPlans,

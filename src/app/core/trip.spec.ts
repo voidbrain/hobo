@@ -4,6 +4,7 @@ import {
   datesBetween,
   moveTripStop,
   reconcileTripDays,
+  stopsOutside,
   removeTripStop,
   tripPlaceIds,
   validateNewTrip,
@@ -38,6 +39,18 @@ describe('trip domain model and pure helpers (F-003-T01)', () => {
       { date: '2026-07-01', stops: [] },
       { date: '2026-07-02', stops: [] },
     ]);
+  });
+
+  it('counts the stops on dates outside a range, and none for a range that is not valid (F-042-T01)', () => {
+    const days = [
+      { date: '2026-08-01', stops: ['a', 'b'] },
+      { date: '2026-08-02', stops: ['a'] },
+    ];
+    expect(stopsOutside('2026-08-01', '2026-08-02', days)).toBe(0);
+    expect(stopsOutside('2026-08-02', '2026-08-03', days)).toBe(2);
+    expect(stopsOutside('2026-09-01', '2026-09-02', days)).toBe(3);
+    expect(stopsOutside('2026-09-01', '2026-08-02', days)).toBe(0);
+    expect(stopsOutside('', '2026-08-02', days)).toBe(0);
   });
 
   it('adds, removes and moves stops across days purely and collects referenced place ids', () => {

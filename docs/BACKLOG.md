@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.75 h agent + 2.5 h owner across 28 open steps of 14 features and 6 other records. Generated from the task files.
+**Remaining effort:** 13.75 h agent + 2.75 h owner across 30 open steps of 15 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -573,6 +573,48 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="f-042"></a>[✨ F-042](#top)
+
+**Moving a trip to other dates and the stops of its plans**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | — | 🤔 |
+
+💻 **→** Next: F-042-T01 — Say before saving how many stops the new dates would remove, in every plan (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | From the audit of 2026-12-28 (proposal P2). A trip keeps the stops of the dates it still has; stops on other dates are dropped in every plan when the trip is saved (docs/DESIGN.md). A trip of 1 to 2 August moved to September loses every stop of every plan, with no way back, and the editor says nothing: the days are drawn empty, and the other plans are not shown at all. |
+| **Reproduce** | Open a saved trip with stops, set both dates to another month and save: every day of every plan is empty, and no message came before. |
+| **Check** | Before saving, the editor says how many stops, in which plan, would leave the trip; the owner has decided whether the stops move along with the dates. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
+|---|---|---|---|---|---|---|:---:|---|
+| 🟢 Small | <a id="f-042-t01"></a>F-042-T01 — Say before saving how many stops the new dates would remove, in every plan | — | 0 h | 1 h | Implemented; verification pending | trips | 🤖 | [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented |
+| 🟢 Small | <a id="f-042-t02"></a>F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? | — | 0 h | 0 h agent + 0.25 h owner | Planned | trips | [🤔](work/records/F-042.md) | [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded |
+| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h agent + 0.25 h owner | 0 of 2 completed | | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-042.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-042-T01: [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented · F-042-T02: [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
