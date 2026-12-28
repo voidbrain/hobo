@@ -61,6 +61,7 @@
       @if (editorForm.endDate().touched() && editorForm.endDate().errors().length) {
         <p id="trip-end-error" class="field-error" role="alert">An end date is required.</p>
       }
+      <p id="dates-warning" class="dates-warning" role="status">{{ datesWarning() }}</p>
 
       <fieldset>
         <legend>From</legend>
@@ -541,8 +542,17 @@
         </section>
       }
 
+      @if (datesWarning()) {
+        <p id="save-warning" class="dates-warning">{{ datesWarning() }}</p>
+      }
       <div class="form-actions">
-        <button type="submit" [disabled]="editorForm().invalid()">Save trip</button>
+        <button
+          type="submit"
+          [disabled]="editorForm().invalid()"
+          [attr.aria-describedby]="datesWarning() ? 'save-warning' : null"
+        >
+          Save trip
+        </button>
         <button type="button" class="secondary" (click)="cancel()">Cancel</button>
         <button id="print-trip" type="button" class="secondary" (click)="print()">
           Print itinerary

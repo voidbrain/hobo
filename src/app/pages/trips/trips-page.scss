@@ -249,6 +249,18 @@ input[type='checkbox'] {
   font-weight: 600;
 }
 
+/* Without words it stays in the page, so that a screen reader hears them when they come. */
+.dates-warning {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 600;
+
+  &:not(:empty) {
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: var(--space-1) solid var(--color-danger);
+  }
+}
+
 @media (min-width: 720px) {
   form {
     grid-template-columns: minmax(10rem, 1fr) 2fr;
@@ -298,6 +310,7 @@ input[type='checkbox'] {
 .variant-comparison {
   border-collapse: collapse;
   width: 100%;
+  font-size: var(--font-size-small);
 }
 
 .variant-comparison caption {
@@ -308,9 +321,13 @@ input[type='checkbox'] {
 
 .variant-comparison th,
 .variant-comparison td {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1);
   border-bottom: 1px solid var(--color-border);
   text-align: start;
+}
+
+.variant-comparison th[scope='row'] {
+  overflow-wrap: anywhere;
 }
 
 /* F-005-T02: the what-if panel, a scratch copy of the stops beside the plan. */
@@ -385,6 +402,7 @@ input[type='checkbox'] {
   .export,
   hobo-map-view,
   .form-actions,
+  .dates-warning,
   [role='status'] {
     display: none;
   }
