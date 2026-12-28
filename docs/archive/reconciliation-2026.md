@@ -161,3 +161,7 @@ Closed B-021 with #142: PRs #139, #140 and #141 merged on green CI. #142 carries
 ## 2026-12-22 — main `801e637`
 
 Closing sweep #147, records only: PRs #142 to #146 merged on green CI, and #134, #136 and #137 before them. Closed B-022 and F-003 with their last steps and archived them; closed F-008-T08, F-008-T09, F-008-T11 to F-008-T14, F-020-T02, F-020-T04 and F-020-T05. No step on main is left implemented. Still open: the share page with the real launchd and Tailscale (F-008-T05, owner), an exported file in real apps (F-008-T10), and `server/` in the shared-concept check (F-020-T03, waits for project-harness:B-220-T01). No model has run the Home cases of the Gauntlet pack (nerv:F-120-T11). #133 (F-019) is an open draft.
+
+## 2026-12-28 — main `7d88257`
+
+Records only: PRs #147, #148, #150 to #155, #157 to #167 merged on green CI. Closed B-023 (#151), B-024 (#154), F-035 (#148), F-038 (#158) and F-039 (#148, #152), each checked on main by a reader who built none of it. Closed F-042-T01 (#167) on the main session's review; F-042 stays open for the owner's answer, which is given, and its build. Left implemented, not checked here: B-026 to B-029 (#162 to #165) and B-031 (#166). #133 (F-019), #149 (domutils) and #156 are open.
