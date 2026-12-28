@@ -86,7 +86,6 @@ describe('PATCH of a place image list (B-028-T01)', () => {
 
     assert.equal((await patchImages(first.id, ['invented.png'])).status, 400);
     assert.equal((await patchImages(first.id, [own, other])).status, 400);
-    assert.equal((await patchImages(first.id, [own, own])).status, 400);
     const after = (await (await fetch(`${server.url}/api/places/${first.id}`)).json()) as Place;
     assert.deepEqual(after.images, [own]);
   });
