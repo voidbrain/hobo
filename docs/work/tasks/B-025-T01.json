@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "B-025-T01",
+  "parent": "B-025",
+  "title": "Give the leg-cache test a fixed clock",
+  "goal": "Give the leg-cache test a fixed clock",
+  "status": "implemented",
+  "acceptance": [
+    "The test passes on any date; both suites pass with the clock moved by 45, 400, 3650 and -400 days.",
+    "2026-12-28, 2026-12-28, implemented (#161): the test's cache reads a fixed clock, 2026-11-26T08:00Z. 258 client and 195 server tests pass; client also at +45, +400, +3650 and -400 days, server at +400 and -400."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 161,
+      "note": "fixed clock for the leg-cache test"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "B-028-T01",
+  "parent": "B-028",
+  "title": "Accept only the place's own images in a PATCH and clean up the removed ones",
+  "goal": "Accept only the place's own images in a PATCH and clean up the removed ones",
+  "status": "planned",
+  "acceptance": [
+    "A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400."
+  ],
+  "dependsOn": [],
+  "resources": [
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.75 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.75
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "trips"
+  ]
+}
