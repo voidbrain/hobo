@@ -21,6 +21,7 @@ import {
   type MapPoint,
   type TravelProfile,
 } from '../src/app/maps/map-provider.ts';
+import { LOCK_WAIT_MS } from './backup.ts';
 
 export interface Share {
   /** 256 random bits, base64url: the secret in /s/<token>. */
@@ -311,7 +312,8 @@ function stripPlaceFromEndpoint(ep: TripEndpoint | null, placeId: string): TripE
 }
 
 export function openPlaceStore(file: string, now = () => new Date().toISOString()): PlaceStore {
-  const db = new DatabaseSync(file);
+  // Another program may read it for a moment, such as `service -- status`: without a wait Hobo would not start (B-031).
+  const db = new DatabaseSync(file, { timeout: LOCK_WAIT_MS });
   db.exec('PRAGMA journal_mode = WAL');
   const { user_version: version } = db.prepare('PRAGMA user_version').get() as {
     user_version: number;
