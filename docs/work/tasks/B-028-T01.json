@@ -4,10 +4,11 @@
   "parent": "B-028",
   "title": "Accept only the place's own images in a PATCH and clean up the removed ones",
   "goal": "Accept only the place's own images in a PATCH and clean up the removed ones",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400.",
-    "2026-12-28, implemented (branch coding/b-028-t01-b2f2c5ab), 0 h left: PATCH /api/places/:id answers 400 for an image name the place does not have, and removes the file and credit of a name taken out when no place uses it (server/place-images-patch.test.ts, written first and failing). A repeated name in the list is folded into one by the existing validation. Nothing is left to check."
+    "2026-12-28, implemented (branch coding/b-028-t01-b2f2c5ab), 0 h left: PATCH /api/places/:id answers 400 for an image name the place does not have, and removes the file and credit of a name taken out when no place uses it (server/place-images-patch.test.ts, written first and failing). A repeated name in the list is folded into one by the existing validation. Nothing is left to check.",
+    "2026-12-28, 2026-12-28, closed on main 4103fa1: merged with #164 (35b249a), CI green on main (run 52303567847). Replayed: with the fix 90da3d0b7 taken out three of the tests in server/place-images-patch.test.ts are red, on main all are green. The closer reviewed #164 and wrote some of its tests, none of its code."
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,19 @@
     "estimate": "0.75 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.75
+    "agentHours": 0,
+    "baselineAgentHours": 0.75,
+    "estimateAgentHours": 0.75
   },
   "category": "code",
   "prs": [
     {
       "pr": 164,
       "note": "opened by NERV from coding/b-028-t01-b2f2c5ab"
+    },
+    {
+      "pr": 170,
+      "note": "closed"
     }
   ],
   "areas": [

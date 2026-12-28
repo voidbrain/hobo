@@ -1,9 +1,9 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 28 December 2026 against main `7d88257`. PRs #147–#167 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 28 December 2026 against main `4103fa1`. PRs #147–#169 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 14.25 h agent + 2.5 h owner across 29 open steps of 15 features and 6 other records. Generated from the task files.
+**Remaining effort:** 12.75 h agent + 2.5 h owner across 27 open steps of 15 features and 4 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -90,47 +90,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-025-T01: [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="b-026"></a>[🐞 B-026](#top)
-
-**A trip name that two trips share is asked back**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The MCP tools take a trip by id or name. When two trips have the same full name, the older one is taken without a word, also by hobo_add_place_to_trip, which then writes into it. A part of a name that matches several trips is refused, as DESIGN.md says; an equal full name is not. |
-| **Reproduce** | Save two trips named Agosto, 2025 and 2026. get_trip with trip Agosto answers the 2025 one; hobo_add_place_to_trip with tripId Agosto adds the stop to 2025-08-01 and reports success. |
-| **Check** | A full name shared by two or more trips is refused by every tool that takes a trip, nothing is written, and the refusal tells the trips apart by dates and id; an id, or a full name only one trip has, works as now. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id | — | 0 h | 0.75 h | Implemented; verification pending | trips | [PR #162](https://github.com/voidbrain/hobo/pull/162) opened by NERV from coding/b-026-t01-6b8f4a98 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-026.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-026-T01: [PR #162](https://github.com/voidbrain/hobo/pull/162) opened by NERV from coding/b-026-t01-6b8f4a98. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -624,47 +583,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-027-T01: [PR #163](https://github.com/voidbrain/hobo/pull/163) opened by NERV from coding/b-027-t01-950de397. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="b-028"></a>[🐞 B-028](#top)
-
-**Changing a place's image list keeps files and list in step**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | PATCH /api/places/:id accepts any image names: one with no file, or one of another place. Names taken out of the list leave their file and credit behind, while DELETE of the image removes both. No page sends this field today; only a direct caller of the local API does. |
-| **Reproduce** | PATCH the image list to one invented name: 200, and the image answers 404. Upload a photo, then PATCH an empty list: 200, and the file is still in the images folder. |
-| **Check** | A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-028-t01"></a>B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones | — | 0 h | 0.75 h | Implemented; verification pending | trips | [PR #164](https://github.com/voidbrain/hobo/pull/164) opened by NERV from coding/b-028-t01-b2f2c5ab |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-028.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-028-T01: [PR #164](https://github.com/voidbrain/hobo/pull/164) opened by NERV from coding/b-028-t01-b2f2c5ab. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

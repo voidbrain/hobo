@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-028",
-  "kind": "bug",
-  "title": "Changing a place's image list keeps files and list in step",
-  "priority": "P3",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}
