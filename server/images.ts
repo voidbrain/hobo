@@ -8,7 +8,25 @@ export type SanitizedImage =
   | { ok: false; status: 400 | 413 | 415; error: string };
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const STRIPPED_PNG_CHUNKS = new Set(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME']);
+// Parts needed to show a PNG: image data, palette, colour, transparency and animation. Every other chunk is dropped.
+const KEPT_PNG_CHUNKS = new Set([
+  'IHDR',
+  'PLTE',
+  'IDAT',
+  'IEND',
+  'tRNS',
+  'gAMA',
+  'cHRM',
+  'sRGB',
+  'iCCP',
+  'sBIT',
+  'cICP',
+  'acTL',
+  'fcTL',
+  'fdAT',
+]);
+// Parts needed to show a WebP: header, bitstreams, alpha, colour profile and animation. Every other chunk is dropped.
+const KEPT_WEBP_CHUNKS = new Set(['VP8X', 'VP8 ', 'VP8L', 'ALPH', 'ICCP', 'ANIM', 'ANMF']);
 
 function crc32(buf: Buffer): number {
   let c = 0xffffffff;
@@ -57,7 +75,7 @@ function sanitizePng(buf: Buffer): SanitizedImage {
       sawIhdr = true;
     }
     if (type === 'IDAT') sawIdat = true;
-    if (!STRIPPED_PNG_CHUNKS.has(type)) {
+    if (KEPT_PNG_CHUNKS.has(type)) {
       kept.push(buf.subarray(pos, end));
     }
     pos = end;
@@ -201,7 +219,7 @@ function sanitizeWebp(buf: Buffer): SanitizedImage {
       sawBitstream = true;
     }
 
-    if (fourcc !== 'EXIF' && fourcc !== 'XMP ') {
+    if (KEPT_WEBP_CHUNKS.has(fourcc)) {
       if (fourcc === 'VP8X') {
         if (size !== 10) return { ok: false, status: 400, error: 'invalid WebP VP8X header' };
         const copy = Buffer.from(buf.subarray(pos, dataStart + size));
