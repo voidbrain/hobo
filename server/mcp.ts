@@ -196,9 +196,14 @@ function findTrip(store: PlaceStore, ref: string | undefined): Trip | string {
   if (!ref) return 'trip is required: the id or the name of a trip';
   const trips = store.listTrips();
   const lower = ref.toLocaleLowerCase();
-  const found =
-    trips.find((t) => t.id === ref) ?? trips.find((t) => t.name.toLocaleLowerCase() === lower);
-  if (found) return found;
+  const byId = trips.find((t) => t.id === ref);
+  if (byId) return byId;
+  const same = trips.filter((t) => t.name.toLocaleLowerCase() === lower);
+  if (same.length === 1) return same[0]!;
+  if (same.length > 1) {
+    const each = same.map((t) => `${t.name} (${t.startDate} to ${t.endDate}, id ${t.id})`);
+    return `${ref} is the name of several trips: ${each.join('; ')}. Give the id`;
+  }
   const partial = trips.filter((t) => t.name.toLocaleLowerCase().includes(lower));
   if (partial.length === 1) return partial[0]!;
   if (partial.length > 1) {
@@ -494,16 +499,15 @@ async function setPlaceImage(
 const MAX_FIND_LIMIT = 10;
 
 /** Refuses an argument the tool's schema does not name (additionalProperties: false). */
-function onlyKnown(args: Record<string, unknown>, tool: string, known: readonly string[]) {
-  const unknown = Object.keys(args).find((k) => !known.includes(k));
-  if (unknown) throw new ArgumentError(`${unknown}: not an argument of ${tool}`);
+function onlyKnown(args: Record<string, unknown>, tool: (typeof MCP_TOOLS)[number]) {
+  const unknown = Object.keys(args).find((k) => !Object.hasOwn(tool.inputSchema.properties, k));
+  if (unknown) throw new ArgumentError(`${unknown}: not an argument of ${tool.name}`);
 }
 
 async function findPlace(
   maps: MapProvider | undefined,
   args: Record<string, unknown>,
 ): Promise<ToolResult> {
-  onlyKnown(args, 'hobo_find_place', ['query', 'limit']);
   const query = field(args, 'query', 'query', 1, 200);
   const limit = args['limit'] ?? 5;
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > MAX_FIND_LIMIT)
@@ -560,7 +564,6 @@ function candidateFields(args: Record<string, unknown>): PlaceFields {
 
 function addPlaceToTrip(store: PlaceStore, args: Record<string, unknown>): ToolResult {
   const tool = 'hobo_add_place_to_trip';
-  onlyKnown(args, tool, ['tripId', 'candidate', 'placeId', 'day', 'requestId']);
   const requestId = field(args, 'requestId', 'requestId', 1, 100);
   const first = store.requestAnswer(tool, requestId);
   if (first !== undefined) return ok(first);
@@ -605,6 +608,8 @@ async function callTool(
       ? (rawArgs as Record<string, unknown>)
       : {};
   try {
+    const known = MCP_TOOLS.find((t) => t.name === p['name']);
+    if (known) onlyKnown(args, known);
     switch (p['name']) {
       case 'list_places':
         return listPlaces(store, args);
