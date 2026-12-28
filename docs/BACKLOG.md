@@ -652,9 +652,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-027-T01 — Check argument names once for every MCP tool (Planned).
+💻 **→** Next: B-027-T01 — Check argument names once for every MCP tool (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -664,10 +664,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Check argument names once for every MCP tool | — | 0 h | 0.5 h | Planned | trips |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Check argument names once for every MCP tool | — | 0 h | 0.5 h | Implemented; verification pending | trips | [PR #163](https://github.com/voidbrain/hobo/pull/163) opened by NERV from coding/b-027-t01-950de397 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -676,7 +676,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-027-T01: [PR #163](https://github.com/voidbrain/hobo/pull/163) opened by NERV from coding/b-027-t01-950de397. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
