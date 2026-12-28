@@ -4,7 +4,7 @@
   "parent": "F-042",
   "title": "Say before saving how many stops the new dates would remove, in every plan",
   "goal": "Say before saving how many stops the new dates would remove, in every plan",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Before saving, the trip editor says how many stops the new dates would remove, and in which plan; nothing is said while the dates are not a valid range or no stop leaves",
     "The stops stay in the open form until Save: changing the dates back shows them again, also after another stop was added",
@@ -38,7 +38,12 @@
     "agentHours": 1
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 167,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "trips"
   ]
