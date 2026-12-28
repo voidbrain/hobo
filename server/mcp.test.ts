@@ -77,6 +77,14 @@ describe('MCP endpoint (F-011-T01)', () => {
     }
   });
 
+  it('refuses an argument named like a part every object has (B-027-T01)', async () => {
+    for (const name of ['constructor', 'toString']) {
+      const answer = await callTool('list_places', { [name]: 1 });
+      assert.equal(answer.isError, true, name);
+      assert.equal(answer.text, `${name}: not an argument of list_places`);
+    }
+  });
+
   async function seed() {
     const place = async (fields: object) =>
       (await (await api('/api/places', fields)).json()) as Place;
