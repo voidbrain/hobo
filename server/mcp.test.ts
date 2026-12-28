@@ -61,6 +61,22 @@ describe('MCP endpoint (F-011-T01)', () => {
     rmSync(join(dataDir, '..'), { recursive: true, force: true });
   });
 
+  it('refuses an argument no tool schema names, by that name (B-027-T01)', async () => {
+    const calls: [string, Record<string, unknown>][] = [
+      ['list_places', { categroy: 'sight' }],
+      ['get_trip', { trip: 'x', categroy: 1 }],
+      ['trip_totals', { trip: 'x', categroy: 1 }],
+      ['hobo_find_place', { query: 'x', categroy: 1 }],
+      ['hobo_add_place_to_trip', { tripId: 'x', requestId: 'r', categroy: 1 }],
+      ['hobo_set_place_image', { placeId: 'x', requestId: 'r', categroy: 1 }],
+    ];
+    for (const [name, args] of calls) {
+      const answer = await callTool(name, args);
+      assert.equal(answer.isError, true, name);
+      assert.equal(answer.text, `categroy: not an argument of ${name}`);
+    }
+  });
+
   async function seed() {
     const place = async (fields: object) =>
       (await (await api('/api/places', fields)).json()) as Place;
