@@ -358,10 +358,9 @@ describe('trips and settings API (F-003-T01)', () => {
       const dates = { startDate: '2026-09-10', endDate: '2026-09-12' };
 
       // Refused for its version or for one bad field: no plan and no date has changed.
-      const stale = json('PATCH', dates);
       const refused = await call(path, {
-        ...stale,
-        headers: { ...stale.headers, 'if-match': '"2020-01-01T00:00:00.000Z"' },
+        ...json('PATCH', dates),
+        headers: { 'if-match': '"2020-01-01T00:00:00.000Z"' },
       });
       assert.equal(refused.status, 412);
       assert.equal((await call(path, json('PATCH', { ...dates, name: '' }))).status, 400);

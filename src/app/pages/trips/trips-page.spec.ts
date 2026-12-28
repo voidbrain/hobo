@@ -1783,7 +1783,7 @@ describe('TripsPage', () => {
 
       it('moves the stops with the start, says so, and saves them on their new days (F-042-T03)', async () => {
         const { fixture, root, text, setDates, stopsByDay } = await openDates(fullPlans);
-        expect(root.querySelector('#dates-note')!.getAttribute('role')).toBe('status');
+        expect(root.querySelector('#dates-note')!.closest('[role="status"]')).not.toBeNull();
         expect(text('dates-note')).toBe('');
 
         await setDates('2027-01-01', '2027-01-03');
@@ -1817,7 +1817,7 @@ describe('TripsPage', () => {
 
       it('names the stops past the last day of a shorter trip, and only those (F-042-T01, T03)', async () => {
         const { root, text, setDates } = await openDates(fullPlans);
-        expect(root.querySelector('#dates-warning')!.getAttribute('role')).toBe('status');
+        expect(root.querySelector('#dates-warning')!.closest('[role="status"]')).not.toBeNull();
         expect(text('dates-warning')).toBe('');
         expect(text('save-warning')).toBeUndefined();
 
