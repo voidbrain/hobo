@@ -4,9 +4,10 @@
   "parent": "F-042",
   "title": "Owner decides: do the stops move along when a trip gets other dates?",
   "goal": "A dated decision: the stops move along by day number, or stay on their dates as today",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Decision recorded with its date; if the stops move along, an agent step is added for it"
+    "Decision recorded with its date; if the stops move along, an agent step is added for it",
+    "2026-12-28, owner's decision, passed on by the coordinating session: yes to B, \"day 1 stays day 1, in every plan\""
   ],
   "dependsOn": [],
   "resources": [
@@ -28,7 +29,7 @@
     "basis": "Owner time only. Not a measurement.",
     "reviewed": "2026-12-28",
     "agentHours": 0,
-    "ownerHours": 0.25,
+    "ownerHours": 0,
     "ownerKind": "decision"
   },
   "category": "owner-check",
