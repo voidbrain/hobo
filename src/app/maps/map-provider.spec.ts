@@ -174,7 +174,9 @@ describe('cachedMapProvider and memory leg cache (F-007-T01)', () => {
   it('fetches an uncached route once and serves subsequent lookups from the leg cache', async () => {
     const cache = createMemoryLegCache(() => '2026-11-26T07:00:00.000Z');
     const { provider, spies } = makeStubProvider();
-    const cached = cachedMapProvider(provider, cache);
+    const cached = cachedMapProvider(provider, cache, {
+      now: () => Date.parse('2026-11-26T08:00:00.000Z'),
+    });
 
     const first: RouteResult = await cached.route({ from: NORTHGATE, to: RIVERFORD });
     expect(first.cached).toBe(false);
