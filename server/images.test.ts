@@ -241,6 +241,59 @@ describe('image sanitization and place images API (F-002-T03)', () => {
     }
   });
 
+  it('keeps only the parts a PNG or WebP needs and drops unlisted ones (B-029)', () => {
+    const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(1, 0);
+    ihdr.writeUInt32BE(1, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 6; // RGBA
+    const idat = deflateSync(Buffer.from([0x00, 0x30, 0x60, 0x90, 0x80]));
+    const png = sanitizeImage(
+      Buffer.concat([
+        sig,
+        pngChunk('IHDR', ihdr),
+        pngChunk('gAMA', Buffer.alloc(4, 1)),
+        pngChunk('prVt', Buffer.from('PRIVATE-INVENTED-NOTE')),
+        pngChunk('pHYs', Buffer.alloc(9)),
+        pngChunk('IDAT', idat),
+        pngChunk('IEND', Buffer.alloc(0)),
+      ]),
+    );
+    assert.equal(png.ok, true);
+    if (png.ok) {
+      assert.equal(png.data.includes(Buffer.from('PRIVATE-INVENTED-NOTE')), false);
+      assert.equal(png.data.includes(Buffer.from('prVt')), false);
+      assert.equal(png.data.includes(Buffer.from('gAMA')), true, 'colour chunk kept');
+      assert.equal(png.data.includes(Buffer.from('IDAT')), true);
+    }
+
+    const riffChunk = (fourcc: string, data: Buffer) => {
+      const head = Buffer.alloc(8);
+      head.write(fourcc, 0, 4, 'ascii');
+      head.writeUInt32LE(data.length, 4);
+      return Buffer.concat([head, data, Buffer.alloc(data.length % 2)]);
+    };
+    const vp8x = Buffer.alloc(10);
+    vp8x[0] = 0x10; // alpha flag
+    const body = Buffer.concat([
+      Buffer.from('WEBP', 'ascii'),
+      riffChunk('VP8X', vp8x),
+      riffChunk('ALPH', Buffer.from([0x00, 0xff])),
+      riffChunk('VP8 ', Buffer.from([0x10, 0x02, 0x00, 0x9d, 0x01, 0x2a, 0x01, 0x00, 0x01, 0x00])),
+      riffChunk('PRVT', Buffer.from('PRIVATE-INVENTED-NOTE')),
+    ]);
+    const head = Buffer.alloc(8);
+    head.write('RIFF', 0, 4, 'ascii');
+    head.writeUInt32LE(body.length, 4);
+    const webp = sanitizeImage(Buffer.concat([head, body]));
+    assert.equal(webp.ok, true);
+    if (webp.ok) {
+      assert.equal(webp.data.includes(Buffer.from('PRIVATE-INVENTED-NOTE')), false);
+      assert.equal(webp.data.includes(Buffer.from('ALPH')), true, 'alpha chunk kept');
+    }
+  });
+
   it('checks file type by content bytes (rejecting disguised SVG/HTML) and enforces MAX_IMAGE_BYTES', async () => {
     const place = (await (
       await fetch(server.url + '/api/places', {
