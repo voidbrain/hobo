@@ -42,6 +42,12 @@ for (const [name, width, colorScheme] of [
     await expect(page.locator('#save-warning')).toBeInViewport();
     await expect(save).toHaveAccessibleDescription(/^4 stops/);
     if (shots) await page.screenshot({ path: `${shots}/${name}-save.png` });
+    // Two plans: the table that compares them fits, and pushes no part out of the form.
+    const right = async (selector: string) => {
+      const box = (await page.locator(selector).boundingBox())!;
+      return box.x + box.width;
+    };
+    expect(await right('#trip-summary')).toBeLessThan(await right('#trip-form'));
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
