@@ -16,7 +16,9 @@
     "src/app/core/trip.spec.ts",
     "src/app/pages/trips/**",
     "e2e/trip-dates.spec.ts",
-    "docs/work/records/F-042.md"
+    "docs/work/records/F-042.md",
+    "docs/DESIGN.md",
+    "docs/STYLE-GUIDE.md"
   ],
   "capabilities": [
     "bounded-edit"

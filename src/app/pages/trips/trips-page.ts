@@ -21,6 +21,7 @@ import {
   customEndpoint,
   moveTripStop,
   reconcileTripDays,
+  stopsOutside,
   removeTripStop,
 } from '../../core/trip';
 import type { HoboSettings, Trip, TripDay, TripEndpoint, TripFields } from '../../core/trip';
@@ -258,6 +259,29 @@ export class TripsPage {
       ),
     }));
   });
+  /** Said before Save when the form's dates leave out days that have stops, in any plan (F-042-T01). */
+  protected readonly datesWarning = computed(() => {
+    const { startDate, endDate } = this.model();
+    const active = this.editingTrip()?.activeVariantId;
+    const outside = (days: readonly TripDay[]) => stopsOutside(startDate, endDate, days);
+    const plans = this.variants()
+      .map(({ id, name, days }) => ({
+        name,
+        count: outside(id === active ? this.savedDays() : days),
+      }))
+      .filter((plan) => plan.count > 0);
+    const count = this.editingTrip()
+      ? plans.reduce((sum, plan) => sum + plan.count, 0)
+      : outside(this.savedDays());
+    if (count === 0) return '';
+    const where =
+      this.variants().length > 1
+        ? ` (${plans.map((plan) => `${plan.count} in ${plan.name}`).join(', ')})`
+        : '';
+    return count === 1
+      ? `1 stop${where} is on a day outside these dates. Saving removes it from the trip. To keep it, change the dates back.`
+      : `${count} stops${where} are on days outside these dates. Saving removes them from the trip. To keep them, change the dates back.`;
+  });
   protected readonly hasStops = computed(() => this.tripDays().some((day) => day.stops.length));
   /** What-if scratch (F-005-T02): each day's stop order and the stops left out; null when closed. */
   protected readonly whatIf = signal<{ order: Map<string, string[]>; omit: Set<string> } | null>(
@@ -409,7 +433,7 @@ export class TripsPage {
   protected applyWhatIf(): void {
     const days = this.whatIfScenario();
     if (!days) return;
-    this.savedDays.set(days);
+    this.setDays(days);
     this.whatIf.set(null);
     this.status.set('What-if applied. Save the trip to keep it.');
     this.focusNext('#what-if-title');
@@ -625,7 +649,7 @@ export class TripsPage {
   protected addStop(placeId: string): void {
     const date = this.activeDate();
     if (!date) return;
-    this.savedDays.set(addTripStop(this.tripDays(), date, placeId));
+    this.setDays(addTripStop(this.tripDays(), date, placeId));
     const name = this.placeName(placeId);
     this.status.set(`${name} was added to ${date}.`);
   }
@@ -633,7 +657,7 @@ export class TripsPage {
   protected removeStop(date: string, index: number): void {
     const placeId = this.tripDays().find((day) => day.date === date)?.stops[index];
     if (!placeId) return;
-    this.savedDays.set(removeTripStop(this.tripDays(), date, index));
+    this.setDays(removeTripStop(this.tripDays(), date, index));
     this.status.set(`${this.placeName(placeId)} was removed from ${date}.`);
     this.focusNext(`#day-${date}`);
   }
@@ -692,7 +716,7 @@ export class TripsPage {
         this.status.set(`${place.name} was created, but not added to a trip.`);
         return;
       }
-      this.savedDays.set(addTripStop(this.tripDays(), date, place.id));
+      this.setDays(addTripStop(this.tripDays(), date, place.id));
       this.model.update((model) => ({ ...model, newPlaceName: '' }));
       this.status.set(`${place.name} was added to the trip.`);
       this.focusNext('#new-place-name');
@@ -918,6 +942,12 @@ export class TripsPage {
     this.tagFilter.set('');
   }
 
+  /** Takes the edited days; stops on dates the form has left stay in it until Save, so changing back shows them. */
+  private setDays(days: readonly TripDay[]): void {
+    const shown = new Set(days.map((day) => day.date));
+    this.savedDays.update((saved) => [...saved.filter((day) => !shown.has(day.date)), ...days]);
+  }
+
   private applyStopMove(
     fromDate: string,
     fromIndex: number,
@@ -927,7 +957,7 @@ export class TripsPage {
     const days = this.tripDays();
     const placeId = days.find((day) => day.date === fromDate)?.stops[fromIndex];
     if (!placeId) return;
-    this.savedDays.set(moveTripStop(days, fromDate, fromIndex, toDate, toIndex));
+    this.setDays(moveTripStop(days, fromDate, fromIndex, toDate, toIndex));
     const stops = this.tripDays().find((day) => day.date === toDate)!.stops;
     const position = `stop ${Math.min(toIndex, stops.length - 1) + 1} of ${stops.length}`;
     const name = this.placeName(placeId);

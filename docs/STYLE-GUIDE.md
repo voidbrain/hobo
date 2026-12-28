@@ -79,6 +79,7 @@ Shared parts follow the Bricks-ready contract above and move to 🧱 Bricks unde
 |---|---|---|---|
 | Map | `hobo-map-view` (`src/app/maps/map-view.ts`) | markers, routes, tiles | Local: Bricks has no map component yet (F-010) |
 | Photo picker and thumbnails | `hobo-place-images` (`src/app/pages/places/place-images.ts`), in the place editor | thumbnails with a Remove button each; a credit line under an image that has one (author · licence · source, the source linked; `--font-size-small`, `--color-muted`, link `--color-accent`; F-018-T04); busy and error states | Local: Bricks has no photo strip yet (🧱 Bricks:F-063, after its `bx-file-drop` F-043-T01); B-003 wired it |
+| Warning before Save | `.dates-warning` in the trip editor (`src/app/pages/trips/trips-page.html`) | bold body text with a `--color-danger` line at its start; under the fields that caused it (`role="status"`) and again above Save, which it describes | Says what Save will remove and how to keep it; an error uses `.field-error` |
 | Tabs | plan tabs in the trip editor (`src/app/pages/trips/trips-page.html`, `role="tablist"`, arrow keys, Home, End, manual activation) | one tab per trip plan | Local until the move to 🧱 Bricks (F-010-T02); 🧱 Bricks `bx-tabs` replaces it with the adoption (F-006-T02) |
 | Tag next to a name | `.home-tag` in the places list (`src/app/pages/places/places-page.html`) | one: `Home`, text in a 1px `--color-accent` border | Local until the move to 🧱 Bricks (F-010-T02) |
 
