@@ -495,7 +495,7 @@ const MAX_FIND_LIMIT = 10;
 
 /** Refuses an argument the tool's schema does not name (additionalProperties: false). */
 function onlyKnown(args: Record<string, unknown>, tool: (typeof MCP_TOOLS)[number]) {
-  const unknown = Object.keys(args).find((k) => !(k in tool.inputSchema.properties));
+  const unknown = Object.keys(args).find((k) => !Object.hasOwn(tool.inputSchema.properties, k));
   if (unknown) throw new ArgumentError(`${unknown}: not an argument of ${tool.name}`);
 }
 
