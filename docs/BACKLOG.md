@@ -693,9 +693,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones (Planned).
+💻 **→** Next: B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -705,10 +705,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-028-t01"></a>B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones | — | 0 h | 0.75 h | Planned | trips |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-028-t01"></a>B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones | — | 0 h | 0.75 h | Implemented; verification pending | trips | [PR #164](https://github.com/voidbrain/hobo/pull/164) opened by NERV from coding/b-028-t01-b2f2c5ab |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -717,7 +717,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-028-T01: [PR #164](https://github.com/voidbrain/hobo/pull/164) opened by NERV from coding/b-028-t01-b2f2c5ab. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
