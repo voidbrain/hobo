@@ -4,9 +4,10 @@
   "parent": "B-026",
   "title": "Refuse a trip name that several trips share, and tell them apart by dates and id",
   "goal": "Refuse a trip name that several trips share, and tell them apart by dates and id",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "A full name shared by two or more trips is refused by every tool that takes a trip, nothing is written, and the refusal tells the trips apart by dates and id; an id, or a full name only one trip has, works as now."
+    "A full name shared by two or more trips is refused by every tool that takes a trip, nothing is written, and the refusal tells the trips apart by dates and id; an id, or a full name only one trip has, works as now.",
+    "2026-12-28, 2026-12-28, closed on main 4103fa1: merged with #162 (a3d7071), CI green on main (run 52303567847). Replayed: with the fix 5b845b8c1 taken out the test marked B-026 is red, on main it is green; it asks all three tools that take a trip. The closer reviewed #162 and wrote only its line in DESIGN.md, none of its code."
   ],
   "dependsOn": [],
   "resources": [
@@ -27,7 +28,9 @@
     "estimate": "0.75 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.75
+    "agentHours": 0,
+    "baselineAgentHours": 0.75,
+    "estimateAgentHours": 0.75
   },
   "category": "code",
   "prs": [
