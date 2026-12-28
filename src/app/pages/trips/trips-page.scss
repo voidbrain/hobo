@@ -310,6 +310,7 @@ input[type='checkbox'] {
 .variant-comparison {
   border-collapse: collapse;
   width: 100%;
+  font-size: var(--font-size-small);
 }
 
 .variant-comparison caption {
@@ -320,9 +321,13 @@ input[type='checkbox'] {
 
 .variant-comparison th,
 .variant-comparison td {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1);
   border-bottom: 1px solid var(--color-border);
   text-align: start;
+}
+
+.variant-comparison th[scope='row'] {
+  overflow-wrap: anywhere;
 }
 
 /* F-005-T02: the what-if panel, a scratch copy of the stops beside the plan. */
