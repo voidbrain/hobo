@@ -196,9 +196,14 @@ function findTrip(store: PlaceStore, ref: string | undefined): Trip | string {
   if (!ref) return 'trip is required: the id or the name of a trip';
   const trips = store.listTrips();
   const lower = ref.toLocaleLowerCase();
-  const found =
-    trips.find((t) => t.id === ref) ?? trips.find((t) => t.name.toLocaleLowerCase() === lower);
-  if (found) return found;
+  const byId = trips.find((t) => t.id === ref);
+  if (byId) return byId;
+  const same = trips.filter((t) => t.name.toLocaleLowerCase() === lower);
+  if (same.length === 1) return same[0]!;
+  if (same.length > 1) {
+    const each = same.map((t) => `${t.name} (${t.startDate} to ${t.endDate}, id ${t.id})`);
+    return `${ref} is the name of several trips: ${each.join('; ')}. Give the id`;
+  }
   const partial = trips.filter((t) => t.name.toLocaleLowerCase().includes(lower));
   if (partial.length === 1) return partial[0]!;
   if (partial.length > 1) {

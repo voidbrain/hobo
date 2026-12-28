@@ -108,6 +108,35 @@ describe('hobo_find_place and hobo_add_place_to_trip (F-018-T02)', () => {
     });
   });
 
+  it('a full name two trips share is refused by every tool, nothing is written, and the trips are told apart (B-026)', async () => {
+    const make = (startDate: string) =>
+      post('/api/trips', {
+        name: 'Agosto',
+        startDate,
+        endDate: startDate,
+        days: [{ date: startDate, stops: [] }],
+      }).then((r) => r.json() as Promise<Trip>);
+    const older = await make('2025-08-01');
+    const newer = await make('2026-08-01');
+    const candidate = { name: 'Harbour Quay', lat: 45.1, lon: 9.1 };
+    const refusals = [
+      await call('get_trip', { trip: 'agosto' }),
+      await call('trip_totals', { trip: 'Agosto' }),
+      await call('hobo_add_place_to_trip', { tripId: 'Agosto', candidate, requestId: 'dup-1' }),
+    ];
+    for (const refused of refusals) {
+      assert.equal(refused.isError, true, refused.text);
+      for (const part of [older.id, newer.id, '2025-08-01', '2026-08-01'])
+        assert.ok(refused.text.includes(part), `${part} in ${refused.text}`);
+    }
+    assert.equal((await readTrip(older.id)).days[0]!.stops.length, 0);
+    assert.equal((await readTrip(newer.id)).days[0]!.stops.length, 0);
+    assert.equal((await places()).length, 0);
+    const byId = await call('get_trip', { trip: newer.id });
+    assert.equal(byId.isError, false, byId.text);
+    assert.equal(JSON.parse(byId.text).id, newer.id);
+  });
+
   it('a write from a page that read the trip before a stop was added is refused, and the stop stays (B-020)', async () => {
     const opened = await trip();
     const [candidate] = JSON.parse((await call('hobo_find_place', { query: 'Quay' })).text)
