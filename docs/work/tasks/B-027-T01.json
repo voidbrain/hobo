@@ -4,10 +4,11 @@
   "parent": "B-027",
   "title": "Check argument names once for every MCP tool",
   "goal": "Check argument names once for every MCP tool",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Each tool refuses an argument its schema does not name, by that name, in the wording hobo_add_place_to_trip uses; known arguments work as now.",
-    "2026-12-28, implemented (branch coding/b-027-t01-950de397): callTool checks every call against the tool's own schema, so all six tools refuse an unknown argument as 'name: not an argument of tool'; the two per-tool lists are gone. A test first (failed on list_places), then the fix; the 50 MCP tests pass. 0 h remain. Nothing is left to check."
+    "2026-12-28, implemented (branch coding/b-027-t01-950de397): callTool checks every call against the tool's own schema, so all six tools refuse an unknown argument as 'name: not an argument of tool'; the two per-tool lists are gone. A test first (failed on list_places), then the fix; the 50 MCP tests pass. 0 h remain. Nothing is left to check.",
+    "2026-12-28, closed on main ba01a4a (CI run 52308419813 green, its browser tests too) by a reader who built none of it. Replayed: without the check in callTool both B-027 tests fail for the six tools; with a check that also takes the names every object has, the second one fails"
   ],
   "dependsOn": [],
   "resources": [
@@ -25,16 +26,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-28.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 163,
       "note": "opened by NERV from coding/b-027-t01-950de397"
+    },
+    {
+      "pr": 171,
+      "note": "closed"
     }
   ],
   "areas": [

@@ -348,6 +348,39 @@ describe('image sanitization and place images API (F-002-T03)', () => {
     if (cleaned.ok) assert.deepEqual(cleaned.data, png);
   });
 
+  it('keeps the palette, transparency and frames of an animated PNG (B-029)', () => {
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(1, 0);
+    ihdr.writeUInt32BE(1, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 3; // palette
+    const count = Buffer.alloc(8);
+    count.writeUInt32BE(2, 0);
+    const control = (sequence: number) => {
+      const data = Buffer.alloc(26);
+      data.writeUInt32BE(sequence, 0);
+      data.writeUInt32BE(1, 4);
+      data.writeUInt32BE(1, 8);
+      return pngChunk('fcTL', data);
+    };
+    const pixel = deflateSync(Buffer.from([0x00, 0x00]));
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      pngChunk('IHDR', ihdr),
+      pngChunk('acTL', count),
+      pngChunk('PLTE', Buffer.from([0x30, 0x60, 0x90])),
+      pngChunk('tRNS', Buffer.from([0x80])),
+      control(0),
+      pngChunk('IDAT', pixel),
+      control(1),
+      pngChunk('fdAT', Buffer.concat([Buffer.from([0, 0, 0, 2]), pixel])),
+      pngChunk('IEND', Buffer.alloc(0)),
+    ]);
+    const cleaned = sanitizeImage(png);
+    assert.equal(cleaned.ok, true);
+    if (cleaned.ok) assert.deepEqual(cleaned.data, png);
+  });
+
   it('checks file type by content bytes (rejecting disguised SVG/HTML) and enforces MAX_IMAGE_BYTES', async () => {
     const place = (await (
       await fetch(server.url + '/api/places', {

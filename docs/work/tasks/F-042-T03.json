@@ -4,11 +4,12 @@
   "parent": "F-042",
   "title": "The stops of every plan move along when a trip's start moves",
   "goal": "Day 1 stays day 1, in every plan, in the form and through the API",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "When the start moves, every stop of every plan moves by the same number of days, and with it what the form ties to a day; when only the end changes nothing moves",
     "A shorter trip leaves out only the stops past its last day, and the warning names those and only those; a longer trip gets empty days at its end",
-    "The form says before Save that the stops move; Save writes all or nothing; PATCH /api/trips/:id follows the same rule"
+    "The form says before Save that the stops move; Save writes all or nothing; PATCH /api/trips/:id follows the same rule",
+    "2026-12-28, closed on main ba01a4a (CI run 52308419813 green, its browser tests too) by a reader who built none of it. Replayed: 11 parts of the rule taken out one at a time (the form's days, the day to add to, the ticked days, the what-if order, the other plans, a plan switched to, the note, the names in the warning, and the server's three) each make a test fail. Read: the request is checked whole before one write, so a refused one changes nothing. The browser test at 1280 and 390 px, light and dark, is green in CI"
   ],
   "dependsOn": [
     "F-042-T01",
@@ -38,16 +39,20 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "1.5 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-28.",
     "reviewed": "2026-12-28",
-    "agentHours": 1.5
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 169,
       "note": "implemented"
+    },
+    {
+      "pr": 171,
+      "note": "closed"
     }
   ],
   "areas": [

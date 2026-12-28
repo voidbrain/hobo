@@ -169,3 +169,7 @@ Records only: PRs #147, #148, #150 to #155, #157 to #167 merged on green CI. Clo
 ## 2026-12-28 — main `4103fa1`
 
 Records only: PRs #168 and #169 merged on green CI. Closed B-026 (#162) and B-028 (#164), each replayed on main with and without its fix. The closer had reviewed both PRs and wrote none of their code (a line of DESIGN.md in #162, tests in #164). Left implemented for someone else to close, because the closer wrote part of the code: B-027 (#163), B-029 (#165), B-031 (#166) and F-042-T03 (#169). #133 (F-019), #149 (domutils) and #156 are open.
+
+## 2026-12-28 — main `ba01a4a`
+
+PR #170 merged on green CI. #171 closed B-027 (#163), B-029 (#165), B-031 (#166) and F-042 (#167, #169), each replayed on main with its fix taken out, by a reader who built none of them; he added one test of B-029. #133 (F-019), #149 (domutils) and #156 are open.

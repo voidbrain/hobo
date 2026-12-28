@@ -1,9 +1,9 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 28 December 2026 against main `4103fa1`. PRs #147–#169 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.75 h agent + 2.5 h owner across 27 open steps of 15 features and 4 other records. Generated from the task files.
+**Remaining effort:** 9.5 h agent + 2.5 h owner across 23 open steps of 14 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -90,47 +90,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-025-T01: [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="b-031"></a>[🐞 B-031](#top)
-
-**Hobo does not start while another program reads its database**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-031-T01 — Wait for a database that is in use for a moment, and start the test's new server once the old one has ended (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | The service test "runs without the share page when another program took its port" (F-008-T14) failed once on a CI runner with "Hobo runs" after 5380 ms (2026-12-28). The new server had ended, not started slowly. Two causes, both reproduced: 1. In the server: `openPlaceStore` opens the database without waiting. While another connection reads or recovers it, as `npm run service -- status` and a backup do for a moment, the start ends with "database is locked" (`PRAGMA journal_mode = WAL`). launchd starts Hobo again, after its pause of some seconds. 2. In the test: it starts the new server as soon as the old one's share port is free. A server frees its ports before its data (B-018), so the new one can find the data in use and stops with "another Hobo server uses …", which is right. The launchd of the test does not start a program again, so the test waited its 5 seconds for a program that had ended. Which of the two it was on the runner is not known: the log does not keep the server's output. |
-| **Reproduce** | 1. Keep a database exclusively for 0.3 s from another thread and call `openPlaceStore`: it throws at once. In the service test, with cause 2 repaired, 2 of about 36 runs failed this way (the test asks for the status in a loop). 2. Let the old server keep its data 0.3 s after its ports (`closesSlowly(300)`): the test fails every time. |
-| **Check** | A server that finds its database in use for a moment waits and starts; the test starts the new server only once the old program has ended; the limit of the test is not longer. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-031-t01"></a>B-031-T01 — Wait for a database that is in use for a moment, and start the test's new server once the old one has ended | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #166](https://github.com/voidbrain/hobo/pull/166) implemented |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-031.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-031-T01: [PR #166](https://github.com/voidbrain/hobo/pull/166) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -441,56 +400,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-042"></a>[✨ F-042](#top)
-
-**Moving a trip to other dates and the stops of its plans**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: F-042-T03 — The stops of every plan move along when a trip's start moves (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | From the audit of 2026-12-28 (proposal P2). A trip keeps the stops of the dates it still has; stops on other dates are dropped in every plan when the trip is saved (docs/DESIGN.md). A trip of 1 to 2 August moved to September loses every stop of every plan, with no way back, and the editor says nothing: the days are drawn empty, and the other plans are not shown at all. |
-| **Reproduce** | Open a saved trip with stops, set both dates to another month and save: every day of every plan is empty, and no message came before. |
-| **Check** | Before saving, the editor says how many stops, in which plan, would leave the trip; the owner has decided whether the stops move along with the dates. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
-|---|---|---|---|---|---|---|:---:|---|
-| 🟡 Medium | <a id="f-042-t03"></a>F-042-T03 — The stops of every plan move along when a trip's start moves | — | 0 h | 1.5 h | Implemented; verification pending | trips | 🤖 | [PR #169](https://github.com/voidbrain/hobo/pull/169) implemented |
-| 🟡 Medium | **Total** | 1 h (1 of 3 steps) | 0 h (0 of 3 steps recorded) | 1.5 h | 2 of 3 completed | | | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-042-t01"></a>F-042-T01 — Say before saving how many stops the new dates would remove, in every plan | 1 h | 0 h | Completed | [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed |
-| — | <a id="f-042-t02"></a>F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? | — | 0 h | Completed | [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-042.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-042-T01: [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed · F-042-T02: [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded · F-042-T03: [PR #169](https://github.com/voidbrain/hobo/pull/169) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="f-008"></a>[✨ F-008](#top)
 
 **Share and export**
@@ -547,88 +456,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
-
-</details>
-
----
-
-### <a id="b-027"></a>[🐞 B-027](#top)
-
-**The MCP read tools refuse an argument they do not know**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-027-T01 — Check argument names once for every MCP tool (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | list_places, get_trip and trip_totals declare additionalProperties false but ignore an unknown argument. A misspelled day gives the totals of the whole trip, a misspelled category every place. The write tools already refuse it by name (F-018-T02). |
-| **Reproduce** | Call trip_totals with trip and dya 2026-08-01: the answer has scope 'whole trip' and no error. Call list_places with catgory: every place comes back. |
-| **Check** | Each tool refuses an argument its schema does not name, by that name, in the wording hobo_add_place_to_trip uses; known arguments work as now. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Check argument names once for every MCP tool | — | 0 h | 0.5 h | Implemented; verification pending | trips | [PR #163](https://github.com/voidbrain/hobo/pull/163) opened by NERV from coding/b-027-t01-950de397 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-027.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-027-T01: [PR #163](https://github.com/voidbrain/hobo/pull/163) opened by NERV from coding/b-027-t01-950de397. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
-### <a id="b-029"></a>[🐞 B-029](#top)
-
-**Saved photos keep only the parts an image needs**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-029-T01 — Keep a list of needed image parts instead of a list of removed ones (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | PNG and WebP photos are cleaned by a list of known metadata parts to remove, so a part not on the list is stored and also served on the share page. DESIGN.md promises that EXIF, GPS, XMP and comments are gone; other containers for such data pass. |
-| **Reproduce** | Upload a PNG with a text part and a private part, both with invented text: the first is gone, the second is in the stored file. The same with an unlisted WebP part (sanitizeImage). |
-| **Check** | PNG and WebP keep a named list of parts needed to show the picture (colour, transparency and animation included) and drop every other; pictures look the same; photos saved before are cleaned when they are served on the share page, as now. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — Keep a list of needed image parts instead of a list of removed ones | — | 0 h | 1 h | Implemented; verification pending | trips | [PR #165](https://github.com/voidbrain/hobo/pull/165) opened by NERV from coding/b-029-t01-291dec03 |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-029.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-029-T01: [PR #165](https://github.com/voidbrain/hobo/pull/165) opened by NERV from coding/b-029-t01-291dec03. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
 
 </details>
 
