@@ -1,0 +1,1 @@
+F-010-T03: Hobo now installs @voidbrain/bricks 0.41.0, the first release with the hobo theme and ui-roles.json. No page uses it yet: the theme and the parts come with F-010-T02 (Bricks' docs/adoption/hobo.md). F-024-T02 (the role map and the UI baseline) can start.

@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.25 h agent + 2.5 h owner across 26 open steps of 14 features and 5 other records. Generated from the task files.
+**Remaining effort:** 12.5 h agent + 2.5 h owner across 27 open steps of 14 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -393,9 +393,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | ⏳ | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.25 h | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | 🤖 | — | — |
 
-💻 **→** Next: F-010-T02 — Move shared components to bricks (Planned).
+💻 **→** Next: F-010-T03 — Install @voidbrain/bricks 0.41.0 (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -407,8 +407,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-010-t03"></a>F-010-T03 — Install @voidbrain/bricks 0.41.0 | 0.5 h | 0 h | 0.25 h | Implemented; verification pending | — | — | bricks-adoption | [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented |
 | 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | bricks-adoption | — |
-| 🟡 Medium | **Total** | 3.5 h | 0 h (0 of 2 steps recorded) | 2 h | 1 of 2 completed | | | | |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 2.25 h | 1 of 3 completed | | | | |
 
 <details><summary>Done steps (1)</summary>
 
@@ -421,11 +422,11 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-[Full notes & evidence](work/records/F-010.md)
+[Full notes & evidence](work/records/F-010.md) · [Notes](work/notes/F-010/)
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented. — |
+| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented · F-010-T03: [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "F-010-T03",
+  "parent": "F-010",
+  "title": "Install @voidbrain/bricks 0.41.0",
+  "goal": "Hobo depends on the shared UI library, so its role map is there for F-024-T02 and its parts for F-010-T02",
+  "status": "implemented",
+  "acceptance": [
+    "package.json and package-lock.json add @voidbrain/bricks 0.41.0, pinned, and no other package changes version; its required peers (@angular/core and @angular/common ^22.3.0) are met and its optional ones are not installed; node_modules/@voidbrain/bricks/ui-roles.json is there",
+    "No page changes: the theme and the parts stay with F-010-T02; unit tests, build, check:fast and CI pass",
+    "2026-12-28, implemented: the lock gains bricks 0.41.0 and nothing else; the optional peers (three, monaco-editor, xterm) are not installed; ui-roles.json is there. The style guide no longer says that Hobo does not depend on Bricks"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "package.json",
+    "package-lock.json",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-010.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. 2026-12-28: built; CI and the merge remain.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25,
+    "baselineAgentHours": 0.5,
+    "estimateAgentHours": 0.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 160,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "bricks-adoption"
+  ]
+}
