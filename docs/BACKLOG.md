@@ -154,9 +154,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id (Planned).
+💻 **→** Next: B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -166,10 +166,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id | — | 0 h | 0.75 h | Planned | trips |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id | — | 0 h | 0.75 h | Implemented; verification pending | trips | [PR #162](https://github.com/voidbrain/hobo/pull/162) opened by NERV from coding/b-026-t01-6b8f4a98 |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -178,7 +178,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-026-T01: [PR #162](https://github.com/voidbrain/hobo/pull/162) opened by NERV from coding/b-026-t01-6b8f4a98. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
