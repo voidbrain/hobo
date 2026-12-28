@@ -31,7 +31,12 @@
     "agentHours": 0.75
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 164,
+      "note": "opened by NERV from coding/b-028-t01-b2f2c5ab"
+    }
+  ],
   "areas": [
     "trips"
   ]
