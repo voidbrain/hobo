@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.5 h agent + 2.5 h owner across 27 open steps of 14 features and 5 other records. Generated from the task files.
+**Remaining effort:** 12.75 h agent + 2.5 h owner across 28 open steps of 14 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -179,6 +179,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Field | Value |
 |---|---|
 | PR / evidence | Steps: B-026-T01: [PR #162](https://github.com/voidbrain/hobo/pull/162) opened by NERV from coding/b-026-t01-6b8f4a98. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-031"></a>[🐞 B-031](#top)
+
+**Hobo does not start while another program reads its database**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-031-T01 — Wait for a database that is in use for a moment, and start the test's new server once the old one has ended (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The service test "runs without the share page when another program took its port" (F-008-T14) failed once on a CI runner with "Hobo runs" after 5380 ms (2026-12-28). The new server had ended, not started slowly. Two causes, both reproduced: 1. In the server: `openPlaceStore` opens the database without waiting. While another connection reads or recovers it, as `npm run service -- status` and a backup do for a moment, the start ends with "database is locked" (`PRAGMA journal_mode = WAL`). launchd starts Hobo again, after its pause of some seconds. 2. In the test: it starts the new server as soon as the old one's share port is free. A server frees its ports before its data (B-018), so the new one can find the data in use and stops with "another Hobo server uses …", which is right. The launchd of the test does not start a program again, so the test waited its 5 seconds for a program that had ended. Which of the two it was on the runner is not known: the log does not keep the server's output. |
+| **Reproduce** | 1. Keep a database exclusively for 0.3 s from another thread and call `openPlaceStore`: it throws at once. In the service test, with cause 2 repaired, 2 of about 36 runs failed this way (the test asks for the status in a loop). 2. Let the old server keep its data 0.3 s after its ports (`closesSlowly(300)`): the test fails every time. |
+| **Check** | A server that finds its database in use for a moment waits and starts; the test starts the new server only once the old program has ended; the limit of the test is not longer. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-031-t01"></a>B-031-T01 — Wait for a database that is in use for a moment, and start the test's new server once the old one has ended | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #166](https://github.com/voidbrain/hobo/pull/166) implemented |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-031.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-031-T01: [PR #166](https://github.com/voidbrain/hobo/pull/166) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

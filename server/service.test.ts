@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import {
   cpSync,
   existsSync,
@@ -260,19 +261,18 @@ describe('the Hobo service (F-037-T01)', () => {
   });
 
   it('runs without the share page when another program took its port, and says so (F-008-T14)', async () => {
+    closesSlowly(300);
     const sharePort = await freePort();
     await installService({ ...options, sharePort });
     assert.equal((await serviceStatus(options)).shareMissing, false);
 
-    // The Mac restarts, and another program is first on the share port.
+    // The Mac restarts, and another program is first on the share port. The old Hobo has ended by then: it frees its
+    // ports before its data (B-018), and a new one started in between stops, for launchd to start again (B-031).
+    const ended = once(mac.child!, 'exit');
     mac.run('launchctl', ['bootout', '']);
+    await ended;
     const other = createServer((_req, res) => res.end('another program'));
-    let bound = false;
-    while (!bound)
-      bound = await new Promise<boolean>((done) => {
-        other.once('error', () => setTimeout(done, 50, false));
-        other.listen(sharePort, '127.0.0.1', () => done(true));
-      });
+    await new Promise<void>((done) => other.listen(sharePort, '127.0.0.1', done));
     try {
       mac.run('launchctl', ['bootstrap', '', paths().plist]);
       const end = Date.now() + 5000;
@@ -317,7 +317,7 @@ describe('the Hobo service (F-037-T01)', () => {
         close,
         `        await new Promise((done) => setTimeout(done, ${ms}));
         const last = new (process.getBuiltinModule('node:sqlite').DatabaseSync)(join(config.dataDir, 'hobo.sqlite'));
-        last.exec('CREATE TABLE last_change (n INTEGER)');
+        last.exec('CREATE TABLE IF NOT EXISTS last_change (n INTEGER)');
         last.close();
 ${close}`,
       ),
