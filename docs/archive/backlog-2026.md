@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 2 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 4 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1648,6 +1648,78 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-22 |
 | Verification | All 79 copied files are byte for byte those of the template's tag v14.14.0, which followed 14.13.0. Not compared again: the adapted files, line by line. Template 14.16.0 is out and is no part of this record. |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-026
+
+**A trip name that two trips share is asked back**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#162](https://github.com/voidbrain/hobo/pull/162) merged as a3d7071; main CI run 52303567847 green on 4103fa1.
+
+| | |
+|---|---|
+| **Issue** | The MCP tools take a trip by id or name. When two trips have the same full name, the older one is taken without a word, also by hobo_add_place_to_trip, which then writes into it. A part of a name that matches several trips is refused, as DESIGN.md says; an equal full name is not. |
+| **Reproduce** | Save two trips named Agosto, 2025 and 2026. get_trip with trip Agosto answers the 2025 one; hobo_add_place_to_trip with tripId Agosto adds the stop to 2025-08-01 and reports success. |
+| **Check** | A full name shared by two or more trips is refused by every tool that takes a trip, nothing is written, and the refusal tells the trips apart by dates and id; an id, or a full name only one trip has, works as now. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#162](https://github.com/voidbrain/hobo/pull/162) merged as a3d7071; main CI run 52303567847 green on 4103fa1. 2026-12-28: opened; first step B-026-T01. 2026-12-28: B-026-T01 implemented on branch coding/b-026-t01-6b8f4a98 (test commit first, then the fix in server/mcp.ts findTrip) ([#162](https://github.com/voidbrain/hobo/pull/162)). Reviewed on the same day: nothing to repair; DESIGN.md names the refusal.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main 4103fa1: get_trip, trip_totals and hobo_add_place_to_trip refuse a full name two trips share, name both by dates and id, and write nothing; an id still works. The test is red without the fix |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-028
+
+**Changing a place's image list keeps files and list in step**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#164](https://github.com/voidbrain/hobo/pull/164) merged as 35b249a; main CI run 52303567847 green on 4103fa1.
+
+| | |
+|---|---|
+| **Issue** | PATCH /api/places/:id accepts any image names: one with no file, or one of another place. Names taken out of the list leave their file and credit behind, while DELETE of the image removes both. No page sends this field today; only a direct caller of the local API does. |
+| **Reproduce** | PATCH the image list to one invented name: 200, and the image answers 404. Upload a photo, then PATCH an empty list: 200, and the file is still in the images folder. |
+| **Check** | A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#164](https://github.com/voidbrain/hobo/pull/164) merged as 35b249a; main CI run 52303567847 green on 4103fa1. 2026-12-28: opened; first step B-028-T01. 2026-12-28: B-028-T01 implemented ([#164](https://github.com/voidbrain/hobo/pull/164)): the PATCH checks the names against the place's own images, and cleans up with the same function as DELETE, which keeps the file and credit of an image another place uses. Review on the same day: `server/share.test.ts` gave its place a photo through the PATCH this step closes, so it now names it when it creates the place; tests added for an image two places use, and for a PATCH that is refused or names no images. Creating a place still accepts any image names, as before.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main 4103fa1: a name the place does not have, or one of another place, is a 400 and changes nothing; the list can be reordered; a removed image loses its file and credit unless another place uses it. The tests are red without the fix |
+| Reviewed | 2026-12-28 |
 
 </details>
 

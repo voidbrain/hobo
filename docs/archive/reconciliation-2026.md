@@ -165,3 +165,7 @@ Closing sweep #147, records only: PRs #142 to #146 merged on green CI, and #134,
 ## 2026-12-28 — main `7d88257`
 
 Records only: PRs #147, #148, #150 to #155, #157 to #167 merged on green CI. Closed B-023 (#151), B-024 (#154), F-035 (#148), F-038 (#158) and F-039 (#148, #152), each checked on main by a reader who built none of it. Closed F-042-T01 (#167) on the main session's review; F-042 stays open for the owner's answer, which is given, and its build. Left implemented, not checked here: B-026 to B-029 (#162 to #165) and B-031 (#166). #133 (F-019), #149 (domutils) and #156 are open.
+
+## 2026-12-28 — main `4103fa1`
+
+Records only: PRs #168 and #169 merged on green CI. Closed B-026 (#162) and B-028 (#164), each replayed on main with and without its fix. The closer had reviewed both PRs and wrote none of their code (a line of DESIGN.md in #162, tests in #164). Left implemented for someone else to close, because the closer wrote part of the code: B-027 (#163), B-029 (#165), B-031 (#166) and F-042-T03 (#169). #133 (F-019), #149 (domutils) and #156 are open.
