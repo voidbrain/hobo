@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-042-T02",
+  "parent": "F-042",
+  "title": "Owner decides: do the stops move along when a trip gets other dates?",
+  "goal": "A dated decision: the stops move along by day number, or stay on their dates as today",
+  "status": "planned",
+  "acceptance": [
+    "Decision recorded with its date; if the stops move along, an agent step is added for it"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "docs/work/records/F-042.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h owner",
+    "basis": "Owner time only. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0,
+    "ownerHours": 0.25,
+    "ownerKind": "decision"
+  },
+  "category": "owner-check",
+  "prs": [],
+  "areas": [
+    "trips"
+  ],
+  "ownerLink": "docs/work/records/F-042.md"
+}
