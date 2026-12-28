@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "kind": "full",
+  "reviewed": "2026-12-28T09:37:32.000Z",
+  "baseline": "8b86fa42bd89a50032877971a01714d3e6eab559",
+  "report": "docs/audits/2026-12-28-full.md",
+  "areas": {
+    "code": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: lint, typecheck, build pass; check:conventions: 31 files, no unused exports; no TODO, FIXME, skipped or focused test. The image-name pattern and the leg walk, written twice on 2026-12-20, now exist once (SAFE_IMAGE_NAME, route-totals.ts)",
+      "limits": "`server/` and the TypeScript of `src/app/` read in full, templates and styles only where a path led there"
+    },
+    "logic": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Probes against an own server with invented data: findings 2 to 5 reproduced. Working as written: a place used only by a plan that is not active cannot be deleted (409), impossible dates are refused, a malformed address or body gets 4xx, control characters are accepted in a name and removed from an export by reading",
+      "limits": "No browser session of my own; no live provider. Finding 6 is the server's answer; the page was read, not driven"
+    },
+    "tests": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Before: 257 of 258 client tests, finding 1. After its repair: 258 client and 195 server tests pass, 0 skipped. Both suites also pass with the process clock moved by 400 and -400 days, the client's also by 45 and 3650, so no other of them hangs on today's date; the moved clock was shown to reach the client tests (the unrepaired test passes at -20 days)",
+      "limits": "The browser suite was read for dates (fixed trip dates only) and is run by CI, not with a moved clock"
+    },
+    "documentation": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: README, DESIGN and AGENTS read against the code: every npm run they name exists; the share page, export, service and MCP sections match, with two exceptions that are findings 2 and 5. The gaps of 2026-12-20 (share page undocumented, README status) are closed",
+      "limits": "Guides and owner pages not walked through"
+    },
+    "harness": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: check:fast's parts, check:maintenance (reviewed 2026-12-23), check:tooling, check:rules, check:overlap, check:archive-recap pass. Hobo is on 14.14.0, the template on 14.16.0 with 28 open records, so by its own rule the reconcile waits (finding 9)",
+      "limits": "The template's content is not reviewed here"
+    },
+    "security": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: 0 open code-scanning and secret-scanning alerts; 3 open Dependabot alerts, all on domutils, a build-time package (finding 7); npm audit --omit=dev: 0. Read in full: host, origin and content-type guards, share listener (loopback, GET and HEAD, one 404 for every bad token, no script), image fetch by URL (public addresses only, checked in the connection's lookup), home privacy in the MCP answers and exports. Finding 5",
+      "limits": "No penetration test; no installed service, Funnel or real data looked at"
+    },
+    "delivery": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: Main CI red since 2026-12-26 on 8b86fa4 (run 51988251135), green on the runs before it; Maintenance freshness green daily to 2026-12-27; branch protection asks for check and e2e, administrators included; build passes",
+      "limits": "Local app only; the service's install is the owner's step F-037-T02"
+    },
+    "backlog": {
+      "result": "checked",
+      "evidence": "docs/audits/2026-12-28-full.md: The 19 active records and their open steps read; 5 records have every step closed (finding 8); no open step repeats findings 1 to 5 (check:overlap, records and archive searched)",
+      "limits": "Owner-held steps not re-checked with the owner"
+    }
+  },
+  "findings": [
+    {
+      "id": "expired-leg-cache-test",
+      "text": "A test hangs on today's date and keeps main red since 2026-12-26 (B-025, repaired in this pull request)",
+      "evidence": "src/app/maps/map-provider.spec.ts"
+    },
+    {
+      "id": "shared-trip-name-taken-silently",
+      "text": "A full name that two trips share takes the older trip silently, also for the writing tool (B-026)",
+      "evidence": "server/mcp.ts"
+    },
+    {
+      "id": "read-tools-ignore-unknown-arguments",
+      "text": "The MCP read tools ignore an argument their schema does not name (B-027)",
+      "evidence": "server/mcp.ts"
+    },
+    {
+      "id": "image-list-patch-out-of-step",
+      "text": "A PATCH of a place's image list accepts foreign names and leaves removed files behind (B-028)",
+      "evidence": "server/app.ts"
+    },
+    {
+      "id": "unlisted-image-parts-kept",
+      "text": "PNG and WebP photos keep parts that are not on the removal list (B-029)",
+      "evidence": "server/images.ts"
+    },
+    {
+      "id": "date-move-empties-plans",
+      "text": "Moving a trip to other dates empties all its plans, as documented, without a warning (proposal P2)",
+      "evidence": "docs/DESIGN.md"
+    },
+    {
+      "id": "domutils-alerts-open",
+      "text": "Three Dependabot alerts on a build-time package; the update is ready in #149",
+      "evidence": "https://github.com/voidbrain/hobo/pull/149"
+    },
+    {
+      "id": "records-with-all-steps-closed",
+      "text": "Five records stay open with every step closed; two pull requests conflict with main",
+      "evidence": "https://github.com/voidbrain/hobo/pull/156"
+    },
+    {
+      "id": "harness-two-releases-behind",
+      "text": "Harness 14.16.0 is out; the reconcile waits by rule",
+      "evidence": "docs/audits/2026-12-28-full.md"
+    },
+    {
+      "id": "localhost-page-not-counted-as-use",
+      "text": "A page opened as localhost is not counted as use",
+      "evidence": "server/app.ts"
+    },
+    {
+      "id": "backup-snapshot-and-images-two-steps",
+      "text": "Backup snapshot and image copy are still two steps (clue, not reproduced)",
+      "evidence": "server/backup.ts"
+    }
+  ]
+}
