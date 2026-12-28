@@ -1,9 +1,11 @@
 import { strict as assert } from 'node:assert';
+import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import { Worker } from 'node:worker_threads';
 import { validateNewPlace } from '../src/app/core/place.ts';
 import { openPlaceStore } from './store.ts';
 
@@ -54,6 +56,27 @@ describe('place store', () => {
     assert.equal(store.remove(created.id), false);
     assert.equal(store.update(created.id, { notes: 'gone' }), undefined);
     store.close();
+  });
+
+  it('waits for a database that another program keeps to itself for a moment (B-031)', async () => {
+    const file = join(dir, 'hobo.sqlite');
+    // Opening is synchronous, so the other program is a thread.
+    const other = new Worker(
+      `const { DatabaseSync } = require('node:sqlite');
+       const { parentPort, workerData } = require('node:worker_threads');
+       const db = new DatabaseSync(workerData);
+       db.exec('BEGIN EXCLUSIVE');
+       parentPort.postMessage('busy');
+       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+       db.close();`,
+      { eval: true, workerData: file },
+    );
+    const ended = once(other, 'exit');
+    await once(other, 'message');
+    const store = openPlaceStore(file);
+    assert.deepEqual(store.list(), []);
+    store.close();
+    await ended;
   });
 
   it('lists places in the order they were added', () => {

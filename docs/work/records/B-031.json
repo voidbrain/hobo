@@ -2,8 +2,8 @@
   "version": 1,
   "id": "B-031",
   "kind": "bug",
-  "title": "The test of a taken share port fails when the old server is slow to close",
-  "priority": "P3",
+  "title": "Hobo does not start while another program reads its database",
+  "priority": "P2",
   "opened": "2026-12-28",
   "reviewed": "2026-12-28"
 }

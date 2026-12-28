@@ -2,14 +2,17 @@
   "version": 1,
   "id": "B-031-T01",
   "parent": "B-031",
-  "title": "Start the new server of the test only once the old one has ended",
-  "goal": "Start the new server of the test only once the old one has ended",
+  "title": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
+  "goal": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
   "status": "ready",
   "acceptance": [
-    "The test starts the new server only once the old program has ended, as after a restart of the Mac; it passes with an old server that closes slowly. No longer limit."
+    "A server started while another connection keeps the database to itself for a moment waits and starts; a failing test first",
+    "The taken share port test starts the new server only once the old program has ended, and passes with an old server that closes slowly; its limit is not longer"
   ],
   "dependsOn": [],
   "resources": [
+    "server/store.ts",
+    "server/store.test.ts",
     "server/service.test.ts",
     "docs/work/records/B-031.md"
   ],
