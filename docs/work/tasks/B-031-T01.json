@@ -4,7 +4,7 @@
   "parent": "B-031",
   "title": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
   "goal": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "A server started while another connection keeps the database to itself for a moment waits and starts; a failing test first",
     "The taken share port test starts the new server only once the old program has ended, and passes with an old server that closes slowly; its limit is not longer"
@@ -34,7 +34,12 @@
     "agentHours": 0.25
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 166,
+      "note": "implemented"
+    }
+  ],
   "areas": [
     "maintenance"
   ]
