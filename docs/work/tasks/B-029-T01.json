@@ -4,9 +4,10 @@
   "parent": "B-029",
   "title": "Keep a list of needed image parts instead of a list of removed ones",
   "goal": "Keep a list of needed image parts instead of a list of removed ones",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
-    "PNG and WebP keep a named list of parts needed to show the picture (colour, transparency and animation included) and drop every other; pictures look the same; photos saved before are cleaned when they are served on the share page, as now."
+    "PNG and WebP keep a named list of parts needed to show the picture (colour, transparency and animation included) and drop every other; pictures look the same; photos saved before are cleaned when they are served on the share page, as now.",
+    "2026-12-28, closed on main ba01a4a (CI run 52308419813 green, its browser tests too) by a reader who built none of it; he added one test. Replayed: with the old lists, with a frame taken whole, or without the HDR parts a B-029 test fails; without the cleaning on the share page its test fails. Nothing failed when a PNG lost its animation or transparency parts, so a test holds them now. A PNG, an animated PNG, a WebP with transparency and an animated WebP with an invented note, made with ffmpeg and cwebp, decode to the same pixels after the cleaning, and the note is gone"
   ],
   "dependsOn": [],
   "resources": [
@@ -24,10 +25,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "1 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-28.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0
   },
   "category": "code",
   "prs": [

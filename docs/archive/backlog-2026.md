@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 4 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 4 | 7 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1719,6 +1719,150 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Decisions | — |
 | Opened | 2026-12-28 |
 | Verification | 2026-12-28, on main 4103fa1: a name the place does not have, or one of another place, is a 400 and changes nothing; the list can be reordered; a removed image loses its file and credit unless another place uses it. The tests are red without the fix |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-027
+
+**The MCP read tools refuse an argument they do not know**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#163](https://github.com/voidbrain/hobo/pull/163) merged as e69cffc; main CI run 52308419813 green on ba01a4a.
+
+| | |
+|---|---|
+| **Issue** | list_places, get_trip and trip_totals declare additionalProperties false but ignore an unknown argument. A misspelled day gives the totals of the whole trip, a misspelled category every place. The write tools already refuse it by name (F-018-T02). |
+| **Reproduce** | Call trip_totals with trip and dya 2026-08-01: the answer has scope 'whole trip' and no error. Call list_places with catgory: every place comes back. |
+| **Check** | Each tool refuses an argument its schema does not name, by that name, in the wording hobo_add_place_to_trip uses; known arguments work as now. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#163](https://github.com/voidbrain/hobo/pull/163) merged as e69cffc; main CI run 52308419813 green on ba01a4a. 2026-12-28: opened; first step B-027-T01. 2026-12-28: B-027-T01 implemented on branch coding/b-027-t01-950de397: one check in callTool from each tool's schema. Nothing is left to check. Review on the same day ([#163](https://github.com/voidbrain/hobo/pull/163)): `constructor` and other names every object has passed the first version; they are refused too.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main ba01a4a: each of the six tools refuses an argument its schema does not name, by that name; the tests are red without the check |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-029
+
+**Saved photos keep only the parts an image needs**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#165](https://github.com/voidbrain/hobo/pull/165) merged as a216f01; main CI run 52308419813 green on ba01a4a.
+
+| | |
+|---|---|
+| **Issue** | PNG and WebP photos are cleaned by a list of known metadata parts to remove, so a part not on the list is stored and also served on the share page. DESIGN.md promises that EXIF, GPS, XMP and comments are gone; other containers for such data pass. |
+| **Reproduce** | Upload a PNG with a text part and a private part, both with invented text: the first is gone, the second is in the stored file. The same with an unlisted WebP part (sanitizeImage). |
+| **Check** | PNG and WebP keep a named list of parts needed to show the picture (colour, transparency and animation included) and drop every other; pictures look the same; photos saved before are cleaned when they are served on the share page, as now. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#165](https://github.com/voidbrain/hobo/pull/165) merged as a216f01; main CI run 52308419813 green on ba01a4a. 2026-12-28: opened; first step B-029-T01. 2026-12-28: B-029-T01 implemented on branch coding/b-029-t01-291dec03 (failing test first, then the fix): PNG and WebP keep a named list of needed parts in server/images.ts and drop the rest; 0 h remain. Served photos are still cleaned by the same sanitizer on the share page. Not yet merged. 2026-12-28: review of B-029-T01 ([#165](https://github.com/voidbrain/hobo/pull/165)), failing tests first: the parts inside a frame of an animated WebP were kept whole; each frame now keeps its bitstream and alpha only, and a broken frame is refused. PNG also keeps `mDCV` and `cLLI`, the colour parts of an HDR picture. `pHYs` (print size) is dropped.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main ba01a4a: PNG and WebP keep only the listed parts, also inside a frame; four pictures decode to the same pixels after the cleaning; the share page cleans what it serves; the tests are red without the fix |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### B-031
+
+**Hobo does not start while another program reads its database**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#166](https://github.com/voidbrain/hobo/pull/166) merged as f8d6ee8; main CI run 52308419813 green on ba01a4a.
+
+| | |
+|---|---|
+| **Issue** | The service test "runs without the share page when another program took its port" (F-008-T14) failed once on a CI runner with "Hobo runs" after 5380 ms (2026-12-28). The new server had ended, not started slowly. Two causes, both reproduced: 1. In the server: `openPlaceStore` opens the database without waiting. While another connection reads or recovers it, as `npm run service -- status` and a backup do for a moment, the start ends with "database is locked" (`PRAGMA journal_mode = WAL`). launchd starts Hobo again, after its pause of some seconds. 2. In the test: it starts the new server as soon as the old one's share port is free. A server frees its ports before its data (B-018), so the new one can find the data in use and stops with "another Hobo server uses …", which is right. The launchd of the test does not start a program again, so the test waited its 5 seconds for a program that had ended. Which of the two it was on the runner is not known: the log does not keep the server's output. |
+| **Reproduce** | 1. Keep a database exclusively for 0.3 s from another thread and call `openPlaceStore`: it throws at once. In the service test, with cause 2 repaired, 2 of about 36 runs failed this way (the test asks for the status in a loop). 2. Let the old server keep its data 0.3 s after its ports (`closesSlowly(300)`): the test fails every time. |
+| **Check** | A server that finds its database in use for a moment waits and starts; the test starts the new server only once the old program has ended; the limit of the test is not longer. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#166](https://github.com/voidbrain/hobo/pull/166) merged as f8d6ee8; main CI run 52308419813 green on ba01a4a. 2026-12-28: opened; first step B-031-T01. 2026-12-28: B-031-T01 implemented ([#166](https://github.com/voidbrain/hobo/pull/166)), each part with its failing test first. The server waits up to 10 seconds (`LOCK_WAIT_MS`, as a backup does) for a database that is in use. The service test waits for the end of the old program; it passed 60 times in a row on the Mac with an old server that closes 0.3 s late, with the same limit of 5 seconds.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main ba01a4a: a start waits for a database in use for a moment, and the share port test waits for the end of the old program; both tests are red without it |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### F-042
+
+**Moving a trip to other dates and the stops of its plans**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟡 Medium |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: [#167](https://github.com/voidbrain/hobo/pull/167) and [#169](https://github.com/voidbrain/hobo/pull/169) merged as 4103fa1; main CI run 52308419813 green on ba01a4a.
+
+| | |
+|---|---|
+| **Issue** | From the audit of 2026-12-28 (proposal P2). A trip keeps the stops of the dates it still has; stops on other dates are dropped in every plan when the trip is saved (docs/DESIGN.md). A trip of 1 to 2 August moved to September loses every stop of every plan, with no way back, and the editor says nothing: the days are drawn empty, and the other plans are not shown at all. |
+| **Reproduce** | Open a saved trip with stops, set both dates to another month and save: every day of every plan is empty, and no message came before. |
+| **Check** | Before saving, the editor says how many stops, in which plan, would leave the trip; the owner has decided whether the stops move along with the dates. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: [#167](https://github.com/voidbrain/hobo/pull/167) and [#169](https://github.com/voidbrain/hobo/pull/169) merged as 4103fa1; main CI run 52308419813 green on ba01a4a. 2026-12-28: opened; first step F-042-T01. 2026-12-28, the owner's question (F-042-T02). You move a trip to other dates. What happens to its stops? - **A, as today:** a stop belongs to its date. Stops on dates that the trip no longer has are removed when you save, in every plan. The editor now warns you first (F-042-T01). Right when you make a trip longer or shorter. - **B, the stops move along:** day 1 stays day 1, in every plan. Moving a trip by a week keeps everything. If the trip also gets shorter, the stops of the days that no longer exist are removed, and the warning names them. It is about 1 h of agent work and changes the rule in `docs/DESIGN.md`. A detail comes with it: when only the start date changes, the trip gets longer or shorter instead of moving, so the stops stay on their dates. Answer with A or B. 2026-12-28: F-042-T01 implemented ([#167](https://github.com/voidbrain/hobo/pull/167)), failing tests first. By reading, the editor had no warning. It now says under the dates and again above Save how many stops the new dates remove and in which plan, for example "4 stops (2 in Plan 1, 2 in Plan 1 copy) are on days outside these dates". Before, adding or moving a stop after a change of dates already dropped the others from the open form; now they stay until Save, and the old dates bring them back. The rule itself is unchanged. Seen at 1280 px light and 390 px dark. 2026-12-28, found by the browser test on the runner: with two plans the table that compares them was wider than a phone and pushed the form's parts out of its edge, also without the warning. Its type and cells are smaller now, at every width. 2026-12-28, the owner's decision (F-042-T02): B, "day 1 stays day 1, in every plan". The rule built in F-042-T03: when the start moves, every stop moves by the same number of days, also when the end stays as it is; when only the end changes, nothing moves. This replaces the detail in the question above, where a trip whose start alone changed kept its stops on their dates: day 1 would then not stay day 1. 2026-12-28: F-042-T03 implemented ([#169](https://github.com/voidbrain/hobo/pull/169)), failing tests first. When the start moves, the stops of every plan move by the same number of days, in the form and through `PATCH /api/trips/:id`; stops past the new last day go, and the form names those and only those. The form's own ties to a day move too: the day to add a stop to, the days ticked in the summary and the order tried in the what-if. A plan opened after the dates changed is shown on the new days. The API follows the same rule, because the request holds the new dates and only the server knows the other plans; the same request sent again moves nothing more. No MCP tool changes a trip's dates. A trip holds nothing else with a date: no day notes, bookings, times or photo days. On the way: the list "Add a stop to this day" could show another day than the one a stop went to after its days were replaced; it now shows the chosen one. Seen at 1280 and 390 px, light and dark.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | 2026-12-28, on main ba01a4a: the stops of every plan move with the start, in the form and through the API, and the form names before Save the ones past the last day; the owner chose this on 2026-12-28; the tests are red without each part |
 | Reviewed | 2026-12-28 |
 
 </details>
