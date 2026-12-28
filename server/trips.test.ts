@@ -346,6 +346,43 @@ describe('trips and settings API (F-003-T01)', () => {
       assert.equal((await call(`${base}/${first}`, json('PATCH', {}))).status, 400);
     });
 
+    it('moves the stops of every plan with the start, all or nothing (F-042-T03)', async () => {
+      const place = (await (
+        await call('/api/places', { method: 'POST', body: JSON.stringify({ name: 'Salt Flat' }) })
+      ).json()) as Place;
+      const { id } = await createTrip([place.id]);
+      const path = `/api/trips/${id}`;
+      const [first] = ((await (await call(path)).json()) as Trip).variants;
+      await call(`${path}/variants`, json('POST', { from: first!.id }));
+      const before = (await (await call(path)).json()) as Trip;
+      const dates = { startDate: '2026-09-10', endDate: '2026-09-12' };
+
+      // Refused for its version or for one bad field: no plan and no date has changed.
+      const stale = json('PATCH', dates);
+      const refused = await call(path, {
+        ...stale,
+        headers: { ...stale.headers, 'if-match': '"2020-01-01T00:00:00.000Z"' },
+      });
+      assert.equal(refused.status, 412);
+      assert.equal((await call(path, json('PATCH', { ...dates, name: '' }))).status, 400);
+      assert.deepEqual(await (await call(path)).json(), before);
+
+      const moved = (await (await call(path, json('PATCH', dates))).json()) as Trip;
+      const days = [
+        { date: '2026-09-10', stops: [place.id] },
+        { date: '2026-09-11', stops: [] },
+        { date: '2026-09-12', stops: [] },
+      ];
+      assert.deepEqual(moved.days, days);
+      assert.deepEqual(
+        moved.variants.map((v) => v.days),
+        [days, days],
+      );
+      // The same request again moves nothing more.
+      const again = (await (await call(path, json('PATCH', dates))).json()) as Trip;
+      assert.deepEqual(again.variants, moved.variants);
+    });
+
     it('duplicates, renames, activates and deletes variants, and keeps them across a restart', async () => {
       const place = (await (
         await call('/api/places', { method: 'POST', body: JSON.stringify({ name: 'Salt Flat' }) })

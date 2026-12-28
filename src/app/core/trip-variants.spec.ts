@@ -82,6 +82,7 @@ describe('trip variants (F-006-T01)', () => {
     const same = applyTripPatchToVariants(plans(), 'a', {
       startDate: '2026-09-01',
       endDate: '2026-09-02',
+      startWas: '2026-09-01',
       datesChanged: false,
       days: edited,
     });
@@ -91,6 +92,7 @@ describe('trip variants (F-006-T01)', () => {
     const longer = applyTripPatchToVariants(plans(), 'a', {
       startDate: '2026-09-01',
       endDate: '2026-09-03',
+      startWas: '2026-09-01',
       datesChanged: true,
       days: [...days, { date: '2026-09-03', stops: [] }],
     });
@@ -99,6 +101,25 @@ describe('trip variants (F-006-T01)', () => {
       { date: '2026-09-01', stops: ['p-2'] },
       { date: '2026-09-02', stops: [] },
       { date: '2026-09-03', stops: [] },
+    ]);
+  });
+
+  it('moves the days of every variant with the start (F-042-T03)', () => {
+    const moved = applyTripPatchToVariants(plans(), 'a', {
+      startDate: '2026-10-10',
+      endDate: '2026-10-11',
+      startWas: '2026-09-01',
+      datesChanged: true,
+    });
+    expect(moved.map((v) => v.days)).toEqual([
+      [
+        { date: '2026-10-10', stops: ['p-1'] },
+        { date: '2026-10-11', stops: [] },
+      ],
+      [
+        { date: '2026-10-10', stops: ['p-2'] },
+        { date: '2026-10-11', stops: [] },
+      ],
     ]);
   });
 

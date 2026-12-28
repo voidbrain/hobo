@@ -1750,74 +1750,191 @@ describe('TripsPage', () => {
       expect(root.querySelectorAll('[role="tab"]')).toHaveLength(2);
     });
 
-    it('says before saving how many stops the new dates remove, in every plan (F-042-T01)', async () => {
+    describe('dates that change (F-042)', () => {
       const [first, second] = twoPlans.variants;
-      const { fixture, root } = await openEditor({
+      const fullPlans: Trip = {
         ...twoPlans,
         variants: [
           first!,
-          { ...second!, days: [{ date: '2026-12-02', stops: [harbour.id, ridge.id] }] },
+          {
+            ...second!,
+            days: [
+              { date: '2026-12-02', stops: [ridge.id] },
+              { date: '2026-12-03', stops: [harbour.id, ridge.id] },
+            ],
+          },
         ],
-      });
-      const warning = () => root.querySelector('#dates-warning')!.textContent!.trim();
-      const atSave = () => root.querySelector('#save-warning')?.textContent?.trim();
-      const setDates = async (start: string, end: string) => {
-        setInput(root, 'trip-start', start);
-        setInput(root, 'trip-end', end);
-        await fixture.whenStable();
       };
-      expect(root.querySelector('#dates-warning')!.getAttribute('role')).toBe('status');
-      expect(warning()).toBe('');
-      expect(atSave()).toBeUndefined();
+      const openDates = async (trip: Trip) => {
+        const { fixture, root } = await openEditor(trip);
+        const text = (id: string) => root.querySelector(`#${id}`)?.textContent?.trim();
+        const setDates = async (start: string, end: string) => {
+          setInput(root, 'trip-start', start);
+          setInput(root, 'trip-end', end);
+          await fixture.whenStable();
+        };
+        const stopsByDay = () =>
+          [...root.querySelectorAll('.trip-day')].map((day) => [
+            day.querySelector('h3')!.textContent!.trim(),
+            [...day.querySelectorAll('.trip-stop > span')].map((stop) => stop.textContent!.trim()),
+          ]);
+        return { fixture, root, text, setDates, stopsByDay };
+      };
 
-      await setDates('2027-01-02', '2027-01-03');
-      expect(warning()).toBe(
-        '3 stops (1 in Plan 1, 2 in Plan 2) are on days outside these dates. Saving removes them from the trip. To keep them, change the dates back.',
-      );
-      expect(atSave()).toBe(warning());
-      expect(root.querySelector('button[type="submit"]')!.getAttribute('aria-describedby')).toBe(
-        'save-warning',
-      );
+      it('moves the stops with the start, says so, and saves them on their new days (F-042-T03)', async () => {
+        const { fixture, root, text, setDates, stopsByDay } = await openDates(fullPlans);
+        expect(root.querySelector('#dates-note')!.getAttribute('role')).toBe('status');
+        expect(text('dates-note')).toBe('');
 
-      await setDates('2027-01-02', '2026-12-03');
-      expect(warning()).toBe('');
-      await setDates('2026-12-02', '2026-12-03');
-      expect(warning()).toBe('');
-    });
+        await setDates('2027-01-01', '2027-01-03');
+        expect(text('dates-note')).toBe(
+          'All stops move with the start date, 30 days later: day 1 stays day 1, in every plan.',
+        );
+        expect(text('dates-warning')).toBe('');
+        expect(stopsByDay()).toEqual([
+          ['2027-01-01', ['Harbour']],
+          ['2027-01-02', []],
+          ['2027-01-03', []],
+        ]);
 
-    it('keeps the stops of the old dates in the form when another stop is added (F-042-T01)', async () => {
-      const { fixture, root } = await openEditor(tripWithStops);
-      setInput(root, 'trip-start', '2026-12-03');
-      await fixture.whenStable();
-      const warning = () => root.querySelector('#dates-warning')!.textContent!.trim();
-      expect(warning()).toMatch(/^2 stops are on days outside these dates\./);
+        submit(root);
+        await nextTurn();
+        await fixture.whenStable();
+        expect(tripsApi.update).toHaveBeenCalledWith(
+          'trip-1',
+          expect.objectContaining({
+            startDate: '2027-01-01',
+            endDate: '2027-01-03',
+            days: [
+              { date: '2027-01-01', stops: [harbour.id] },
+              { date: '2027-01-02', stops: [] },
+              { date: '2027-01-03', stops: [] },
+            ],
+          }),
+          savedTrip.updatedAt,
+        );
+      });
 
-      root.querySelector<HTMLButtonElement>('#place-candidates button')!.click();
-      await fixture.whenStable();
-      expect(warning()).toMatch(/^2 stops are/);
+      it('names the stops past the last day of a shorter trip, and only those (F-042-T01, T03)', async () => {
+        const { root, text, setDates } = await openDates(fullPlans);
+        expect(root.querySelector('#dates-warning')!.getAttribute('role')).toBe('status');
+        expect(text('dates-warning')).toBe('');
+        expect(text('save-warning')).toBeUndefined();
 
-      setInput(root, 'trip-start', '2026-12-02');
-      await fixture.whenStable();
-      expect(warning()).toBe('');
-      expect(root.querySelectorAll('.trip-stop')).toHaveLength(3);
-    });
+        await setDates('2027-01-02', '2027-01-02');
+        expect(text('dates-warning')).toBe(
+          '2 stops are past the last day: Harbour, Ridge View (Plan 2). Saving removes them from the trip. To keep them, choose a later end date.',
+        );
+        expect(text('save-warning')).toBe(text('dates-warning'));
+        expect(root.querySelector('button[type="submit"]')!.getAttribute('aria-describedby')).toBe(
+          'save-warning',
+        );
 
-    it('says it of one stop, also for a trip that is not saved yet (F-042-T01)', async () => {
-      const { fixture, root } = await openEditor(savedTrip);
-      root.querySelector<HTMLButtonElement>('.form-actions .secondary')!.click();
-      await fixture.whenStable();
-      root.querySelector<HTMLButtonElement>('#add-trip')!.click();
-      await fixture.whenStable();
-      setInput(root, 'trip-start', '2026-12-02');
-      setInput(root, 'trip-end', '2026-12-02');
-      await fixture.whenStable();
-      root.querySelector<HTMLButtonElement>('#place-candidates button')!.click();
-      setInput(root, 'trip-start', '2026-12-05');
-      setInput(root, 'trip-end', '2026-12-05');
-      await fixture.whenStable();
-      expect(root.querySelector('#dates-warning')!.textContent!.trim()).toBe(
-        '1 stop is on a day outside these dates. Saving removes it from the trip. To keep it, change the dates back.',
-      );
+        await setDates('2027-01-02', '2026-12-03');
+        expect([text('dates-note'), text('dates-warning')]).toEqual(['', '']);
+        await setDates('2026-12-02', '2026-12-03');
+        expect([text('dates-note'), text('dates-warning')]).toEqual(['', '']);
+      });
+
+      it('moves nothing when only the end changes (F-042-T03)', async () => {
+        const { text, setDates, stopsByDay } = await openDates(tripWithStops);
+        await setDates('2026-12-02', '2026-12-04');
+        expect(text('dates-note')).toBe('');
+        expect(stopsByDay()).toEqual([
+          ['2026-12-02', ['Harbour', 'Ridge View']],
+          ['2026-12-03', []],
+          ['2026-12-04', []],
+        ]);
+      });
+
+      it('keeps the stops past the last day in the form when another stop is added (F-042-T01)', async () => {
+        const trip = {
+          ...savedTrip,
+          days: [
+            { date: '2026-12-02', stops: [] },
+            { date: '2026-12-03', stops: [ridge.id] },
+          ],
+        };
+        const { fixture, root, text, setDates, stopsByDay } = await openDates(trip);
+        await setDates('2026-12-10', '2026-12-10');
+        expect(text('dates-warning')).toMatch(/^1 stop is past the last day: Ridge View\. /);
+
+        root.querySelector<HTMLButtonElement>('#place-candidates button')!.click();
+        await fixture.whenStable();
+        expect(text('dates-warning')).toMatch(/^1 stop is/);
+
+        await setDates('2026-12-02', '2026-12-03');
+        expect(text('dates-warning')).toBe('');
+        expect(stopsByDay()).toEqual([
+          ['2026-12-02', ['Harbour']],
+          ['2026-12-03', ['Ridge View']],
+        ]);
+      });
+
+      it('moves the day to add to, the ticked days and the what-if order too (F-042-T03)', async () => {
+        const { fixture, root, setDates } = await openDates(tripWithStops);
+        setSelect(root, 'stop-date', '2026-12-03');
+        root.querySelectorAll<HTMLInputElement>('.shown-day input')[1]!.click();
+        const button = (name: string) =>
+          [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+            (candidate) => candidate.textContent!.trim() === name,
+          )!;
+        button('Try another order or fewer stops').click();
+        await fixture.whenStable();
+        root.querySelector<HTMLButtonElement>('.what-if-stop [data-move="1"]')!.click();
+        await fixture.whenStable();
+
+        await setDates('2026-12-09', '2026-12-10');
+        expect(root.querySelector<HTMLSelectElement>('#stop-date')!.value).toBe('2026-12-10');
+        expect(
+          [...root.querySelectorAll<HTMLInputElement>('.shown-day input')].map((i) => i.checked),
+        ).toEqual([false, true]);
+        expect(root.querySelector('.what-if-day')!.getAttribute('data-day')).toBe('2026-12-09');
+        expect(
+          [...root.querySelectorAll('.what-if-stop')].map((stop) =>
+            stop.textContent!.includes('Ridge View'),
+          ),
+        ).toEqual([true, false]);
+      });
+
+      it('shows a plan switched to after the dates changed on the new days (F-042-T03)', async () => {
+        tripsApi.setActiveVariant.mockReturnValueOnce(
+          of({
+            ...fullPlans,
+            days: fullPlans.variants[1]!.days,
+            activeVariantId: 'variant-2',
+          }),
+        );
+        const { fixture, root, setDates, stopsByDay } = await openDates(fullPlans);
+        await setDates('2026-12-09', '2026-12-10');
+        root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]!.click();
+        await nextTurn();
+        await fixture.whenStable();
+        expect(stopsByDay()).toEqual([
+          ['2026-12-09', ['Ridge View']],
+          ['2026-12-10', ['Harbour', 'Ridge View']],
+        ]);
+      });
+
+      it('moves the stops of a trip that is not saved yet, and names one past its end (F-042-T01, T03)', async () => {
+        const { fixture, root, text, setDates, stopsByDay } = await openDates(savedTrip);
+        root.querySelector<HTMLButtonElement>('.form-actions .secondary')!.click();
+        await fixture.whenStable();
+        root.querySelector<HTMLButtonElement>('#add-trip')!.click();
+        await fixture.whenStable();
+        await setDates('2026-12-02', '2026-12-03');
+        setSelect(root, 'stop-date', '2026-12-03');
+        root.querySelector<HTMLButtonElement>('#place-candidates button')!.click();
+        await setDates('2026-12-05', '2026-12-06');
+        expect(stopsByDay()).toEqual([
+          ['2026-12-05', []],
+          ['2026-12-06', ['Harbour']],
+        ]);
+        await setDates('2026-12-05', '2026-12-05');
+        expect(text('dates-warning')).toBe(
+          '1 stop is past the last day: Harbour. Saving removes it from the trip. To keep it, choose a later end date.',
+        );
+      });
     });
 
     it('asks once for a leg two plans share, and again after it failed (B-008)', async () => {
