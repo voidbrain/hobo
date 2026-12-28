@@ -63,7 +63,9 @@ A trip (`src/app/core/trip.ts`) spans one or more calendar days (`YYYY-MM-DD`, i
 | `to` | `{ name, location, placeId }` or `null` | `settings.home` | endpoint; if `placeId` is set, the place must exist |
 | `days` | `{ date, stops }[]` | empty `stops` for each date in `[startDate..endDate]` | dates match `datesBetween(startDate, endDate)` in order; each stop is an existing `place.id` |
 
-Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `addTripStop`, `removeTripStop`, `moveTripStop`, `tripPlaceIds`) keep date-range reconciliation and stop reordering in the framework-free core.
+Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `stopsOutside`, `addTripStop`, `removeTripStop`, `moveTripStop`, `tripPlaceIds`) keep date-range reconciliation and stop reordering in the framework-free core.
+
+When the dates in the trip editor leave out days that have stops, in any plan, the editor says before Save how many stops and in which plan; until Save they stay in the form, and the old dates bring them back (F-042-T01).
 
 | Method and path | Body | Answer |
 |---|---|---|

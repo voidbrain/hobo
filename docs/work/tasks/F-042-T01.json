@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "F-042-T01",
+  "parent": "F-042",
+  "title": "Say before saving how many stops the new dates would remove, in every plan",
+  "goal": "Say before saving how many stops the new dates would remove, in every plan",
+  "status": "implemented",
+  "acceptance": [
+    "Before saving, the trip editor says how many stops the new dates would remove, and in which plan; nothing is said while the dates are not a valid range or no stop leaves",
+    "The stops stay in the open form until Save: changing the dates back shows them again, also after another stop was added",
+    "The words fit both answers of F-042-T02; the rule itself is unchanged"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "src/app/core/trip.ts",
+    "src/app/core/trip.spec.ts",
+    "src/app/pages/trips/**",
+    "e2e/trip-dates.spec.ts",
+    "docs/work/records/F-042.md",
+    "docs/DESIGN.md",
+    "docs/STYLE-GUIDE.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 167,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}

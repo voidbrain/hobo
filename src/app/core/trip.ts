@@ -138,6 +138,13 @@ export function reconcileTripDays(
   }));
 }
 
+/** How many stops `reconcileTripDays` would drop: those on dates outside the range; 0 when it is not valid. */
+export function stopsOutside(startDate: string, endDate: string, days: readonly TripDay[]): number {
+  const dates = new Set(datesBetween(startDate, endDate));
+  if (dates.size === 0) return 0;
+  return days.reduce((sum, day) => sum + (dates.has(day.date) ? 0 : day.stops.length), 0);
+}
+
 /** Pure helper: appends `placeId` (or inserts at `index`) on `date`. */
 export function addTripStop(
   days: readonly TripDay[],
