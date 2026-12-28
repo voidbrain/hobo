@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "B-031-T01",
+  "parent": "B-031",
+  "title": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
+  "goal": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
+  "status": "implemented",
+  "acceptance": [
+    "A server started while another connection keeps the database to itself for a moment waits and starts; a failing test first",
+    "The taken share port test starts the new server only once the old program has ended, and passes with an old server that closes slowly; its limit is not longer"
+  ],
+  "dependsOn": [],
+  "resources": [
+    "server/store.ts",
+    "server/store.test.ts",
+    "server/service.test.ts",
+    "docs/work/records/B-031.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.25 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 166,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "maintenance"
+  ]
+}
