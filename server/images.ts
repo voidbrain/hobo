@@ -8,7 +8,27 @@ export type SanitizedImage =
   | { ok: false; status: 400 | 413 | 415; error: string };
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const STRIPPED_PNG_CHUNKS = new Set(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME']);
+// Parts needed to show a PNG: image data, palette, colour, transparency and animation. Every other chunk is dropped.
+const KEPT_PNG_CHUNKS = new Set([
+  'IHDR',
+  'PLTE',
+  'IDAT',
+  'IEND',
+  'tRNS',
+  'gAMA',
+  'cHRM',
+  'sRGB',
+  'iCCP',
+  'sBIT',
+  'cICP',
+  'mDCV',
+  'cLLI',
+  'acTL',
+  'fcTL',
+  'fdAT',
+]);
+// Parts needed to show a WebP: header, bitstreams, alpha, colour profile and animation. Every other chunk is dropped.
+const KEPT_WEBP_CHUNKS = new Set(['VP8X', 'VP8 ', 'VP8L', 'ALPH', 'ICCP', 'ANIM', 'ANMF']);
 
 function crc32(buf: Buffer): number {
   let c = 0xffffffff;
@@ -57,7 +77,7 @@ function sanitizePng(buf: Buffer): SanitizedImage {
       sawIhdr = true;
     }
     if (type === 'IDAT') sawIdat = true;
-    if (!STRIPPED_PNG_CHUNKS.has(type)) {
+    if (KEPT_PNG_CHUNKS.has(type)) {
       kept.push(buf.subarray(pos, end));
     }
     pos = end;
@@ -173,6 +193,27 @@ function sanitizeJpeg(buf: Buffer): SanitizedImage {
   return { ok: false, status: 400, error: 'missing JPEG EOI marker' };
 }
 
+/**
+ * An animation frame holds parts of its own after its 16 bytes of position, size and duration: only its bitstream and
+ * alpha stay. Null when a part runs out of the frame or the frame has no bitstream.
+ */
+function cleanWebpFrame(data: Buffer): Buffer | null {
+  const kept = [data.subarray(0, 16)];
+  let sawBitstream = false;
+  for (let pos = 16; pos < data.length;) {
+    if (pos + 8 > data.length) return null;
+    const fourcc = data.toString('ascii', pos, pos + 4);
+    const size = data.readUInt32LE(pos + 4);
+    const next = pos + 8 + size + (size % 2);
+    if (next > data.length) return null;
+    const bitstream = fourcc === 'VP8 ' || fourcc === 'VP8L';
+    if (bitstream || fourcc === 'ALPH') kept.push(data.subarray(pos, next));
+    sawBitstream ||= bitstream;
+    pos = next;
+  }
+  return sawBitstream ? Buffer.concat(kept) : null;
+}
+
 function sanitizeWebp(buf: Buffer): SanitizedImage {
   if (buf.length < 20) return { ok: false, status: 400, error: 'corrupt WebP image' };
   const declaredSize = buf.readUInt32LE(4);
@@ -201,13 +242,19 @@ function sanitizeWebp(buf: Buffer): SanitizedImage {
       sawBitstream = true;
     }
 
-    if (fourcc !== 'EXIF' && fourcc !== 'XMP ') {
+    if (KEPT_WEBP_CHUNKS.has(fourcc)) {
       if (fourcc === 'VP8X') {
         if (size !== 10) return { ok: false, status: 400, error: 'invalid WebP VP8X header' };
         const copy = Buffer.from(buf.subarray(pos, dataStart + size));
         // Clear EXIF (0x08) and XMP (0x04) metadata flags
         copy[8] = copy[8]! & ~0x0c;
         chunks.push(copy);
+      } else if (fourcc === 'ANMF') {
+        const frame = cleanWebpFrame(buf.subarray(dataStart, dataStart + size));
+        if (!frame) return { ok: false, status: 400, error: 'invalid WebP animation frame' };
+        const head = Buffer.from(buf.subarray(pos, dataStart));
+        head.writeUInt32LE(frame.length, 4);
+        chunks.push(head, frame);
       } else {
         chunks.push(buf.subarray(pos, Math.min(nextPos, buf.length)));
       }
