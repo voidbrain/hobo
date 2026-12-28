@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-031",
-  "kind": "bug",
-  "title": "Hobo does not start while another program reads its database",
-  "priority": "P2",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}

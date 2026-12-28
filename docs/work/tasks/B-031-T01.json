@@ -4,10 +4,11 @@
   "parent": "B-031",
   "title": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
   "goal": "Wait for a database that is in use for a moment, and start the test's new server once the old one has ended",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "A server started while another connection keeps the database to itself for a moment waits and starts; a failing test first",
-    "The taken share port test starts the new server only once the old program has ended, and passes with an old server that closes slowly; its limit is not longer"
+    "The taken share port test starts the new server only once the old program has ended, and passes with an old server that closes slowly; its limit is not longer",
+    "2026-12-28, closed on main ba01a4a (CI run 52308419813 green, its browser tests too) by a reader who built none of it. Replayed: without the wait the store test fails at once; when the test's new server starts before the old one has ended, the share port test fails with an old server that closes 0.3 s late; its limit is 5 seconds as before"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,16 +29,20 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement. Closed 2026-12-28.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 166,
       "note": "implemented"
+    },
+    {
+      "pr": 171,
+      "note": "closed"
     }
   ],
   "areas": [
