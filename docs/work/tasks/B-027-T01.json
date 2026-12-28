@@ -4,9 +4,10 @@
   "parent": "B-027",
   "title": "Check argument names once for every MCP tool",
   "goal": "Check argument names once for every MCP tool",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "Each tool refuses an argument its schema does not name, by that name, in the wording hobo_add_place_to_trip uses; known arguments work as now."
+    "Each tool refuses an argument its schema does not name, by that name, in the wording hobo_add_place_to_trip uses; known arguments work as now.",
+    "2026-12-28, implemented (branch coding/b-027-t01-950de397): callTool checks every call against the tool's own schema, so all six tools refuse an unknown argument as 'name: not an argument of tool'; the two per-tool lists are gone. A test first (failed on list_places), then the fix; the 50 MCP tests pass. 0 h remain. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,12 @@
     "agentHours": 0.5
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 163,
+      "note": "opened by NERV from coding/b-027-t01-950de397"
+    }
+  ],
   "areas": [
     "trips"
   ]

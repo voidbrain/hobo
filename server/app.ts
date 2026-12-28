@@ -416,8 +416,23 @@ export function placesHandler(
           const current = store.get(id);
           if (!current) throw new HttpError(404, ['no such place']);
           assertUnchanged(req, 'place', current.updatedAt);
+          const images = checked.value.images;
+          if (images) {
+            const own = new Set(current.images);
+            if (images.some((name) => !own.has(name)))
+              throw new HttpError(400, [
+                'images can only reorder or remove the place’s own images',
+              ]);
+          }
           const place = store.update(id, checked.value);
           if (!place) throw new HttpError(404, ['no such place']);
+          if (images) {
+            unlinkIfUnreferenced(
+              store,
+              imagesDir,
+              current.images.filter((name) => !images.includes(name)),
+            );
+          }
           return send(res, 200, place);
         }
         if (req.method === 'DELETE') {
