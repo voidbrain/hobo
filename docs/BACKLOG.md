@@ -3,7 +3,7 @@
 Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9 h agent + 2.5 h owner across 21 open steps of 14 features. Generated from the task files.
+**Remaining effort:** 12.25 h agent + 2.5 h owner across 26 open steps of 14 features and 5 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -102,6 +102,88 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### <a id="b-025"></a>[🐞 B-025](#top)
+
+**The leg-cache test does not depend on today's date**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-025-T01 — Give the leg-cache test a fixed clock (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | A route test stores a leg dated 2026-11-26 and reads it back with the real clock. Legs expire after 30 days, so the test fails since 2026-12-26 and CI on main is red, with no fault in the app. |
+| **Reproduce** | Run npx ng test --watch=false on 8b86fa4 on 2026-12-26 or later: 1 of 258 fails, 'fetches an uncached route once and serves subsequent lookups from the leg cache'. With the process clock 20 days back all 258 pass. |
+| **Check** | The test passes on any date; both suites pass with the clock moved by 45, 400, 3650 and -400 days. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — Give the leg-cache test a fixed clock | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-025.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: B-025-T01: [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-026"></a>[🐞 B-026](#top)
+
+**A trip name that two trips share is asked back**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id (Planned).
+
+| | |
+|---|---|
+| **Issue** | The MCP tools take a trip by id or name. When two trips have the same full name, the older one is taken without a word, also by hobo_add_place_to_trip, which then writes into it. A part of a name that matches several trips is refused, as DESIGN.md says; an equal full name is not. |
+| **Reproduce** | Save two trips named Agosto, 2025 and 2026. get_trip with trip Agosto answers the 2025 one; hobo_add_place_to_trip with tripId Agosto adds the stop to 2025-08-01 and reports success. |
+| **Check** | A full name shared by two or more trips is refused by every tool that takes a trip, nothing is written, and the refusal tells the trips apart by dates and id; an id, or a full name only one trip has, works as now. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-026-t01"></a>B-026-T01 — Refuse a trip name that several trips share, and tell them apart by dates and id | — | 0 h | 0.75 h | Planned | trips |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-026.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
@@ -558,6 +640,129 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### <a id="b-027"></a>[🐞 B-027](#top)
+
+**The MCP read tools refuse an argument they do not know**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.5 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-027-T01 — Check argument names once for every MCP tool (Planned).
+
+| | |
+|---|---|
+| **Issue** | list_places, get_trip and trip_totals declare additionalProperties false but ignore an unknown argument. A misspelled day gives the totals of the whole trip, a misspelled category every place. The write tools already refuse it by name (F-018-T02). |
+| **Reproduce** | Call trip_totals with trip and dya 2026-08-01: the answer has scope 'whole trip' and no error. Call list_places with catgory: every place comes back. |
+| **Check** | Each tool refuses an argument its schema does not name, by that name, in the wording hobo_add_place_to_trip uses; known arguments work as now. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-027-t01"></a>B-027-T01 — Check argument names once for every MCP tool | — | 0 h | 0.5 h | Planned | trips |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.5 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-027.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-028"></a>[🐞 B-028](#top)
+
+**Changing a place's image list keeps files and list in step**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.75 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones (Planned).
+
+| | |
+|---|---|
+| **Issue** | PATCH /api/places/:id accepts any image names: one with no file, or one of another place. Names taken out of the list leave their file and credit behind, while DELETE of the image removes both. No page sends this field today; only a direct caller of the local API does. |
+| **Reproduce** | PATCH the image list to one invented name: 200, and the image answers 404. Upload a photo, then PATCH an empty list: 200, and the file is still in the images folder. |
+| **Check** | A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-028-t01"></a>B-028-T01 — Accept only the place's own images in a PATCH and clean up the removed ones | — | 0 h | 0.75 h | Planned | trips |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.75 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-028.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### <a id="b-029"></a>[🐞 B-029](#top)
+
+**Saved photos keep only the parts an image needs**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 1 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-029-T01 — Keep a list of needed image parts instead of a list of removed ones (Planned).
+
+| | |
+|---|---|
+| **Issue** | PNG and WebP photos are cleaned by a list of known metadata parts to remove, so a part not on the list is stored and also served on the share page. DESIGN.md promises that EXIF, GPS, XMP and comments are gone; other containers for such data pass. |
+| **Reproduce** | Upload a PNG with a text part and a private part, both with invented text: the first is gone, the second is in the stored file. The same with an unlisted WebP part (sanitizeImage). |
+| **Check** | PNG and WebP keep a named list of parts needed to show the picture (colour, transparency and animation included) and drop every other; pictures look the same; photos saved before are cleaned when they are served on the share page, as now. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-029-t01"></a>B-029-T01 — Keep a list of needed image parts instead of a list of removed ones | — | 0 h | 1 h | Planned | trips |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 1 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-029.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
