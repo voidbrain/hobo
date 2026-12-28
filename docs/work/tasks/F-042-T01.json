@@ -4,11 +4,12 @@
   "parent": "F-042",
   "title": "Say before saving how many stops the new dates would remove, in every plan",
   "goal": "Say before saving how many stops the new dates would remove, in every plan",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Before saving, the trip editor says how many stops the new dates would remove, and in which plan; nothing is said while the dates are not a valid range or no stop leaves",
     "The stops stay in the open form until Save: changing the dates back shows them again, also after another stop was added",
-    "The words fit both answers of F-042-T02; the rule itself is unchanged"
+    "The words fit both answers of F-042-T02; the rule itself is unchanged",
+    "2026-12-28, closed: reviewed by the main session, which did not build it, at b5a9ce29a (CI green there), merged with #167. (1) datesWarning counts per plan through stopsOutside and is empty for an invalid range or when no stop leaves (unit and page tests: both plans, one stop, an unsaved trip); (2) setDays keeps the stops of the left dates until Save (a test adds a stop and changes the dates back; the browser test saves both stops back); (3) reconcileTripDays is untouched and the words hold for both answers of F-042-T02"
   ],
   "dependsOn": [],
   "resources": [
@@ -35,13 +36,19 @@
     "estimate": "1 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 1
+    "agentHours": 0,
+    "baselineAgentHours": 1,
+    "estimateAgentHours": 1
   },
   "category": "code",
   "prs": [
     {
       "pr": 167,
       "note": "implemented"
+    },
+    {
+      "pr": 168,
+      "note": "closed"
     }
   ],
   "areas": [
