@@ -61,7 +61,10 @@
       @if (editorForm.endDate().touched() && editorForm.endDate().errors().length) {
         <p id="trip-end-error" class="field-error" role="alert">An end date is required.</p>
       }
-      <p id="dates-warning" class="dates-warning" role="status">{{ datesWarning() }}</p>
+      <div class="dates-status" role="status">
+        <p id="dates-note" class="dates-note">{{ datesNote() }}</p>
+        <p id="dates-warning" class="dates-warning">{{ datesWarning() }}</p>
+      </div>
 
       <fieldset>
         <legend>From</legend>
@@ -122,9 +125,11 @@
       <section class="stop-picker" aria-labelledby="stops-title">
         <h3 id="stops-title">Stops</h3>
         <label for="stop-date">Add a stop to this day</label>
-        <select id="stop-date" [value]="activeDate()" (change)="setSelectedDate($event)">
+        <select id="stop-date" (change)="setSelectedDate($event)">
           @for (day of tripDays(); track day.date) {
-            <option [value]="day.date">{{ day.date }}</option>
+            <option [value]="day.date" [selected]="day.date === activeDate()">
+              {{ day.date }}
+            </option>
           }
         </select>
 

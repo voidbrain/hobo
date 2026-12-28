@@ -20,6 +20,9 @@ import {
   addTripStop,
   customEndpoint,
   moveTripStop,
+  daysApart,
+  moveDate,
+  moveTripDays,
   reconcileTripDays,
   stopsOutside,
   removeTripStop,
@@ -103,11 +106,23 @@ export class TripsPage {
       when: ({ valueOf }) => valueOf(path.toChoice) === 'custom',
     });
   });
-  protected readonly savedDays = signal<TripDay[]>([]);
+  /** The form's start date, or the last one it had while the field holds none. */
+  private readonly formStart = linkedSignal<string, string>({
+    source: () => this.model().startDate,
+    computation: (start, before) => start || (before?.value ?? ''),
+  });
+  /** What the form ties to a day moves with its start date: day 1 stays day 1 (F-042-T03). */
+  private movesWithStart<T>(initial: T, move: (value: T, from: string, to: string) => T) {
+    return linkedSignal<string, T>({
+      source: this.formStart,
+      computation: (start, before) => (before ? move(before.value, before.source, start) : initial),
+    });
+  }
+  protected readonly savedDays = this.movesWithStart<TripDay[]>([], moveTripDays);
   protected readonly tripDays = computed(() =>
     reconcileTripDays(this.model().startDate, this.model().endDate, this.savedDays()),
   );
-  protected readonly selectedDate = signal('');
+  protected readonly selectedDate = this.movesWithStart('', moveDate);
   protected readonly activeDate = computed(() => {
     const days = this.tripDays();
     const selected = this.selectedDate();
@@ -150,7 +165,9 @@ export class TripsPage {
   });
 
   /** Days the summary and the map show; none ticked is the whole trip (F-004-T03). */
-  protected readonly shownDays = signal<string[]>([]);
+  protected readonly shownDays = this.movesWithStart<string[]>([], (dates, from, to) =>
+    dates.map((date) => moveDate(date, from, to)),
+  );
   protected readonly shown = computed(() => {
     const days = this.tripDays();
     // A ticked day the trip no longer has is dropped, so the summary never shows an empty filter.
@@ -235,12 +252,9 @@ export class TripsPage {
     const model = this.model();
     const from = this.endpoint(model.fromChoice, model.fromCustomName, 'from');
     const to = this.endpoint(model.toChoice, model.toCustomName, 'to');
-    const active = this.editingTrip()?.activeVariantId;
-    return this.variants().map((variant) => {
-      const days =
-        variant.id === active
-          ? this.tripDays()
-          : reconcileTripDays(model.startDate, model.endDate, variant.days);
+    const plans = this.planDays();
+    return this.variants().map((variant, index) => {
+      const days = reconcileTripDays(model.startDate, model.endDate, plans[index]!.days);
       return { variant, days, specs: tripLegSpecs(from, to, days, this.places()) };
     });
   });
@@ -259,33 +273,60 @@ export class TripsPage {
       ),
     }));
   });
-  /** Said before Save when the form's dates leave out days that have stops, in any plan (F-042-T01). */
+  /** Every plan's days on the form's dates; a trip not saved yet has one plan without a name. */
+  private readonly planDays = computed(() => {
+    const trip = this.editingTrip();
+    if (!trip) return [{ name: '', days: this.savedDays() }];
+    return trip.variants.map(({ id, name, days }) => ({
+      name,
+      days:
+        id === trip.activeVariantId
+          ? this.savedDays()
+          : moveTripDays(days, trip.startDate, this.formStart()),
+    }));
+  });
+  /** Said before Save when the saved stops move with the start date (F-042-T03). */
+  protected readonly datesNote = computed(() => {
+    const trip = this.editingTrip();
+    const days = trip ? daysApart(trip.startDate, this.formStart()) : 0;
+    const plans = this.planDays();
+    if (!days || !this.tripDays().length) return '';
+    if (!plans.some((plan) => plan.days.some((day) => day.stops.length))) return '';
+    const by = `${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'} ${days > 0 ? 'later' : 'earlier'}`;
+    const where = plans.length > 1 ? ', in every plan' : '';
+    return `All stops move with the start date, ${by}: day 1 stays day 1${where}.`;
+  });
+  /** Said before Save: the stops past the form's last day, in any plan, which Save leaves out (F-042-T01). */
   protected readonly datesWarning = computed(() => {
     const { startDate, endDate } = this.model();
-    const active = this.editingTrip()?.activeVariantId;
-    const outside = (days: readonly TripDay[]) => stopsOutside(startDate, endDate, days);
-    const plans = this.variants()
-      .map(({ id, name, days }) => ({
-        name,
-        count: outside(id === active ? this.savedDays() : days),
-      }))
-      .filter((plan) => plan.count > 0);
-    const count = this.editingTrip()
-      ? plans.reduce((sum, plan) => sum + plan.count, 0)
-      : outside(this.savedDays());
+    const plans = this.planDays();
+    const past = plans
+      .map(({ name, days }) => ({ name, stops: stopsOutside(startDate, endDate, days) }))
+      .filter(({ stops }) => stops.length);
+    const count = past.reduce((sum, { stops }) => sum + stops.length, 0);
     if (count === 0) return '';
-    const where =
-      this.variants().length > 1
-        ? ` (${plans.map((plan) => `${plan.count} in ${plan.name}`).join(', ')})`
-        : '';
+    const names = past
+      .map(({ name, stops }) => {
+        const places = stops.map((id) => this.placeName(id)).join(', ');
+        return plans.length > 1 ? `${places} (${name})` : places;
+      })
+      .join('; ');
     return count === 1
-      ? `1 stop${where} is on a day outside these dates. Saving removes it from the trip. To keep it, change the dates back.`
-      : `${count} stops${where} are on days outside these dates. Saving removes them from the trip. To keep them, change the dates back.`;
+      ? `1 stop is past the last day: ${names}. Saving removes it from the trip. To keep it, choose a later end date.`
+      : `${count} stops are past the last day: ${names}. Saving removes them from the trip. To keep them, choose a later end date.`;
   });
   protected readonly hasStops = computed(() => this.tripDays().some((day) => day.stops.length));
   /** What-if scratch (F-005-T02): each day's stop order and the stops left out; null when closed. */
-  protected readonly whatIf = signal<{ order: Map<string, string[]>; omit: Set<string> } | null>(
+  protected readonly whatIf = this.movesWithStart<{
+    order: Map<string, string[]>;
+    omit: Set<string>;
+  } | null>(
     null,
+    (scratch, from, to) =>
+      scratch && {
+        order: new Map([...scratch.order].map(([date, ids]) => [moveDate(date, from, to), ids])),
+        omit: scratch.omit,
+      },
   );
   /** The scratch as days, or null when the editor's stops changed under it. */
   protected readonly whatIfScenario = computed(() => {
@@ -825,7 +866,8 @@ export class TripsPage {
 
   private stopsChanged(trip: Trip): boolean {
     const model = this.model();
-    const saved = reconcileTripDays(model.startDate, model.endDate, trip.days);
+    const moved = moveTripDays(trip.days, trip.startDate, this.formStart());
+    const saved = reconcileTripDays(model.startDate, model.endDate, moved);
     return JSON.stringify(saved) !== JSON.stringify(this.tripDays());
   }
 
@@ -838,7 +880,7 @@ export class TripsPage {
       this.trips.update((trips) => trips.map((trip) => (trip.id === updated.id ? updated : trip)));
       if (run !== this.formRun) return;
       this.openedVersion = updated.updatedAt;
-      this.savedDays.set(updated.days);
+      this.savedDays.set(moveTripDays(updated.days, updated.startDate, this.formStart()));
       const active = updated.variants.find((variant) => variant.id === updated.activeVariantId);
       this.status.set(`Editing ${active?.name ?? 'the plan'}.`);
     } catch (error) {
@@ -942,7 +984,7 @@ export class TripsPage {
     this.tagFilter.set('');
   }
 
-  /** Takes the edited days; stops on dates the form has left stay in it until Save, so changing back shows them. */
+  /** Takes the edited days; stops past the form's last day stay in it until Save, so a later end shows them. */
   private setDays(days: readonly TripDay[]): void {
     const shown = new Set(days.map((day) => day.date));
     this.savedDays.update((saved) => [...saved.filter((day) => !shown.has(day.date)), ...days]);

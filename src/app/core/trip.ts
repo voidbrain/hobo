@@ -138,11 +138,32 @@ export function reconcileTripDays(
   }));
 }
 
-/** How many stops `reconcileTripDays` would drop: those on dates outside the range; 0 when it is not valid. */
-export function stopsOutside(startDate: string, endDate: string, days: readonly TripDay[]): number {
+/** The stops `reconcileTripDays` would drop: those on dates outside the range; none when it is not valid. */
+export function stopsOutside(
+  startDate: string,
+  endDate: string,
+  days: readonly TripDay[],
+): string[] {
   const dates = new Set(datesBetween(startDate, endDate));
-  if (dates.size === 0) return 0;
-  return days.reduce((sum, day) => sum + (dates.has(day.date) ? 0 : day.stops.length), 0);
+  if (dates.size === 0) return [];
+  return days.flatMap((day) => (dates.has(day.date) ? [] : day.stops));
+}
+
+/** Whole days from `from` to `to`; 0 when one of them is not a date. */
+export function daysApart(from: string, to: string): number {
+  const [start, end] = [parseIsoDateUtc(from), parseIsoDateUtc(to)];
+  return start === null || end === null ? 0 : Math.round((end - start) / MS_PER_DAY);
+}
+
+/** `date` moved by as many days as a trip's start moved: day 1 stays day 1 (F-042). */
+export function moveDate(date: string, from: string, to: string): string {
+  const ms = parseIsoDateUtc(date);
+  return ms === null ? date : formatUtcDate(ms + daysApart(from, to) * MS_PER_DAY);
+}
+
+/** `days` on the dates they have once the trip's start moved from `from` to `to`. */
+export function moveTripDays(days: readonly TripDay[], from: string, to: string): TripDay[] {
+  return days.map((day) => ({ date: moveDate(day.date, from, to), stops: [...day.stops] }));
 }
 
 /** Pure helper: appends `placeId` (or inserts at `index`) on `date`. */
@@ -382,12 +403,18 @@ export function removeVariant(
 
 /**
  * Applies a trip update to the variants: `days` replaces the active variant's days, and when the
- * trip's dates change every variant is reconciled to them (stops on kept dates stay).
+ * trip's dates change every variant moves with the start (`startWas` before) and ends with the trip.
  */
 export function applyTripPatchToVariants(
   variants: readonly TripVariant[],
   activeId: string,
-  next: { startDate: string; endDate: string; datesChanged: boolean; days?: TripDay[] },
+  next: {
+    startDate: string;
+    endDate: string;
+    startWas: string;
+    datesChanged: boolean;
+    days?: TripDay[];
+  },
 ): TripVariant[] {
   const active = activeVariant(variants, activeId).id;
   return variants.map((v) => {
@@ -395,7 +422,11 @@ export function applyTripPatchToVariants(
       v.id === active && next.days
         ? cloneDays(next.days)
         : next.datesChanged
-          ? reconcileTripDays(next.startDate, next.endDate, v.days)
+          ? reconcileTripDays(
+              next.startDate,
+              next.endDate,
+              moveTripDays(v.days, next.startWas, next.startDate),
+            )
           : cloneDays(v.days);
     return { id: v.id, name: v.name, days };
   });
@@ -571,7 +602,8 @@ export function validateTripPatch(
       if ('error' in checked) errors.push(checked.error);
       else patch.days = checked.value;
     } else if ('startDate' in raw || 'endDate' in raw) {
-      patch.days = reconcileTripDays(nextStart, nextEnd, current.days);
+      const moved = moveTripDays(current.days, current.startDate, nextStart);
+      patch.days = reconcileTripDays(nextStart, nextEnd, moved);
     }
   }
 

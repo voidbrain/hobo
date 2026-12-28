@@ -4,6 +4,7 @@ import {
   datesBetween,
   moveTripStop,
   reconcileTripDays,
+  moveTripDays,
   stopsOutside,
   removeTripStop,
   tripPlaceIds,
@@ -41,16 +42,33 @@ describe('trip domain model and pure helpers (F-003-T01)', () => {
     ]);
   });
 
-  it('counts the stops on dates outside a range, and none for a range that is not valid (F-042-T01)', () => {
+  it('names the stops on dates outside a range, and none for a range that is not valid (F-042-T01)', () => {
     const days = [
       { date: '2026-08-01', stops: ['a', 'b'] },
       { date: '2026-08-02', stops: ['a'] },
     ];
-    expect(stopsOutside('2026-08-01', '2026-08-02', days)).toBe(0);
-    expect(stopsOutside('2026-08-02', '2026-08-03', days)).toBe(2);
-    expect(stopsOutside('2026-09-01', '2026-09-02', days)).toBe(3);
-    expect(stopsOutside('2026-09-01', '2026-08-02', days)).toBe(0);
-    expect(stopsOutside('', '2026-08-02', days)).toBe(0);
+    expect(stopsOutside('2026-08-01', '2026-08-02', days)).toEqual([]);
+    expect(stopsOutside('2026-08-01', '2026-08-01', days)).toEqual(['a']);
+    expect(stopsOutside('2026-08-02', '2026-08-03', days)).toEqual(['a', 'b']);
+    expect(stopsOutside('2026-09-01', '2026-08-02', days)).toEqual([]);
+    expect(stopsOutside('', '2026-08-02', days)).toEqual([]);
+  });
+
+  it('moves days by as many days as the start moves, over months, years and clock changes (F-042-T03)', () => {
+    const days = [
+      { date: '2026-12-31', stops: ['a'] },
+      { date: '2027-01-01', stops: ['b'] },
+    ];
+    expect(moveTripDays(days, '2026-12-31', '2027-01-07')).toEqual([
+      { date: '2027-01-07', stops: ['a'] },
+      { date: '2027-01-08', stops: ['b'] },
+    ]);
+    expect(moveTripDays(days, '2026-12-31', '2026-03-28').map((d) => d.date)).toEqual([
+      '2026-03-28',
+      '2026-03-29',
+    ]);
+    expect(moveTripDays(days, '2026-12-31', '2026-12-31')).toEqual(days);
+    expect(moveTripDays(days, '2026-12-31', '')).toEqual(days);
   });
 
   it('adds, removes and moves stops across days purely and collects referenced place ids', () => {
@@ -197,6 +215,16 @@ describe('trip domain model and pure helpers (F-003-T01)', () => {
         ],
       },
     });
+
+    // F-042-T03: day 1 stays day 1; a day past the new end goes.
+    const moved = validateTripPatch({ startDate: '2026-11-05', endDate: '2026-11-07' }, existing);
+    expect(moved.ok && moved.value.days).toEqual([
+      { date: '2026-11-05', stops: ['p-1'] },
+      { date: '2026-11-06', stops: ['p-2'] },
+      { date: '2026-11-07', stops: [] },
+    ]);
+    const shorter = validateTripPatch({ startDate: '2026-10-02' }, existing);
+    expect(shorter.ok && shorter.value.days).toEqual([{ date: '2026-10-02', stops: ['p-1'] }]);
   });
 });
 

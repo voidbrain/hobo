@@ -249,16 +249,30 @@ input[type='checkbox'] {
   font-weight: 600;
 }
 
-/* Without words it stays in the page, so that a screen reader hears them when they come. */
+/* One status region that stays in the page, so that a screen reader hears the words when they come. */
+.dates-status {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.dates-status,
 .dates-warning {
   grid-column: 1 / -1;
-  margin: 0;
-  font-weight: 600;
+}
 
-  &:not(:empty) {
-    padding: var(--space-2) var(--space-3);
-    border-inline-start: var(--space-1) solid var(--color-danger);
+.dates-note,
+.dates-warning {
+  margin: 0;
+
+  &:empty {
+    display: none;
   }
+}
+
+.dates-warning {
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: var(--space-1) solid var(--color-danger);
+  font-weight: 600;
 }
 
 @media (min-width: 720px) {

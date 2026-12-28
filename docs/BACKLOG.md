@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `7d88257`. PRs #147–#167 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 12.75 h agent + 2.75 h owner across 29 open steps of 15 features and 6 other records. Generated from the task files.
+**Remaining effort:** 14.25 h agent + 2.5 h owner across 29 open steps of 15 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -488,9 +488,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
+| 🟡 Implemented | 🔶 P2 | 🟡 Medium | 1.5 h | — | — | 🤖 | — | — |
 
-🧑 **→** Next: [🤔](work/records/F-042.md) F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? (Planned).
+💻 **→** Next: F-042-T03 — The stops of every plan move along when a trip's start moves (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -502,14 +502,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-042-t02"></a>F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? | — | 0 h | 0 h agent + 0.25 h owner | Planned | trips | [🤔](work/records/F-042.md) | [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded |
-| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
+| 🟡 Medium | <a id="f-042-t03"></a>F-042-T03 — The stops of every plan move along when a trip's start moves | — | 0 h | 1.5 h | Implemented; verification pending | trips | 🤖 | [PR #169](https://github.com/voidbrain/hobo/pull/169) implemented |
+| 🟡 Medium | **Total** | 1 h (1 of 3 steps) | 0 h (0 of 3 steps recorded) | 1.5 h | 2 of 3 completed | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-042-t01"></a>F-042-T01 — Say before saving how many stops the new dates would remove, in every plan | 1 h | 0 h | Completed | [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed |
+| — | <a id="f-042-t02"></a>F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? | — | 0 h | Completed | [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded |
 
 </details>
 
@@ -520,7 +521,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-042-T01: [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed · F-042-T02: [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded. — |
+| PR / evidence | Steps: F-042-T01: [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed · F-042-T02: [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded · F-042-T03: [PR #169](https://github.com/voidbrain/hobo/pull/169) implemented. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |

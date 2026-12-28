@@ -63,9 +63,9 @@ A trip (`src/app/core/trip.ts`) spans one or more calendar days (`YYYY-MM-DD`, i
 | `to` | `{ name, location, placeId }` or `null` | `settings.home` | endpoint; if `placeId` is set, the place must exist |
 | `days` | `{ date, stops }[]` | empty `stops` for each date in `[startDate..endDate]` | dates match `datesBetween(startDate, endDate)` in order; each stop is an existing `place.id` |
 
-Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `stopsOutside`, `addTripStop`, `removeTripStop`, `moveTripStop`, `tripPlaceIds`) keep date-range reconciliation and stop reordering in the framework-free core.
+Pure helpers in `src/app/core/trip.ts` (`datesBetween`, `reconcileTripDays`, `moveTripDays`, `stopsOutside`, `addTripStop`, `removeTripStop`, `moveTripStop`, `tripPlaceIds`) keep date-range reconciliation and stop reordering in the framework-free core.
 
-When the dates in the trip editor leave out days that have stops, in any plan, the editor says before Save how many stops and in which plan; until Save they stay in the form, and the old dates bring them back (F-042-T01).
+A trip that moves keeps its plans (owner, 2026-12-28, F-042): when the start moves, every stop of every plan moves by the same number of days, also when the end stays as it is; when only the end changes, nothing moves. Only a trip that gets shorter loses stops, those past its last day. The trip editor says before Save that the stops move and by how many days, and names the stops past the last day with their plan; until Save they stay in the form, and a later end shows them again. Save sends one request and the server writes one row, so it changes everything or nothing. A trip holds no other data with a date: no day notes, bookings or times.
 
 | Method and path | Body | Answer |
 |---|---|---|
@@ -74,7 +74,7 @@ When the dates in the trip editor leave out days that have stops, in any plan, t
 | `GET /api/trips` | | 200, trips in the order they were added |
 | `POST /api/trips` | a new trip (`from` and `to` default to `settings.home`) | 201 with the trip and its `location` header; 400 with `errors` |
 | `GET /api/trips/:id` | | 200 or 404 |
-| `PATCH /api/trips/:id` | fields to change; changing `startDate`/`endDate` reconciles `days`: dates still in range keep their stops, stops on dates outside the new range are dropped | 200, 400, 404 or 412 |
+| `PATCH /api/trips/:id` | fields to change; when `startDate` moves, the stops of every plan move by the same number of days (day 1 stays day 1); stops past the new last day are dropped, days added at the end are empty; `days`, when sent, are the active plan's days on the new dates | 200, 400, 404 or 412 |
 | `DELETE /api/trips/:id` | | 204 or 404 |
 
 A write to a trip, its variants or a place's fields may name the version it read, `If-Match: "<updatedAt>"`. When it has changed since, the answer is 412 and nothing is written. The trip editor always sends it, so it cannot drop a stop that NERV or another tab added while it was open (B-020); without the header the write goes through. The place form reads the place again on Save and sends only the fields changed in it: a field that changed only elsewhere stays, and one that changed on both sides is refused. Both pages take one save at a time and are left only once it is answered; after 30 seconds without an answer they say that it may or may not have been saved (B-021).

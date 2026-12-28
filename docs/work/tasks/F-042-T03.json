@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "F-042-T03",
+  "parent": "F-042",
+  "title": "The stops of every plan move along when a trip's start moves",
+  "goal": "Day 1 stays day 1, in every plan, in the form and through the API",
+  "status": "implemented",
+  "acceptance": [
+    "When the start moves, every stop of every plan moves by the same number of days, and with it what the form ties to a day; when only the end changes nothing moves",
+    "A shorter trip leaves out only the stops past its last day, and the warning names those and only those; a longer trip gets empty days at its end",
+    "The form says before Save that the stops move; Save writes all or nothing; PATCH /api/trips/:id follows the same rule"
+  ],
+  "dependsOn": [
+    "F-042-T01",
+    "F-042-T02"
+  ],
+  "resources": [
+    "src/app/core/trip.ts",
+    "src/app/core/trip.spec.ts",
+    "src/app/core/trip-variants.spec.ts",
+    "src/app/pages/trips/**",
+    "server/store.ts",
+    "server/trips.test.ts",
+    "e2e/trip-dates.spec.ts",
+    "docs/DESIGN.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/work/records/F-042.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
+    "reviewed": "2026-12-28",
+    "agentHours": 1.5
+  },
+  "category": "code",
+  "prs": [
+    {
+      "pr": 169,
+      "note": "implemented"
+    }
+  ],
+  "areas": [
+    "trips"
+  ]
+}
