@@ -9,6 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 3 | 2 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1464,6 +1465,189 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-11-25 |
 | Verification | Page, server and browser tests; walkthroughs in docs/acceptance/F-003-T03 and F-003-T04. No model has run the Home cases of the Gauntlet pack: nerv:F-120-T11. |
 | Reviewed | 2026-11-27 |
+
+</details>
+
+---
+
+<a id="archive-week-2026-12-28"></a>
+## Closed 2026-12-28
+
+### B-023
+
+**README names the backup command and says NERV's connection is still to be made**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: #151 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it.
+
+| | |
+|---|---|
+| **Issue** | README.md says NERV reads and changes trips, although the lasting connection (F-037-T02) is planned, and does not name npm run backup and its schedule templates (F-019). |
+| **Reproduce** | Read README.md beside the code, npm and the step records on origin/main (2026-12-23); compare with package.json and docs/DESIGN.md, Backup. |
+| **Check** | README says NERV can, and names the backup command with a link to its section. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: #151 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it. 2026-12-22: opened; first step B-023-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | README.md says NERV can read and change trips once it is connected, and names npm run backup with a link to docs/DESIGN.md, Backup. The command as written made a backup of an invented trip folder, with its database in it. |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### B-024
+
+**Agent rules describe the project as it is on main**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: #154 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it.
+
+| | |
+|---|---|
+| **Issue** | AGENTS.md leaves out the required e2e job and its command, and calls the map providers planned although they are built. |
+| **Reproduce** | Read the lines named in the Issue at the commit before this fix, against the files, scripts, records and GitHub settings they describe (prompt audit, 2026-12-23). |
+| **Check** | The required jobs match GitHub's branch protection, the command list has npm run e2e, and the map lines describe src/app/maps/ and server/. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: #154 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it. 2026-12-23: opened; first step B-024-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-23 |
+| Verification | AGENTS.md line 25 requires check and e2e; GitHub's branch protection answers the same two. Line 42 has npm run e2e; line 8 describes src/app/maps/ and server/ as they are. |
+| Reviewed | 2026-12-23 |
+
+</details>
+
+---
+
+### F-035
+
+**A PR that changes only records skips the heavy CI steps**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: #148 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it.
+
+| | |
+|---|---|
+| **Issue** | CI runs every step on every PR (1.7 min, 2 jobs, median of eight runs on 2026-12-22), also when only records changed: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
+| **Reproduce** | Open a PR that changes only docs/work/**: every test step runs. |
+| **Check** | A records-only PR skips the heavy steps, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: #148 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it. 2026-12-22: opened; first step F-035-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | Read from GitHub's step results: #157, one record file, skipped tests, server tests, coverage, types, build and browser tests, and both required checks reported success; #158, code, ran every one of them. That a train, a push to main and a failed plan run everything is read in ci.yml, not seen. |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-038
+
+**Hobo's service tells NERV what it is: name, version and last use**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: #158 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it.
+
+| | |
+|---|---|
+| **Issue** | Owner 2026-12-22 in chat: "on nerv or standalone a dashboard to open apps? even run if npm not running?", then "launcher ok". NERV plans one Apps page (nerv:F-265) that starts, stops and opens each app without a terminal. Hobo's service (F-037, pull request 123) starts with the Mac and runs from its own copy; NERV cannot yet ask it which app and version answers. |
+| **Reproduce** | Ask the service which app and version it is: no answer names them. |
+| **Check** | The installed copy holds the small file that names the app, and the service answers with its id, version and last use; no place, trip or key is in either; the service stays always on. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: #158 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it. 2026-12-22: opened; first step F-038-T01. Order: after the River and the printer work (owner session, 2026-12-22).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | The five tests of the file and the answer pass on main (app-health.test.ts, service.test.ts). The answer holds app, version, last use and busy only. The file, private to the user, also names the code checkout it was built from, as NERV's app contract asks; no place, trip or key. |
+| Reviewed | 2026-12-22 |
+
+</details>
+
+---
+
+### F-039
+
+**Reconcile 🦺 Harness 14.9.0 to 14.13.0**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-28: #148 and #152 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it.
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness 14.13.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps. Hobo is on 14.9.0. |
+| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.0. |
+| **Check** | check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-28: #148 and #152 merged; main CI run 52286748299 on a216f01 green. Checked on 2026-12-28 on main by a reader who built none of it. 2026-12-22: opened; first step F-039-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-22 |
+| Verification | All 79 copied files are byte for byte those of the template's tag v14.14.0, which followed 14.13.0. Not compared again: the adapted files, line by line. Template 14.16.0 is out and is no part of this record. |
+| Reviewed | 2026-12-22 |
 
 </details>
 

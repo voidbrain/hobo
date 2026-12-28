@@ -1,9 +1,9 @@
 # <a id="top"></a>Hobo backlog
 
-Current work ledger, reviewed 22 December 2026 against main `801e637`. PRs #134–#146 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
+Current work ledger, reviewed 28 December 2026 against main `7d88257`. PRs #147–#167 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 13.75 h agent + 2.75 h owner across 30 open steps of 15 features and 6 other records. Generated from the task files.
+**Remaining effort:** 12.75 h agent + 2.75 h owner across 29 open steps of 15 features and 6 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -54,54 +54,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-22 |
 | Verification | Pending |
 | Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="b-024"></a>[🐞 B-024](#top)
-
-**Agent rules describe the project as it is on main**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | AGENTS.md leaves out the required e2e job and its command, and calls the map providers planned although they are built. |
-| **Reproduce** | Read the lines named in the Issue at the commit before this fix, against the files, scripts, records and GitHub settings they describe (prompt audit, 2026-12-23). |
-| **Check** | The required jobs match GitHub's branch protection, the command list has npm run e2e, and the map lines describe src/app/maps/ and server/. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-024-t01"></a>B-024-T01 — Agent rules describe the project as it is on main | — | 0 h | Completed | [PR #154](https://github.com/voidbrain/hobo/pull/154) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-024.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-024-T01: [PR #154](https://github.com/voidbrain/hobo/pull/154) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-23 |
-| Verification | Pending |
-| Reviewed | 2026-12-23 |
 
 </details>
 
@@ -530,63 +482,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="f-038"></a>[✨ F-038](#top)
-
-**Hobo's service tells NERV what it is: name, version and last use**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | Owner 2026-12-22 in chat: "on nerv or standalone a dashboard to open apps? even run if npm not running?", then "launcher ok". NERV plans one Apps page (nerv:F-265) that starts, stops and opens each app without a terminal. Hobo's service (F-037, pull request 123) starts with the Mac and runs from its own copy; NERV cannot yet ask it which app and version answers. |
-| **Reproduce** | Ask the service which app and version it is: no answer names them. |
-| **Check** | The installed copy holds the small file that names the app, and the service answers with its id, version and last use; no place, trip or key is in either; the service stays always on. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | 0.5 h | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-038-t01"></a>F-038-T01 — The installed copy's file and the health answer | 0.5 h | 0 h | Completed | [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready; [PR #158](https://github.com/voidbrain/hobo/pull/158) implemented |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-038.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-038-T01: [PR #127](https://github.com/voidbrain/hobo/pull/127) recorded; [PR #157](https://github.com/voidbrain/hobo/pull/157) made ready; [PR #158](https://github.com/voidbrain/hobo/pull/158) implemented. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
 ### <a id="f-042"></a>[✨ F-042](#top)
 
 **Moving a trip to other dates and the stops of its plans**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 1 h agent + 0.25 h owner | — | — | 🤖 | — | 🤔 |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | — | — | — | — | 🤔 |
 
-💻 **→** Next: F-042-T01 — Say before saving how many stops the new dates would remove, in every plan (Implemented; verification pending).
+🧑 **→** Next: [🤔](work/records/F-042.md) F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? (Planned).
 
 | | |
 |---|---|
@@ -598,9 +502,16 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | Who | PRs |
 |---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-042-t01"></a>F-042-T01 — Say before saving how many stops the new dates would remove, in every plan | — | 0 h | 1 h | Implemented; verification pending | trips | 🤖 | [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented |
 | 🟢 Small | <a id="f-042-t02"></a>F-042-T02 — Owner decides: do the stops move along when a trip gets other dates? | — | 0 h | 0 h agent + 0.25 h owner | Planned | trips | [🤔](work/records/F-042.md) | [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded |
-| 🟢 Small | **Total** | — | 0 h (0 of 2 steps recorded) | 1 h agent + 0.25 h owner | 0 of 2 completed | | | |
+| 🟢 Small | **Total** | 1 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.25 h owner | 1 of 2 completed | | | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-042-t01"></a>F-042-T01 — Say before saving how many stops the new dates would remove, in every plan | 1 h | 0 h | Completed | [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -609,7 +520,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-042-T01: [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented · F-042-T02: [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded. — |
+| PR / evidence | Steps: F-042-T01: [PR #167](https://github.com/voidbrain/hobo/pull/167) implemented; [PR #168](https://github.com/voidbrain/hobo/pull/168) closed · F-042-T02: [PR #167](https://github.com/voidbrain/hobo/pull/167) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -676,54 +587,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
-
-</details>
-
----
-
-### <a id="b-023"></a>[🐞 B-023](#top)
-
-**README names the backup command and says NERV's connection is still to be made**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | README.md says NERV reads and changes trips, although the lasting connection (F-037-T02) is planned, and does not name npm run backup and its schedule templates (F-019). |
-| **Reproduce** | Read README.md beside the code, npm and the step records on origin/main (2026-12-23); compare with package.json and docs/DESIGN.md, Backup. |
-| **Check** | README says NERV can, and names the backup command with a link to its section. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-023-t01"></a>B-023-T01 — README names the backup command and says NERV's connection is still to be made | — | 0 h | Completed | [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded; [PR #159](https://github.com/voidbrain/hobo/pull/159) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-023.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-023-T01: [PR #151](https://github.com/voidbrain/hobo/pull/151) recorded; [PR #159](https://github.com/voidbrain/hobo/pull/159) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
@@ -1040,103 +903,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
-
-</details>
-
----
-
-### <a id="f-035"></a>[✨ F-035](#top)
-
-**A PR that changes only records skips the heavy CI steps**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | CI runs every step on every PR (1.7 min, 2 jobs, median of eight runs on 2026-12-22), also when only records changed: the verification planner is off here. Owner 2026-12-22 in chat, about running only the tests a change needs: "shouldnt have been already ??", then "on on all". |
-| **Reproduce** | Open a PR that changes only docs/work/**: every test step runs. |
-| **Check** | A records-only PR skips the heavy steps, says so in the job summary and still reports every check under its own name; any other change, a train, a push to main and a failed plan run everything. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-035-t01"></a>F-035-T01 — A PR that changes only records skips the heavy CI steps | — | 0 h | Completed | [PR #117](https://github.com/voidbrain/hobo/pull/117) recorded; [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-035.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-035-T01: [PR #117](https://github.com/voidbrain/hobo/pull/117) recorded; [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
-
-</details>
-
----
-
-### <a id="f-039"></a>[✨ F-039](#top)
-
-**Reconcile 🦺 Harness 14.9.0 to 14.13.0**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | 🦺 Harness 14.13.0 is out: a safer lander and sweep, claims recovered before they expire, records-only PRs that skip the heavy CI steps. Hobo is on 14.9.0. |
-| **Reproduce** | npm run check:freshness lists the template files changed since v14.9.0. |
-| **Check** | check-harness --strict matches v14.13.0: every copied file byte-identical with the tag, adapted files carry the template diff with every project line kept; checks and CI green. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | |
-
-<details><summary>Done steps (2)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="f-039-t01"></a>F-039-T01 — Copy the changed files from v14.13.0, reconcile the adapted ones and move the stamp | — | 0 h | Completed | [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded; [PR #150](https://github.com/voidbrain/hobo/pull/150) derived closing 2026-12-23 |
-| — | <a id="f-039-t02"></a>F-039-T02 — Harness 14.13.0 to 14.14.0: cleaning up worktrees loses no commit | — | 0 h | Completed | [PR #152](https://github.com/voidbrain/hobo/pull/152) recorded |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-039.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: F-039-T01: [PR #148](https://github.com/voidbrain/hobo/pull/148) recorded; [PR #150](https://github.com/voidbrain/hobo/pull/150) derived closing 2026-12-23 · F-039-T02: [PR #152](https://github.com/voidbrain/hobo/pull/152) recorded. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-22 |
-| Verification | Pending |
-| Reviewed | 2026-12-22 |
 
 </details>
 
