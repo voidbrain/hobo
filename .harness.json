@@ -291,6 +291,10 @@
     "pauseGapMinutes": 15
   },
   "conventions": {
+    "sourceDirs": [
+      "src",
+      "server"
+    ],
     "pureDirs": [
       [
         "src/app/core/",
