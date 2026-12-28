@@ -4,9 +4,10 @@
   "parent": "B-028",
   "title": "Accept only the place's own images in a PATCH and clean up the removed ones",
   "goal": "Accept only the place's own images in a PATCH and clean up the removed ones",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
-    "A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400."
+    "A PATCH can only reorder or remove images the place has; a removed one loses its file and credit when no place uses it; any other name is a 400.",
+    "2026-12-28, implemented (branch coding/b-028-t01-b2f2c5ab), 0 h left: PATCH /api/places/:id answers 400 for an image name the place does not have, and removes the file and credit of a name taken out when no place uses it (server/place-images-patch.test.ts, written first and failing). A repeated name in the list is folded into one by the existing validation. Nothing is left to check."
   ],
   "dependsOn": [],
   "resources": [
@@ -30,7 +31,12 @@
     "agentHours": 0.75
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 164,
+      "note": "opened by NERV from coding/b-028-t01-b2f2c5ab"
+    }
+  ],
   "areas": [
     "trips"
   ]

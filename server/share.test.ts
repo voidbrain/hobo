@@ -72,15 +72,12 @@ describe('read-only share link (F-008-T04)', () => {
           notes: 'Park <behind> the gate',
           privateNotes: 'Spare key under the blue pot',
           location: { lat: -33.86, lng: 151.21 },
+          images: ['old.png'],
         }),
       })
     ).json()) as Place;
     mkdirSync(join(dataDir, 'images'), { recursive: true });
     writeFileSync(join(dataDir, 'images', 'old.png'), pngWithGps());
-    await owner(`/api/places/${place.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ images: ['old.png'] }),
-    });
     const trip = (await (
       await owner('/api/trips', {
         method: 'POST',
