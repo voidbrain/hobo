@@ -260,6 +260,7 @@ describe('the Hobo service (F-037-T01)', () => {
   });
 
   it('runs without the share page when another program took its port, and says so (F-008-T14)', async () => {
+    closesSlowly(300);
     const sharePort = await freePort();
     await installService({ ...options, sharePort });
     assert.equal((await serviceStatus(options)).shareMissing, false);
@@ -317,7 +318,7 @@ describe('the Hobo service (F-037-T01)', () => {
         close,
         `        await new Promise((done) => setTimeout(done, ${ms}));
         const last = new (process.getBuiltinModule('node:sqlite').DatabaseSync)(join(config.dataDir, 'hobo.sqlite'));
-        last.exec('CREATE TABLE last_change (n INTEGER)');
+        last.exec('CREATE TABLE IF NOT EXISTS last_change (n INTEGER)');
         last.close();
 ${close}`,
       ),
