@@ -294,6 +294,60 @@ describe('image sanitization and place images API (F-002-T03)', () => {
     }
   });
 
+  it('cleans the frames of an animated WebP too, and refuses a broken one (B-029)', () => {
+    const riffChunk = (fourcc: string, data: Buffer) => {
+      const head = Buffer.alloc(8);
+      head.write(fourcc, 0, 4, 'ascii');
+      head.writeUInt32LE(data.length, 4);
+      return Buffer.concat([head, data, Buffer.alloc(data.length % 2)]);
+    };
+    const webp = (...chunks: Buffer[]) =>
+      riffChunk('RIFF', Buffer.concat([Buffer.from('WEBP', 'ascii'), ...chunks]));
+    const vp8x = Buffer.alloc(10);
+    vp8x[0] = 0x12; // alpha and animation flags
+    const anim = riffChunk('ANIM', Buffer.alloc(6));
+    const place = Buffer.alloc(16, 1); // the frame's position, size and duration
+    const alpha = riffChunk('ALPH', Buffer.from([0x00, 0xff, 0x7f]));
+    const bits = riffChunk('VP8 ', Buffer.from([0x10, 0x02, 0x00, 0x9d, 0x01, 0x2a, 1, 0, 1, 0]));
+    const note = riffChunk('PRVT', Buffer.from('PRIVATE-INVENTED-NOTE'));
+    const frame = (...parts: Buffer[]) => riffChunk('ANMF', Buffer.concat([place, ...parts]));
+
+    const cleaned = sanitizeImage(
+      webp(riffChunk('VP8X', vp8x), anim, frame(alpha, bits, note), frame(note, bits)),
+    );
+    assert.equal(cleaned.ok, true);
+    if (cleaned.ok)
+      assert.deepEqual(
+        cleaned.data,
+        webp(riffChunk('VP8X', vp8x), anim, frame(alpha, bits), frame(bits)),
+      );
+
+    const cut = Buffer.from(bits);
+    cut.writeUInt32LE(5000, 4);
+    for (const broken of [frame(cut), frame(note), riffChunk('ANMF', Buffer.alloc(8))])
+      assert.equal(sanitizeImage(webp(riffChunk('VP8X', vp8x), anim, broken)).ok, false);
+  });
+
+  it('keeps the colour parts of an HDR PNG (B-029)', () => {
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(1, 0);
+    ihdr.writeUInt32BE(1, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 2;
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      pngChunk('IHDR', ihdr),
+      pngChunk('cICP', Buffer.from([9, 16, 0, 1])),
+      pngChunk('mDCV', Buffer.alloc(24, 1)),
+      pngChunk('cLLI', Buffer.alloc(8, 1)),
+      pngChunk('IDAT', deflateSync(Buffer.from([0x00, 0x30, 0x60, 0x90]))),
+      pngChunk('IEND', Buffer.alloc(0)),
+    ]);
+    const cleaned = sanitizeImage(png);
+    assert.equal(cleaned.ok, true);
+    if (cleaned.ok) assert.deepEqual(cleaned.data, png);
+  });
+
   it('checks file type by content bytes (rejecting disguised SVG/HTML) and enforces MAX_IMAGE_BYTES', async () => {
     const place = (await (
       await fetch(server.url + '/api/places', {
