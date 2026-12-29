@@ -1,3 +1,5 @@
+@use '../page-parts' as parts;
+
 :host {
   display: block;
 }
@@ -5,10 +7,7 @@
 .page-header,
 .place-list li,
 .form-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  @include parts.row-between;
 }
 
 .location-picker {
@@ -71,10 +70,7 @@ form,
 .place-list li,
 .place-tools,
 .taxonomy-manager {
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  @include parts.card;
 }
 
 form {

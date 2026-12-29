@@ -108,6 +108,12 @@ jobs:
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
 
+      - name: No secret, personal data or real place in a tracked file
+        run: npm run check:private
+
+      - name: No export or file that nothing uses
+        run: npm run check:unused
+
       - name: Source sizes (a file over the budget only gets shorter)
         run: npm run check:source-sizes
       - name: Rule load budgets (warnings only)
