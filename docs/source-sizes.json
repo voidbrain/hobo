@@ -1,0 +1,11 @@
+{
+  "server/app.ts": 818,
+  "server/mcp.ts": 673,
+  "server/service.test.ts": 859,
+  "server/store.ts": 707,
+  "src/app/core/trip.ts": 611,
+  "src/app/pages/places/places-page.spec.ts": 1359,
+  "src/app/pages/places/places-page.ts": 644,
+  "src/app/pages/trips/trips-page.spec.ts": 2088,
+  "src/app/pages/trips/trips-page.ts": 1057
+}

@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "kinds": [
+    "combobox",
+    "dialog",
+    "disclosure",
+    "listbox",
+    "menu",
+    "switch",
+    "tablist",
+    "toolbar"
+  ],
+  "total": 254,
+  "files": {
+    "src/app/app.html": {
+      "header": 1,
+      "nav": 1
+    },
+    "src/app/app.scss": {
+      "look": 2
+    },
+    "src/app/maps/map-view.ts": {
+      "button": 1,
+      "look": 10
+    },
+    "src/app/pages/places/place-images.ts": {
+      "button": 1,
+      "img": 1,
+      "input": 1,
+      "look": 7
+    },
+    "src/app/pages/places/places-page.html": {
+      "button": 11,
+      "copy": 12,
+      "disclosure": 1,
+      "form": 2,
+      "header": 1,
+      "input": 5,
+      "option": 22,
+      "select": 9,
+      "summary": 1,
+      "textarea": 3
+    },
+    "src/app/pages/places/places-page.scss": {
+      "copy": 8,
+      "look": 14
+    },
+    "src/app/pages/trips/trips-page.html": {
+      "[role=tab]": 1,
+      "button": 22,
+      "caption": 2,
+      "copy": 12,
+      "fieldset": 4,
+      "form": 1,
+      "header": 2,
+      "input": 11,
+      "legend": 4,
+      "option": 13,
+      "select": 5,
+      "table": 2,
+      "tablist": 1,
+      "tbody": 2,
+      "td": 8,
+      "th": 12,
+      "thead": 2,
+      "tr": 4
+    },
+    "src/app/pages/trips/trips-page.scss": {
+      "copy": 8,
+      "look": 22
+    },
+    "src/styles.scss": {
+      "look": 2
+    }
+  }
+}
