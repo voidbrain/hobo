@@ -35,5 +35,11 @@
     "basis": "Estimated 2026-12-29 at agent speed from the survey. Not a measurement.",
     "reviewed": "2026-12-29",
     "agentHours": 3
-  }
+  },
+  "prs": [
+    {
+      "pr": 173,
+      "note": "step planned"
+    }
+  ]
 }
