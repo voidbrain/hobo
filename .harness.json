@@ -311,7 +311,11 @@
           "untracked"
         ]
       ]
-    ]
+    ],
+    "uiReconciled": {
+      "version": "15.0.0",
+      "total": 254
+    }
   },
   "coverage": {
     "summary": "coverage/hobo/coverage-summary.json",
