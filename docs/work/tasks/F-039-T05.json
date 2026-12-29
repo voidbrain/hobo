@@ -42,6 +42,10 @@
     {
       "pr": 179,
       "note": "built"
+    },
+    {
+      "pr": 181,
+      "note": "the queue's records joined"
     }
   ]
 }
