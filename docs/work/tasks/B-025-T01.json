@@ -36,6 +36,10 @@
     {
       "pr": 161,
       "note": "fixed clock for the leg-cache test"
+    },
+    {
+      "pr": 177,
+      "note": "derived closing 2026-12-29"
     }
   ],
   "areas": [
