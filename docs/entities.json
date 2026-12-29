@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "read": "2026-12-22 at Hobo 9e1230a, over src/ and server/ (F-020-T02); src/ is held by check:conventions. It compares names only, so a copy under another name is found by reading and listed under repeats",
+  "read": "2026-12-22 at Hobo 9e1230a, over src/ and server/ (F-020-T02); src/ and server/ are held by check:conventions (F-020-T03). It compares names only, so a copy under another name is found by reading and listed under repeats",
   "entities": [
     {
       "id": "place",
@@ -332,7 +332,11 @@
       "truth": "The SQLite file in the data folder",
       "module": "server/store.ts (PlaceStore)",
       "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep.",
+      "file": "server/store.ts",
+      "names": [
+        "PlaceStore"
+      ]
     },
     {
       "id": "share",
@@ -340,7 +344,11 @@
       "truth": "The shares table of the local server",
       "module": "server/store.ts (Share), server/share.ts (shareHandler)",
       "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep.",
+      "file": "server/store.ts",
+      "names": [
+        "Share"
+      ]
     },
     {
       "id": "server-config",
@@ -348,7 +356,12 @@
       "truth": "server/config.local.json and the environment",
       "module": "server/config.ts (ServerConfig, loadConfig)",
       "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep.",
+      "file": "server/config.ts",
+      "names": [
+        "ServerConfig",
+        "loadConfig"
+      ]
     },
     {
       "id": "map-provider-error",
@@ -356,7 +369,12 @@
       "truth": "Derived from the provider answer",
       "module": "server/map-adapter.ts (MapProviderError, isTimeout)",
       "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep.",
+      "file": "server/map-adapter.ts",
+      "names": [
+        "MapProviderError",
+        "isTimeout"
+      ]
     },
     {
       "id": "service",
@@ -364,7 +382,12 @@
       "truth": "The installed service",
       "module": "server/service.ts (ServiceOptions, installService)",
       "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep.",
+      "file": "server/service.ts",
+      "names": [
+        "ServiceOptions",
+        "installService"
+      ]
     },
     {
       "id": "image-file",
@@ -372,7 +395,13 @@
       "truth": "The images folder in the data folder",
       "module": "server/images.ts (sanitizeImage, mimeForImageName, MAX_IMAGE_BYTES); the safe name is SAFE_IMAGE_NAME in src/app/core/place.ts",
       "repeats": [],
-      "proposal": "Keep. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep.",
+      "file": "server/images.ts",
+      "names": [
+        "sanitizeImage",
+        "mimeForImageName",
+        "MAX_IMAGE_BYTES"
+      ]
     },
     {
       "id": "home-in-answers",
@@ -380,7 +409,28 @@
       "truth": "Derived from the settings and the places",
       "module": "server/home-privacy.ts (homePrivacy)",
       "repeats": [],
-      "proposal": "Keep: a privacy rule. list_places, get_trip and trip_totals go through it; hobo_find_place answers with search results, not saved places. It takes what counts as home from the home concept. Listed without file and names: check:conventions reads src/ only (F-020-T03)."
+      "proposal": "Keep: a privacy rule. list_places, get_trip and trip_totals go through it; hobo_find_place answers with search results, not saved places. It takes what counts as home from the home concept.",
+      "file": "server/home-privacy.ts",
+      "names": [
+        "homePrivacy"
+      ]
+    }
+  ],
+  "allow": [
+    {
+      "name": "RunningServer",
+      "file": "server/app.ts",
+      "reason": "The handle of a started server, which only server/ tests import to stop it: not a concept of the product"
+    },
+    {
+      "name": "ImageFetchResult",
+      "file": "server/image-fetch.ts",
+      "reason": "The answer of one image download, shared by the fetcher, its caller in mcp.ts and a test: an internal detail of fetching, not a concept"
+    },
+    {
+      "name": "McpWriteOptions",
+      "file": "server/mcp.ts",
+      "reason": "The options the app passes to the MCP write tools, shared with one test: wiring of the server, not a concept"
     }
   ]
 }
