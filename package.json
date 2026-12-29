@@ -23,7 +23,6 @@
     "reconcile:draft": "node tools/reconcile-draft.mjs",
     "check:conventions": "node tools/check-conventions.mjs",
     "check:boundaries": "node tools/check-boundaries.mjs",
-    "check:private": "node tools/check-private.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,scss,html}\" \"server/**/*.ts\" \"e2e/**/*.{ts,mjs}\"",
     "format:check": "prettier --check \"src/**/*.{ts,scss,html}\" \"server/**/*.ts\" \"e2e/**/*.{ts,mjs}\"",

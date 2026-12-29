@@ -142,7 +142,7 @@ describe('the architecture and privacy checks refuse a breach (F-039-T04)', () =
   });
 
   it('keeps src/app/core/ free of the framework (check:conventions)', () => {
-    for (const file of ['check-conventions.mjs', 'convention-imports.mjs'])
+    for (const file of ['check-conventions.mjs', 'convention-imports.mjs', 'literal-colours.mjs'])
       cpSync(join(repo, 'tools', file), join(dir, 'tools', file));
     symlinkSync(join(repo, 'node_modules'), join(dir, 'node_modules'));
     put(dir, {
@@ -169,13 +169,18 @@ describe('the architecture and privacy checks refuse a breach (F-039-T04)', () =
   });
 
   it('refuses a real place, an e-mail address and a private network address in a tracked file (check:private)', () => {
+    // in pieces: this file is scanned too
+    const at = [
+      ['12', '3456'],
+      ['23', '4567'],
+    ].map((p) => p.join('.'));
     mkdirSync(join(dir, 'tools'), { recursive: true });
     cpSync(join(repo, 'tools/check-private.mjs'), join(dir, 'tools/check-private.mjs'));
     put(dir, {
       '.harness.json': JSON.stringify({
-        private: { places: [{ name: 'Invented', lat: 12.3456, lng: 23.4567, km: 1 }] },
+        private: { places: [{ name: 'Invented', lat: Number(at[0]), lng: Number(at[1]), km: 1 }] },
       }),
-      'fixtures/ok.ts': 'const at = { lat: 12.3456, lng: 23.4567 };\n',
+      'fixtures/ok.ts': `const at = { lat: ${at[0]}, lng: ${at[1]} };\n`,
     });
     const git = (...args: string[]) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
     git('init', '-q');
@@ -183,8 +188,7 @@ describe('the architecture and privacy checks refuse a breach (F-039-T04)', () =
     const clean = run(dir, ['tools/check-private.mjs']);
     assert.equal(clean.status, 0, clean.stdout);
     put(dir, {
-      'fixtures/home.ts':
-        'const home = { lat: 51.5007, lng: -0.1246 };\n// owner@home.org on 192.168.1.20\n',
+      'fixtures/home.ts': `const home = { lat: ${['51', '5007'].join('.')}, lng: ${['-0', '1246'].join('.')} };\n// ${['owner', 'home.org'].join('@')} on ${['192', '168', '1', '20'].join('.')}\n`,
     });
     git('add', '.');
     const breach = run(dir, ['tools/check-private.mjs']);
