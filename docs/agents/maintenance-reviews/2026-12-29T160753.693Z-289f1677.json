@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-29T16:07:53.693Z",
+  "inputs": {
+    "AGENTS.md": "0a20852a86dc6b1010a6603094a3549c8ed218031d36cd6f87b04b44ed70933b"
+  },
+  "measurements": {
+    "samples": 5,
+    "latestAt": "2026-12-29T15:15:52.502Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 1800000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 4,
+        "durationMs": {
+          "observed": 4,
+          "missing": 0,
+          "median": 128661.5
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 3,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 4,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 4,
+          "median": null
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "docs/rules-enforced.json",
+      "evidence": "Each open rule of the project has a check with a test that shows the refusal, or a named person who decides"
+    }
+  ]
+}
