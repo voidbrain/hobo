@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { BxButton } from '@voidbrain/bricks/components';
 import type { ImageAttribution } from '../../core/place';
 
 /**
@@ -8,6 +9,7 @@ import type { ImageAttribution } from '../../core/place';
  */
 @Component({
   selector: 'hobo-place-images',
+  imports: [BxButton],
   template: `
     <div class="photos">
       <label class="picker">
@@ -47,15 +49,14 @@ import type { ImageAttribution } from '../../core/place';
                   }
                 </p>
               }
-              <button
-                type="button"
+              <bx-button
                 class="remove"
+                size="sm"
                 [disabled]="busy()"
-                [attr.aria-label]="'Remove photo ' + (idx + 1) + ' of ' + placeName()"
-                (click)="imageRemoved.emit(name)"
+                [ariaLabel]="'Remove photo ' + (idx + 1) + ' of ' + placeName()"
+                (pressed)="imageRemoved.emit(name)"
+                >Remove</bx-button
               >
-                Remove
-              </button>
             </li>
           }
         </ul>
@@ -112,16 +113,6 @@ import type { ImageAttribution } from '../../core/place';
     }
     .credit a {
       color: var(--color-accent);
-    }
-    .remove {
-      padding: var(--space-1) var(--space-2);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      color: var(--color-text);
-      font: inherit;
-      font-size: var(--font-size-small);
-      cursor: pointer;
     }
   `,
 })

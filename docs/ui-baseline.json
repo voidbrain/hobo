@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 247,
+  "total": 239,
   "files": {
     "src/app/app.html": {
       "header": 1,
@@ -20,17 +20,15 @@
       "look": 2
     },
     "src/app/maps/map-view.ts": {
-      "button": 1,
-      "look": 10
+      "look": 7
     },
     "src/app/pages/_page-parts.scss": {
       "look": 3
     },
     "src/app/pages/places/place-images.ts": {
-      "button": 1,
       "img": 1,
       "input": 1,
-      "look": 7
+      "look": 4
     },
     "src/app/pages/places/places-page.html": {
       "button": 11,

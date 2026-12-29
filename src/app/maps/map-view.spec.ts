@@ -106,7 +106,7 @@ describe('MapView (F-007-T02)', () => {
     fixture.componentInstance.picked.subscribe((point) => picked.push(point));
     const map = (fixture.componentInstance as unknown as { map: L.Map }).map;
     map.setZoom(10);
-    const button = el.querySelector<HTMLButtonElement>('.hobo-map-view__center')!;
+    const button = el.querySelector<HTMLButtonElement>('.hobo-map-view__center button')!;
     button.focus();
     button.click();
 
@@ -120,7 +120,7 @@ describe('MapView (F-007-T02)', () => {
     const { fixture, el } = await render({});
     const picked: MapPoint[] = [];
     fixture.componentInstance.picked.subscribe((point) => picked.push(point));
-    const button = el.querySelector<HTMLButtonElement>('.hobo-map-view__center')!;
+    const button = el.querySelector<HTMLButtonElement>('.hobo-map-view__center button')!;
     button.click();
     fixture.detectChanges();
 

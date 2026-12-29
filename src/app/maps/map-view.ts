@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { BxButton } from '@voidbrain/bricks/components';
 import * as L from 'leaflet';
 import { DEFAULT_OSM_TILES, type MapPoint, type TileLayerConfig } from './map-provider';
 
@@ -34,13 +35,12 @@ const MIN_LOCATION_PICK_ZOOM = 10;
  */
 @Component({
   selector: 'hobo-map-view',
+  imports: [BxButton],
   encapsulation: ViewEncapsulation.None,
   template: `
     <div #map class="hobo-map-view__map" role="region" [attr.aria-label]="label()"></div>
     @if (centrePicker()) {
-      <button type="button" class="hobo-map-view__center" (click)="pickCenter()">
-        Use map centre
-      </button>
+      <bx-button class="hobo-map-view__center" size="sm" (pressed)="pickCenter()">Use map centre</bx-button>
       <p class="hobo-map-view__message" role="status" aria-live="polite">{{ centerMessage() }}</p>
     }
     @if (markers().length > 0) {
@@ -81,17 +81,6 @@ const MIN_LOCATION_PICK_ZOOM = 10;
       z-index: 1000;
       top: var(--space-2);
       right: var(--space-2);
-      padding: var(--space-1) var(--space-2);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
-      color: var(--color-text);
-      font: inherit;
-      cursor: pointer;
-    }
-    hobo-map-view .hobo-map-view__center:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
     }
     hobo-map-view .hobo-map-view__message {
       position: absolute;
