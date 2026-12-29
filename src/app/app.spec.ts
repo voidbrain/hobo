@@ -15,7 +15,7 @@ describe('App', () => {
   it('renders the brand link', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const brand = (fixture.nativeElement as HTMLElement).querySelector('.brand');
+    const brand = (fixture.nativeElement as HTMLElement).querySelector('header a[href="/"]');
     expect(brand?.textContent).toContain('Hobo');
   });
 

@@ -24,7 +24,7 @@
 //       a merge and a change of branch (not back to the default one).
 // A refusal is an "ask first" rule, not a ban: once the owner has said yes to that one operation, run it with
 // HARNESS_GUARD_ALLOW naming the rule (default-branch, force-push, archive, agent-brief, pr-update, manual-merge,
-// primary-install, primary-edit, fixed-folder), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
+// primary-install, primary-edit, heavy-run, fixed-folder), e.g. HARNESS_GUARD_ALLOW=force-push; the adapter also reads it as an assignment before the command.
 // Settings: .harness.json "defaultBranch" when the remote's default cannot be read; "guard.fixedFolders", folders such as
 // a live install ("~/.app") where no agent edits a file, switches the branch or pulls.
 import { execFileSync } from 'node:child_process';
@@ -32,6 +32,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFile
 import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isHeavy, skipsLine } from './heavy.mjs';
 import { approval, handedOver, parts, startOf, words, wordsOf } from './shell-words.mjs';
 
 const RULES = {
@@ -51,6 +52,8 @@ const RULES = {
     'the primary checkout is shared, so an agent installs and builds in a worktree of its own (AGENTS, "What the agent does on its own, and what it asks first"; parallel work, "Each worktree installs its own dependencies")',
   'primary-edit':
     'the primary checkout stays on the default branch with no edits: work in a git worktree of your own (AGENTS, "What the agent does on its own, and what it asks first")',
+  'heavy-run':
+    'test suites, builds and browser runs go one at a time on a machine (parallel work, "One heavy local run per machine")',
   'fixed-folder':
     'the project keeps this folder as it is and moves it only by its own update (AGENTS; .harness.json "guard.fixedFolders")',
 };
@@ -216,6 +219,11 @@ const real = (path) => {
   return resolve(realpathSync(p), ...rest);
 };
 const inside = (root, path) => relative(real(root), real(path)).split('\\').join('/');
+/** `path` is `folder` or in it, on every system (Windows writes its paths with \\). */
+const holds = (folder, path) => {
+  const at = inside(folder, path);
+  return !isAbsolute(at) && !/^\.\.(\/|$)/.test(at);
+};
 
 // agent types that only read, search or review: they do no work a brief governs
 const READ_ONLY_AGENTS = new Set([
@@ -353,14 +361,14 @@ function sharedCheckout(dir) {
 /** That folder when the checkout follows the harness and is no trial in the temp folder, or ''. */
 const harnessCheckout = (dir) => {
   const top = sharedCheckout(dir);
-  return top && !real(top).startsWith(`${real(tmpdir())}/`) && existsSync(resolve(top, '.harness.json')) ? top : '';
+  return top && !holds(tmpdir(), top) && existsSync(resolve(top, '.harness.json')) ? top : '';
 };
 /** The folder of guard.fixedFolders that holds `path`, or ''. */
 const fixedFolder = (root, path) => {
   const at = resolve(root, '.harness.json');
   const folders = path && existsSync(at) ? (JSON.parse(readFileSync(at, 'utf8')).guard?.fixedFolders ?? []) : [];
   const full = folders.map((f) => resolve(root, f.replace(/^~(?=\/|$)/, homedir())));
-  return full.find((f) => `${real(path)}/`.startsWith(`${real(f)}/`)) ?? '';
+  return full.find((f) => holds(f, path)) ?? '';
 };
 /** The folder whose branch or files a git or gh command line changes, or null when it changes neither. Going back to the
  * default branch, a fast-forward and the way out of a stopped merge are the repair, not the breach. */
@@ -463,10 +471,21 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null) 
       const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
       if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
     }
-    for (const w of words(input.command)) {
+    const all = words(input.command);
+    const skips = skipsLine(all);
+    if (skips && !approves(skips)('heavy-run'))
+      found.push(
+        refusal('heavy-run', `\`${skips.join(' ')}\` would skip the line of heavy runs: leave the variable out`),
+      );
+    for (const w of all) {
       const ok = approves(w);
       const gh = ghRule(w);
       if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
+      if (isHeavy(w) && !ok('heavy-run') && !env.GITHUB_ACTIONS) {
+        const run = w.slice(w.findIndex((x) => !/^(do|then|else|if|elif|while|until|!|\{)$/.test(x))).join(' ');
+        const line = `node tools/heavy.mjs -- ${/^\w+=/.test(run) ? 'env ' : ''}${run}`;
+        found.push(refusal('heavy-run', `\`${run}\` would not wait its turn: ${line}`));
+      }
       const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).some((g) => /(^|\/)git$/.test(g)));
       if (at < 0) continue;
       const args = w.slice(at + 1),
