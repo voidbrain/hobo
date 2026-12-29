@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9.25 h agent + 2.5 h owner across 24 open steps of 14 features and 2 other records. Generated from the task files.
+**Remaining effort:** 8.75 h agent + 2.5 h owner across 22 open steps of 14 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -65,9 +65,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
 
-💻 **→** Next: B-025-T01 — Give the leg-cache test a fixed clock (Implemented; verification pending).
+💻 **→** Next: all steps closed; verify and close the record.
 
 | | |
 |---|---|
@@ -77,10 +77,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-025-t01"></a>B-025-T01 — Give the leg-cache test a fixed clock | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
+| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
+|---|---|---|---|---|---|---|
+| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
+
+<details><summary>Done steps (1)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="b-025-t01"></a>B-025-T01 — Give the leg-cache test a fixed clock | — | 0 h | Completed | [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29 |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -89,7 +96,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: B-025-T01: [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test. — |
+| PR / evidence | Steps: B-025-T01: [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-28 |
@@ -304,9 +311,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.25 h | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | ⏳ | — | — |
 
-💻 **→** Next: F-010-T03 — Install @voidbrain/bricks 0.41.0 (Implemented; verification pending).
+💻 **→** Next: F-010-T02 — Move shared components to bricks (Planned).
 
 | | |
 |---|---|
@@ -318,15 +325,15 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-010-t03"></a>F-010-T03 — Install @voidbrain/bricks 0.41.0 | 0.5 h | 0 h | 0.25 h | Implemented; verification pending | — | — | bricks-adoption | [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented |
 | 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | bricks-adoption | — |
-| 🟡 Medium | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 2.25 h | 1 of 3 completed | | | | |
+| 🟡 Medium | **Total** | 4 h | 0 h (0 of 3 steps recorded) | 2 h | 2 of 3 completed | | | | |
 
-<details><summary>Done steps (1)</summary>
+<details><summary>Done steps (2)</summary>
 
 | Effort | Step | Estimate | Actual | Status | PRs |
 |---|---|---|---|---|---|
 | — | <a id="f-010-t01"></a>F-010-T01 — Bricks-ready contract and check | 1.5 h | 0 h | Completed | [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented |
+| — | <a id="f-010-t03"></a>F-010-T03 — Install @voidbrain/bricks 0.41.0 | 0.5 h | 0 h | Completed | [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29 |
 
 </details>
 
@@ -337,7 +344,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented · F-010-T03: [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented. — |
+| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented · F-010-T03: [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |

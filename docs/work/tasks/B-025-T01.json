@@ -4,10 +4,11 @@
   "parent": "B-025",
   "title": "Give the leg-cache test a fixed clock",
   "goal": "Give the leg-cache test a fixed clock",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "The test passes on any date; both suites pass with the clock moved by 45, 400, 3650 and -400 days.",
-    "2026-12-28, 2026-12-28, implemented (#161): the test's cache reads a fixed clock, 2026-11-26T08:00Z. 258 client and 195 server tests pass; client also at +45, +400, +3650 and -400 days, server at +400 and -400."
+    "2026-12-28, 2026-12-28, implemented (#161): the test's cache reads a fixed clock, 2026-11-26T08:00Z. 258 client and 195 server tests pass; client also at +45, +400, +3650 and -400 days, server at +400 and -400.",
+    "2026-12-29, closed (derived closing, F-034-T02): #161 merged 2026-12-28, on green CI; validation automated"
   ],
   "dependsOn": [],
   "resources": [
@@ -28,13 +29,17 @@
     "estimate": "0.25 h agent",
     "basis": "Estimated 2026-12-28 at agent speed. Not a measurement.",
     "reviewed": "2026-12-28",
-    "agentHours": 0.25
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
     {
       "pr": 161,
       "note": "fixed clock for the leg-cache test"
+    },
+    {
+      "pr": 177,
+      "note": "derived closing 2026-12-29"
     }
   ],
   "areas": [
