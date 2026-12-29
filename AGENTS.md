@@ -1,11 +1,11 @@
 ## Project conventions (Hobo)
 
-The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes and variants. The repository is `https://github.com/voidbrain/hobo` (public); the default branch is `main`; the Angular 22 project is `hobo` (standalone components, signals, strict TypeScript and templates). It runs locally (`npm start`); no hosted deployment is provisioned, and the owner's data stays on the owner's own machine. It is a component of the coordinator solution (`voidbrain/coordinator`).
+The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes and variants. The repository is `https://github.com/voidbrain/hobo` (public); the default branch is `main`; the Angular 22 project is `hobo` (standalone components, signals, strict TypeScript and templates). It runs locally (`npm start`); no hosted deployment is provisioned, and the owner's data stays on the owner's own machine.
 
 ### Architecture
 
-- `src/app/core/` is plain TypeScript with no framework imports (only `signal`, `computed`, `untracked` allowed), so it stays unit-testable (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`). Put logic there (totals, what-if, variants) and keep components thin.
-- Map, routing and geocoding go through one provider adapter: providers run in `server/`, the Leaflet map component in `src/app/maps/`; nothing else calls a provider. Distances in metres and times in whole minutes inside; `km` and `h min` only in the UI.
+Before changing code, read [architecture](docs/agents/areas/architecture.md) (binding).
+
 - Data lives in a small Node 24 `server/` with SQLite on the owner's machine; the Angular app talks to it only through `src/app/data/` ([design](docs/DESIGN.md)). IndexedDB is at most an optional offline cache later.
 - API keys live only in `server/` config (`server/config.local.json` or `.env`, both git-ignored), never in git and never in `public/` or the browser.
 
@@ -15,10 +15,7 @@ The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes
 
 ### Adding things
 
-- **A page**: a lazy route in `src/app/app.routes.ts`, the component under `src/app/pages/<name>/`, its spec, and tokens from the style guide.
-- **A domain rule** (totals, ordering, time on site): a pure function in `src/app/core/` with its spec first, then the component that shows it.
-- **A provider** (routing, geocoding, tiles): an implementation of the adapter interface (F-007) with recorded fixtures; never a live call in tests.
-- **A UI component or view**: first search the solution's shared UI library, 🧱 Bricks, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table.
+First read [adding things](docs/agents/areas/adding-things.md).
 
 ### Checks before you finish
 
@@ -37,17 +34,12 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 
 ```bash
 npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
-npm run lint              # ESLint: TypeScript, Angular templates and accessibility, the framework-free core
-npm test                  # Vitest unit tests (ng test), then the server's (node --test)
-npm run e2e               # Playwright browser suite, also the required CI job e2e
-npm run build
-npm run typecheck
-npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, work items, rules
 npm run check:backlog     # active record layout and lifecycle cues
 npm run check:conventions # stack conventions (docs/agents/<stack>.md) and unused exports (when the stack has one)
 npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
 npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
+# the other commands: docs/agents/areas/architecture.md, "Commands"
 ```
 
 - Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
@@ -71,9 +63,11 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 
 | Before you | Read |
 |---|---|
+| change code or add a page, a domain rule, a provider or a view | [architecture](docs/agents/areas/architecture.md), [adding things](docs/agents/areas/adding-things.md) |
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
 | change Angular code (`src/`) | [Angular rules](docs/agents/angular.md) |
+| share code between pages, or fix a `check:conventions` finding | [convention checks](docs/agents/angular-checks.md) |
 | update or close a backlog record | [backlog rules](docs/BACKLOG-RULES.md) (it names the one file a change needs) |
 | write or change documentation | [documentation](docs/backlog/documentation.md) |
 | change something an output is derived from (generated pages and data, recordings, translations, guides, a value used in two places) | [change impact](docs/agents/change-impact.md); do each row `check:freshness` lists, or record why not |
@@ -93,11 +87,6 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 ### Testing the joins
 
 - A change that touches how two parts meet gets a test across both, not one per side. Unit tests on each part did not catch the bugs that reached users.
-
-### Known pitfalls
-
-- Angular 22's generated `tsconfig.json` has no `"strict": true`; Hobo sets it with `strictTemplates`. Keep both.
-- A provider quota (OpenRouteService free key) runs out fast if a what-if re-queries legs: always read the leg cache first.
 
 ## Area notes
 
