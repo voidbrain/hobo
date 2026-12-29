@@ -22,7 +22,8 @@
   "status": "implemented",
   "acceptance": [
     "check:rules, check:audits, check:work and check:fast pass here and in CI",
-    "Each finding of the newest audit has its outcome in docs/audits/outcomes.json"
+    "Each finding of the newest audit has its outcome in docs/audits/outcomes.json",
+    "2026-12-29: the parts taken from Bricks have Hobo's colours and spaces: the page loads Bricks' values and its theme for Hobo, light and dark with the device; before, the header's links touched and Bricks' buttons had no colour. Test: e2e/layout.spec.ts"
   ],
   "resources": [
     ".harness.json",

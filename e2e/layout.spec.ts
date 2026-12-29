@@ -64,3 +64,27 @@ test('the trip summary is one column, with no empty band above its totals (B-005
       fullPage: true,
     });
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the header taken from Bricks has Hobo's colours, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/trips');
+    const bar = page.locator('bx-app-header header');
+    const colours = await bar.evaluate((el) => {
+      const own = document.body.appendChild(document.createElement('div'));
+      own.style.cssText = 'background: var(--color-surface); color: var(--color-accent)';
+      const mine = getComputedStyle(own);
+      const brand = getComputedStyle(el.querySelector('a')!);
+      const out = [
+        getComputedStyle(el).backgroundColor,
+        brand.color,
+        mine.backgroundColor,
+        mine.color,
+      ];
+      own.remove();
+      return out;
+    });
+    expect(colours.slice(0, 2)).toEqual(colours.slice(2));
+    if (shots) await page.screenshot({ path: `${shots}/hobo-header-${colorScheme}.png` });
+  });
+}
