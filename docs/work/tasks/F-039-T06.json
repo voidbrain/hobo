@@ -40,5 +40,10 @@
     "reviewed": "2026-12-29",
     "agentHours": 0
   },
-  "prs": []
+  "prs": [
+    {
+      "pr": 176,
+      "note": "opened by NERV from coding/f-039-t06-719ee46a"
+    }
+  ]
 }
