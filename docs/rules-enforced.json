@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "open": 9,
+  "open": 8,
   "rules": {
     "7107cfad": {
       "rule": "`src/app/core/` is plain TypeScript with no framework imports (only `signal`, `c",
@@ -49,18 +49,6 @@
       "check": "check:conventions",
       "proof": "harness",
       "like": "31e3ebe1"
-    },
-    "705ac2e9": {
-      "rule": "Angular 22's generated `tsconfig.json` has no `\"strict\": true`; Hobo sets it wit",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "Harness check-tooling.mjs, as in bricks 27998ce4"
-    },
-    "9bbffdf6": {
-      "rule": "A provider quota (OpenRouteService free key) runs out fast if a what-if re-queri",
-      "by": "check",
-      "check": "server/leg-cache.test.ts",
-      "proof": "server/leg-cache.test.ts"
     },
     "77301e69": {
       "rule": "The owner's places, trips, home address, photos and routes are personal data: th",

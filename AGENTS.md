@@ -94,11 +94,6 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 
 - A change that touches how two parts meet gets a test across both, not one per side. Unit tests on each part did not catch the bugs that reached users.
 
-### Known pitfalls
-
-- Angular 22's generated `tsconfig.json` has no `"strict": true`; Hobo sets it with `strictTemplates`. Keep both.
-- A provider quota (OpenRouteService free key) runs out fast if a what-if re-queries legs: always read the leg cache first.
-
 ## Area notes
 
 Before changing an area, read its section in [docs/agents/areas.md](docs/agents/areas.md): the rules and lessons there are as binding as this file.

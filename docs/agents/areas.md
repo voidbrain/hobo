@@ -2,6 +2,13 @@
 
 Detailed rules and lessons for each part of the project, kept out of AGENTS.md so that file stays short. Read the section of the area you change before you change it; AGENTS.md applies to every task. Keep this file current like AGENTS.md: a change that alters a rule here updates it in the same PR.
 
+## Known pitfalls
+
+Moved from AGENTS.md (F-039-T05).
+
+- Angular 22's generated `tsconfig.json` has no `"strict": true`; Hobo sets it with `strictTemplates`. Keep both.
+- A provider quota (OpenRouteService free key) runs out fast if a what-if re-queries legs: always read the leg cache first.
+
 ## Domain core
 
 - Code: `src/app/core/` (places, trips, legs, totals, what-if, variants). Plain TypeScript: no Angular imports except the signal primitives `.harness.json` allows (`conventions.pureDirs`; ESLint enforces it too).
