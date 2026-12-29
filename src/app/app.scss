@@ -3,38 +3,13 @@
   min-height: 100vh;
 }
 
-.bar {
-  display: flex;
-  align-items: center;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.bar nav {
-  display: flex;
-  gap: var(--space-3);
-  margin-left: auto;
-}
-
-.bar nav a {
-  color: var(--color-accent);
-}
-
-.brand {
-  color: var(--color-accent);
-  font-size: var(--font-size-title);
-  font-weight: 700;
-  text-decoration: none;
-}
-
 .content {
   padding: var(--space-4);
 }
 
 /* F-008-T02: the app header is not part of a printed itinerary. */
 @media print {
-  .bar {
+  bx-app-header {
     display: none;
   }
 }

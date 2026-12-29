@@ -75,7 +75,7 @@ test('the printed itinerary shows days, stops, legs and totals, and no editing c
   ]);
   await expect(page.locator('#summary-totals')).toContainText('25 km');
   for (const hidden of [
-    'header.bar',
+    'bx-app-header',
     '.stop-picker',
     '.stop-actions',
     '.form-actions',
