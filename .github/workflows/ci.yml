@@ -108,6 +108,11 @@ jobs:
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
 
+      - name: main and the published versions are protected
+        run: npm run check:switches
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: No secret, personal data or real place in a tracked file
         run: npm run check:private
 

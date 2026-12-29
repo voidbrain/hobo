@@ -523,7 +523,7 @@ describe('PlacesPage', () => {
       `/api/places/place-1/images/${second}`,
     ]);
 
-    root.querySelector<HTMLButtonElement>('hobo-place-images .remove')?.click();
+    root.querySelector<HTMLButtonElement>('hobo-place-images .remove button')?.click();
     await fixture.whenStable();
     expect(api.removeImage).toHaveBeenCalledWith('place-1', first);
     expect(
@@ -569,7 +569,7 @@ describe('PlacesPage', () => {
     root.querySelector<HTMLButtonElement>('.place-list .edit-place')?.click();
     await fixture.whenStable();
 
-    root.querySelector<HTMLButtonElement>('hobo-place-images .remove')?.click();
+    root.querySelector<HTMLButtonElement>('hobo-place-images .remove button')?.click();
     await fixture.whenStable();
 
     expect(document.activeElement?.id).toBe('photos-title');
