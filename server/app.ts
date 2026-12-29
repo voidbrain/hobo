@@ -35,7 +35,7 @@ import type { ServerConfig } from './config.ts';
 import { lockData } from './data-lock.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
-import { handleMcpMessage, isMcpWriteCall, type McpWriteOptions } from './mcp.ts';
+import { answerMcpRequest, isMcpWriteCall, type McpWriteOptions } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
@@ -249,13 +249,15 @@ export function placesHandler(
         // readJson requires application/json, which a cross-site page cannot add without CORS permission.
         const message = await readJson(req, MAX_MCP_BODY);
         const runMcp = () =>
-          handleMcpMessage(message, store, maps, {
+          answerMcpRequest(message, req.headers, store, maps, {
             imagesDir,
             fetchImage: options.fetchImage,
           });
-        const reply = isMcpWriteCall(message) ? await health.trackBusy(runMcp) : await runMcp();
+        const { status, reply } = isMcpWriteCall(message)
+          ? await health.trackBusy(runMcp)
+          : await runMcp();
         if (isRealMcpUse(message, reply)) health.markUsed();
-        return reply === undefined ? send(res, 202) : send(res, 200, reply);
+        return send(res, status, reply);
       }
 
       if (

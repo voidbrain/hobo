@@ -19,24 +19,26 @@
   "id": "F-039-T06",
   "title": "The MCP endpoint answers clients of the 2026-07-28 revision as well as today's",
   "goal": "The MCP endpoint answers clients of the 2026-07-28 revision as well as today's",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Acceptance: tests, failing first, call `server/discover`, `tools/list` and `tools/call` as the new revision defines them, with no `initialize`; today's client still works; the PR says why the endpoint stays hand-written or moves to the official package.",
     "When: before NERV's client leaves 2025-06-18; until then it waits.",
     "Why: the new revision removes the handshake, the only way in that this endpoint knows.",
-    "Found by the review of 2026-12-29: docs/reviews/architecture/2026-12-29.md"
+    "Found by the review of 2026-12-29: docs/reviews/architecture/2026-12-29.md",
+    "2026-12-29, implemented on coding/f-039-t06-719ee46a: `POST /mcp` answers `server/discover`, `tools/list` and `tools/call` of 2026-07-28 with no `initialize` (`server/mcp-revision.ts`), and 2025-06-18 as before. Tests first, in a commit of their own (`server/mcp-revision.test.ts`: 8 of 12 failed); all 221 server tests pass. Stays hand-written: the service runs without npm packages, and the official one would be a run-time dependency for three methods (docs/DESIGN.md, \"Protocol revisions\"). The job could not open the specification's site: fields, codes and HTTP statuses were taken from what the official `@modelcontextprotocol/server` package answers to the same requests. Left: the PR text gives the reason for staying hand-written; no real 2026-07-28 client has connected yet (NERV's still asks for 2025-06-18)."
   ],
   "resources": [
+    "server/**",
     "src/**",
     "docs/**",
     "test/**"
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h agent",
-    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29 from the review at 3 h agent. Not a measurement. Implemented 2026-12-29.",
     "reviewed": "2026-12-29",
-    "agentHours": 3
+    "agentHours": 0
   },
   "prs": []
 }
