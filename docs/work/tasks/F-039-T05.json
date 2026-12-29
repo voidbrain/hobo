@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "parent": "F-039",
+  "dependsOn": [],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "An outdated rule is the owner's to remove"
+  ],
+  "category": "docs",
+  "areas": [
+    "maintenance"
+  ],
+  "id": "F-039-T05",
+  "title": "Bring the always-loaded files back under 3,500 tokens",
+  "goal": "Bring the always-loaded files back under 3,500 tokens",
+  "status": "planned",
+  "acceptance": [
+    "Acceptance: `npm run check:rule-load` names no always-loaded overrun; each moved sentence has its new place named in the PR; no safety line moves; `check:rules` passes.",
+    "Why: 3,518 against 3,500, up 423 in a month. No open step covers it (searched for rule-load and budget).",
+    "Found by the review of 2026-12-29: docs/reviews/token/2026-12-29.md"
+  ],
+  "resources": [
+    "src/**",
+    "docs/**",
+    "test/**"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "1.5 h agent",
+    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 1.5
+  },
+  "prs": []
+}
