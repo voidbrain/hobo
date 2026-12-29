@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import type { IncomingHttpHeaders } from 'node:http';
 import { join } from 'node:path';
 import {
   PLACE_LIMITS,
@@ -16,16 +15,15 @@ import { homePrivacy } from './home-privacy.ts';
 import { fetchPublicImage, type ImageFetchResult } from './image-fetch.ts';
 import { MAX_IMAGE_BYTES, sanitizeImage } from './images.ts';
 import { MapProviderError } from './map-adapter.ts';
-import { isStatelessMcp, MCP_REVISION, refuseStatelessMcp } from './mcp-revision.ts';
 import type { PlaceStore } from './store.ts';
 
 // An MCP server (F-011-T01) over the local service: JSON-RPC 2.0 on POST /mcp, one message per request.
 // Read tools, and the write tools of the F-018-T01 contract (docs/DESIGN.md, "Write tools").
 // The revisions agreed in the `initialize` handshake; the one without it is in mcp-revision.ts.
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_INFO = { name: 'hobo', version: '0.1.0' };
+export const SERVER_INFO = { name: 'hobo', version: '0.1.0' };
 
-interface RpcRequest {
+export interface RpcRequest {
   jsonrpc?: unknown;
   id?: unknown;
   method?: unknown;
@@ -597,7 +595,7 @@ function addPlaceToTrip(store: PlaceStore, args: Record<string, unknown>): ToolR
   return ok(answer);
 }
 
-async function callTool(
+export async function callTool(
   store: PlaceStore,
   maps: MapProvider | undefined,
   options: McpWriteOptions,
@@ -635,49 +633,6 @@ async function callTool(
   }
 }
 
-/** Answers one POST /mcp in the revision it speaks: with the handshake (2025-06-18 and older) or without (2026-07-28). */
-export async function answerMcpRequest(
-  message: unknown,
-  headers: IncomingHttpHeaders,
-  store: PlaceStore,
-  maps?: MapProvider,
-  options: McpWriteOptions = {},
-): Promise<{ status: number; reply?: unknown }> {
-  const { id, method } = (message ?? {}) as RpcRequest;
-  if (id === undefined || !isStatelessMcp(message, headers)) {
-    const reply = await handleMcpMessage(message, store, maps, options);
-    return { status: reply === undefined ? 202 : 200, reply };
-  }
-  const envelope = { jsonrpc: '2.0', id };
-  const refusal = refuseStatelessMcp(message, headers);
-  if (refusal) return { status: 400, reply: { ...envelope, error: refusal } };
-
-  const about = {
-    resultType: 'complete',
-    _meta: { 'io.modelcontextprotocol/serverInfo': SERVER_INFO },
-  };
-  const uncached = { ttlMs: 0, cacheScope: 'private' };
-  switch (method) {
-    case 'server/discover': {
-      const result = { supportedVersions: [MCP_REVISION], capabilities: { tools: {} } };
-      return { status: 200, reply: { ...envelope, result: { ...result, ...uncached, ...about } } };
-    }
-    case 'tools/list': {
-      const result = { tools: MCP_TOOLS, ...uncached, ...about };
-      return { status: 200, reply: { ...envelope, result } };
-    }
-    case 'tools/call': {
-      const result = await callTool(store, maps, options, (message as RpcRequest).params);
-      const body = 'code' in result ? { error: result } : { result: { ...result, ...about } };
-      return { status: 200, reply: { ...envelope, ...body } };
-    }
-    default: {
-      const error = { code: -32601, message: `unknown method ${String(method)}` };
-      return { status: 404, reply: { ...envelope, error } };
-    }
-  }
-}
-
 /** Answers one JSON-RPC message of 2025-06-18 or older; undefined for a notification, which gets no reply. */
 export async function handleMcpMessage(
   message: unknown,
@@ -691,9 +646,8 @@ export async function handleMcpMessage(
   }
   const { id, method, params } = message as RpcRequest;
   if (id === undefined) return undefined;
-  if (typeof method !== 'string') {
+  if (typeof method !== 'string')
     return reply(id, { error: { code: -32600, message: 'method is required' } });
-  }
   switch (method) {
     case 'initialize': {
       const asked = (params as { protocolVersion?: unknown } | undefined)?.protocolVersion;

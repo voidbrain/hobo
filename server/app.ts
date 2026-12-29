@@ -35,7 +35,8 @@ import type { ServerConfig } from './config.ts';
 import { lockData } from './data-lock.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
-import { answerMcpRequest, isMcpWriteCall, type McpWriteOptions } from './mcp.ts';
+import { answerMcpRequest } from './mcp-answer.ts';
+import { isMcpWriteCall, type McpWriteOptions } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
@@ -237,22 +238,17 @@ export function placesHandler(
 
       if (/^\/mcp\/?$/.test(path)) {
         if (req.method !== 'POST') throw new HttpError(405, ['use POST']);
-        const expectedOrigin = options.address?.();
-        const origin = req.headers.origin;
-        const site = req.headers['sec-fetch-site'];
+        const { origin, 'sec-fetch-site': site } = req.headers;
         if (
-          (origin !== undefined && origin !== expectedOrigin) ||
+          (origin !== undefined && origin !== options.address?.()) ||
           (site !== undefined && site !== 'same-origin' && site !== 'none')
         ) {
           throw new HttpError(403, ['MCP requests cannot come from another site']);
         }
         // readJson requires application/json, which a cross-site page cannot add without CORS permission.
         const message = await readJson(req, MAX_MCP_BODY);
-        const runMcp = () =>
-          answerMcpRequest(message, req.headers, store, maps, {
-            imagesDir,
-            fetchImage: options.fetchImage,
-          });
+        const mcpOptions = { imagesDir, fetchImage: options.fetchImage };
+        const runMcp = () => answerMcpRequest(message, req.headers, store, maps, mcpOptions);
         const { status, reply } = isMcpWriteCall(message)
           ? await health.trackBusy(runMcp)
           : await runMcp();
