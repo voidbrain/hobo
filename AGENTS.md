@@ -115,7 +115,6 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 
 - Never commit secrets, tokens or personal data. Test data is neutral and invented.
 - The owner's places, trips, home address, photos and routes are personal data: they stay on the owner's machine, never in git, fixtures or issues. Fixtures use invented places and coordinates.
-- API keys (OpenRouteService and later providers) live only in git-ignored `server/` config.
 
 ## Work tracking
 

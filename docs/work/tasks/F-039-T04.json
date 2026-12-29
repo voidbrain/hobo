@@ -19,7 +19,7 @@
   "id": "F-039-T04",
   "title": "The rules still open in docs/rules-enforced.json get their check, one by one",
   "goal": "No rule here is only a sentence: \"open\" in docs/rules-enforced.json is 0",
-  "status": "ready",
+  "status": "implemented",
   "acceptance": [
     "Each open rule has a check that refuses a breach and a test that shows the refusal, or is updated or removed; `note` in docs/rules-enforced.json says what the survey of 2026-12-29 found",
     "\"open\" is 0 and check:rules passes",
@@ -31,10 +31,10 @@
   ],
   "effort": {
     "size": "medium",
-    "estimate": "3 h",
-    "basis": "Estimated 2026-12-29 at agent speed from the survey. Not a measurement.",
+    "estimate": "0 remaining",
+    "basis": "Built 2026-12-29 at agent speed on branch coding/f-039-t04-c790c4e9. Angular unit tests could not run in the job, so the fetch guard covers the server tests only (note in docs/rules-enforced.json).",
     "reviewed": "2026-12-29",
-    "agentHours": 3
+    "agentHours": 0
   },
   "prs": [
     {

@@ -317,6 +317,23 @@
       "total": 254
     }
   },
+  "private": {
+    "places": [
+      { "name": "Millbrook (invented, test data)", "lat": 12.345678, "lng": 23.456789, "km": 1 },
+      { "name": "Midway (invented, test data)", "lat": 12.415678, "lng": 23.536789, "km": 1 },
+      { "name": "Fernhill (invented, test data)", "lat": 12.485678, "lng": 23.646789, "km": 1 },
+      { "name": "Northgate (invented, test data)", "lat": 45.1234564, "lng": 9.6543214, "km": 1 },
+      { "name": "Riverford (invented, test data)", "lat": 45.223456, "lng": 9.754321, "km": 1 },
+      { "name": "Oakridge (invented, test data)", "lat": 45.323456, "lng": 9.854321, "km": 1 },
+      { "name": "Willow House (invented, test data)", "lat": 45.1236, "lng": 9.3457, "km": 1 },
+      { "name": "Home Street 1 (invented, test data)", "lat": 45.4321, "lng": 12.3456, "km": 1 }
+    ],
+    "allow": [
+      { "file": "server/app-health.test.ts", "kind": "private network address", "count": 1, "reason": "a test that a request for a private host name is refused" },
+      { "file": "server/image-fetch.test.ts", "kind": "private network address", "count": 5, "reason": "tests that an image address on a private network is refused (SSRF)" },
+      { "file": "server/image-fetch.ts", "kind": "private network address", "count": 3, "reason": "the list of private ranges the image fetch refuses" }
+    ]
+  },
   "coverage": {
     "summary": "coverage/hobo/coverage-summary.json",
     "folders": [
