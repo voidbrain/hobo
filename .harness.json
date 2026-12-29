@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "16.0.1",
+  "version": "17.0.0",
   "stacks": [
     "core",
     "angular"
@@ -95,7 +95,10 @@
     "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs",
     "tools/check-unused.mjs": "core/tools/check-unused.mjs",
     "tools/left-processes.mjs": "core/tools/left-processes.mjs",
-    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs"
+    "tools/literal-colours.mjs": "angular/tools/literal-colours.mjs",
+    "tools/tighter.mjs": "core/tools/tighter.mjs",
+    "tools/check-switches.mjs": "core/tools/check-switches.mjs",
+    "tools/shell-words.mjs": "core/tools/shell-words.mjs"
   },
   "forked": {},
   "liveIndex": {
@@ -195,7 +198,8 @@
     ".prettierrc": "angular/.prettierrc",
     ".vscode/extensions.json": "angular/.vscode/extensions.json",
     "docs/backlog/step-fields.md": "core/docs/backlog/step-fields.md",
-    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md"
+    "docs/backlog/records-json.md": "core/docs/backlog/records-json.md",
+    "docs/agents/angular-checks.md": "angular/docs/agents/angular-checks.md"
   },
   "ciStatus": {
     "workflow": "CI",
@@ -298,7 +302,8 @@
       "since": "2026-11-25"
     },
     "repository": "voidbrain/hobo",
-    "categoryRequired": true
+    "categoryRequired": true,
+    "derivedRepositories": []
   },
   "workUsage": {
     "enabled": true,
@@ -316,9 +321,9 @@
       ]
     ],
     "uiReconciled": {
-      "version": "16.0.1",
-      "total": 247,
-      "previous": 254
+      "version": "17.0.0",
+      "total": 239,
+      "previous": 247
     },
     "tokenFiles": [
       "src/styles.scss"
@@ -398,6 +403,14 @@
         "kind": "real place",
         "count": 5,
         "reason": "Invented places of an invented trip"
+      }
+    ],
+    "places": [
+      {
+        "name": "Rocca Calascio, a castle ruin everyone may visit",
+        "lat": 42.3286,
+        "lng": 13.6889,
+        "km": 1
       }
     ]
   }
