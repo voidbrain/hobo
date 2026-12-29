@@ -108,6 +108,17 @@ jobs:
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
 
+      - name: main and the published versions are protected
+        run: npm run check:switches
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: No secret, personal data or real place in a tracked file
+        run: npm run check:private
+
+      - name: No export or file that nothing uses
+        run: npm run check:unused
+
       - name: Source sizes (a file over the budget only gets shorter)
         run: npm run check:source-sizes
       - name: Rule load budgets (warnings only)
@@ -147,6 +158,9 @@ jobs:
 
       - name: AGENTS conventions and unused exports
         run: npm run check:conventions
+
+      - name: Architecture boundaries, keys, lazy pages, strict (F-039-T04)
+        run: npm run check:boundaries
 
       - name: Lint
         run: npm run lint

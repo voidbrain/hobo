@@ -4,10 +4,11 @@
   "parent": "F-020",
   "title": "Hold server/ to the registry of shared concepts too",
   "goal": "A shared concept defined again in server/ fails check:conventions",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Found in F-020-T02: check:conventions reads src/ only. With conventions.sourceDirs set to src and server it also reads server/, but reports server/share.ts:41, the HTML of the share page, as a static image that needs NgOptimizedImage. That is a false report: the source is filled in by the server. Such a report is fixed in the harness, not silenced here",
-    "Start once a harness release accepts an image source that is filled in (🦺 Harness:B-220-T01, planned for the release after 14.13.0): sourceDirs lists src and server, the seven server concepts get their file and names, the types only server/ and its tests share are listed or allowed with a reason, and a TripDay seeded in server/ fails the check"
+    "Start once a harness release accepts an image source that is filled in (🦺 Harness:B-220-T01, planned for the release after 14.13.0): sourceDirs lists src and server, the seven server concepts get their file and names, the types only server/ and its tests share are listed or allowed with a reason, and a TripDay seeded in server/ fails the check",
+    "2026-12-28: Harness 14.14.0 (on main since 836cf8b) ships the B-220 fix, so the false share.ts image report is gone. conventions.sourceDirs lists src and server; the seven server concepts have their file and names in docs/entities.json; RunningServer, ImageFetchResult and McpWriteOptions, shared only inside server/, are allowed with a reason; check:conventions passes, and a TripDay seeded in server/home-privacy.ts failed it (defines trip again), then was removed. Branch coding/f-020-t03-1d969c9a. Nothing is left to check."
   ],
   "dependsOn": [
     "project-harness:B-220-T01"
@@ -28,13 +29,18 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-22",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-22 at agent speed. Not a measurement. Implemented 2026-12-28.",
+    "reviewed": "2026-12-28",
+    "agentHours": 0
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 172,
+      "note": "opened by NERV from coding/f-020-t03-1d969c9a"
+    }
+  ],
   "areas": [
     "maintenance"
   ]

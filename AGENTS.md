@@ -1,11 +1,11 @@
 ## Project conventions (Hobo)
 
-The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes and variants. The repository is `https://github.com/voidbrain/hobo` (public); the default branch is `main`; the Angular 22 project is `hobo` (standalone components, signals, strict TypeScript and templates). It runs locally (`npm start`); no hosted deployment is provisioned, and the owner's data stays on the owner's own machine. It is a component of the coordinator solution (`voidbrain/coordinator`).
+The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes and variants. The repository is `https://github.com/voidbrain/hobo` (public); the default branch is `main`; the Angular 22 project is `hobo` (standalone components, signals, strict TypeScript and templates). It runs locally (`npm start`); no hosted deployment is provisioned, and the owner's data stays on the owner's own machine.
 
 ### Architecture
 
-- `src/app/core/` is plain TypeScript with no framework imports (only `signal`, `computed`, `untracked` allowed), so it stays unit-testable (enforced by ESLint `no-restricted-imports` and `npm run check:conventions`). Put logic there (totals, what-if, variants) and keep components thin.
-- Map, routing and geocoding go through one provider adapter: providers run in `server/`, the Leaflet map component in `src/app/maps/`; nothing else calls a provider. Distances in metres and times in whole minutes inside; `km` and `h min` only in the UI.
+Before changing code, read [architecture](docs/agents/areas/architecture.md) (binding).
+
 - Data lives in a small Node 24 `server/` with SQLite on the owner's machine; the Angular app talks to it only through `src/app/data/` ([design](docs/DESIGN.md)). IndexedDB is at most an optional offline cache later.
 - API keys live only in `server/` config (`server/config.local.json` or `.env`, both git-ignored), never in git and never in `public/` or the browser.
 
@@ -15,14 +15,12 @@ The project is **Hobo** 🗺️, the owner's trip planner: places, trips, routes
 
 ### Adding things
 
-- **A page**: a lazy route in `src/app/app.routes.ts`, the component under `src/app/pages/<name>/`, its spec, and tokens from the style guide.
-- **A domain rule** (totals, ordering, time on site): a pure function in `src/app/core/` with its spec first, then the component that shows it.
-- **A provider** (routing, geocoding, tiles): an implementation of the adapter interface (F-007) with recorded fixtures; never a live call in tests.
-- **A UI component or view**: first search the solution's shared UI library, 🧱 Bricks, and this project's own parts (the style guide's Components and UI families). Reuse or extend what exists, in the library first; a project-local copy needs its reason recorded: in the work's record, and in the UI families table.
+First read [adding things](docs/agents/areas/adding-things.md).
 
 ### Checks before you finish
 
-Branch protection on `main` (owner setting): a PR is required and the `check` and `e2e` jobs of the `CI` workflow must pass.
+- Branch protection on `main` (owner setting): a PR is required and the `check` and `e2e` jobs of the `CI` workflow must pass.
+
 Before you open, update or merge a PR, read [pull requests](docs/agents/pull-requests.md).
 
 <!-- safety:start -->
@@ -36,44 +34,42 @@ Before you open, update or merge a PR, read [pull requests](docs/agents/pull-req
 <!-- safety:end -->
 
 ```bash
-npm run check:freshness   # first, at session start: backlog behind main, merged branches, audit age
-npm run lint              # ESLint: TypeScript, Angular templates and accessibility, the framework-free core
-npm test                  # Vitest unit tests (ng test), then the server's (node --test)
-npm run e2e               # Playwright browser suite, also the required CI job e2e
-npm run build
-npm run typecheck
-npm run check:fast        # pre-push bundle: format, lint, typecheck, backlog, work items, rules
-npm run check:backlog     # active record layout and lifecycle cues
-npm run check:conventions # stack conventions (docs/agents/<stack>.md) and unused exports (when the stack has one)
-npm run format:check      # formatter (or the script `tooling.format` names); `npm run format` fixes it
-npm run check:tooling     # a formatter check and a linter exist and run in CI (required for every stack)
+npm run check:freshness
+npm run check:backlog
+npm run check:conventions # the stack's conventions and unused exports
+npm run format:check      # `npm run format` fixes it
+npm run check:tooling     # a formatter check and a linter run in CI too
+npm run check:rule-load   # what every session reads stays small: a long recipe goes to docs/agents/adding-things.md, with a procedures row
 npm run code:map -- <path> # exports with line ranges: read those lines, not the whole file
+# the other commands: docs/agents/areas/architecture.md, "Commands"
 ```
 
-- Format and lint in CI too (`check:tooling`; a project with no source code records `tooling.exempt` with its reason).
 - A failing test is evidence until shown otherwise: change its expectation only when the requirement deliberately changed, and say which; otherwise fix the code.
 - A bug fix starts with a committed test that fails without the fix; the fix never edits that test to pass (BACKLOG-RULES, "A bug fix starts with a failing test").
 - Replacing a feature removes its state, helpers and tests too: no dead code.
 - Change what the task needs: no reformatting, refactoring or "improvements" of code the task does not touch; record an unrelated problem instead of fixing it.
+- Script first: what repeats and needs no judgement is a script or a check; a skill is for steps that need it, an agent only for judgement or work apart. Search the harness's and the project's scripts and skills before you write one.
 - Write the least code the agreed outcome needs: no unrequested features, options or configuration, no abstraction with one use, no handling for cases that cannot occur.
 - A refactor keeps behaviour: the same tests, unchanged, pass before and after. New input validation comes with tests for the invalid input.
 
 ### Changing a harness file
 
-Before editing a file listed in `.harness.json` (`copied`, `forked`, `adapted`, or `.harness.json` itself), decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule.
-- **This project only**: content or a setting stays here; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
+Before editing a file listed in `.harness.json`, or that file, decide: this project only, or every project. The edit is the trigger, whatever the request's words: an "allow X" that changes how work is done is a rule. (`check:freshness` lists the harness files a branch changes; `check:rules` refuses an edited copied tool.)
+- **This project only**: content or a setting; a project line in a template section ends with `<!-- project -->`; a changed harness rule is an override (APPLY.md, "Project overrides").
 - **Every project**: the template first, then reconcile the harness here (APPLY.md, "Changing the harness from a project").
-- **Unsure**: ask the user before editing. Never decide silently. (`check:freshness` lists the harness files a branch changes.)
+- **Unsure**: ask the user before editing. Never decide silently.
 
 ### Procedures: read before the task
 
-Each procedure is binding when its trigger applies: read it before the task; a short index never defers a requirement. A compacted or summarised context keeps this file but not the procedures: re-read a procedure before the next action it triggers. All of them: [procedure index](docs/agents/procedures.md). `npm run check:rules` fails when a never or ask-first rule lives only in a procedure.
+A procedure is binding when its trigger applies: read it before the task, and again before the next action it triggers once the context was compacted. All of them: [procedure index](docs/agents/procedures.md).
 
 | Before you | Read |
 |---|---|
+| change code or add a page, a domain rule, a provider or a view | [architecture](docs/agents/areas/architecture.md), [adding things](docs/agents/areas/adding-things.md) |
 | start a session | [session start](docs/agents/session-start.md) |
 | open, update or merge a PR | [pull requests](docs/agents/pull-requests.md) |
 | change Angular code (`src/`) | [Angular rules](docs/agents/angular.md) |
+| share code between pages, or fix a `check:conventions` finding | [convention checks](docs/agents/angular-checks.md) |
 | update or close a backlog record | [backlog rules](docs/BACKLOG-RULES.md) (it names the one file a change needs) |
 | write or change documentation | [documentation](docs/backlog/documentation.md) |
 | change something an output is derived from (generated pages and data, recordings, translations, guides, a value used in two places) | [change impact](docs/agents/change-impact.md); do each row `check:freshness` lists, or record why not |
@@ -81,23 +77,17 @@ Each procedure is binding when its trigger applies: read it before the task; a s
 | switch tasks or hand off context | [task context](docs/agents/task-context.md) |
 | work in parallel: claimed tasks, branches, model assignments | [parallel work](docs/agents/parallel-work.md) (claims inside) |
 | reassess architecture or decisions | [architecture review](docs/agents/architecture-review.md) |
-| set up the project or change its stack or workflow (capability assessment) | [MCP guidance](docs/agents/mcp.md), "In short" |
-| add, configure or rely on an MCP connection, or edit MCP selections | [MCP guidance](docs/agents/mcp.md) (commands inside) |
+| set up the project, change its stack or workflow, or add or rely on an MCP connection | [MCP guidance](docs/agents/mcp.md) |
 | work across repositories of a solution | [solution profile](docs/agents/solution-profile.md) (the refresh is the coordinator's: its `docs/SOLUTION.md`) |
-| add or use a shared skill | [skills](docs/agents/skills.md) |
+| write, add or use a script, a skill or an agent | [skills](docs/agents/skills.md) |
 | adopt or reconcile the harness, or review maintenance evidence | [maintenance](docs/agents/maintenance.md) |
-| change AGENTS.md, CLAUDE.md, BACKLOG-RULES or `docs/backlog/`; measure friction; consolidate rules | [rule review](docs/agents/rule-review.md) |
-| run the agent-behaviour checks or measure a rule change, when a runner is set | [behaviour checks](docs/agents/behaviour-checks.md) |
+| change a rule (this file, CLAUDE.md, the backlog rules, a procedure) or measure friction | [rule review](docs/agents/rule-review.md) |
+| run the agent-behaviour checks | [behaviour checks](docs/agents/behaviour-checks.md) |
 | run an audit, or record its findings or an improvement proposal | [audit](docs/agents/audit.md) ([findings](docs/agents/audit-findings.md)) |
 
 ### Testing the joins
 
 - A change that touches how two parts meet gets a test across both, not one per side. Unit tests on each part did not catch the bugs that reached users.
-
-### Known pitfalls
-
-- Angular 22's generated `tsconfig.json` has no `"strict": true`; Hobo sets it with `strictTemplates`. Keep both.
-- A provider quota (OpenRouteService free key) runs out fast if a what-if re-queries legs: always read the leg cache first.
 
 ## Area notes
 
@@ -115,7 +105,6 @@ Before changing an area, read its section in [docs/agents/areas.md](docs/agents/
 
 - Never commit secrets, tokens or personal data. Test data is neutral and invented.
 - The owner's places, trips, home address, photos and routes are personal data: they stay on the owner's machine, never in git, fixtures or issues. Fixtures use invented places and coordinates.
-- API keys (OpenRouteService and later providers) live only in git-ignored `server/` config.
 
 ## Work tracking
 

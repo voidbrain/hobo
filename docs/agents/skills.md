@@ -4,10 +4,6 @@ Skills are optional workflow entry points. AGENTS.md owns project rules; APPLY.m
 
 ## In short
 
-Moved from AGENTS.md in 3.3.0, unchanged in substance; AGENTS keeps the trigger.
-
-When a workflow needs an additional skill, read this guidance. Discover existing capabilities first; review source, dependencies and project-rule compatibility before use. Shared skills are optional entry points and do not replace project rules or grant installation permissions.
-
 Moved to [skill discovery](skills-discovery.md): "Discover additional skills" (with the OWASP AST10 checklist). Read it before you search for, recommend or run a skill the project does not already have.
 
 ## Locate and share
@@ -17,6 +13,10 @@ The harness publishes `skills/apply-harness/SKILL.md` in its repository. Locate 
 Install or register another shared skill only when needed for the actual client. Check that client's current documented discovery locations and supported fields; a committed SKILL.md does not prove automatic discovery by every agent. Prefer one canonical directory with a client-supported reference or link. If the client requires a copy, record its upstream repository/path/revision and compare it on update. Review existing personal/project skills with the same name before enabling another; do not delete or overwrite them silently. This repository does not edit personal installations.
 
 The folder format is portable where Agent Skills is supported. Runtime dependencies, scripts, MCPs, permissions, credentials and client-specific extensions are separate requirements. Offline use requires local files and dependencies; harness application/reconciliation still follows APPLY.md's online-first policy.
+
+## Say what needs judgement
+
+A skill has a line `Judgement: …` or a `metadata.judgement`, an agent in `.claude/agents/` the line: what in it no script can decide (`check:rules` refuses one without). With nothing to say there, write a script or a check instead.
 
 ## Package and publish standalone skills
 

@@ -19,10 +19,11 @@ import type { PlaceStore } from './store.ts';
 
 // An MCP server (F-011-T01) over the local service: JSON-RPC 2.0 on POST /mcp, one message per request.
 // Read tools, and the write tools of the F-018-T01 contract (docs/DESIGN.md, "Write tools").
+// The revisions agreed in the `initialize` handshake; the one without it is in mcp-revision.ts.
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_INFO = { name: 'hobo', version: '0.1.0' };
+export const SERVER_INFO = { name: 'hobo', version: '0.1.0' };
 
-interface RpcRequest {
+export interface RpcRequest {
   jsonrpc?: unknown;
   id?: unknown;
   method?: unknown;
@@ -594,7 +595,7 @@ function addPlaceToTrip(store: PlaceStore, args: Record<string, unknown>): ToolR
   return ok(answer);
 }
 
-async function callTool(
+export async function callTool(
   store: PlaceStore,
   maps: MapProvider | undefined,
   options: McpWriteOptions,
@@ -632,7 +633,7 @@ async function callTool(
   }
 }
 
-/** Answers one JSON-RPC message; undefined for a notification, which gets no reply. */
+/** Answers one JSON-RPC message of 2025-06-18 or older; undefined for a notification, which gets no reply. */
 export async function handleMcpMessage(
   message: unknown,
   store: PlaceStore,
@@ -645,9 +646,8 @@ export async function handleMcpMessage(
   }
   const { id, method, params } = message as RpcRequest;
   if (id === undefined) return undefined;
-  if (typeof method !== 'string') {
+  if (typeof method !== 'string')
     return reply(id, { error: { code: -32600, message: 'method is required' } });
-  }
   switch (method) {
     case 'initialize': {
       const asked = (params as { protocolVersion?: unknown } | undefined)?.protocolVersion;

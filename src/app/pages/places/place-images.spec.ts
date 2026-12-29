@@ -38,7 +38,7 @@ describe('PlaceImages (F-002-T03)', () => {
     expect(img?.getAttribute('alt')).toBe('Lantern Hill photo 1');
 
     const removeBtn: HTMLButtonElement | null =
-      fixture.nativeElement.querySelector('button.remove');
+      fixture.nativeElement.querySelector('.remove button');
     expect(removeBtn?.getAttribute('aria-label')).toBe('Remove photo 1 of Lantern Hill');
     removeBtn?.click();
     expect(fixture.componentInstance.removed()).toBe('11111111-1111-1111-1111-111111111111.jpg');

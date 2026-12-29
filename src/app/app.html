@@ -1,10 +1,10 @@
-<header class="bar">
-  <a class="brand" routerLink="/">Hobo</a>
-  <nav aria-label="Main navigation">
-    <a routerLink="/places">Places</a>
-    <a routerLink="/trips">Trips</a>
-  </nav>
-</header>
+<bx-app-header
+  [brand]="brand"
+  [links]="links"
+  label="Main navigation"
+  [current]="current()"
+  (linkSelect)="go($event)"
+/>
 <main class="content">
   <router-outlet />
 </main>
