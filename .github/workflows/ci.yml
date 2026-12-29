@@ -154,6 +154,9 @@ jobs:
       - name: AGENTS conventions and unused exports
         run: npm run check:conventions
 
+      - name: Architecture boundaries, keys, lazy pages, strict (F-039-T04)
+        run: npm run check:boundaries
+
       - name: Lint
         run: npm run lint
 

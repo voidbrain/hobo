@@ -1,36 +1,38 @@
 {
   "version": 1,
-  "open": 9,
+  "open": 0,
+  "note": "Survey of 2026-12-29 (F-039-T04): nine rules had only a sentence. Each now has a check CI runs and a test (server/rules-enforced.test.ts) that breaks the rule and sees the refusal: tools/check-boundaries.mjs (provider hosts and leaflet, HTTP calls, keys, lazy pages with specs, strict), check:private (coordinates, e-mail and network addresses; the invented test places are listed in .harness.json), the global-fetch guard server/no-live-fetch.ts for server tests, and check:conventions for the framework-free core. Two limits, stated: the fetch guard covers the server tests (the Angular unit tests, which could not be run in this job, have no setup file yet); and the one HTTP call outside src/app/data and src/app/maps, the app heartbeat in src/app/app.ts, is named with its reason in tools/check-boundaries.mjs. The two rules about API keys were one rule written twice (Architecture and Privacy); the Privacy line is removed.",
   "rules": {
     "7107cfad": {
       "rule": "`src/app/core/` is plain TypeScript with no framework imports (only `signal`, `c",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "checked by eslint PURE_GLOBS and check:conventions pureDirs (ci.yml check); its proof is not named"
+      "by": "check",
+      "check": "check:conventions",
+      "proof": "server/rules-enforced.test.ts",
+      "setting": "conventions.pureDirs"
     },
     "ceeda973": {
       "rule": "Map, routing and geocoding go through one provider adapter: providers run in `se",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); provider hosts and leaflet only in server/ and src/app/maps/"
+      "by": "check",
+      "check": "check:boundaries",
+      "proof": "server/rules-enforced.test.ts"
     },
     "9a71f247": {
       "rule": "Data lives in a small Node 24 `server/` with SQLite on the owner's machine; the ",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "Harness check:conventions: a \"boundaries\" setting (folder, forbidden imports or calls, allowed files); HttpClient and fetch only in src/app/data and src/app/maps"
+      "by": "check",
+      "check": "check:boundaries",
+      "proof": "server/rules-enforced.test.ts"
     },
     "f0a18482": {
       "rule": "API keys live only in `server/` config (`server/config.local.json` or `.env`, bo",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "a test over public/ and src/ for the key names and values, plus git check-ignore of config.local.json"
+      "by": "check",
+      "check": "check:boundaries",
+      "proof": "server/rules-enforced.test.ts"
     },
     "4447b994": {
       "rule": "**A page**: a lazy route in `src/app/app.routes.ts`, the component under `src/ap",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "a test over app.routes.ts: each route uses loadComponent and has a spec beside it"
+      "by": "check",
+      "check": "check:boundaries",
+      "proof": "server/rules-enforced.test.ts"
     },
     "6b7d8bf5": {
       "rule": "**A domain rule** (totals, ordering, time on site): a pure function in `src/app/",
@@ -38,10 +40,10 @@
       "who": "the independent reviewer of the pull request"
     },
     "063ae699": {
-      "rule": "**A provider** (routing, geocoding, tiles): an implementation of the adapter int",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "a test setup file that makes global fetch throw for hosts other than loopback"
+      "rule": "**A provider** (routing, geocoding, tiles): an implementation of the adapter inte",
+      "by": "check",
+      "check": "test:server",
+      "proof": "server/rules-enforced.test.ts"
     },
     "667a1f1c": {
       "rule": "**A UI component or view**: first search the solution's shared UI library, 🧱 Br",
@@ -52,9 +54,9 @@
     },
     "705ac2e9": {
       "rule": "Angular 22's generated `tsconfig.json` has no `\"strict\": true`; Hobo sets it wit",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "Harness check-tooling.mjs, as in bricks 27998ce4"
+      "by": "check",
+      "check": "check:boundaries",
+      "proof": "server/rules-enforced.test.ts"
     },
     "9bbffdf6": {
       "rule": "A provider quota (OpenRouteService free key) runs out fast if a what-if re-queri",
@@ -64,15 +66,9 @@
     },
     "77301e69": {
       "rule": "The owner's places, trips, home address, photos and routes are personal data: th",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "Harness: ship NERV tools/check-device-details.mjs to every project and extend it (coordinates, Wi-Fi names, tailnet names, photo files); coordinates outside a listed set of invented places fail"
-    },
-    "5a3c7a75": {
-      "rule": "API keys (OpenRouteService and later providers) live only in git-ignored `server",
-      "by": "open",
-      "step": "F-039-T04",
-      "note": "the same check as f0a18482; merge the two rules"
+      "by": "check",
+      "check": "check:private",
+      "proof": "server/rules-enforced.test.ts"
     }
   }
 }
