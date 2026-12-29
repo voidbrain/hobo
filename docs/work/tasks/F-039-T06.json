@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "parent": "F-039",
+  "dependsOn": [],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "An outdated rule is the owner's to remove"
+  ],
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ],
+  "id": "F-039-T06",
+  "title": "The MCP endpoint answers clients of the 2026-07-28 revision as well as today's",
+  "goal": "The MCP endpoint answers clients of the 2026-07-28 revision as well as today's",
+  "status": "planned",
+  "acceptance": [
+    "Acceptance: tests, failing first, call `server/discover`, `tools/list` and `tools/call` as the new revision defines them, with no `initialize`; today's client still works; the PR says why the endpoint stays hand-written or moves to the official package.",
+    "When: before NERV's client leaves 2025-06-18; until then it waits.",
+    "Why: the new revision removes the handshake, the only way in that this endpoint knows.",
+    "Found by the review of 2026-12-29: docs/reviews/architecture/2026-12-29.md"
+  ],
+  "resources": [
+    "src/**",
+    "docs/**",
+    "test/**"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
+    "reviewed": "2026-12-29",
+    "agentHours": 3
+  },
+  "prs": []
+}

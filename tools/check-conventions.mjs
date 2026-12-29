@@ -3,6 +3,7 @@
 // string, an alias or a same-named identifier can mislead it; the avoid-any and hand-built role rules use the parser.
 // ESLint owns what it can check; a false result here is fixed in this script (a release), never silenced in the code.
 import {
+  mkdirSync,
   existsSync,
   readFileSync,
   readdirSync,
@@ -14,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { anyTypes, frameworkImports } from './convention-imports.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 // Framework-free folders (relative to the repo root) and the @angular/core names each may import, from .harness.json
@@ -162,38 +164,33 @@ const RULES = [
     'read signals before an optional-chained call in effect()',
   ],
 ];
-// B-204: where the TypeScript parser finds the type any; the word in a string, a comment or a template's markup is none.
-const anyTypes = (file) => {
-  if (file.endsWith('.html') || !/\bany\b/.test(text[file])) return [];
-  const source = ts.createSourceFile(file, text[file], ts.ScriptTarget.Latest, true);
-  const found = [];
-  const visit = (node) => {
-    if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(node.getStart());
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return found;
+// A folder that is there at the root is meant from the root: src/ is not web/src/. Else a folder of that name anywhere.
+const inPure = (file, dir) =>
+  existsSync(join(root, dir))
+    ? fromRoot(file).startsWith(`/${dir}`)
+    : fromRoot(file).includes(`/${dir}`);
+const framework = (file) => {
+  for (const [dir, allowed] of PURE_DIRS)
+    if (inPure(file, dir))
+      for (const index of frameworkImports(text[file], allowed))
+        report(
+          file,
+          index,
+          `${dir} stays plain TypeScript${allowed.length ? ` (only ${allowed.join(' / ')} from @angular/core)` : ' (no Angular imports)'}`,
+        );
 };
+// a framework-free folder outside sourceDirs (a shared package) is held too, for this rule only
+for (const [dir] of PURE_DIRS)
+  for (const file of existsSync(join(root, dir)) ? walk(join(root, dir)) : [])
+    if (!app.includes(file)) {
+      text[file] ??= readFileSync(file, 'utf8');
+      framework(file);
+    }
 for (const file of app) {
   for (const [pattern, message] of RULES)
     for (const m of text[file].matchAll(pattern)) report(file, m.index, message);
-  for (const index of anyTypes(file)) report(file, index, 'avoid any; use unknown');
-  for (const [dir, allowed] of PURE_DIRS)
-    if (fromRoot(file).includes(`/${dir}`))
-      for (const m of text[file].matchAll(/import\s+([^;]*?)\s+from '@angular\/([^']+)'/g))
-        if (
-          m[2] !== 'core' ||
-          !/^\{[^}]*\}$/.test(m[1]) ||
-          m[1]
-            .slice(1, -1)
-            .split(',')
-            .some((n) => !allowed.includes(n.trim()))
-        )
-          report(
-            file,
-            m.index,
-            `${dir} stays plain TypeScript${allowed.length ? ` (only ${allowed.join(' / ')} from @angular/core)` : ' (no Angular imports)'}`,
-          );
+  for (const index of anyTypes(ts, file, text[file])) report(file, index, 'avoid any; use unknown');
+  framework(file);
   // injectable classes use inject(); plain classes (tool controllers, renderers) may take constructor parameters
   if (/@(Component|Directive|Injectable|Service|Pipe)\(/.test(text[file]))
     for (const m of text[file].matchAll(/constructor\((private|public|protected|readonly)\s/g))
@@ -453,7 +450,34 @@ if (existsSync(registry)) {
             }
           }
         }
-        return null;
+        // a function, constant or enum, or a name of a local `export { }` list, is no shared type and ends the search
+        const plain = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (
+          new RegExp(
+            `^\\s*export\\s+(?:declare\\s+)?(?:(?:async\\s+)?function\\s*\\*?|const\\s+enum|const|let|var|enum|namespace)\\s*${plain}(?![\\w$])`,
+            'm',
+          ).test(code) ||
+          [...code.matchAll(/^\s*export\s+(?:type\s+)?\{([^}]*)\}(?!\s*from)/gm)].some((m) =>
+            m[1].split(',').some((item) => item.trim().split(/\s+/).at(-1) === name),
+          )
+        )
+          return { value: true };
+        // B-215-T01: `export [type] * from` re-exports every name: look in each target (a cycle ends at `seen`). A
+        // barrel with a target that cannot be followed (no source file of the app) is named, never skipped silently.
+        let unfollowed = null;
+        for (const m of code.matchAll(
+          /^\s*export\s+(?:type\s+)?\*\s*from\s*['"](\.[^'"]*)['"]/gm,
+        )) {
+          const target = resolveImport(file, m[1]);
+          if (!target) {
+            unfollowed ??= { file, name, index: m.index + m[0].indexOf('export'), open: true };
+            continue;
+          }
+          const found = declared(target, name, seen);
+          if (found && !found.open) return found;
+          unfollowed ??= found;
+        }
+        return unfollowed;
       };
       const shared = new Map();
       for (const [key, importing] of importers) {
@@ -465,7 +489,7 @@ if (existsSync(registry)) {
               ? { file: at, name: '*', index: 0 }
               : null
             : declared(at, imported);
-        if (!found) continue;
+        if (!found || found.value) continue;
         const id = `${found.file}\0${found.name}`;
         const entry = shared.get(id) ?? { ...found, pages: new Set() };
         for (const p of importing) entry.pages.add(p);
@@ -493,20 +517,147 @@ if (existsSync(registry)) {
   }
 }
 
+// F-173-T01: what a file builds by hand. Refused by default: every element that is not plain text or arrangement, every
+// role, every declaration that gives a look, a global rule for a plain element (it bends each library part that has one
+// inside), and a piece that stands in two files: a style rule of three lines or more, or five elements in a row.
+const PLAIN = new Set(
+  'a abbr b bdi br cite code dd div dl dt em h1 h2 h3 h4 h5 h6 html head body title meta link base script i kbd label li main mark ol p pre q s samp section small span strong sub sup time u ul var wbr ng-container ng-content ng-template router-outlet'.split(
+    ' ',
+  ),
+);
+const LOOK =
+  /^(?:background(?:-color|-image)?|border(?:-(?:block|inline)(?:-(?:start|end))?|-top|-right|-bottom|-left)?(?:-(?:color|style|width|radius))?|border-(?:top|bottom|start|end)-(?:left|right|start|end)-radius|box-shadow|text-shadow|filter|backdrop-filter|font-family)$/;
+const NO_LOOK = /^(?:0|none|transparent|inherit|unset|initial|revert)$/;
+function handBuilt(mapped) {
+  const literals = (code, key) =>
+    [
+      ...code.matchAll(
+        new RegExp(
+          `\\b${key}:\\s*\\[?\\s*(\`(?:[^\`\\\\]|\\\\.)*\`|'(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*")`,
+          'g',
+        ),
+      ),
+    ]
+      .map(([, literal]) => literal.slice(1, -1))
+      .join('\n');
+  const found = new Map();
+  const pieces = new Map();
+  const styles = SOURCE_DIRS.flatMap((dir) =>
+    existsSync(join(root, dir))
+      ? readdirSync(join(root, dir), { recursive: true })
+          .map((f) => join(root, dir, String(f)))
+          .filter(
+            (f) =>
+              /\.(css|scss)$/.test(f) &&
+              !/\/(testing|node_modules)\//.test(fromRoot(f)) &&
+              !ignored(f),
+          )
+      : [],
+  );
+  for (const file of new Set([...app.filter((f) => /\.(ts|html)$/.test(f)), ...styles])) {
+    const code = text[file] ?? readFileSync(file, 'utf8');
+    const sheet = /\.(css|scss)$/.test(file);
+    const html = (file.endsWith('.html') ? code : sheet ? '' : literals(code, 'template'))
+      .split('<!--') // without its comments
+      .map((part, i) => (i ? part.split('-->').slice(1).join('-->') : part))
+      .join('');
+    const css = (
+      sheet ? code.replace(/(^|\s)\/\/[^\n]*/g, '$1') : literals(code, 'styles')
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    const own = {};
+    const add = (kind) => (own[kind] = (own[kind] ?? 0) + 1);
+    for (const [, tag] of html.matchAll(/<([a-z][a-z0-9-]*)(?=[\s/>])/g))
+      if (!PLAIN.has(tag) && !tag.includes('-') && !mapped.has(tag)) add(tag);
+    for (const [, role] of html.matchAll(/(?:^|[\s"'])role="([a-z]+)"/g))
+      if (WIDGET.has(role) && !mapped.has(`[role=${role}]`)) add(`[role=${role}]`);
+    const rules = [...css.matchAll(/([^{};]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+      selector,
+      lines: body
+        .split(';')
+        .map((l) => l.trim().replace(/\s+/g, ' '))
+        .filter(Boolean),
+    }));
+    const seen = new Set();
+    for (const { selector, lines } of rules) {
+      for (const line of lines) {
+        const [name = '', value = ''] = line.split(/:\s*/, 2);
+        if (LOOK.test(name) && !NO_LOOK.test(value)) add('look');
+      }
+      if (sheet && globalSheet(file))
+        for (const one of selector.split(','))
+          if (
+            /^[a-z][a-z0-9]*(?::[a-z-]+)*$/.test(one.trim()) &&
+            !/^(?:html|body|from|to)$/.test(one.trim())
+          )
+            add('rule for a plain element');
+      if (lines.length >= 3) seen.add(lines.toSorted().join('; '));
+    }
+    const tags = [...html.matchAll(/<([a-z][\w-]*)((?:[^<>"]|"[^"]*")*)>/g)].map(
+      ([, tag, rest]) =>
+        `${tag}.${(/\sclass="([^"]*)"/.exec(rest)?.[1] ?? '').split(/\s+/).sort().join('.')}`,
+    );
+    for (let i = 0; i + 5 <= tags.length; i++) {
+      const five = tags.slice(i, i + 5);
+      if (new Set(five).size >= 3) seen.add(five.join(' '));
+    }
+    const rel = relative(root, file).split(sep).join('/');
+    for (const piece of seen) pieces.set(piece, [...(pieces.get(piece) ?? []), rel]);
+    found.set(rel, own);
+  }
+  for (const at of pieces.values())
+    if (at.length > 1) for (const rel of at) found.get(rel).copy = (found.get(rel).copy ?? 0) + 1;
+  return found;
+}
+// Roles that make a control or a panel; a region, a status or a list says what text is.
+const WIDGET = new Set(
+  'alertdialog button checkbox combobox dialog grid listbox menu menubar menuitem option progressbar radio radiogroup searchbox slider spinbutton switch tab tablist tabpanel textbox toolbar tooltip tree treegrid treeitem'.split(
+    ' ',
+  ),
+);
+// A style file beside its component reaches that component only; any other reaches every page.
+const globalSheet = (file) =>
+  !existsSync(file.replace(/\.(css|scss)$/, '.ts')) &&
+  !existsSync(file.replace(/\.(css|scss)$/, '.html'));
+
 // F-139-T02: reuse the shared UI library. Its role map ships in the library (owner 2026-12-14: "Bricks itself"; in a
 // consumer it is read from the installed package, so CI needs no network); conventions.uiRoles names it, e.g.
 // "node_modules/@voidbrain/bricks/ui-roles.json". Each role gives the library's part and what hand-builds it: a tag
 // ("dialog") or an ARIA role ("[role=tablist]", also set as role: in a host object or [attr.role]). A component that
 // hand-builds a role is reported, unless it is the part itself (its selector, or its component's for a template) or
 // conventions.uiExceptions lists the file and role with a reason; an exception that no longer matches is reported.
-// Not configured: nothing is checked. Lexical path checks only: a linked node_modules may resolve outside the root.
+// F-173-T01 (owner 2026-12-29): no setting switches this on. Without conventions.uiRoles the map is found in the
+// dependency that ships one, and a project with components and no such library says why (conventions.noUiLibrary): a
+// check that is off silently let hand-built headers through for weeks. Lexical path checks only: a linked node_modules
+// may resolve outside the root.
 const badPath = (path) =>
   typeof path !== 'string' ||
   !path ||
   isAbsolute(path) ||
   path.includes('\\') ||
   path.split('/').some((part) => part === '..' || part === '.');
-const ui = { roles: conventions?.uiRoles, exceptions: conventions?.uiExceptions };
+const shipped = () => {
+  let pkg = {};
+  try {
+    pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  } catch {
+    // a project without package.json has no dependencies
+  }
+  return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+    .map((name) => `node_modules/${name}/ui-roles.json`)
+    .find((path) => existsSync(join(root, path)));
+};
+const ui = {
+  roles: conventions?.uiRoles ?? shipped(),
+  exceptions: conventions?.uiExceptions,
+};
+if (
+  ui.roles === undefined &&
+  !String(conventions?.noUiLibrary ?? '').trim() &&
+  app.some((f) => f.endsWith('.ts') && /@Component\s*\(/.test(text[f]))
+)
+  problems.push(
+    'no shared UI library: this project has components, and no installed dependency ships ui-roles.json. Install it (npm ci), or give the reason in conventions.noUiLibrary in .harness.json',
+  );
 if (ui.exceptions !== undefined && ui.roles === undefined)
   problems.push('conventions.uiExceptions needs conventions.uiRoles');
 if (ui.roles !== undefined) {
@@ -620,6 +771,20 @@ if (ui.roles !== undefined) {
       }
     }
   }
+  // F-173-T01: in a project that uses the library, everything it builds by hand counts, whatever the part. The library
+  // itself (its role map is its own file, not an installed one) builds parts: only the roles above count there.
+  if (roles && String(ui.roles).startsWith('node_modules/'))
+    for (const [rel, own] of handBuilt(new Set(roles.flatMap((r) => r.match))))
+      for (const [kind, n] of Object.entries(own)) {
+        const exception = exceptions.find((e) => e.role === kind && e.file === rel);
+        if (exception) used.add(exception);
+        else if (ledger)
+          (counts[rel] ??= {})[kind] = { n, part: 'the shared UI library, or add it there first' };
+        else
+          problems.push(
+            `${rel}: ${n} hand-built ${kind}: use the shared UI library, or add it there first (what stood before this check: --baseline once)`,
+          );
+      }
   if (roles)
     for (const e of exceptions)
       if (!used.has(e))
@@ -632,7 +797,7 @@ if (ui.roles !== undefined) {
   // a role whose total rose, so hand-built code may move between files but never grow; without a file it writes the
   // first one. B-198-T01: uiTokenMap is a file or a list; an entry ending in / covers every file under that folder.
   if (ledger && roles) {
-    const raw = conventions.uiTokenMap;
+    const raw = conventions?.uiTokenMap;
     const entries = raw === undefined ? [] : [raw].flat();
     const tokenSource = (entry) => {
       if (badPath(entry) || !existsSync(join(root, entry))) return false;
@@ -715,24 +880,53 @@ if (ui.roles !== undefined) {
             Object.values(f).every((n) => Number.isInteger(n) && n >= 0),
         ) &&
         base.total === sum(base.files));
+    // Version 2 names the role map's kinds it counted; the check's own (tokens, looks) are always counted. A kind the
+    // list never counted enters once, with what stands today (F-173).
+    const counted = (list, was, r) =>
+      list.kinds ? list.kinds.includes(r) || !roles.some(({ role }) => role === r) : r in was;
+    // The default branch's list holds too: a list emptied or replaced in a change would take today's parts in anew.
+    let main = null;
+    try {
+      main = JSON.parse(
+        execFileSync('git', ['-C', root, 'show', 'origin/main:./docs/ui-baseline.json'], {
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+          maxBuffer: 256 * 1024 * 1024,
+        }),
+      );
+    } catch {
+      // new there, or the default branch is not in this checkout
+    }
+    if (valid && main?.files) {
+      const was = byRole(main.files);
+      for (const [r, n] of Object.entries(byRole(flat)))
+        if (counted(main, was, r) && n > (was[r] ?? 0))
+          problems.push(`hand-built ${r}: ${n}, and main has ${was[r] ?? 0}: use the shared part`);
+    }
     if (!valid)
       problems.push(
-        'docs/ui-baseline.json must hold { version: 1, total, files: { <file>: { <role>: count } } }, total the sum of the counts',
+        'docs/ui-baseline.json must hold { version: 2, kinds, total, files: { <file>: { <role>: count } } }, total the sum of the counts',
       );
     else if (writing) {
       const was = base.files ? byRole(base.files) : null;
-      const rose = was ? Object.entries(byRole(flat)).filter(([r, n]) => n > (was[r] ?? 0)) : [];
+      const rose = was
+        ? Object.entries(byRole(flat)).filter(
+            ([r, n]) => counted(base, was, r) && n > (was[r] ?? 0),
+          )
+        : [];
       if (rose.length)
         problems.push(
           ...rose.map(
             ([r, n]) => `--baseline only lowers: hand-built ${r} rose from ${was[r] ?? 0} to ${n}`,
           ),
         );
-      else
+      else {
+        mkdirSync(join(root, 'docs'), { recursive: true });
         writeFileSync(
           ledgerFile,
-          `${JSON.stringify({ version: 1, total: sum(flat), files: flat }, null, 2)}\n`,
+          `${JSON.stringify({ version: 2, kinds: roles.map((r) => r.role).sort(), total: sum(flat), files: flat }, null, 2)}\n`,
         );
+      }
     } else {
       const known = tidy(base.files);
       let rose = false;
