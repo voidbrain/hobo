@@ -1,0 +1,60 @@
+{
+  "2026-12-28-full.audit.json": {
+    "expired-leg-cache-test": {
+      "by": "fixed",
+      "ref": "#161",
+      "date": "2026-12-28"
+    },
+    "shared-trip-name-taken-silently": {
+      "by": "fixed",
+      "ref": "#162",
+      "date": "2026-12-28"
+    },
+    "read-tools-ignore-unknown-arguments": {
+      "by": "fixed",
+      "ref": "#163",
+      "date": "2026-12-28"
+    },
+    "image-list-patch-out-of-step": {
+      "by": "fixed",
+      "ref": "#164",
+      "date": "2026-12-28"
+    },
+    "unlisted-image-parts-kept": {
+      "by": "fixed",
+      "ref": "#165",
+      "date": "2026-12-28"
+    },
+    "date-move-empties-plans": {
+      "by": "fixed",
+      "ref": "#169",
+      "date": "2026-12-28"
+    },
+    "records-with-all-steps-closed": {
+      "by": "fixed",
+      "ref": "#168",
+      "date": "2026-12-28"
+    },
+    "harness-two-releases-behind": {
+      "by": "fixed",
+      "ref": "#173",
+      "date": "2026-12-29"
+    },
+    "localhost-page-not-counted-as-use": {
+      "by": "nothing",
+      "why": "the documented 127.0.0.1 address works; very low weight",
+      "date": "2026-12-29",
+      "confirmed": "Claude Opus, reading after the Sonnet agent that proposed it"
+    },
+    "backup-snapshot-and-images-two-steps": {
+      "by": "step",
+      "ref": "F-019-T03",
+      "date": "2026-12-29"
+    },
+    "domutils-alerts-open": {
+      "by": "step",
+      "ref": "B-032-T01",
+      "date": "2026-12-29"
+    }
+  }
+}

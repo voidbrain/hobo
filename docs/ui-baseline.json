@@ -10,15 +10,8 @@
     "tablist",
     "toolbar"
   ],
-  "total": 239,
+  "total": 235,
   "files": {
-    "src/app/app.html": {
-      "header": 1,
-      "nav": 1
-    },
-    "src/app/app.scss": {
-      "look": 2
-    },
     "src/app/maps/map-view.ts": {
       "look": 7
     },

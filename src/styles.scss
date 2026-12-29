@@ -1,3 +1,7 @@
+// Bricks' values and its theme "hobo": the parts taken from Bricks have no colour and no space without them.
+@use '@voidbrain/bricks/styles/tokens.css';
+@use '@voidbrain/bricks/styles/themes/hobo.css';
+
 // Hobo design tokens: the only place colours, type and spacing are defined (docs/STYLE-GUIDE.md).
 :root {
   color-scheme: light dark;

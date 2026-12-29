@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9 h agent + 2.5 h owner across 23 open steps of 14 features and 1 other record. Generated from the task files.
+**Remaining effort:** 9.25 h agent + 2.5 h owner across 24 open steps of 14 features and 2 other records. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -456,6 +456,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-11-25 |
 | Verification | Pending |
 | Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
+### <a id="b-032"></a>[🐞 B-032](#top)
+
+**Update domutils in the lock**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: B-032-T01 — Update domutils in the lock (Planned).
+
+| | |
+|---|---|
+| **Issue** | Update domutils in the lock: finding domutils-alerts-open of docs/audits/2026-12-28-full.md. |
+| **Reproduce** | Read the finding and look at the place it names. |
+| **Check** | No open alert names domutils. |
+
+**Steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
+|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Update domutils in the lock | — | 0 h | 0.25 h | Planned | maintenance |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/B-032.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
 
 </details>
 

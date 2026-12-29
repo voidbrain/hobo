@@ -31,6 +31,13 @@ import { TripsApi } from '../../data/trips-api';
     a {
       color: var(--color-accent);
     }
+
+    /* A finger needs 24 px, whatever the height of the letters. */
+    li a {
+      display: inline-block;
+      min-height: 24px;
+      line-height: 24px;
+    }
   `,
 })
 export class Home {

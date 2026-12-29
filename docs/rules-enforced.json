@@ -164,5 +164,23 @@
       "by": "text",
       "why": "The harness says it as \"Never: merge with a failing or pending check\", and check:switches refuses a main without its required check"
     }
+  },
+  "procedures": {
+    "7393d31b": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "4dcc90e3": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "fef87844": {
+      "by": "text",
+      "why": "says where the rules stand"
+    },
+    "487f58de": {
+      "by": "text",
+      "why": "describes the project, asks nothing"
+    }
   }
 }
