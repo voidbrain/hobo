@@ -107,6 +107,9 @@ jobs:
 
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
+
+      - name: Source sizes (a file over the budget only gets shorter)
+        run: npm run check:source-sizes
       - name: Rule load budgets (warnings only)
         run: npm run check:rule-load
 

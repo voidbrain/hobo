@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "14.14.0",
+  "version": "15.0.0",
   "stacks": [
     "core",
     "angular"
@@ -87,7 +87,12 @@
     "docs/agents/parallel-work-landing.md": "core/docs/agents/parallel-work-landing.md",
     "docs/agents/parallel-work-queues.md": "core/docs/agents/parallel-work-queues.md",
     "docs/agents/audit-outputs.md": "core/docs/agents/audit-outputs.md",
-    "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md"
+    "docs/agents/parallel-work-tasks.md": "core/docs/agents/parallel-work-tasks.md",
+    "tools/ci-commands.mjs": "core/tools/ci-commands.mjs",
+    "tools/check-private.mjs": "core/tools/check-private.mjs",
+    "tools/rules-enforced.json": "core/tools/rules-enforced.json",
+    "tools/harness-files.json": "core/tools/harness-files.json",
+    "tools/convention-imports.mjs": "angular/tools/convention-imports.mjs"
   },
   "forked": {},
   "liveIndex": {
@@ -246,7 +251,8 @@
   },
   "audit": {
     "days": 7,
-    "enforce": true
+    "enforce": true,
+    "dependencies": "enforce"
   },
   "rules": {
     "agents": "AGENTS.md",
@@ -269,7 +275,12 @@
   "verification": {
     "enabled": true,
     "level": "records",
-    "records": ["docs/work/**", "docs/archive/**", "docs/audits/**", "docs/BACKLOG.md"],
+    "records": [
+      "docs/work/**",
+      "docs/archive/**",
+      "docs/audits/**",
+      "docs/BACKLOG.md"
+    ],
     "notRecords": []
   },
   "workItems": {
@@ -320,5 +331,14 @@
     "skills": {
       "days": 30
     }
+  },
+  "mainWorkflows": [
+    "backlog-views.yml",
+    "ci.yml",
+    "maintenance.yml"
+  ],
+  "sourceSize": {
+    "maxLines": 600,
+    "exclude": []
   }
 }
