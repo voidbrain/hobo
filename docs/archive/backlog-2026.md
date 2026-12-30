@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 5 | 8 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 6 | 8 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1938,6 +1938,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-28 |
 | Verification | Pending |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### F-024
+
+**Reconcile Harness v14.1.0 (hand-built UI baseline)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: the UI baseline and its reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.1.0 (2026-12-14) is a minor: check:conventions can report hand-built UI the shared library's role map lists (conventions.uiRoles) and hold it to docs/ui-baseline.json, which every reconcile lowers; copied tools and procedure pages changed (procedure pages split by trigger, work:close outcome fix). This repository is on 14.0.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness --strict matches v14.1.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: the UI baseline and its reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1). 2026-12-14 (queue H, branch `queue-h/hobo`): F-024-T02 not done, still blocked: the newest @voidbrain/bricks on npm (0.33.0) ships no ui-roles.json, and Hobo does not depend on @voidbrain/bricks yet (F-010-T02). The step waits on 🧱 Bricks:F-062-T01 being published. 2026-12-14: opened; first step F-024-T01. 2026-12-14: F-024-T02 (UI baseline) is the twin of F-020-T01's UI-baseline part; F-024-T02 keeps it (relates overlaps on both).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 
