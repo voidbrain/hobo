@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-037-T02",
   "parent": "F-037",
-  "title": "Owner: install the Hobo service and connect it to NERV",
+  "title": "Owner: check Hobo's numbers, choose your home and connect NERV, 20 minutes",
   "goal": "NERV answers from the owner's own places and trips, also after a restart of the Mac",
   "status": "planned",
   "acceptance": [
@@ -43,6 +43,10 @@
     {
       "pr": 188,
       "note": "the owner's answers of 2026-12-30"
+    },
+    {
+      "pr": 190,
+      "note": "what is left for the owner"
     }
   ],
   "areas": [

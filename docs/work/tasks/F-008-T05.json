@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-008-T05",
   "parent": "F-008",
-  "title": "Owner enables Tailscale Funnel for the share path",
+  "title": "Owner: switch on the public address for shared trips only, 10 minutes in Terminal",
   "goal": "Share links open from outside the tailnet",
   "status": "planned",
   "acceptance": [
@@ -59,6 +59,10 @@
     {
       "pr": 188,
       "note": "the owner's answers of 2026-12-30"
+    },
+    {
+      "pr": 190,
+      "note": "what is left for the owner"
     }
   ],
   "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal"
