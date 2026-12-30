@@ -4,9 +4,10 @@
   "parent": "F-014",
   "title": "Google place-details provider",
   "goal": "Places can be enriched from Google",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Behind the adapter in `server/`; key in `server/config.local.json`; recorded-fixture tests"
+    "Behind the adapter in `server/`; key in `server/config.local.json`; recorded-fixture tests",
+    "2026-12-30, closed as not wanted: the owner keeps Hobo without paid place data (F-014-T01, 2026-12-30)"
   ],
   "dependsOn": [
     "F-014-T01"
@@ -33,16 +34,22 @@
     "size": "medium",
     "estimate": "2 h agent, 1 d",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Not a measurement.",
-    "reviewed": "2026-11-25",
-    "agentHours": 2,
+    "reviewed": "2026-12-30",
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
-    "days": 1,
+    "days": 0,
     "baselineDays": 1
   },
   "category": "code",
   "areas": [
     "later"
+  ],
+  "prs": [
+    {
+      "pr": 188,
+      "note": "the owner's answers of 2026-12-30"
+    }
   ]
 }

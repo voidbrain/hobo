@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 8.75 h agent + 2.5 h owner across 21 open steps of 13 features and 1 other record. Generated from the task files.
+**Remaining effort:** 6.75 h agent + 2.25 h owner across 19 open steps of 12 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -18,7 +18,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔺 P1 | 🟢 Small | 0.5 h owner | — | [F-019-T03](#f-019-t03) | — | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](acceptance/f-037-t02-hobo-service.md) F-037-T02 — Owner: install the Hobo service and connect it to NERV (Planned).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) F-037-T02 — Owner: install the Hobo service and connect it to NERV (Planned).
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-037-t02"></a>F-037-T02 — Owner: install the Hobo service and connect it to NERV | — | 0 h | 0.5 h owner | Planned | — | [F-019-T03](#f-019-t03) | trips | [🧑‍🔧](acceptance/f-037-t02-hobo-service.md) | [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page |
+| 🟢 Small | <a id="f-037-t02"></a>F-037-T02 — Owner: install the Hobo service and connect it to NERV | — | 0 h | 0.5 h owner | Planned | — | [F-019-T03](#f-019-t03) | trips | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) | [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page; [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 |
 | 🟢 Small | **Total** | 3 h (1 of 2 steps) | 0 h (0 of 2 steps recorded) | 0.5 h owner | 1 of 2 completed | | | | | |
 
 <details><summary>Done steps (1)</summary>
@@ -48,7 +48,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-037-T01: [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page · F-037-T02: [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page. — |
+| PR / evidence | Steps: F-037-T01: [PR #123](https://github.com/voidbrain/hobo/pull/123) service, data copy and page · F-037-T02: [PR #123](https://github.com/voidbrain/hobo/pull/123) owner page; [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-22 |
@@ -67,7 +67,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h agent + 0.5 h owner | — | [F-002-T07](#f-002-t07), [F-007-T04](#f-007-t04) | ⏳ | 🧑‍🔧 | — |
 
-🧑 **→** Next: [🧑‍🔧](work/records/F-021.md) F-021-T01 — Owner reads the key's creation date and rotates the OpenRouteService key (Planned).
+🧑 **→** Next: [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-accounts) F-021-T01 — Owner reads the key's creation date and rotates the OpenRouteService key (Planned).
 
 | | |
 |---|---|
@@ -79,7 +79,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-021-t01"></a>F-021-T01 — Owner reads the key's creation date and rotates the OpenRouteService key | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-002-T07](#f-002-t07), [F-007-T04](#f-007-t04), [F-021-T02](#f-021-t02) | maintenance | [🧑‍🔧](work/records/F-021.md) | [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16 |
+| 🟢 Small | <a id="f-021-t01"></a>F-021-T01 — Owner reads the key's creation date and rotates the OpenRouteService key | — | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-002-T07](#f-002-t07), [F-007-T04](#f-007-t04), [F-021-T02](#f-021-t02) | maintenance | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-accounts) | [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16; [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-021-t02"></a>F-021-T02 — Record the rotation date and move the next reminder | — | 0 h | 0.25 h | Planned | [F-021-T01](#f-021-t01) | [F-021-T03](#f-021-t03) | maintenance | ⏳ 🤖 | [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16 |
 | 🟢 Small | <a id="f-021-t03"></a>F-021-T03 — Owner rotates the OpenRouteService key again (90-day reminder) | — | 0 h | 0 h agent + 0.25 h owner | Planned | [F-021-T02](#f-021-t02), not before 2027-03-13 | — | maintenance | ⏳ 🧑‍🔧 | [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16 |
 | 🟢 Small | **Total** | — | 0 h (0 of 3 steps recorded) | 0.25 h agent + 0.5 h owner | 0 of 3 completed | | | | | |
@@ -91,7 +91,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-021-T01: [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16 · F-021-T02: [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16 · F-021-T03: [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16. — |
+| PR / evidence | Steps: F-021-T01: [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16; [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 · F-021-T02: [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16 · F-021-T03: [PR #50](https://github.com/voidbrain/hobo/pull/50) 2026-12-13 gap review proposals 16. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-13 |
@@ -379,7 +379,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-009-T01](#f-009-t01) | trips | [🧑‍🔧](work/records/F-008.md) | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 |
+| 🟢 Small | <a id="f-008-t05"></a>F-008-T05 — Owner enables Tailscale Funnel for the share path | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | — | [F-009-T01](#f-009-t01) | trips | [🧑‍🔧](https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal) | [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 |
 | 🟢 Small | <a id="f-008-t10"></a>F-008-T10 — Open an exported GPX and KML file in real apps | — | 0 h | 0.5 h | Planned | — | — | trips | 🤖 | — |
 | 🟢 Small | **Total** | 8.25 h (7 of 14 steps) | 0 h (0 of 14 steps recorded) | 0.5 h agent + 0.25 h owner | 12 of 14 completed | | | | | |
 
@@ -409,7 +409,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T02: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T08: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded · F-008-T09: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded · F-008-T11: [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded · F-008-T12: [PR #146](https://github.com/voidbrain/hobo/pull/146) recorded · F-008-T13: [PR #144](https://github.com/voidbrain/hobo/pull/144) recorded · F-008-T14: [PR #145](https://github.com/voidbrain/hobo/pull/145) recorded. — |
+| PR / evidence | Steps: F-008-T01: [PR #65](https://github.com/voidbrain/hobo/pull/65) implemented; awaiting CI · F-008-T02: [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T03: [PR #68](https://github.com/voidbrain/hobo/pull/68) owner decision recorded · F-008-T04: [PR #76](https://github.com/voidbrain/hobo/pull/76) implementation; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16 · F-008-T05: [PR #68](https://github.com/voidbrain/hobo/pull/68) recorded; [PR #111](https://github.com/voidbrain/hobo/pull/111) closing sweep 2026-12-16; [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 · F-008-T06: [PR #78](https://github.com/voidbrain/hobo/pull/78) implemented; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T07: [PR #78](https://github.com/voidbrain/hobo/pull/78) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #107](https://github.com/voidbrain/hobo/pull/107) closing sweep 2026-12-16 · F-008-T08: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #134](https://github.com/voidbrain/hobo/pull/134) recorded · F-008-T09: [PR #115](https://github.com/voidbrain/hobo/pull/115) recorded (audit 2026-12-20); [PR #142](https://github.com/voidbrain/hobo/pull/142) recorded · F-008-T11: [PR #137](https://github.com/voidbrain/hobo/pull/137) recorded · F-008-T12: [PR #146](https://github.com/voidbrain/hobo/pull/146) recorded · F-008-T13: [PR #144](https://github.com/voidbrain/hobo/pull/144) recorded · F-008-T14: [PR #145](https://github.com/voidbrain/hobo/pull/145) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
@@ -552,6 +552,55 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
+### <a id="f-014"></a>[✨ F-014](#top)
+
+**Google Maps place data (optional, later)**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | — | — | — |
+
+💻 **→** Next: all steps closed; verify and close the record.
+
+| | |
+|---|---|
+| **Issue** | Google Maps could enrich places (opening hours, photos, ratings) later. Optional: it brings a paid key and terms of use. |
+| **Reproduce** | — |
+| **Check** | The owner decides; if yes, a Google place-details provider sits behind the adapter and only enriches places. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Who | PRs |
+|---|---|---|---|---|---|:---:|---|
+| — | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 0 h | 2 of 2 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-014-t01"></a>F-014-T01 — Owner decides whether to add Google place data | 0 h | 0 h | Completed | [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 |
+| — | <a id="f-014-t02"></a>F-014-T02 — Google place-details provider | 2 h | 0 h | Completed | [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 |
+
+</details>
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-014.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-014-T01: [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30 · F-014-T02: [PR #188](https://github.com/voidbrain/hobo/pull/188) the owner's answers of 2026-12-30. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-11-25 |
+| Verification | Pending |
+| Reviewed | 2026-11-25 |
+
+</details>
+
+---
+
 ### <a id="f-019"></a>[✨ F-019](#top)
 
 **Backup schedule, off-host copy and restore drill for Hobo server data**
@@ -638,48 +687,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-23 |
 | Verification | Pending |
 | Reviewed | 2026-12-23 |
-
-</details>
-
----
-
-### <a id="f-014"></a>[✨ F-014](#top)
-
-**Google Maps place data (optional, later)**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2 h agent + 0.25 h owner | — | — | ⏳ | — | 🤔 |
-
-🧑 **→** Next: [🤔](work/records/F-014.md) F-014-T01 — Owner decides whether to add Google place data (Ready).
-
-| | |
-|---|---|
-| **Issue** | Google Maps could enrich places (opening hours, photos, ratings) later. Optional: it brings a paid key and terms of use. |
-| **Reproduce** | — |
-| **Check** | The owner decides; if yes, a Google place-details provider sits behind the adapter and only enriches places. |
-
-**Feature steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who |
-|---|---|---|---|---|---|---|---|---|:---:|
-| 🟢 Small | <a id="f-014-t01"></a>F-014-T01 — Owner decides whether to add Google place data | 0 h | 0 h | 0 h agent + 0.25 h owner | Ready | — | [F-014-T02](#f-014-t02) | later | [🤔](work/records/F-014.md) |
-| 🟡 Medium | <a id="f-014-t02"></a>F-014-T02 — Google place-details provider | 2 h | 0 h | 2 h | Planned | [F-014-T01](#f-014-t01) | — | later | ⏳ 🤖 |
-| 🟡 Medium | **Total** | 2 h | 0 h (0 of 2 steps recorded) | 2 h agent + 0.25 h owner | 0 of 2 completed | | | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/F-014.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-11-25 |
-| Verification | Pending |
-| Reviewed | 2026-11-25 |
 
 </details>
 
