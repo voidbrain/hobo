@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "F-039-T10",
+  "parent": "F-039",
+  "title": "Harness 18.2.0 and 18.3.0: written instructions are counted, the lander can ask first, the switches have their own job",
+  "goal": "This project runs harness 18.3.0",
+  "status": "implemented",
+  "acceptance": [
+    "Every copied file is the one of v18.3.0 (check:freshness), and what broke a rule before is counted once in docs/instruction-counts.json",
+    "check:fast, the tests and the build pass here and in CI; the job switches runs on the pull request"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "AGENTS.md",
+    ".github/workflows/ci.yml",
+    "docs/instruction-counts.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "A finding of the private scan that is real is told to the owner, not described in Git"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0.5 h agent",
+    "basis": "Estimated 2026-12-30. Not a measurement.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0.25
+  },
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ]
+}

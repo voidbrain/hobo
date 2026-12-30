@@ -31,8 +31,17 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { instructionProblems } from './check-instructions.mjs';
 import { procedureAnswers } from './procedures.mjs';
-import { decision, hiddenCopies, loosened, prose as looseRules, changedCopies, putOff } from './tighter.mjs';
+import {
+  decision,
+  hiddenCopies,
+  loosened,
+  prose as looseRules,
+  changedCopies,
+  putOff,
+  stopsLanders,
+} from './tighter.mjs';
 import { reached, triggers } from './ci-commands.mjs';
 
 export const START = '<!-- safety:start -->',
@@ -424,9 +433,9 @@ export function bugsWithoutTest(root, branch = 'main') {
 export function checkRules(root) {
   let stamp = {};
   try {
-    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8'));
+    stamp = JSON.parse(readFileSync(join(root, '.harness.json'), 'utf8')) ?? {};
   } catch {
-    /* no stamp: defaults */
+    /* no stamp: defaults; one that is no JSON is refused below */
   }
   const cfg = stamp.rules ?? {},
     agentsPath = cfg.agents ?? 'AGENTS.md',
@@ -494,6 +503,7 @@ export function checkRules(root) {
     ),
     ...(existsSync(join(root, '.harness.json'))
       ? [
+          ...stopsLanders(root),
           ...dormant(root, stamp),
           ...changedCopies(root, stamp),
           ...hiddenCopies(root, stamp, Object.keys(json(join(root, 'tools/harness-files.json'))?.files ?? {})),
@@ -519,7 +529,7 @@ export function checkRules(root) {
     isNew: (page) => git(root, 'cat-file', '-e', `origin/${stamp.defaultBranch ?? 'main'}:./${page}`).status !== 0,
     runs,
   });
-  unanswered.push(...steps.problems);
+  unanswered.push(...steps.problems, ...instructionProblems(root, stamp, { warn: (w) => warnings.push(w) }));
   return { problems, unanswered, list, summary, warnings, procedures, steps };
 }
 
@@ -568,7 +578,7 @@ if (direct) {
   }
   const n = steps.count;
   console.log(
-    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
+    `${summary}. Procedures: ${n.instructions} instructions: ${n.check} checked, ${n.part} in part, ${n.judgement} for judgement, ${n.open} open, ${n.text} no instruction.`,
   );
   if (process.exitCode) process.exit();
   console.log(

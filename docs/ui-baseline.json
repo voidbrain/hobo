@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 235,
+  "total": 226,
   "files": {
     "src/app/maps/map-view.ts": {
       "look": 7
@@ -61,7 +61,7 @@
     },
     "src/app/pages/trips/trips-page.scss": {
       "copy": 6,
-      "look": 19
+      "look": 10
     },
     "src/styles.scss": {
       "look": 2
