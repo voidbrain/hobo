@@ -474,9 +474,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: B-032-T01 — Update domutils in the lock (Planned).
+💻 **→** Next: B-032-T01 — Update domutils in the lock (Implemented; verification pending).
 
 | | |
 |---|---|
@@ -486,10 +486,10 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 **Steps**
 
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas |
-|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Update domutils in the lock | — | 0 h | 0.25 h | Planned | maintenance |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | |
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Update domutils in the lock | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #183](https://github.com/voidbrain/hobo/pull/183) built |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -498,7 +498,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | — |
+| PR / evidence | Steps: B-032-T01: [PR #183](https://github.com/voidbrain/hobo/pull/183) built. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-29 |
