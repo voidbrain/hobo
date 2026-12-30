@@ -1915,7 +1915,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 |:---:|---|---|---|
 | 🔵 | ◻️ P2 | Closed | 🟢 Small |
 
-💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date.
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. Test: server/leg-cache.test.ts.
 
 | | |
 |---|---|
@@ -1926,7 +1926,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 <details>
 <summary>Next action, estimates and evidence</summary>
 
-**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. 2026-12-28: opened; first step B-025-T01.
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. Test: server/leg-cache.test.ts. 2026-12-28: opened; first step B-025-T01.
 
 **Estimates:** No remaining effort.
 
