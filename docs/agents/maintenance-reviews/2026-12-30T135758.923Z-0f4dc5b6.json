@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-30T13:57:58.923Z",
+  "inputs": {
+    "AGENTS.md": "7ffe3a9b96e443b6dc2a1d054a2c7554f17489baa699dca3f4e733a870569c45",
+    "docs/agents/maintenance.md": "f3019b2189271756504729fe12a09ee79d854573b282046cda41c942ced7eebd",
+    "docs/agents/parallel-work-landing.md": "e3413d5877d84f9ecc5ffb74fa3c0e608a3ab584b2bca8313df95e3e087892f0",
+    "docs/agents/parallel-work-queues.md": "8bc66cee0415bc5f9b9bd7fcce1f9db5d2081ff868931d7009684d404398c0cc",
+    "docs/agents/parallel-work.md": "20cf2512c240bf4643d8b31ffbd1521a8fc789250728fada5c6cf38b18a4af24",
+    "docs/agents/rule-review.md": "f4d686fe7c38ab97b277a11ef91fce04958c9cbdda6fb1ec439d34ca1f0911d7",
+    "docs/backlog/estimates.md": "9bdbe524ed98c0d74b177dfd02b911b397685cefca7d3fadc5ba60b167801eb3",
+    "docs/backlog/feature-plans.md": "ed3f93942b7df5801ca72786a14cf5dde5ccaec0f0f87e4ec1c2fb02b41024ad",
+    "docs/backlog/review.md": "1142cd465b57d093713592c94fd3ec636d7a62e2b63b370af2a32151b931425b",
+    "tools/task-claims.mjs": "e20509f8452837d29a664a794d196b76d87acca936e2560e9e48ebde184e5ab2",
+    "tools/work-items.mjs": "1a3dabf1efaa0b94cac40c940d2ad2e205417aad4f50d1a10296606b82350b86",
+    "tools/work-usage.mjs": "af7b04ac96c464a493f65540d8dc45c209a4cd5d64b9344e3442fba671badb6d"
+  },
+  "measurements": {
+    "samples": 5,
+    "latestAt": "2026-12-29T15:15:52.502Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 1800000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 4,
+        "durationMs": {
+          "observed": 4,
+          "missing": 0,
+          "median": 128661.5
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 3,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 4,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 4,
+          "median": null
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": ".harness.json",
+      "evidence": "Harness 18.2.0 and 18.3.0 (project-harness F-173): written instructions are counted by check:rules, the lander can ask a local service, check:switches has its own job"
+    }
+  ]
+}

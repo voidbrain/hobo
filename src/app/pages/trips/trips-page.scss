@@ -139,12 +139,9 @@ select:focus-visible {
 }
 
 .stop-picker {
+  @include parts.card;
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .stop-picker h3,
@@ -182,13 +179,10 @@ select:focus-visible {
 }
 
 .trip-summary {
+  @include parts.card;
   display: grid;
   gap: var(--space-2);
   grid-column: 1 / -1;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .trip-summary h3 {
@@ -343,13 +337,10 @@ input[type='checkbox'] {
 /* F-005-T02: the what-if panel, a scratch copy of the stops beside the plan. */
 .what-if,
 .export {
+  @include parts.card;
   display: grid;
   gap: var(--space-2);
   grid-column: 1 / -1;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
 }
 
 .export p {

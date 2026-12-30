@@ -19,7 +19,7 @@ npm run build        # dist/hobo/browser
 
 With the service installed, back up its own data instead: `HOBO_DATA_DIR=~/.hobo/data npm run backup -- <folder>`. Restoring and the nightly schedule are in [Backup](docs/DESIGN.md#backup).
 
-Node 24 or later. Data and API keys stay on your machine in a small local Node 24 service with SQLite (`server/`, data in the git-ignored `server/data/`); the app talks to it. Settings go in `server/config.local.json` (git-ignored; see `server/config.example.json`). How it fits together: [design](docs/DESIGN.md). The OpenRouteService key goes in `server/config.local.json` (git-ignored), never in `public/`, so it never reaches the browser (F-007).
+Node 24 or later. Data and API keys stay on your machine in a small local Node 24 service with SQLite (`server/`, data in the git-ignored `server/data/`); the app talks to it. Settings go in `server/config.local.json` (git-ignored; see `server/config.example.json`). How it fits together: [design](docs/DESIGN.md). The OpenRouteService key goes in `server/config.local.json` (git-ignored), never in `public/`, so it never reaches the browser.
 
 Place search uses OpenRouteService. Copy `server/config.example.json` to `server/config.local.json`, set `openRouteServiceApiKey` to your key, and restart the local server. The local OSRM provider does not provide place search; set `nominatimBaseUrl` (your own Nominatim instance, no key) to search places with either provider; Hobo sends at most one Nominatim request a second. Keep the key in the ignored local config; do not commit it.
 

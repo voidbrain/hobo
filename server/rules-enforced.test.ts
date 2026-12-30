@@ -142,7 +142,12 @@ describe('the architecture and privacy checks refuse a breach (F-039-T04)', () =
   });
 
   it('keeps src/app/core/ free of the framework (check:conventions)', () => {
-    for (const file of ['check-conventions.mjs', 'convention-imports.mjs', 'literal-colours.mjs'])
+    for (const file of [
+      'check-conventions.mjs',
+      'convention-imports.mjs',
+      'library-styles.mjs',
+      'literal-colours.mjs',
+    ])
       cpSync(join(repo, 'tools', file), join(dir, 'tools', file));
     symlinkSync(join(repo, 'node_modules'), join(dir, 'node_modules'));
     put(dir, {
