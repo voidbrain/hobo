@@ -19,12 +19,13 @@
   "id": "F-039-T05",
   "title": "Bring the always-loaded files back under 3,500 tokens",
   "goal": "Bring the always-loaded files back under 3,500 tokens",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "Acceptance: `npm run check:rule-load` names no always-loaded overrun; each moved sentence has its new place named in the PR; no safety line moves; `check:rules` passes.",
     "Why: 3,518 against 3,500, up 423 in a month. No open step covers it (searched for rule-load and budget).",
     "Found by the review of 2026-12-29: docs/reviews/token/2026-12-29.md",
-    "2026-12-29: done by the harness 17 change (PR #179, #180): the two pitfalls moved to docs/agents/areas/architecture.md; check:rule-load is within its budgets and fails above them now. A queue's own change for this, PR #175, was closed as overtaken. Left: a check by someone other than the builder"
+    "2026-12-29: done by the harness 17 change (PR #179, #180): the two pitfalls moved to docs/agents/areas/architecture.md; check:rule-load is within its budgets and fails above them now. A queue's own change for this, PR #175, was closed as overtaken. Left: a check by someone other than the builder",
+    "2026-12-30, read on main by a reader who did not build it, closed: check:rule-load is within its budgets on main today and refuses more; check:rules passes. This reader did not build it"
   ],
   "resources": [
     "src/**",
@@ -34,8 +35,8 @@
   "effort": {
     "size": "small",
     "estimate": "0 remaining",
-    "basis": "Estimated 2026-12-29 from the review. Not a measurement.",
-    "reviewed": "2026-12-29",
+    "basis": "Estimated 2026-12-29 from the review. Not a measurement. No actual: the job's own time was not recorded when it was built. Closed 2026-12-30.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "prs": [
@@ -46,6 +47,10 @@
     {
       "pr": 181,
       "note": "the queue's records joined"
+    },
+    {
+      "pr": 185,
+      "note": "read on main"
     }
   ]
 }
