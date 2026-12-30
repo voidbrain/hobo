@@ -1,0 +1,39 @@
+{
+  "audit-baseline": {},
+  "axe-per-route": {
+    "e2e/axe.spec.ts": 1
+  },
+  "bounded-tests": {
+    "package.json": 1
+  },
+  "broad-claim": {},
+  "doc-length": {},
+  "doc-shipped-only": {},
+  "effect-reads-first": {},
+  "full-marker": {},
+  "impact-page": {},
+  "length-unit": {},
+  "mock-named": {},
+  "mock-owner-check": {},
+  "one-run-per-head": {},
+  "outside-skill-command": {},
+  "own-folder-path": {},
+  "page-after-code": {
+    "docs/work/tasks/F-019-T03.json": 1,
+    "docs/work/tasks/F-021-T03.json": 1
+  },
+  "planner-step": {},
+  "printed-token": {},
+  "record-links": {
+    "docs/work/records/F-002.md": 1,
+    "docs/work/records/F-027.md": 1
+  },
+  "record-size": {
+    "docs/work/records/F-008.md": 20
+  },
+  "root-service": {},
+  "skill-source": {},
+  "step-area": {},
+  "template-forms": {},
+  "two-way-model": {}
+}
