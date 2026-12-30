@@ -9,11 +9,13 @@ test.beforeEach(async ({ page }) => {
 
 test('the header links to Places and Trips have a gap between them (B-004)', async ({ page }) => {
   await page.goto('/trips');
-  const places = page.getByRole('link', { name: 'Places' });
-  const trips = page.getByRole('link', { name: 'Trips' });
-  const a = (await places.boundingBox())!;
-  const b = (await trips.boundingBox())!;
-  expect(b.x - (a.x + a.width)).toBeGreaterThanOrEqual(8);
+  // The page's own link turns bold once the route is known, and moves the other: both are measured at once, after that.
+  await expect(page.getByRole('link', { name: 'Trips' })).toHaveAttribute('aria-current', 'page');
+  const gap = await page.getByRole('navigation').evaluate((nav) => {
+    const [places, trips] = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect());
+    return trips!.left - places!.right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(8);
   if (shots)
     await page.screenshot({ path: `${shots}/${process.env['HOBO_SHOT_NAME'] ?? 'x'}-header.png` });
 });
