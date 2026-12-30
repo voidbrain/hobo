@@ -55,5 +55,9 @@
       "pr": 100,
       "note": "recorded"
     }
+  ],
+  "externalMet": [
+    "bricks:F-064-T02",
+    "bricks:F-007-T04"
   ]
 }
