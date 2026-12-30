@@ -313,7 +313,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | [F-010-T02](#f-010-t02), `bricks:F-064-T02`, `bricks:F-007-T04` | — | ⏳ | ⏳ 🧑‍🔧 | — |
+| 🔴 Open | 🔶 P2 | 🟢 Small | 0.25 h owner | [F-010-T02](#f-010-t02) | — | 🤖 | ⏳ 🧑‍🔧 | — |
 
 💻 **→** Next: F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row (Planned).
 
@@ -327,7 +327,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | Who | PRs |
 |---|---|---|---|---|---|---|---|---|:---:|---|
-| 🟢 Small | <a id="f-027-t02"></a>F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row | — | 0 h | 0 h | Planned | `bricks:F-064-T02`, `bricks:F-007-T04` | — | bricks-adoption | ⏳ 🤖 | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded; [PR #100](https://github.com/voidbrain/hobo/pull/100) recorded |
+| 🟢 Small | <a id="f-027-t02"></a>F-027-T02 — Ask Bricks for what it lacks: an app-header nav and a stop row | — | 0 h | 0 h | Planned | — | — | bricks-adoption | 🤖 | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded; [PR #100](https://github.com/voidbrain/hobo/pull/100) recorded; [PR #187](https://github.com/voidbrain/hobo/pull/187) records its met prerequisites |
 | 🟢 Small | <a id="f-027-t03"></a>F-027-T03 — Rebuild the trip editor form and stops list on Bricks | — | 0 h | 0 h | Planned | [F-010-T02](#f-010-t02) | [F-027-T04](#f-027-t04), [F-027-T05](#f-027-t05) | bricks-adoption | ⏳ 🤖 | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
 | 🟢 Small | <a id="f-027-t04"></a>F-027-T04 — Summary on bx-stat tiles beside a larger map | — | 0 h | 0 h | Planned | [F-027-T03](#f-027-t03) | — | bricks-adoption | ⏳ 🤖 | [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded |
 | 🟢 Small | <a id="f-027-t05"></a>F-027-T05 — Owner reorders stops with a finger on a real phone | 0 h | 0 h | 0 h agent + 0.25 h owner | Planned | [F-027-T03](#f-027-t03) | — | bricks-adoption | ⏳ 🧑‍🔧 | — |
@@ -348,7 +348,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-027-T01: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #83](https://github.com/voidbrain/hobo/pull/83) owner approval recorded · F-027-T02: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded; [PR #100](https://github.com/voidbrain/hobo/pull/100) recorded · F-027-T03: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T04: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded. — |
+| PR / evidence | Steps: F-027-T01: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #83](https://github.com/voidbrain/hobo/pull/83) owner approval recorded · F-027-T02: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded; [PR #86](https://github.com/voidbrain/hobo/pull/86) recorded; [PR #88](https://github.com/voidbrain/hobo/pull/88) recorded; [PR #100](https://github.com/voidbrain/hobo/pull/100) recorded; [PR #187](https://github.com/voidbrain/hobo/pull/187) records its met prerequisites · F-027-T03: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded · F-027-T04: [PR #82](https://github.com/voidbrain/hobo/pull/82) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-14 |
