@@ -132,9 +132,9 @@
     },
     {
       "kind": "none",
-      "disposition": "backlog",
-      "target": "F-024",
-      "evidence": "Reconcile rule 'hand-built UI goes down' (F-139-T04): Hobo has no conventions.uiRoles or docs/ui-baseline.json yet because it does not depend on @voidbrain/bricks; owned by F-024-T02 and F-010-T02, unchanged by this reconcile."
+      "disposition": "implemented",
+      "target": "docs/archive/backlog-2026.md",
+      "evidence": "Reconcile rule 'hand-built UI goes down' (F-139-T04): Hobo has no conventions.uiRoles or docs/ui-baseline.json yet because it does not depend on @voidbrain/bricks; owned by F-024-T02 and F-010-T02, unchanged by this reconcile. F-024 closed 2026-12-30: the UI baseline and its reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1)."
     },
     {
       "kind": "tool",
