@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-021-T01",
   "parent": "F-021",
-  "title": "Owner reads the key's creation date and rotates the OpenRouteService key",
+  "title": "Owner: make a new key for routes on OpenRouteService and put it in place of the old one, 15 minutes",
   "goal": "Owner reads the key's creation date and rotates the OpenRouteService key",
   "status": "planned",
   "acceptance": [

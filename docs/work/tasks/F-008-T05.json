@@ -2,7 +2,7 @@
   "version": 1,
   "id": "F-008-T05",
   "parent": "F-008",
-  "title": "Owner enables Tailscale Funnel for the share path",
+  "title": "Owner: switch on the public address for shared trips only, 10 minutes in Terminal",
   "goal": "Share links open from outside the tailnet",
   "status": "planned",
   "acceptance": [
