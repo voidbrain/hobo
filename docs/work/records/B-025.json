@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "id": "B-025",
-  "kind": "bug",
-  "title": "The leg-cache test does not depend on today's date",
-  "priority": "P2",
-  "opened": "2026-12-28",
-  "reviewed": "2026-12-28"
-}

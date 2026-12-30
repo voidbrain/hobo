@@ -59,54 +59,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-025"></a>[🐞 B-025](#top)
-
-**The leg-cache test does not depend on today's date**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔶 P2 | 🟢 Small | 0 h | — | — | — | — | — |
-
-💻 **→** Next: all steps closed; verify and close the record.
-
-| | |
-|---|---|
-| **Issue** | A route test stores a leg dated 2026-11-26 and reads it back with the real clock. Legs expire after 30 days, so the test fails since 2026-12-26 and CI on main is red, with no fault in the app. |
-| **Reproduce** | Run npx ng test --watch=false on 8b86fa4 on 2026-12-26 or later: 1 of 258 fails, 'fetches an uncached route once and serves subsequent lookups from the leg cache'. With the process clock 20 days back all 258 pass. |
-| **Check** | The test passes on any date; both suites pass with the clock moved by 45, 400, 3650 and -400 days. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | PRs |
-|---|---|---|---|---|---|---|
-| — | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 1 of 1 completed | |
-
-<details><summary>Done steps (1)</summary>
-
-| Effort | Step | Estimate | Actual | Status | PRs |
-|---|---|---|---|---|---|
-| — | <a id="b-025-t01"></a>B-025-T01 — Give the leg-cache test a fixed clock | — | 0 h | Completed | [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29 |
-
-</details>
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-025.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-025-T01: [PR #161](https://github.com/voidbrain/hobo/pull/161) fixed clock for the leg-cache test; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-28 |
-| Verification | Pending |
-| Reviewed | 2026-12-28 |
-
-</details>
-
----
-
 ### <a id="f-021"></a>[✨ F-021](#top)
 
 **Rotation date for the OpenRouteService key**

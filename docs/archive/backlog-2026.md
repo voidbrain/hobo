@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 5 | 7 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 5 | 8 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1902,6 +1902,42 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-10 |
 | Verification | Pending |
 | Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-025
+
+**The leg-cache test does not depend on today's date**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. Test: server/leg-cache.test.ts.
+
+| | |
+|---|---|
+| **Issue** | A route test stores a leg dated 2026-11-26 and reads it back with the real clock. Legs expire after 30 days, so the test fails since 2026-12-26 and CI on main is red, with no fault in the app. |
+| **Reproduce** | Run npx ng test --watch=false on 8b86fa4 on 2026-12-26 or later: 1 of 258 fails, 'fetches an uncached route once and serves subsequent lookups from the leg cache'. With the process clock 20 days back all 258 pass. |
+| **Check** | The test passes on any date; both suites pass with the clock moved by 45, 400, 3650 and -400 days. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. Test: server/leg-cache.test.ts. 2026-12-28: opened; first step B-025-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
 
 </details>
 
