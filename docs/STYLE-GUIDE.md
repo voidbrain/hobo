@@ -101,6 +101,10 @@ Static assets live in `public/`. Place photos are the owner's data and stay out 
 - Dates are absolute (`2026-10-29`), never "yesterday" or "last week".
 - One owner per fact: link to it rather than restating it. AGENTS for how to work, the backlog for status, this guide for look and voice, README for what the product does.
 
+## Errors in code
+
+- A program says what it could not do. Never catch an error and drop it: answer it (show it, return it, throw it on) or leave a comment beside it that says why nothing is done. `check:rules` refuses a new one in JavaScript and TypeScript and counts those that stand; the list only gets shorter.
+
 ## Keeping it in step
 
 A change that adds or alters a token, a text style, a shared component or the voice updates this guide in the same PR (a component: its entry file under `docs/style-guide/entries/`). A design doc that disagrees with the code becomes a backlog record.

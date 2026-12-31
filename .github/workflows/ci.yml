@@ -248,6 +248,15 @@ jobs:
           path: test-results/
           retention-days: 7
 
+      # Every page in every view (tools/page-check.mjs), for the reviewer who compares it with the approved picture.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: page-pictures
+          path: page-pictures/
+          if-no-files-found: ignore
+          retention-days: 7
+
   # A job of its own, as in the harness (F-173-T32): it reads this repository's settings on GitHub, not the code, so every
   # other check can be green before the owner has set them. Never `continue-on-error`: check:rules refuses it.
   switches:

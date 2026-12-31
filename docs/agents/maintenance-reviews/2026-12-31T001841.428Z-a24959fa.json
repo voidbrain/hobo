@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-31T00:18:41.428Z",
+  "inputs": {
+    "docs/agents/coverage-guide.md": "4caed924e584972b70e1d6515a0da71aefac09f6bd03b4f2cb4f755f3ca609ee",
+    "docs/agents/parallel-work-landing.md": "903859bb720a1a340fb5d72f3bac02e9d4830619e5acc843144fb6b2a1721603",
+    "docs/agents/parallel-work.md": "f312de7d9c4d1fbf44d7153096b9de4ba4ce6d92b3673d8862effce93aba5cd2",
+    "docs/agents/rule-review.md": "0d8395882084f8f4116eb44731460684ea4d71428cd28da5a97df1d78679482f",
+    "docs/backlog/documentation.md": "3083d5c5edad80b2ea7c8327e7860f1399b8fd5f877ab70c744753ae652a1904",
+    "docs/backlog/feature-plans.md": "cb72e71514b7aea24df3026fef840f12c566b3d237349ce1ebde4d47831cab1f",
+    "docs/backlog/review.md": "6d36ce930fb2ab88997e8ac7970da2244e2e9aececbd8ee407196ef523e8027f",
+    "tools/work-items.mjs": "5166940c61b4d36b48296c200b8d4ef6058109ac0cc62cc9d838b3760d527d74"
+  },
+  "measurements": {
+    "samples": 5,
+    "latestAt": "2026-12-29T15:15:52.502Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 1800000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 4,
+        "durationMs": {
+          "observed": 4,
+          "missing": 0,
+          "median": 128661.5
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 3,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 4,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 4,
+          "median": null
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": ".harness.json",
+      "evidence": "Harness 18.4.0 and 18.5.0 (project-harness F-173): check:rules counts dropped errors, fixed waits and names in pages that do not exist; the guard keeps an agent's files inside the project; a repair answers eight lines"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/agents/repairs.md",
+      "evidence": "New page, linked from docs/agents/pull-requests.md; point 4 of docs/backlog/review.md says what a step needs before it is verified"
+    }
+  ]
+}
