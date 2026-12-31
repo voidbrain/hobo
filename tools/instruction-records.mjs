@@ -1,6 +1,8 @@
 // F-173-T26: what the pages about records and steps ask (docs/backlog/, docs/agents/parallel-work*.md) and a script can
 // see. Copied from the project harness `core/tools/`; check-instructions.mjs runs these rules and says what `counted` is.
 // `asks` are the instructions a rule answers (tools/rules-enforced.json, "procedures").
+import { closingProblems } from './repair-lines.mjs';
+
 const DONE = ['verified', 'closed'];
 const OPEN = ['planned', 'ready'];
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
@@ -45,6 +47,35 @@ const recordFiles = (here, re = /\.md$/) =>
   here.files.filter((f) => f.startsWith(`${here.recordsDir}/`) && /\/[BF]-\d+\.\w+$/.test(f) && re.test(f));
 const section = (text, name) =>
   new RegExp(`^## ${name}[ \\t]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm').exec(text ?? '')?.[1] ?? '';
+
+/** Each bug record this branch closes, as [file, id, its text]: new in an archive, or closed in its place (F-154-T02). */
+function closedBugs(here) {
+  const blocks = (text) =>
+    (text ?? '')
+      .split(/^(?=#{2,3} )/m)
+      .map((b) => b.trim())
+      .filter((b) => /^### \S*?B-\d+/.test(b));
+  const changed = [...here.changed.keys()].filter((f) => /^docs\/archive\/backlog-\d{4}\.md$/.test(f));
+  const count = (list) => Map.groupBy(list, (b) => /B-\d+/.exec(b)[0]);
+  // an entry may move to another archive, and an old one may get a dated note: only one more of its ID is a closing
+  const before = count(changed.flatMap((f) => blocks(here.was(f))));
+  const now = count(changed.flatMap((f) => blocks(here.read(f))));
+  const moved = [...now]
+    .filter(([id, list]) => list.length > (before.get(id)?.length ?? 0))
+    .map(([id, list]) => {
+      const text = list.findLast((b) => !before.get(id)?.includes(b)) ?? list.at(-1);
+      return [changed.find((f) => here.read(f).includes(text)), id, text];
+    });
+  const notes = `${here.recordsDir.replace(/[^/]+$/, '')}notes`;
+  const inPlace = here.records
+    .filter((r) => /^B-\d+$/.test(r.id) && r.status === 'closed' && here.changed.has(r.file))
+    .filter((r) => here.parse(here.was(r.file) ?? '')?.status !== 'closed')
+    .map((r) => {
+      const own = here.files.filter((f) => f === r.file.replace(/json$/, 'md') || f.startsWith(`${notes}/${r.id}/`));
+      return [r.file, r.id, own.map(here.read).join('\n\n')];
+    });
+  return [...moved, ...inPlace];
+}
 
 /** A record's Markdown without its code, and each table row that a blank line or a missing head cuts off. */
 const plain = (text) => text.replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1.*$/gm, '').replace(/`[^`\n]*`/g, '');
@@ -178,6 +209,25 @@ export const RECORDS = [
           here.every(({ is }) => byBot(is)) ? 'warn' : 'refuse',
         ]);
     },
+  },
+  {
+    // F-173-T58: a merge alone closes no repair
+    name: 'repair-closed',
+    asks: ['277a21d0'],
+    find: (here) =>
+      closedBugs(here).flatMap(([file, id, text]) => {
+        const said = here.tasks
+          .filter((t) => t.parent === id)
+          .flatMap((t) => [t.acceptance, t.evidence, t.history])
+          .flatMap((list) => (Array.isArray(list) ? list : []))
+          .map((e) => String(e?.text ?? e));
+        const all = [text, ...said].join('\n\n');
+        if (words(/\bNo repair: *([^\n]*)/.exec(all)?.[1], 3)) return [];
+        return closingProblems(all).map((p) => [
+          file,
+          `${id} closes without its proof (docs/backlog/closure.md): ${p}`,
+        ]);
+      }),
   },
   {
     name: 'estimate-kept',

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "F-043-T03",
+  "parent": "F-043",
+  "title": "Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day",
+  "goal": "This project runs harness 18.6.0",
+  "status": "implemented",
+  "acceptance": [
+    "Every copied file is the one of v18.6.0 (check:freshness)",
+    "check:fast runs every light check that CI runs (check:fast-parts), and other-day.yml is in mainWorkflows",
+    "check:fast passes here, the tests and the build in CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "package.json",
+    "AGENTS.md",
+    "docs/STYLE-GUIDE.md",
+    "docs/backlog/closure.md",
+    ".github/workflows/ci.yml",
+    "docs/ui-baseline.json",
+    "src/app/pages/_page-parts.scss"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "A finding of the private scan that is real is told to the owner, not described in Git"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Built 2026-12-31; what is left is the reading by a second agent, CI, and one start of other-day.yml by hand after the merge. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 195,
+      "note": "recorded"
+    }
+  ]
+}
