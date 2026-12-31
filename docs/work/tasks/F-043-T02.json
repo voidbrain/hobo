@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "F-043-T02",
+  "parent": "F-043",
+  "title": "The page check runs: pageCheck and its browser test",
+  "goal": "Every page is looked at in every view, as docs/agents/angular.md asks",
+  "status": "planned",
+  "acceptance": [
+    ".harness.json has pageCheck with every route, every language and the pairs of the theme",
+    "A browser test in e2e runs tools/page-check.mjs over them in CI, on invented data, and writes page-pictures/",
+    "What it finds is repaired, or excepted with its reason",
+    "The answers to 1e2fe08b and fbe08f56 in docs/rules-enforced.json and the line in docs/agents/angular.md that say it does not run are gone, and openProcedures is lower by two"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "e2e",
+    "docs/agents/angular.md",
+    "docs/rules-enforced.json",
+    "docs/instruction-counts.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "3 h agent",
+    "basis": "Estimated 2026-12-31 at agent speed: the settings and the test; what the check finds is not known yet. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 3
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
