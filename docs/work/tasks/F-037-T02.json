@@ -2,11 +2,13 @@
   "version": 1,
   "id": "F-037-T02",
   "parent": "F-037",
-  "title": "Owner: install the Hobo service and connect it to NERV",
+  "title": "Owner: check Hobo's numbers, choose your home and connect NERV, 20 minutes",
   "goal": "NERV answers from the owner's own places and trips, also after a restart of the Mac",
   "status": "planned",
   "acceptance": [
-    "The steps in docs/acceptance/f-037-t02-hobo-service.md, each with its expected answer; the outcome is recorded in F-037"
+    "The steps in docs/acceptance/f-037-t02-hobo-service.md, each with its expected answer; the outcome is recorded in F-037",
+    "2026-12-30, read by an agent on 2026-12-29: the service is installed and running; start at step 3 of the page",
+    "2026-12-30: part of one sitting, https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal; its result is recorded here from that one answer. The steps themselves: docs/acceptance/f-037-t02-hobo-service.md"
   ],
   "dependsOn": [
     "F-037-T01"
@@ -37,10 +39,18 @@
     {
       "pr": 123,
       "note": "owner page"
+    },
+    {
+      "pr": 188,
+      "note": "the owner's answers of 2026-12-30"
+    },
+    {
+      "pr": 190,
+      "note": "what is left for the owner"
     }
   ],
   "areas": [
     "trips"
   ],
-  "ownerLink": "docs/acceptance/f-037-t02-hobo-service.md"
+  "ownerLink": "https://github.com/voidbrain/nerv/blob/main/docs/acceptance/owner-list-2026-12-30.md#sitting-terminal"
 }

@@ -2,9 +2,11 @@
 // never fall behind main. Reads the PR number from the GitHub event (or --pr N) and looks for it in the record sources
 // (their note fragments included), the task files' `prs` and `history` entries, an authored docs/BACKLOG.md and docs/archive on the
 // branch. Skips runs with no PR and bot-authored PRs.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { apart, readRepairLines } from './repair-lines.mjs';
 
 /** Where a PR may name itself: a record, a task's `prs` entry, an authored ledger, or the archive and its log. */
 export const PLACES = [
@@ -77,9 +79,165 @@ export function prFromEvent(event) {
   return { pr: pull.number };
 }
 
+const RULE_PAGE = /^(?:core\/)?(?:AGENTS\.md|CLAUDE\.md|docs\/BACKLOG-RULES\.md|docs\/backlog\/.+\.md)$/;
+// a rule change waits for its run (docs/agents/behaviour-checks.md): made, or before the release; never left out
+const RAN = /Behaviour run:(?![\s*_]*(?:none|no|not|skipped|pending|later|todo)\b)[\s*_]*\S+ \S+/i;
+// a review that is still to come, or that says "not ready", is none
+const REVIEWED =
+  /\bNo review:[\s*_]*\S+ \S+|(?<!No )\bReview:(?![\s*_]*(?:pending|(?:still )?open|not (?:yet|done)|to (?:do|come)|todo|later|waiting|none)\b)(?!.*\bnot (?:yet )?ready\b)[\s*_]*\S+ \S+/i;
+const RECORDS_ONLY = /^docs\/(?:work\/|archive\/|BACKLOG\.md$)/;
+const NO_REPAIR = /\bNo repair:[\s*_]*(?!<)\S+ \S+/i;
+const FINISHED = ['implemented', 'done', 'verified', 'closed'];
+/**
+ * F-173-T26: what a pull request says about itself. `said`: its body, its commit messages and what its records say, so
+ * a push repairs a missing line. `changed`: [{ path, lines }]; `reconciles`: it moves the project to another release.
+ * `finishesB`: it ends a repair; `known`: what the records of the steps it finishes said before. A copy of this file
+ * that does not work these two out took half of the change, and is refused.
+ */
+export function pullProblems({ pull, stamp, changed, said, reconciles, finishesB, known }) {
+  const problems = Object.entries({ finishesB, known })
+    .filter(([, value]) => value === undefined)
+    .map(
+      ([name]) => `It is not worked out here: ${name}. Take change() and finishedBugs() of check-pr-record.mjs too.`,
+    );
+  const main = stamp.defaultBranch ?? 'main',
+    template = stamp.template?.path === '.',
+    text = `${pull.body ?? ''}\n${said}`;
+  // a draft may stand on another pull request; GitHub moves it to the default branch when that one merges
+  if (pull.base?.ref && pull.base.ref !== main && !pull.draft)
+    problems.push(`It goes to ${pull.base.ref}, not ${main}: merged there it would not reach ${main}.`);
+  // each pull request of a train was read by itself, and a new release was read in the harness
+  if (/^train\//.test(pull.head?.ref ?? '') || (reconciles && !template)) return problems;
+  const kind = /Kind of change:[\s*_]*(rule change|wording fix)/i.exec(text)?.[1].toLowerCase();
+  if (changed.some((c) => RULE_PAGE.test(c.path))) {
+    if (!kind)
+      problems.push('It changes a rule page: say "Kind of change: rule change" or "Kind of change: wording fix".');
+    if ((template || stamp.behaviour?.runner) && kind === 'rule change' && !RAN.test(text))
+      problems.push(
+        'A rule change names its run, or when it comes: "Behaviour run: …" (docs/agents/behaviour-checks.md).',
+      );
+  }
+  const ours = changed.filter((c) =>
+    template
+      ? /^(?:core|angular|solution)\/.*\.(?:[cm]?js|ya?ml)$/.test(c.path)
+      : Object.hasOwn(stamp.forked ?? {}, c.path),
+  );
+  // a few lines need none (docs/agents/pull-requests.md, "Independent review")
+  if (ours.reduce((n, c) => n + c.lines, 0) > 10 && !REVIEWED.test(text))
+    problems.push(
+      `It changes ${ours[0].path}, which every project gets: name the review by somebody who did not write it ("Review: …"), or why it has none ("No review: …").`,
+    );
+  // F-173-T55: a repair answers the eight lines (docs/agents/repairs.md); a change of records only that finishes no B- step needs none
+  if (finishesB || !changed.every((c) => RECORDS_ONLY.test(c.path))) {
+    const none = NO_REPAIR.test(text.replace(/<!--[\s\S]*?(?:-->|$)/g, ''));
+    if (none && finishesB)
+      problems.push('It finishes a B- step, which is a repair: answer the eight lines, not "No repair:".');
+    else if (!none) {
+      const { problems: missing } = readRepairLines(`${text}\n${known ?? ''}`);
+      if (missing.length)
+        problems.push(
+          `A repair answers the eight lines (docs/agents/repairs.md), or says "No repair: <what it is>" when it repairs nothing: ${missing.join('; ')}.`,
+        );
+    }
+  }
+  return problems;
+}
+
+/** A line of a JSON list as the text it holds; any other line as it is. */
+const plain = (line) => {
+  const text = line.trim().replace(/,$/, '');
+  try {
+    return String(JSON.parse(text));
+  } catch {
+    return line;
+  }
+};
+
+/** The lines that a change adds under these paths; one that only moved, or got a comma, is not new. */
+function added(git, from, to, paths) {
+  const lines = (git('diff', '--unified=0', '--no-renames', from, to, '--', ...paths) ?? '').split('\n');
+  const of = (sign) =>
+    lines.filter((l) => l[0] === sign && !l.startsWith(sign.repeat(3))).map((l) => plain(l.slice(1)));
+  const gone = new Set(of('-'));
+  return of('+')
+    .filter((l) => !gone.has(l))
+    .map(apart)
+    .join('\n');
+}
+
+/** The B- steps that the branch finishes: whether each was finished before, whether it closes, and what it, its record and
+ * their notes say (`text`) and gained in this change (`adds`). */
+function finishedBugs(git, from, to, notes) {
+  const step = (at, path) => {
+    try {
+      return JSON.parse(git('show', `${at}:${path}`)) ?? {};
+    } catch {
+      return {};
+    }
+  };
+  const changed = git('diff', '--name-only', '--no-renames', from, to, '--', 'docs/work/tasks/B-*.json') ?? '';
+  return changed
+    .split('\n')
+    .filter(Boolean)
+    .map((path) => [step(from, path), step(to, path), path])
+    .filter(([was, is]) => was.status !== is.status && FINISHED.includes(is.status))
+    .map(([was, is, path]) => {
+      const lists = ['acceptance', 'evidence', 'history'].flatMap((k) => (Array.isArray(is[k]) ? is[k] : []));
+      const own = [join(notes, is.parent ?? ''), join(notes, '..', 'records', `${is.parent}.md`)];
+      const files = (is.parent && git('ls-tree', '-r', '--name-only', to, '--', ...own)) || '';
+      const said = files
+        .split('\n')
+        .filter(Boolean)
+        .map((file) => git('show', `${to}:${file}`));
+      const text = [...lists.map((e) => apart(String(e?.text ?? e))), ...said].join('\n');
+      const adds = added(git, from, to, [path, ...(is.parent ? own : [])]);
+      return { before: FINISHED.includes(was.status), closes: is.status === 'closed', text, adds };
+    });
+}
+
+/** The change of this branch and what it says, or null outside a clone that has the base. */
+function change(root, base, head) {
+  const git = (...args) => {
+    const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    return r.status === 0 ? r.stdout : null;
+  };
+  // CI checks out a merge of the pull request with main as it is now, which may be past the base of the event: only what
+  // the pull request itself brings counts, never what others merged meanwhile
+  const [tip, own] = (git('rev-parse', 'HEAD^1', 'HEAD^2') ?? '').trim().split('\n');
+  const merged = own && own === head;
+  const to = merged ? own : 'HEAD';
+  const from = git('merge-base', merged ? tip : base, to)?.trim();
+  if (!from) return null;
+  const changed = git('diff', '--numstat', '--no-renames', from, to)
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => l.split('\t'))
+    .map(([more, less, path]) => ({ path, lines: (Number(more) || 0) + (Number(less) || 0) }));
+  const bugs = finishedBugs(git, from, to, notesFolder(''));
+  const said = [git('log', '--format=%B', `${from}..${to}`), added(git, from, to, ['docs/work'])].join('\n');
+  const records = changed.every((c) => RECORDS_ONLY.test(c.path));
+  const version = (text) => {
+    try {
+      return JSON.parse(text).version;
+    } catch {
+      return undefined;
+    }
+  };
+  const was = version(git('show', `${from}:.harness.json`));
+  return {
+    changed,
+    said,
+    known: bugs.map((b) => b.text).join('\n'),
+    // a change of records only repairs nothing itself: a step that was finished before was asked then (a daily sweep
+    // closes it), and one that was never built says why it closes, in this change. With code beside it, it is a repair
+    finishesB: bugs.some((b) => !(records && (b.before || (b.closes && NO_REPAIR.test(b.adds))))),
+    reconciles: was !== undefined && was !== version(git('show', `${to}:.harness.json`)),
+  };
+}
+
 function main(argv, env) {
   const flag = argv.indexOf('--pr');
-  let target;
+  let target, pull;
   if (flag >= 0) {
     const pr = Number(argv[flag + 1]);
     if (!Number.isInteger(pr) || pr < 1) {
@@ -88,11 +246,23 @@ function main(argv, env) {
     }
     target = { pr };
   } else if (env.GITHUB_EVENT_PATH && existsSync(env.GITHUB_EVENT_PATH))
-    target = prFromEvent(JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')));
+    ({ target, pull } = ((event) => ({ target: prFromEvent(event), pull: event.pull_request }))(
+      JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')),
+    ));
   else target = { skip: 'no pull request event' };
   if ('skip' in target) {
     console.log(`PR record check skipped: ${target.skip}.`);
     return 0;
+  }
+  const here = pull?.base && change(process.cwd(), pull.base.sha, pull.head?.sha);
+  if (here) {
+    const stamp = existsSync('.harness.json') ? JSON.parse(readFileSync('.harness.json', 'utf8')) : {};
+    const problems = pullProblems({ pull, stamp, ...here });
+    if (problems.length) {
+      console.error(problems.join('\n'));
+      console.error('In the description it counts at the next push; in a commit message at once.');
+      return 1;
+    }
   }
   const found = findPrReferences(process.cwd(), target.pr, env.GITHUB_REPOSITORY ?? '');
   if (found.length) {

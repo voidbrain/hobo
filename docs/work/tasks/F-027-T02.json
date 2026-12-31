@@ -4,9 +4,10 @@
   "parent": "F-027",
   "title": "Ask Bricks for what it lacks: an app-header nav and a stop row",
   "goal": "Nothing is built locally that Bricks should own",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
-    "Search the Bricks backlog first; record in Bricks a step for an app-header nav (brand left, links right with a gap) and check that `bx-sortable-list` items accept a trailing actions slot; cite the Bricks IDs here. The map stays local (F-010 family table)"
+    "Search the Bricks backlog first; record in Bricks a step for an app-header nav (brand left, links right with a gap) and check that `bx-sortable-list` items accept a trailing actions slot; cite the Bricks IDs here. The map stays local (F-010 family table)",
+    "2026-12-30, closed: both things asked of Bricks exist and are closed there: bx-app-header (bricks:F-064-T02), which Hobo's src/app/app.html already uses, and the trailing actions of bx-sortable-list, bxSortableActions (bricks:F-007-T04), which F-027-T03 takes. The map stays local"
   ],
   "dependsOn": [
     "F-027-T01",
@@ -29,9 +30,9 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-30. No actual: no job time was recorded for it.",
+    "reviewed": "2026-12-30",
     "agentHours": 0
   },
   "category": "docs",
@@ -54,6 +55,18 @@
     {
       "pr": 100,
       "note": "recorded"
+    },
+    {
+      "pr": 187,
+      "note": "records its met prerequisites"
+    },
+    {
+      "pr": 189,
+      "note": "read against newer work, closed"
     }
+  ],
+  "externalMet": [
+    "bricks:F-064-T02",
+    "bricks:F-007-T04"
   ]
 }

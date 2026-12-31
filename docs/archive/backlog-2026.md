@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 4 | 7 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 6 | 8 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1864,6 +1864,116 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-28 |
 | Verification | 2026-12-28, on main ba01a4a: the stops of every plan move with the start, in the form and through the API, and the form names before Save the ones past the last day; the owner chose this on 2026-12-28; the tests are red without each part |
 | Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+## Closed 2026-12-30
+
+### F-020
+
+**Reconcile to the current 🦺 Harness release, with built backlog views**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: every step read on main and closed. F-020-T03: conventions.sourceDirs lists src and server; check:conventions passes on main today and refuses a second definition; green in CI run 52629349426 (7ada5ec6; main has only two step files more since).
+
+| | |
+|---|---|
+| **Issue** | 🦺 Harness F-140 (NERV owner 2026-12-10, "yes"): every project stops committing docs/BACKLOG.md and builds it on the backlog-views branch, so parallel PRs no longer conflict on it; this project is on Harness 10.27.0, and built views arrive with its reconcile. |
+| **Reproduce** | `npm run check:freshness` reports the harness release behind. |
+| **Check** | `F-020-T01`: reconciled to the release that ships project-harness:F-140-T01 (APPLY.md, Reconciling); docs/BACKLOG.md no longer tracked, ignored, and published on backlog-views; check:fast and the tests pass. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: every step read on main and closed. F-020-T03: conventions.sourceDirs lists src and server; check:conventions passes on main today and refuses a second definition; green in CI run 52629349426 (7ada5ec6; main has only two step files more since). 2026-12-28: F-020-T03 implemented on Harness 14.14.0 (B-220 fix): check:conventions holds server/ to the registry too. 2026-12-22: F-020-T02 (#142), F-020-T04 (#146) and F-020-T05 (#143) closed; evidence in the steps. Open: F-020-T03, which waits for project-harness:B-220-T01. 2026-12-22: F-020-T01 closed; its one part with no owner, docs/entities.json, is F-020-T02 (#118). 2026-12-10: recorded from the NERV owner's chat. PR / evidence: Recorded 2026-12-10
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-10 |
+| Verification | Pending |
+| Reviewed | 2026-12-10 |
+
+</details>
+
+---
+
+### B-025
+
+**The leg-cache test does not depend on today's date**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. Test: server/leg-cache.test.ts.
+
+| | |
+|---|---|
+| **Issue** | A route test stores a leg dated 2026-11-26 and reads it back with the real clock. Legs expire after 30 days, so the test fails since 2026-12-26 and CI on main is red, with no fault in the app. |
+| **Reproduce** | Run npx ng test --watch=false on 8b86fa4 on 2026-12-26 or later: 1 of 258 fails, 'fetches an uncached route once and serves subsequent lookups from the leg cache'. With the process clock 20 days back all 258 pass. |
+| **Check** | The test passes on any date; both suites pass with the clock moved by 45, 400, 3650 and -400 days. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: Read against the Check on 2026-12-30: #161 merged on green CI: the test has a fixed clock and passes on any date. Test: server/leg-cache.test.ts. 2026-12-28: opened; first step B-025-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-28 |
+| Verification | Pending |
+| Reviewed | 2026-12-28 |
+
+</details>
+
+---
+
+### F-024
+
+**Reconcile Harness v14.1.0 (hand-built UI baseline)**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P2 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-30: the UI baseline and its reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1).
+
+| | |
+|---|---|
+| **Issue** | Harness v14.1.0 (2026-12-14) is a minor: check:conventions can report hand-built UI the shared library's role map lists (conventions.uiRoles) and hold it to docs/ui-baseline.json, which every reconcile lowers; copied tools and procedure pages changed (procedure pages split by trigger, work:close outcome fix). This repository is on 14.0.0 |
+| **Reproduce** | node tools/check-harness.mjs lists the copied files to update and the adapted pages to reconcile |
+| **Check** | check-harness --strict matches v14.1.0; checks and CI green |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-30: the UI baseline and its reconcile record are on main and check:conventions holds them in CI; Harness 14.1.0 is long passed (18.0.1). 2026-12-14 (queue H, branch `queue-h/hobo`): F-024-T02 not done, still blocked: the newest @voidbrain/bricks on npm (0.33.0) ships no ui-roles.json, and Hobo does not depend on @voidbrain/bricks yet (F-010-T02). The step waits on 🧱 Bricks:F-062-T01 being published. 2026-12-14: opened; first step F-024-T01. 2026-12-14: F-024-T02 (UI baseline) is the twin of F-020-T01's UI-baseline part; F-024-T02 keeps it (relates overlaps on both).
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-14 |
+| Verification | Pending |
+| Reviewed | 2026-12-14 |
 
 </details>
 

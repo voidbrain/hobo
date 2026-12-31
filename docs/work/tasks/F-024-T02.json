@@ -4,11 +4,12 @@
   "parent": "F-024",
   "title": "Point conventions.uiRoles at Bricks' role map and write the first docs/ui-baseline.json",
   "goal": "Hold hand-built UI to a baseline that every reconcile lowers (Harness F-139-T04)",
-  "status": "planned",
+  "status": "closed",
   "acceptance": [
     "Once the installed @voidbrain/bricks ships ui-roles.json (🧱 Bricks:F-062-T01, Bricks#338, not on npm on 2026-12-14): conventions.uiRoles is node_modules/@voidbrain/bricks/ui-roles.json; node tools/check-conventions.mjs --baseline writes docs/ui-baseline.json from that day's counts; .harness.json records conventions.uiReconciled { version, total } (no previous at the first); check:conventions and check:freshness pass",
     "2026-12-14: twin of F-020-T01's UI-baseline part (merged from #57 without a link); this step owns it now. The 2026-12-10 counts F-020-T01 names were never written; the baseline takes the counts of the day it runs.",
-    "2026-12-15 (queue HB, branch queue/hb-1215): skipped, Bricks need. @voidbrain/bricks 0.34.0 (latest on npm) ships no ui-roles.json and 🧱 Bricks:F-062-T01 is still planned (Bricks#338 only recorded it); Hobo does not depend on @voidbrain/bricks yet, so the step also needs that dependency added. Start once a Bricks release ships ui-roles.json."
+    "2026-12-15 (queue HB, branch queue/hb-1215): skipped, Bricks need. @voidbrain/bricks 0.34.0 (latest on npm) ships no ui-roles.json and 🧱 Bricks:F-062-T01 is still planned (Bricks#338 only recorded it); Hobo does not depend on @voidbrain/bricks yet, so the step also needs that dependency added. Start once a Bricks release ships ui-roles.json.",
+    "2026-12-30, read on main by a reader who did not build it, closed: docs/ui-baseline.json is there (510f2ca) and .harness.json holds conventions.uiReconciled with version, total 235 and previous 239. Hobo installs Bricks 0.41.0, which ships ui-roles.json; the check:conventions of Harness 18.0.1 finds it in the installed package, so conventions.uiRoles need not be set. The check runs in CI"
   ],
   "dependsOn": [],
   "resources": [
@@ -26,10 +27,10 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.5 h agent",
-    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement.",
-    "reviewed": "2026-12-14",
-    "agentHours": 0.5
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-14 at agent speed. Not a measurement. Closed 2026-12-30. No actual: no job time was recorded for it.",
+    "reviewed": "2026-12-30",
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
@@ -48,6 +49,10 @@
     {
       "pr": 99,
       "note": "queue HB: skipped, Bricks need recorded"
+    },
+    {
+      "pr": 189,
+      "note": "read against newer work, closed"
     }
   ],
   "areas": [

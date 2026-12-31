@@ -108,11 +108,6 @@ jobs:
       - name: Safety rules in AGENTS, procedures on demand
         run: npm run check:rules
 
-      - name: main and the published versions are protected
-        run: npm run check:switches
-        env:
-          GH_TOKEN: ${{ github.token }}
-
       - name: No secret, personal data or real place in a tracked file
         run: npm run check:private
 
@@ -121,7 +116,7 @@ jobs:
 
       - name: Source sizes (a file over the budget only gets shorter)
         run: npm run check:source-sizes
-      - name: Rule load budgets (warnings only)
+      - name: Rule load budgets
         run: npm run check:rule-load
 
       - name: Backlog records and layout
@@ -135,6 +130,9 @@ jobs:
 
       - name: No merge conflict markers in tracked files
         run: npm run check:conflict-markers
+
+      - name: check:fast runs every light check of this workflow (F-173)
+        run: npm run check:fast-parts
 
       - name: Archive blocks and closure index (F-135, B-160)
         run: npm run check:archive-recap
@@ -252,3 +250,29 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+      # Every page in every view (tools/page-check.mjs), for the reviewer who compares it with the approved picture.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: page-pictures
+          path: page-pictures/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # A job of its own, as in the harness (F-173-T32): it reads this repository's settings on GitHub, not the code, so every
+  # other check can be green before the owner has set them. Never `continue-on-error`: check:rules refuses it.
+  switches:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The switches outside this repository that its rules rest on are on (F-173)
+        env:
+          GH_TOKEN: ${{ github.token }} # reads this repository's branch protection
+        run: npm run check:switches

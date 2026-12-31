@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "F-043-T01",
+  "parent": "F-043",
+  "title": "Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines",
+  "goal": "This project runs harness 18.5.0",
+  "status": "implemented",
+  "acceptance": [
+    "Every copied file is the one of v18.5.0 (check:freshness), and what stood before in the new counts is counted once in docs/instruction-counts.json, as measured",
+    "check:fast, the tests and the build pass here and in CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "docs/STYLE-GUIDE.md",
+    "docs/agents/pull-requests.md",
+    "docs/backlog/review.md",
+    "docs/instruction-counts.json",
+    ".github/workflows/ci.yml",
+    "docs/ui-baseline.json"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "A finding of the private scan that is real is told to the owner, not described in Git"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Built 2026-12-31; what is left is the reading by a second agent and CI. Not a measurement.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 193,
+      "note": "built"
+    },
+    {
+      "pr": 194,
+      "note": "correction"
+    }
+  ]
+}

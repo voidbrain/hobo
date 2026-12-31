@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.0.1",
+  "version": "18.6.0",
   "stacks": [
     "core",
     "angular"
@@ -100,7 +100,33 @@
     "tools/check-switches.mjs": "core/tools/check-switches.mjs",
     "tools/shell-words.mjs": "core/tools/shell-words.mjs",
     "tools/procedures.mjs": "core/tools/procedures.mjs",
-    "tools/heavy.mjs": "core/tools/heavy.mjs"
+    "tools/heavy.mjs": "core/tools/heavy.mjs",
+    "tools/due.mjs": "core/tools/due.mjs",
+    ".github/dependabot.yml": "core/.github/dependabot.yml",
+    "tools/own-notes.mjs": "core/tools/own-notes.mjs",
+    "tools/landing-service.mjs": "core/tools/landing-service.mjs",
+    "tools/check-instructions.mjs": "core/tools/check-instructions.mjs",
+    "tools/instruction-pages.mjs": "core/tools/instruction-pages.mjs",
+    "tools/instruction-records.mjs": "core/tools/instruction-records.mjs",
+    "tools/behaviour-fixtures.mjs": "core/tools/behaviour-fixtures.mjs",
+    "tools/library-styles.mjs": "angular/tools/library-styles.mjs",
+    "tools/instruction-angular.mjs": "angular/tools/instruction-angular.mjs",
+    "tools/inside-only.mjs": "core/tools/inside-only.mjs",
+    "tools/job-folder.mjs": "core/tools/job-folder.mjs",
+    "tools/repair-lines.mjs": "core/tools/repair-lines.mjs",
+    "tools/instruction-code.mjs": "core/tools/instruction-code.mjs",
+    "tools/instruction-tests.mjs": "core/tools/instruction-tests.mjs",
+    "tools/finished-steps.mjs": "core/tools/finished-steps.mjs",
+    "docs/agents/repairs.md": "core/docs/agents/repairs.md",
+    "tools/page-check.mjs": "angular/tools/page-check.mjs",
+    "tools/page-probes.mjs": "angular/tools/page-probes.mjs",
+    "tools/page-settings.mjs": "angular/tools/page-settings.mjs",
+    ".github/workflows/other-day.yml": "core/.github/workflows/other-day.yml",
+    "tools/other-day.mjs": "core/tools/other-day.mjs",
+    "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
+    "tools/nothing-left.mjs": "core/tools/nothing-left.mjs",
+    "tools/check-fast.mjs": "core/tools/check-fast.mjs",
+    "tools/brief-rules.mjs": "core/tools/brief-rules.mjs"
   },
   "forked": {},
   "liveIndex": {
@@ -327,9 +353,9 @@
       ]
     ],
     "uiReconciled": {
-      "version": "18.0.1",
-      "total": 235,
-      "previous": 239
+      "version": "18.6.0",
+      "total": 213,
+      "previous": 223
     },
     "tokenFiles": [
       "src/styles.scss"
@@ -357,7 +383,8 @@
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
-    "maintenance.yml"
+    "maintenance.yml",
+    "other-day.yml"
   ],
   "sourceSize": {
     "maxLines": 600,
@@ -419,5 +446,17 @@
         "km": 1
       }
     ]
+  },
+  "guard": {
+    "repositories": [
+      "~/Projects/NERV"
+    ]
+  },
+  "checkFast": {
+    "notHere": {
+      "check:pr-record": "It reads the number of the pull request, which only CI has.",
+      "check:freshness": "It reads GitHub's runs and branches, and names what the day made due; the session start runs it.",
+      "check:audits": "Only the event of a CI run tells it that a change is judged, not the day; the session start asks for a due audit."
+    }
   }
 }
