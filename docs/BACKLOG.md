@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 6.25 h agent + 2.25 h owner across 17 open steps of 11 features and 1 other record. Generated from the task files.
+**Remaining effort:** 6.25 h agent + 2.25 h owner across 18 open steps of 12 features and 1 other record. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -597,6 +597,47 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Opened | 2026-12-02 |
 | Verification | Pending |
 | Reviewed | 2026-12-02 |
+
+</details>
+
+---
+
+### <a id="f-043"></a>[✨ F-043](#top)
+
+**This project follows the harness: releases 18.4.0 and 18.5.0**
+
+| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
+|---|---|---|---|---|---|:---:|:---:|:---:|
+| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0 h | — | — | 🤖 | — | — |
+
+💻 **→** Next: F-043-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines (Implemented; verification pending).
+
+| | |
+|---|---|
+| **Issue** | The project is on harness 18.3.0; 18.5.0 is out. The record of the releases before, F-039, is closed. |
+| **Reproduce** | Read the version in .harness.json. |
+| **Check** | .harness.json names 18.5.0, every copied file is the one of that release, and the checks pass here and in CI. |
+
+**Feature steps**
+
+| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
+|---|---|---|---|---|---|---|---|
+| 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #193](https://github.com/voidbrain/hobo/pull/193) built |
+| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0 h | 0 of 1 completed | | |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+[Full notes & evidence](work/records/F-043.md)
+
+| Field | Value |
+|---|---|
+| PR / evidence | Steps: F-043-T01: [PR #193](https://github.com/voidbrain/hobo/pull/193) built. — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-31 |
+| Verification | Pending |
+| Reviewed | 2026-12-31 |
 
 </details>
 

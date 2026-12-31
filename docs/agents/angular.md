@@ -21,6 +21,7 @@
 
 - It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
 - One axe pass per main route in the browser suite, with `tools/axe-routes.mjs` (copied from the harness, F-109-T01): a serious or critical violation fails the route, a moderate or minor one is reported. The project keeps its route list in the browser test that runs the pass (one constant, for example `ROUTES = ['/', '/settings']`), and adds a route there when it adds a main page. Tag that test `@axe` (in its title or with the `tag` option): the CI snippet runs it as its own step. The helper takes the suite's own driver (`open(route)` and `evaluate(expression)`) and needs the `axe-core` dev dependency; its header shows the call.
+- Every page passes the page check, `tools/page-check.mjs` (F-173-T48), in the browser suite: 390, 768 and 1440 px, light and dark, every language, long words, the keyboard, the colours and the words a person reads. A new route is added to `pageCheck.routes` in `.harness.json` in the same change. How to run it and what an exception needs: [convention checks](angular-checks.md), "Every page".
 
 ### Components
 

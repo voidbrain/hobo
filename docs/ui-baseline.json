@@ -10,10 +10,10 @@
     "tablist",
     "toolbar"
   ],
-  "total": 226,
+  "total": 223,
   "files": {
     "src/app/maps/map-view.ts": {
-      "look": 7
+      "look": 4
     },
     "src/app/pages/_page-parts.scss": {
       "look": 3

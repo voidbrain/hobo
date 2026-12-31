@@ -57,12 +57,15 @@ const MIN_LOCATION_PICK_ZOOM = 10;
       position: relative;
       min-height: 16rem;
     }
-    .hobo-map-view__map {
-      height: 100%;
-      min-height: inherit;
+    .hobo-map-view__map,
+    hobo-map-view .hobo-map-view__message {
       border: 1px solid var(--color-border);
       border-radius: var(--radius);
       background: var(--color-surface);
+    }
+    .hobo-map-view__map {
+      height: 100%;
+      min-height: inherit;
     }
     .hobo-map-view__map:focus-visible {
       outline: 2px solid var(--color-accent);
@@ -90,9 +93,6 @@ const MIN_LOCATION_PICK_ZOOM = 10;
       max-width: min(22rem, calc(100% - 2 * var(--space-2)));
       margin: 0;
       padding: var(--space-1) var(--space-2);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      background: var(--color-surface);
       color: var(--color-text);
       font-size: var(--font-size-small);
     }
