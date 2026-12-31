@@ -10,13 +10,13 @@
     "tablist",
     "toolbar"
   ],
-  "total": 223,
+  "total": 213,
   "files": {
     "src/app/maps/map-view.ts": {
       "look": 4
     },
     "src/app/pages/_page-parts.scss": {
-      "look": 3
+      "look": 9
     },
     "src/app/pages/places/place-images.ts": {
       "img": 1,
@@ -36,8 +36,8 @@
       "textarea": 3
     },
     "src/app/pages/places/places-page.scss": {
-      "copy": 6,
-      "look": 11
+      "copy": 4,
+      "look": 5
     },
     "src/app/pages/trips/trips-page.html": {
       "[role=tab]": 1,
@@ -60,8 +60,8 @@
       "tr": 4
     },
     "src/app/pages/trips/trips-page.scss": {
-      "copy": 6,
-      "look": 10
+      "copy": 4,
+      "look": 4
     },
     "src/styles.scss": {
       "look": 2

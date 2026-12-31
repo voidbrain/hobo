@@ -23,6 +23,11 @@
 // where the project asks for a review (GitHub's review decision, mergeCheck). Everything else waits for its own checks.
 // The train's run is their check, and nothing merges before it is green. One such PR alone makes no train: it waits for
 // its own checks, and so does one that a failed train leaves alone.
+//
+// F-173-T62: a member that joined unchecked needs no round of its own: ownRounds withdraws the runs of it that no runner
+// has begun, and starts them again when it did not merge. Code never joins so, also when it is approved, nor does a step
+// that is closed or a B- step that is finished (F-174-T09): check:pr-record asks those for their review and for the eight
+// lines of a repair, and it does not ask a train.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -122,7 +127,7 @@ const entry = (kinds) =>
   grows((e) => section(e) && Object.entries(e).every(([k, v]) => Object.hasOwn(kinds, k) && kinds[k](v)));
 /** All that may change in a step: its status, landing entries added, dated lines added, and hours that go to 0. */
 const STEP = only({
-  status: (was, is) => words(was) && words(is),
+  status: (was, is) => words(was) && words(is) && is !== 'closed',
   prs: entry({ pr: number, note: words }),
   history: entry({ date: day, text: words, pr: number, train: number, commit: words }),
   acceptance: grows(dated),
@@ -131,6 +136,8 @@ const STEP = only({
     estimate: (was, is) => words(was) && is === '0 h left',
   }),
 });
+/** A step that says so is finished: of a B- step, a repair. */
+const FINISHED = ['implemented', 'verified', 'closed'];
 /** All that may change in a record. */
 const RECORD = only({ reviewed: (was, is) => day(was) && day(is) });
 /** A file's text before its patch, from the text after it; throws when they do not fit. */
@@ -193,16 +200,143 @@ export const plainRecords = (list, contents) => (pr, head) => {
     }
     if (PLAN.test(path)) return RECORD(was, is);
     if (!STEP(was, is)) return false;
+    if (/^B-/.test(path.split('/').at(-1)) && was.status !== is.status && FINISHED.includes(is.status)) return false;
     const entries = [...gained(was.prs, is.prs), ...gained(was.history, is.history)];
     named ||= entries.some((e) => [e.pr, e.train].includes(Number(pr)));
     return true;
   };
   return files.length > 0 && files.every(isPlain) && named;
 };
-/** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. */
-export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome) => {
+/** The workflow run behind a check, from its details URL. */
+const runOf = (c) => Number(/\/actions\/runs\/(\d+)/.exec(c.detailsUrl ?? '')?.[1]);
+/** What is wrong with a member that joined unchecked, seen again before its train merges, or ''. `withdrawn`: its runs
+ *  that the lander withdrew, which say nothing about it. */
+export const uncheckedProblem = ({ reviewDecision, statusCheckRollup }, outcome, withdrawn = []) => {
   if (!['', 'APPROVED'].includes(reviewDecision)) return 'its review is missing or asks for changes';
-  return (statusCheckRollup ?? []).some((c) => outcome(c) === 'fail') ? 'a check of its own failed' : '';
+  const own = (statusCheckRollup ?? []).filter((c) => !withdrawn.includes(runOf(c)));
+  return own.some((c) => outcome(c) === 'fail') ? 'a check of its own failed' : '';
+};
+/** F-173-T62: the rounds of their own that members of a train do not need. `gh`, `runJobs`, `outcome`, `patient` and
+ *  `sleep` are the lander's. */
+export const ownRounds = ({ gh, repo, runJobs, outcome, patient, sleep }) => {
+  const at = `repos/${repo}/actions/runs`;
+  const away = new Map(); // the members with a withdrawn run that is not started again
+  const notBegun = (s) => ['queued', 'pending', 'requested'].includes(s);
+  const reason = (e) => String(e.stderr || e.message).trim();
+  /** Cancels the runs of an unchecked member that no runner has begun; one that began goes on. */
+  const withdraw = (m) => {
+    if (!m.unchecked) return;
+    try {
+      const { workflow_runs: runs = [] } = JSON.parse(gh('api', `${at}?head_sha=${m.headRefOid}&per_page=100`));
+      for (const { id, event, status, pull_requests: prs } of runs) {
+        // a run of another PR on the same commit, or one that GitHub gives to no PR, is not this member's to withdraw
+        if (!prs?.length || prs.some((p) => p.number !== Number(m.n))) continue;
+        // a run between two of its jobs reads queued too: only its jobs say that none began
+        if (event !== 'pull_request' || !notBegun(status) || !runJobs(id).every((j) => notBegun(j.status))) continue;
+        gh('api', `${at}/${id}/cancel`, '-X', 'POST');
+        m.withdrawn = [...(m.withdrawn ?? []), id];
+        away.set(m.n, m);
+        console.log(`#${m.n}: its own run ${id} had not begun: withdrawn, the train's run is its check`);
+      }
+    } catch (e) {
+      console.log(`#${m.n}: its own runs could not be withdrawn, they go on: ${reason(e)}`);
+    }
+  };
+  const view = (m) => JSON.parse(gh('pr', 'view', String(m.n), '--json', 'state,headRefOid,statusCheckRollup'));
+  /** Starts the runs again, only for a PR still open on that head: an old head's run could cancel the new one's. */
+  const start = (m) => {
+    const p = view(m);
+    while (p.state === 'OPEN' && p.headRefOid === m.headRefOid && m.withdrawn.length) {
+      gh('api', `${at}/${m.withdrawn[0]}/rerun`, '-X', 'POST');
+      console.log(`#${m.n}: its own run ${m.withdrawn.shift()} starts again`);
+    }
+    away.delete(m.n);
+  };
+  const byHand = (m, e) => {
+    away.delete(m.n);
+    console.log(`#${m.n}: start its run again by hand (gh run rerun ${m.withdrawn.join(' ')}): ${reason(e)}`);
+  };
+  /** Before a member lands alone, on its own checks: its runs again, and GitHub no longer shows the withdrawn ones. */
+  const giveBack = async (m) => {
+    if (!away.has(m.n)) return;
+    const runs = [...m.withdrawn];
+    try {
+      await patient(`#${m.n}: starting its run again`, () => start(m)); // refused while GitHub still cancels it
+      const old = () => view(m).statusCheckRollup.some((c) => runs.includes(runOf(c)) && outcome(c) === 'fail');
+      for (let k = 0; k < 10 && (await patient(`#${m.n}: gh pr view`, old)); k++) await sleep();
+    } catch (e) {
+      byHand(m, e);
+    }
+  };
+  /** At the lander's end, whatever ended it: nothing here may wait. */
+  const giveAllBack = () => {
+    for (const m of [...away.values()])
+      try {
+        start(m);
+      } catch (e) {
+        byHand(m, e);
+      }
+  };
+  return { withdraw, giveBack, giveAllBack, landed: (m) => away.delete(m.n) };
+};
+/** F-173-T62: one line for each PR when the place where it stands changes: it waits, is in a train, merged, or went back
+ *  to its owner with the reason. `end` says so of those that the lander leaves unlanded. */
+export const standings = () => {
+  const now = new Map();
+  const stands = (n, where) => {
+    if (now.get(String(n)) === where) return;
+    now.set(String(n), where);
+    console.log(`#${n} stands: ${where}`);
+  };
+  const end = (code) => {
+    for (const [n, where] of now)
+      if (/^(waits|in train)/.test(where))
+        stands(n, `back to its owner: the lander ended before it landed (exit ${code}); it was: ${where}`);
+  };
+  return { stands, end };
+};
+/** GitHub merges the base branch into a PR that is still on that head. */
+export const joinBase = (gh, repo, pr, head) =>
+  gh('api', '-X', 'PUT', `repos/${repo}/pulls/${pr}/update-branch`, '-f', `expected_head_sha=${head}`);
+/** F-174-T08: brings a red PR up to date once, when what failed is repaired on main: each check that failed is green on
+ *  its base now, and was red or absent where the branch left it. Only then is the fault not the PR's own. The answer is
+ *  'waits' (its new round comes), 'again' (it failed with main joined in as well) or '' (it is left alone). The lander's
+ *  `ownUpdates` and `pendingRounds` are kept. Another lander does not repeat it: after it the branch left main where all was green. */
+export const repairedOnMain = ({ gh, repo, outcome, ownUpdates, pendingRounds }) => {
+  const asked = new Map(); // PR → the head that main was joined into
+  const read = (path) => JSON.parse(gh('api', `repos/${repo}/${path}`));
+  const reason = (e) => String(e.stderr || e.message).trim();
+  /** How a check stands at a commit: 'pass', 'fail', 'wait' or 'absent'. */
+  const checksAt = (sha) => {
+    const { check_runs: runs, total_count: total } = read(`commits/${sha}/check-runs?per_page=100`);
+    if (total > runs.length) throw Error(`${total} checks are more than one page`);
+    return (name) => {
+      const own = runs.filter((r) => r.name === name).map((r) => outcome({ ...r, status: r.status.toUpperCase() }));
+      return ['fail', 'wait', 'pass'].find((o) => own.includes(o)) ?? 'absent';
+    };
+  };
+  return (p, failing) => {
+    const from = asked.get(p.n);
+    if (from) return from === p.headRefOid ? 'waits' : 'again'; // GitHub can still show the old head for a while
+    if (p.isCrossRepository !== false) return '';
+    const names = failing.map((c) => c.name || c.context);
+    try {
+      const { behind_by: behind, ...at } = read(`compare/${p.baseRefName}...${p.headRefOid}`);
+      if (!behind) return '';
+      const now = checksAt(at.base_commit.sha),
+        then = checksAt(at.merge_base_commit.sha);
+      if (!names.every((name) => now(name) === 'pass' && ['fail', 'absent'].includes(then(name)))) return '';
+      joinBase(gh, repo, p.n, p.headRefOid);
+      ownUpdates.set(String(p.n), { from: p.headRefOid, base: at.base_commit.sha });
+      pendingRounds.delete(p.n);
+    } catch (e) {
+      console.log(`#${p.n}: main could not be joined in: ${reason(e)}`);
+      return '';
+    }
+    asked.set(p.n, p.headRefOid);
+    console.log(`#${p.n}: ${names.join(', ')} failed here and is repaired on main: main is joined in once`);
+    return 'waits';
+  };
 };
 /** Whether an open PR may go on a train (never a fork's) as records alone, read once per head; doubt is a no. */
 export const joiner = (list, contents) => {
@@ -322,6 +456,48 @@ export const landingServices = ({ repo, every, settings, handed }) => {
     return no;
   };
   return { nextRound, refusals, checkOf, toHand: () => Object.fromEntries(checks) };
+};
+
+// B-192: the names of the jobs that need a gate job, directly or through other jobs, read from the `needs:` of the
+// run's workflow file at the run's head; an empty set when the file cannot be read or parsed, or when two of its jobs
+// share a display name (no job is a dependant).
+export const workflowNeeds = (text) => {
+  const lines = text.split('\n');
+  const at = lines.findIndex((l) => /^jobs:\s*$/.test(l));
+  if (at < 0) return null;
+  const jobs = new Map(); // job id → { name, needs }
+  let job, indent, list;
+  for (const line of lines.slice(at + 1)) {
+    if (/^\S/.test(line)) break;
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    const pad = /^ */.exec(line)[0].length;
+    indent ??= pad;
+    if (pad === indent) {
+      const m = /^ *([\w-]+):\s*$/.exec(line);
+      if (!m) return null;
+      jobs.set(m[1], (job = { name: m[1], needs: [] }));
+      list = false;
+      continue;
+    }
+    if (!job) return null;
+    const item = /^ *- *['"]?([\w-]+)['"]? *$/.exec(line);
+    if (list && item) {
+      job.needs.push(item[1]);
+      continue;
+    }
+    list = false;
+    const key = /^ *(name|needs):\s*(.*?)\s*$/.exec(line);
+    if (!key || pad !== indent * 2) continue;
+    const value = key[2].replace(/^(['"])(.*)\1$/, '$2');
+    if (key[1] === 'name') job.name = value;
+    else if (!value) list = true;
+    else
+      job.needs = value
+        .replace(/^\[|\]$/g, '')
+        .split(',')
+        .map((n) => n.trim().replace(/^(['"])(.*)\1$/, '$2'));
+  }
+  return jobs;
 };
 
 /** GitHub's merge queue, asked through the lander's `gh`. */

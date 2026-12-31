@@ -76,7 +76,8 @@
 // draft or got a new head while its train ran (the train is closed unmerged); 7: GitHub does not mark a member merged;
 // 8: a PR was left out for a conflict with the train (the others landed; 3 when another also went back); 9: a train
 // branch of another run shares a member (nothing of it deleted); 1, 4 and 5 as above. Once the rest has landed, a
-// listed PR that failed a check, conflicts with its base or was closed makes the exit 3, 2 or 6 (B-152).
+// listed PR that failed a check, conflicts with its base or was closed makes the exit 3, 2 or 6 (B-152); one whose fault
+// main has repaired gets main joined in first, once (F-174-T08).
 //
 //   node tools/merge-when-green.mjs 12 13 --expect 12=<sha> [--expect 13=<sha>]
 //
@@ -108,7 +109,8 @@
 // F-159-T01: in a checkout, each round's ready PRs are split by kind before trains are built: records-only PRs (every
 // changed path matches RECORDS_ONLY; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, never mixed: a records PR never waits for or fails with a code train. A PR whose changed files
-// cannot be read counts as code. F-173-T45: what landing-service.mjs lists joins before its own checks have passed.
+// cannot be read counts as code. F-173-T45, F-173-T62: what landing-service.mjs lists joins before its own checks have
+// passed, and "#<PR> stands: …" says where each PR is, one line whenever that changes.
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
@@ -155,13 +157,18 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   RECORDS_ONLY,
+  joinBase,
   joiner,
   landingServices,
   mergeQueue,
   nextTrain,
+  ownRounds,
+  repairedOnMain,
   recordsReader,
   settingsOn,
+  standings,
   uncheckedProblem,
+  workflowNeeds,
 } from './landing-service.mjs';
 
 const args = process.argv.slice(2);
@@ -541,47 +548,6 @@ const runJobs = (run) => {
     if (!jobs.length || all.length >= total) return all;
   }
 };
-// B-192: the names of the jobs that need a gate job, directly or through other jobs, read from the `needs:` of the
-// run's workflow file at the run's head; an empty set when the file cannot be read or parsed, or when two of its jobs
-// share a display name (no job is a dependant).
-const workflowNeeds = (text) => {
-  const lines = text.split('\n');
-  const at = lines.findIndex((l) => /^jobs:\s*$/.test(l));
-  if (at < 0) return null;
-  const jobs = new Map(); // job id → { name, needs }
-  let job, indent, list;
-  for (const line of lines.slice(at + 1)) {
-    if (/^\S/.test(line)) break;
-    if (!line.trim() || /^\s*#/.test(line)) continue;
-    const pad = /^ */.exec(line)[0].length;
-    indent ??= pad;
-    if (pad === indent) {
-      const m = /^ *([\w-]+):\s*$/.exec(line);
-      if (!m) return null;
-      jobs.set(m[1], (job = { name: m[1], needs: [] }));
-      list = false;
-      continue;
-    }
-    if (!job) return null;
-    const item = /^ *- *['"]?([\w-]+)['"]? *$/.exec(line);
-    if (list && item) {
-      job.needs.push(item[1]);
-      continue;
-    }
-    list = false;
-    const key = /^ *(name|needs):\s*(.*?)\s*$/.exec(line);
-    if (!key || pad !== indent * 2) continue;
-    const value = key[2].replace(/^(['"])(.*)\1$/, '$2');
-    if (key[1] === 'name') job.name = value;
-    else if (!value) list = true;
-    else
-      job.needs = value
-        .replace(/^\[|\]$/g, '')
-        .split(',')
-        .map((n) => n.trim().replace(/^(['"])(.*)\1$/, '$2'));
-  }
-  return jobs;
-};
 const dependantsOf = (run, gateName) => {
   try {
     const { path, head_sha: sha } = JSON.parse(gh('api', `repos/${repoOwner}/${repoName}/actions/runs/${run}`));
@@ -660,7 +626,8 @@ const queued = new Set(),
   leftQueue = new Set();
 // a train's watch: its members' PR numbers and the heads merged into it (set by its lander alone; review of #453)
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
-const trainUnchecked = isWatch ? (process.env.MERGE_WHEN_GREEN_UNCHECKED ?? '').split(',') : [];
+const trainUnchecked = isWatch ? JSON.parse(process.env.MERGE_WHEN_GREEN_UNCHECKED || '{}') : {};
+const repo = `${repoOwner}/${repoName}`;
 const { queueOf, takeOut } = mergeQueue({ gh, owner: repoOwner, name: repoName });
 /** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
  *  when GitHub does not answer. */
@@ -722,7 +689,9 @@ const watch = (pr, members = []) =>
           ...process.env,
           MERGE_WHEN_GREEN_PARENT: String(process.pid),
           MERGE_WHEN_GREEN_TRAIN: JSON.stringify(Object.fromEntries(members.map((m) => [m.n, m.headRefOid]))),
-          MERGE_WHEN_GREEN_UNCHECKED: String(members.flatMap((m) => (m.unchecked ? m.n : []))),
+          MERGE_WHEN_GREEN_UNCHECKED: JSON.stringify(
+            Object.fromEntries(members.flatMap((m) => (m.unchecked ? [[m.n, m.withdrawn ?? []]] : []))),
+          ),
           MERGE_WHEN_GREEN_CHECKS: JSON.stringify(toHand()),
         },
       },
@@ -1001,6 +970,7 @@ const buildTrain = async (members, t, alone) => {
         git('merge', '--abort');
         t.leftOut.push(m);
         wentBack.set(m.n, 8);
+        stands(m.n, 'back to its owner: it conflicts with the train');
         console.log(`#${m.n}: conflicts with the train (${conflicted.join(', ')}); left out, back to its owner`);
       }
     }
@@ -1103,19 +1073,30 @@ const buildTrain = async (members, t, alone) => {
 };
 // review of #471: the PRs a train sent back to their owners, with the exit each gives (3 broke it, 8 conflicted)
 const wentBack = new Map();
+const { stands, end } = standings();
+const rounds = ownRounds({ gh, repo, runJobs, outcome, patient, sleep });
+const joinRepair = repairedOnMain({ gh, repo, outcome, ownUpdates, pendingRounds });
+process.on('exit', (code) => {
+  rounds.giveAllBack();
+  end(code);
+});
 /** Lands the members as one train, splitting a failing one in halves; returns the exit code. `alone`: a train of its
  *  own for one PR that needs a full run (B-206). */
 const landTrain = async (members, alone = false) => {
-  const brokeIt = () => {
+  const brokeIt = (why) => {
     console.log(`#${members[0].n}: broke the train; back to its owner`);
+    stands(members[0].n, `back to its owner: ${why === 2 ? 'it conflicts with its base' : 'a check failed'}`);
     wentBack.set(members[0].n, 3);
     return 3;
   };
   if (members.length === 1 && !alone) {
+    stands(members[0].n, 'waits: it lands alone, on its own checks');
+    await rounds.giveBack(members[0]);
     const code = await watch(members[0].n);
+    if (code === 0) stands(members[0].n, 'merged');
     if (code === NEEDS_FULL_RUN && inCheckout && members[0].isCrossRepository === false)
       return landTrain(members, true);
-    return code === 2 || code === 3 ? brokeIt() : code;
+    return code === 2 || code === 3 ? brokeIt(code) : code;
   }
   const t = { members: [], leftOut: [] };
   ownTrain = t;
@@ -1129,6 +1110,10 @@ const landTrain = async (members, alone = false) => {
       return 1;
     }
     if (!t.train) return t.members.length ? landTrain(t.members) : 0;
+    for (const m of t.members) {
+      stands(m.n, `in train #${t.train}`);
+      rounds.withdraw(m);
+    }
     const code = await watch(t.train, t.members);
     if (code === 0) {
       ownTrain = null;
@@ -1137,6 +1122,8 @@ const landTrain = async (members, alone = false) => {
           const view = () => JSON.parse(gh('pr', 'view', String(m.n), '--json', 'state')).state;
           if ((await patient(`#${m.n}: gh pr view`, view)) === 'MERGED') {
             console.log(`#${m.n}: merged (train #${t.train})`);
+            stands(m.n, `merged in train #${t.train}`);
+            rounds.landed(m);
             await tidy(m.n, m.headRefOid);
             break;
           }
@@ -1157,11 +1144,12 @@ const landTrain = async (members, alone = false) => {
       );
     // review of #453: every failing train is closed and its branch deleted, not only a split one
     await dropTrain(t);
+    for (const m of t.members) stands(m.n, `waits: train #${t.train} was closed unmerged`);
     if (!split) {
       console.log(`train #${t.train}: closed unmerged, its branch deleted`);
       return code;
     }
-    if (alone) return brokeIt();
+    if (alone) return brokeIt(code);
     const first = await landTrain(halves[0]);
     if (![0, 3, 8].includes(first)) return first;
     const second = await landTrain(halves[1]);
@@ -1188,6 +1176,7 @@ if (trainSize) {
     /** landing.mergeCheck said no: named; the exit is 6 unless the PR only joined this run. */
     const refused = (n, why) => {
       say(`#${n}: not merged: ${why}`);
+      stands(n, `back to its owner: ${why}`);
       if (joined.has(n)) dropped.add(n);
       else back(6);
     };
@@ -1205,6 +1194,7 @@ if (trainSize) {
         if (joined.has(n) && rounds >= PENDING_ROUNDS) {
           // review of #471: a joined PR never holds the lander: left to its owner once overdue
           say(`#${n}: joined this run; its checks pending for ${PENDING_ROUNDS} rounds, so it is left to its owner`);
+          stands(n, `back to its owner: its checks are pending for ${PENDING_ROUNDS} rounds`);
           dropped.add(n);
           return;
         }
@@ -1229,6 +1219,7 @@ if (trainSize) {
         const p = await settleConflict(JSON.parse(await view()), view);
         if (p.state === 'MERGED') {
           say(`#${n}: merged`);
+          stands(n, 'merged');
           await tidy(n, p.headRefOid);
           continue;
         }
@@ -1283,7 +1274,12 @@ if (trainSize) {
                 .pop()}`;
             }
           }
-          why ||= 'a check failed';
+          const repair = why ? '' : joinRepair({ ...p, n }, failing);
+          if (repair === 'waits' && !(pendingRounds.get(n)?.rounds >= PENDING_ROUNDS)) {
+            waitFor(n, p.headRefOid);
+            continue;
+          }
+          why ||= { again: 'a check failed again with main joined in' }[repair] ?? 'a check failed';
         }
         const green = checks.length > 0 && checks.every((c) => outcome(c) === 'pass') && p.mergeable === 'MERGEABLE';
         if (!why && !green && !(inCheckout && !failing.length && unchecked({ ...p, n }))) {
@@ -1294,6 +1290,7 @@ if (trainSize) {
           why = `based on ${p.baseRefName}, not ${ready[0].baseRefName}`;
         if (why) {
           say(`#${n}: not ready (${why})`);
+          stands(n, `back to its owner: ${why}`);
           // review of #471: a joined PR is only named, and never taken again; the exit is the listed PRs'
           if (joined.has(n)) dropped.add(n);
           else if (why === 'closed' || why.startsWith('its head is not')) back(6);
@@ -1306,6 +1303,7 @@ if (trainSize) {
       for (const p of next.wait) waitFor(p.n, p.headRefOid);
       for (const p of next.later) {
         say(`#${p.n}: ready; left for the next train`);
+        stands(p.n, 'waits: for the next train');
         later.push(p.n);
       }
       for (const p of ready.filter((r) => r.unchecked))
@@ -1369,6 +1367,8 @@ if (trainSize) {
       }
       if (running.length && !(overdue && ready.length)) {
         prs = [...rest, ...ready.map((p) => p.n)].sort((a, b) => prs.indexOf(a) - prs.indexOf(b));
+        for (const n of running) stands(n, 'waits: for its own checks');
+        for (const p of ready) stands(p.n, 'waits: ready, for the checks of the others');
         await nextRound(prs);
         continue;
       }
@@ -1414,8 +1414,11 @@ if (trainSize) {
           });
           const open = left.filter((m) => !changed.includes(m) && now.get(m.n).state === 'OPEN');
           const no = await refusals(open.map((m) => ({ pr: m.n, head: m.headRefOid, base: m.baseRefName })));
-          for (const m of open.filter((x) => x.unchecked && !no.has(x.n) && uncheckedProblem(now.get(x.n), outcome)))
-            no.set(m.n, uncheckedProblem(now.get(m.n), outcome));
+          for (const m of open.filter((x) => x.unchecked && !no.has(x.n))) {
+            const why = uncheckedProblem(now.get(m.n), outcome, m.withdrawn);
+            if (why) no.set(m.n, why);
+          }
+          for (const m of changed) stands(m.n, 'back to its owner: it changed during the train');
           if (!(changed.length || no.size) || changed.some((m) => !joined.has(m.n))) break;
           for (const [n, why] of no) refused(n, why);
           for (const m of changed) {
@@ -1431,6 +1434,7 @@ if (trainSize) {
         // review of #479: a train rebuilt down to one joined PR counts as that PR landing alone
         if ([4, 5, 6, NEEDS_FULL_RUN].includes(landed) && left.length === 1 && joined.has(left[0].n)) {
           say(`#${left[0].n}: joined this run; its watch ended with exit ${landed}, so it is left to its owner`);
+          stands(left[0].n, `back to its owner: its watch ended with exit ${landed}`);
           dropped.add(left[0].n);
           continue;
         }
@@ -1651,14 +1655,7 @@ for (;;) {
         }
         if (behind > 0) {
           try {
-            gh(
-              'api',
-              '-X',
-              'PUT',
-              `repos/${repoOwner}/${repoName}/pulls/${pr}/update-branch`,
-              '-f',
-              `expected_head_sha=${p.headRefOid}`,
-            );
+            joinBase(gh, repo, pr, p.headRefOid);
             updatedFrom.set(pr, p.headRefOid);
             ownUpdates.set(String(pr), { from: p.headRefOid, base: baseHead });
             heldBack.delete(pr);
@@ -1688,7 +1685,7 @@ for (;;) {
               if (m.state !== 'OPEN') return `#${n}: ${m.state.toLowerCase()} during train #${pr}`;
               if (m.isDraft) return `#${n}: made a draft during train #${pr}`;
               if (m.headRefOid !== head) return `#${n}: a new head was pushed during train #${pr}`;
-              const why = trainUnchecked.includes(n) ? uncheckedProblem(m, outcome) : '';
+              const why = trainUnchecked[n] ? uncheckedProblem(m, outcome, trainUnchecked[n]) : '';
               return why && `#${n}: ${why} during train #${pr}`;
             })
             .filter(Boolean);

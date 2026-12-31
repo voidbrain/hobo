@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-31T07:24:25.341Z",
+  "inputs": {
+    "AGENTS.md": "e95a73924273ed6ba0baa6a4e184b6d95276e5b07b8df7efe2b920f41e2964aa",
+    "docs/agents/change-impact.md": "44aec54a6d40439aa4e3a854812ddd4877be02586cda0bd776e370b4ba94a8ef",
+    "docs/agents/parallel-work-landing.md": "6c10caff0f06613c7c0da15edc5c2601e6cf761a6f0359751e1d2fe625f7f7a1",
+    "docs/agents/parallel-work-tasks.md": "5af46dec61a51904691cb18c537a74f72386376c62c4ace74a1b093748f2531a",
+    "docs/agents/parallel-work.md": "d90a8dfb021f55aa345c67fd8ca803d02b8171162c3acc09c8bc6c7db2fae6e1",
+    "docs/backlog/closure.md": "a422b95a4f20b5d465faaac303b5880e747e61258e0bbc8dd9bf078cda1e242c"
+  },
+  "measurements": {
+    "samples": 6,
+    "latestAt": "2026-12-31T07:24:24.241Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 1800000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 5,
+        "durationMs": {
+          "observed": 5,
+          "missing": 0,
+          "median": 138000
+        },
+        "conflicts": {
+          "observed": 2,
+          "missing": 3,
+          "median": 0.5
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 5,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 5,
+          "median": null
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": "tools/check-fast.mjs",
+      "evidence": "Harness 18.6.0 (project-harness F-173): check:fast runs every light check that CI runs, and check:fast-parts refuses it when one is missing"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/closure.md",
+      "evidence": "A bug record closes with its proof, not with its merge; the paragraph is the template's, and check:rules reads the three lines"
+    }
+  ]
+}
