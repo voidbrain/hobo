@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.5.0",
+  "version": "18.6.0",
   "stacks": [
     "core",
     "angular"
@@ -120,7 +120,13 @@
     "docs/agents/repairs.md": "core/docs/agents/repairs.md",
     "tools/page-check.mjs": "angular/tools/page-check.mjs",
     "tools/page-probes.mjs": "angular/tools/page-probes.mjs",
-    "tools/page-settings.mjs": "angular/tools/page-settings.mjs"
+    "tools/page-settings.mjs": "angular/tools/page-settings.mjs",
+    ".github/workflows/other-day.yml": "core/.github/workflows/other-day.yml",
+    "tools/other-day.mjs": "core/tools/other-day.mjs",
+    "tools/cut-lists.mjs": "core/tools/cut-lists.mjs",
+    "tools/nothing-left.mjs": "core/tools/nothing-left.mjs",
+    "tools/check-fast.mjs": "core/tools/check-fast.mjs",
+    "tools/brief-rules.mjs": "core/tools/brief-rules.mjs"
   },
   "forked": {},
   "liveIndex": {
@@ -347,9 +353,9 @@
       ]
     ],
     "uiReconciled": {
-      "version": "18.5.0",
-      "total": 223,
-      "previous": 226
+      "version": "18.6.0",
+      "total": 213,
+      "previous": 223
     },
     "tokenFiles": [
       "src/styles.scss"
@@ -377,7 +383,8 @@
   "mainWorkflows": [
     "backlog-views.yml",
     "ci.yml",
-    "maintenance.yml"
+    "maintenance.yml",
+    "other-day.yml"
   ],
   "sourceSize": {
     "maxLines": 600,
@@ -444,5 +451,12 @@
     "repositories": [
       "~/Projects/NERV"
     ]
+  },
+  "checkFast": {
+    "notHere": {
+      "check:pr-record": "It reads the number of the pull request, which only CI has.",
+      "check:freshness": "It reads GitHub's runs and branches, and names what the day made due; the session start runs it.",
+      "check:audits": "Only the event of a CI run tells it that a change is judged, not the day; the session start asks for a due audit."
+    }
   }
 }
