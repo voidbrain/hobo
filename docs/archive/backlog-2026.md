@@ -9,7 +9,7 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 
 | Closing week | Features closed | Bugs closed |
 |---|---:|---:|
-| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 6 | 8 |
+| [2026-12-28 – 2027-01-03](#archive-week-2026-12-28) | 6 | 9 |
 | [2026-12-21 – 2026-12-27](#archive-week-2026-12-21) | 3 | 13 |
 | [2026-12-14 – 2026-12-20](#archive-week-2026-12-14) | 17 | 5 |
 | [2026-11-23 – 2026-11-29](#archive-week-2026-11-23) | 2 | 0 |
@@ -1974,6 +1974,44 @@ Closed records in this archive, grouped by closing date (Monday–Sunday). Links
 | Opened | 2026-12-14 |
 | Verification | Pending |
 | Reviewed | 2026-12-14 |
+
+</details>
+
+---
+
+## Closed 2026-12-31
+
+### B-032
+
+**Update domutils in the lock**
+
+| Signal | Priority | Status | Effort |
+|:---:|---|---|---|
+| 🔵 | ◻️ P3 | Closed | 🟢 Small |
+
+💻 **→ Human action required: No**<br />Closed 2026-12-31: B-032-T01 is on main (#183): no open alert names domutils. No test: only the list of known advisories shows it, read on GitHub on 2026-12-31.
+
+| | |
+|---|---|
+| **Issue** | Update domutils in the lock: finding domutils-alerts-open of docs/audits/2026-12-28-full.md. |
+| **Reproduce** | Read the finding and look at the place it names. |
+| **Check** | No open alert names domutils. |
+
+<details>
+<summary>Next action, estimates and evidence</summary>
+
+**Next action / closure evidence:** Closed 2026-12-31: B-032-T01 is on main (#183): no open alert names domutils. No test: only the list of known advisories shows it, read on GitHub on 2026-12-31. 2026-12-29: opened from the outcomes of the audit; first step B-032-T01.
+
+**Estimates:** No remaining effort.
+
+| Field | Value |
+|---|---|
+| PR / evidence | — |
+| Components | — |
+| Decisions | — |
+| Opened | 2026-12-29 |
+| Verification | Pending |
+| Reviewed | 2026-12-29 |
 
 </details>
 

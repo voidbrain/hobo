@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 9.25 h agent + 2.25 h owner across 20 open steps of 12 features and 1 other record. Generated from the task files.
+**Remaining effort:** 9 h agent + 2.25 h owner across 17 open steps of 12 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -371,47 +371,6 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ---
 
-### <a id="b-032"></a>[🐞 B-032](#top)
-
-**Update domutils in the lock**
-
-| Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
-|---|---|---|---|---|---|:---:|:---:|:---:|
-| 🟡 Implemented | 🔹 P3 | 🟢 Small | 0.25 h | — | — | 🤖 | — | — |
-
-💻 **→** Next: B-032-T01 — Update domutils in the lock (Implemented; verification pending).
-
-| | |
-|---|---|
-| **Issue** | Update domutils in the lock: finding domutils-alerts-open of docs/audits/2026-12-28-full.md. |
-| **Reproduce** | Read the finding and look at the place it names. |
-| **Check** | No open alert names domutils. |
-
-**Steps**
-
-| Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
-|---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="b-032-t01"></a>B-032-T01 — Update domutils in the lock | — | 0 h | 0.25 h | Implemented; verification pending | maintenance | [PR #183](https://github.com/voidbrain/hobo/pull/183) built |
-| 🟢 Small | **Total** | — | 0 h (0 of 1 steps recorded) | 0.25 h | 0 of 1 completed | | |
-
-<details>
-<summary>Next action, estimates and evidence</summary>
-
-[Full notes & evidence](work/records/B-032.md)
-
-| Field | Value |
-|---|---|
-| PR / evidence | Steps: B-032-T01: [PR #183](https://github.com/voidbrain/hobo/pull/183) built. — |
-| Components | — |
-| Decisions | — |
-| Opened | 2026-12-29 |
-| Verification | Pending |
-| Reviewed | 2026-12-29 |
-
-</details>
-
----
-
 ### <a id="f-009"></a>[✨ F-009](#top)
 
 **Multi-user editing (deferred)**
@@ -651,7 +610,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 |---|---|---|---|---|---|:---:|:---:|:---:|
 | 🔴 Open | 🔹 P3 | 🟡 Medium | 3 h | — | — | 🤖 | — | — |
 
-💻 **→** Next: F-043-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines (Implemented; verification pending).
+💻 **→** Next: F-043-T02 — The page check runs: pageCheck and its browser test (Planned).
 
 | | |
 |---|---|
@@ -663,10 +622,17 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
-| 🟢 Small | <a id="f-043-t01"></a>F-043-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #193](https://github.com/voidbrain/hobo/pull/193) built; [PR #194](https://github.com/voidbrain/hobo/pull/194) correction |
 | 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | — |
-| 🟢 Small | <a id="f-043-t03"></a>F-043-T03 — Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #195](https://github.com/voidbrain/hobo/pull/195) recorded |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 0 of 3 completed | | |
+| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 2 of 3 completed | | |
+
+<details><summary>Done steps (2)</summary>
+
+| Effort | Step | Estimate | Actual | Status | PRs |
+|---|---|---|---|---|---|
+| — | <a id="f-043-t01"></a>F-043-T01 — Harness 18.4.0 and 18.5.0: dropped errors, fixed waits and names that do not exist are counted, a repair answers eight lines | — | 0 h | Completed | [PR #193](https://github.com/voidbrain/hobo/pull/193) built; [PR #194](https://github.com/voidbrain/hobo/pull/194) correction; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main |
+| — | <a id="f-043-t03"></a>F-043-T03 — Harness 18.6.0: every pull request says what it repairs, check:fast is complete, and the tests run once a week on another day | — | 0 h | Completed | [PR #195](https://github.com/voidbrain/hobo/pull/195) recorded; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main |
+
+</details>
 
 <details>
 <summary>Next action, estimates and evidence</summary>
@@ -675,7 +641,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-043-T01: [PR #193](https://github.com/voidbrain/hobo/pull/193) built; [PR #194](https://github.com/voidbrain/hobo/pull/194) correction · F-043-T03: [PR #195](https://github.com/voidbrain/hobo/pull/195) recorded. — |
+| PR / evidence | Steps: F-043-T01: [PR #193](https://github.com/voidbrain/hobo/pull/193) built; [PR #194](https://github.com/voidbrain/hobo/pull/194) correction; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main · F-043-T03: [PR #195](https://github.com/voidbrain/hobo/pull/195) recorded; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |

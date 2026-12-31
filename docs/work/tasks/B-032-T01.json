@@ -19,12 +19,16 @@
   "id": "B-032-T01",
   "title": "Update domutils in the lock",
   "goal": "No open alert names domutils",
-  "status": "implemented",
+  "status": "closed",
   "acceptance": [
     "No open alert names domutils.",
     "Finding domutils-alerts-open of docs/audits/2026-12-28-full.md.",
     "2026-12-30: domutils 4.1.2, with dom-serializer 3.2.0 and entities 9.0.0. Nothing else in the lock changed. Nothing is left to check but the alerts on GitHub after the merge.",
-    "No test: only the list of known advisories shows it; npm audit on the new lock names nothing (2026-12-30)."
+    "No test: only the list of known advisories shows it; npm audit on the new lock names nothing (2026-12-30).",
+    "2026-12-31, read on main by a reader who did not build it, closed: #183 is merged; domutils is 4.1.2 in the lock file, and on 2026-12-31 no alert of this repository is open on GitHub. main runs 52927895467 and 52931643948 are green, and every test ran on the tree of the first in run 52923387448 of #195.",
+    "Proof seen: 2026-12-31, the list of open alerts of this repository on GitHub: it is empty, so none names domutils",
+    "Looked for elsewhere: domutils in the lock files of 13 projects; found in 8, each at 4.1.2",
+    "Kept away by: the check npm run deps:audit in CI, and the alerts of Dependabot"
   ],
   "resources": [
     ".harness.json",
@@ -35,15 +39,19 @@
   ],
   "effort": {
     "size": "small",
-    "estimate": "0.25 h agent",
-    "basis": "Estimated 2026-12-29. Not a measurement.",
-    "reviewed": "2026-12-29",
-    "agentHours": 0.25
+    "estimate": "0 remaining",
+    "basis": "Estimated 2026-12-29. Not a measurement. No actual: closed by a reader who did not build it and had no start time. Closed 2026-12-31.",
+    "reviewed": "2026-12-31",
+    "agentHours": 0
   },
   "prs": [
     {
       "pr": 183,
       "note": "built"
+    },
+    {
+      "pr": 196,
+      "note": "read on main"
     }
   ]
 }
