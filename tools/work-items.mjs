@@ -15,6 +15,8 @@ import { resolve, join, relative, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
+import { refuseMistakes } from './finished-steps.mjs';
+export { finishedStepMistakes } from './finished-steps.mjs';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
 /** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */
 export const TASK_CATEGORIES = Object.freeze([
@@ -2147,18 +2149,7 @@ export function checkWorkItems(root = process.cwd()) {
     throw Error('Backlog differs from record sources; run work-items build');
   assertNewIdsFree(root, config);
   const catalog = taskCatalog(root, config);
-  // B-043: a verified or closed step has no remaining work; hours left on it keep counting in the totals.
-  const doneWithHours = catalog.tasks
-    .filter(
-      (t) =>
-        ['verified', 'closed'].includes(t.status) &&
-        ((t.effort?.agentHours ?? 0) > 0 || (t.effort?.ownerHours ?? 0) > 0 || (t.effort?.days ?? 0) > 0),
-    )
-    .map((t) => t.id);
-  if (doneWithHours.length)
-    throw Error(
-      `${doneWithHours.join(', ')}: verified or closed with remaining effort; set agentHours, ownerHours and days to 0 and record the actual (BACKLOG-RULES, estimates)`,
-    );
+  refuseMistakes(root, config, catalog.tasks);
   // Open steps without a day estimate leave the totals incomplete: reported, not an error.
   const withoutDays = config.featurePlans
     ? catalog.tasks.filter((t) => t.status !== 'closed' && !remainingKnown(t.effort)).map((t) => t.id)

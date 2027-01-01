@@ -10,9 +10,22 @@
   "doc-length": {},
   "doc-shipped-only": {},
   "effect-reads-first": {},
+  "fixed-wait": {
+    "server/api.test.ts": 1,
+    "server/app-health.test.ts": 3,
+    "server/images.test.ts": 1,
+    "server/mcp.test.ts": 1,
+    "server/share.test.ts": 1,
+    "server/store.test.ts": 1,
+    "src/app/pages/places/places-page.spec.ts": 7
+  },
   "full-marker": {},
   "impact-page": {},
   "length-unit": {},
+  "lost-error": {
+    "server/nominatim-geocoder.ts": 1,
+    "src/app/app.ts": 1
+  },
   "mock-named": {},
   "mock-owner-check": {},
   "one-run-per-head": {},
@@ -21,6 +34,21 @@
   "page-after-code": {
     "docs/work/tasks/F-019-T03.json": 1,
     "docs/work/tasks/F-021-T03.json": 1
+  },
+  "page-names-exist": {
+    "AGENTS.md": 4,
+    "docs/DESIGN.md": 1,
+    "docs/STYLE-GUIDE.md": 2,
+    "docs/agents/angular-checks.md": 2,
+    "docs/agents/areas.md": 1,
+    "docs/backlog/closure.md": 1,
+    "docs/backlog/documentation.md": 4,
+    "docs/backlog/ordering.md": 2,
+    "docs/backlog/records-json.md": 1,
+    "docs/backlog/step-fields.md": 1
+  },
+  "pages-checked": {
+    "src/app/app.routes.ts": 1
   },
   "planner-step": {},
   "printed-token": {},
@@ -32,6 +60,7 @@
     "docs/work/records/F-008.md": 20
   },
   "root-service": {},
+  "routes-read": {},
   "skill-source": {},
   "step-area": {},
   "template-forms": {},

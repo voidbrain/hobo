@@ -90,7 +90,7 @@ function wrong(file, text, known) {
 }
 
 /** The writes of a command line: { file, text }, text null when nobody can tell before it runs. */
-function writes(command, cwd, home, vars = new Map(), depth = 0) {
+export function writes(command, cwd, home, vars = new Map(), depth = 0) {
   const found = [];
   let here = cwd;
   const at = (word) => {

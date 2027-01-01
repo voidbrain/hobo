@@ -181,6 +181,21 @@
     "487f58de": {
       "by": "text",
       "why": "describes the project, asks nothing"
+    },
+    "1e2fe08b": {
+      "by": "open",
+      "step": "F-043-T02",
+      "why": "no pageCheck in .harness.json and no browser test runs tools/page-check.mjs yet"
+    },
+    "fbe08f56": {
+      "by": "open",
+      "step": "F-043-T02",
+      "why": "no pageCheck in .harness.json and no browser test runs tools/page-check.mjs yet"
+    },
+    "0466c950": {
+      "by": "text",
+      "why": "says that a check does not run yet, and which step brings it"
     }
-  }
+  },
+  "openProcedures": 2
 }
