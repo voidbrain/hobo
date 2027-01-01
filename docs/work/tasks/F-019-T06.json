@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "F-019-T06",
+  "parent": "F-019",
+  "title": "Bring the nightly encrypted copy of PR #133 onto main",
+  "goal": "The service's nightly encrypted copy (branch feat/f-019-encrypted-copy, PR #133) is on main, which has moved on",
+  "status": "planned",
+  "acceptance": [
+    "PR #133 conflicts with main and is a draft: the harness reconcile and later work changed what it sits on (service, app, backup, home page, records). Not on main yet: server/seal.ts, server/nightly-copy.ts, their tests, the service and start-page changes, docs/acceptance/f-019-t03-icloud-copy.md",
+    "Its work is brought onto one new branch from main, repaired against main's files, with its tests committed failing first as on the branch; the branch's F-019-T04 and F-019-T05 records are taken over under IDs free on main",
+    "Settled on the branch, not reopened: iCloud Drive, NERV-backups/hobo (owner 2026-12-14, fpvbuddy:F-016-T02); only encrypted copies leave the Mac, for NERV's backup key",
+    "The checks in AGENTS.md, \"Checks before you finish\", pass; the old PR is left to the owner to close"
+  ],
+  "dependsOn": [
+    "F-019-T01"
+  ],
+  "resources": [
+    "docs/work/records/F-019.md",
+    "AGENTS.md"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md, \"Checks before you finish\"; CI"
+  ],
+  "escalation": [
+    "Material scope growth or effort increase goes to the owner before adoption"
+  ],
+  "effort": {
+    "size": "medium",
+    "estimate": "2 h agent",
+    "basis": "Estimated 2027-01-01 at agent speed: about 1,100 added lines on the branch to port. Not a measurement.",
+    "reviewed": "2027-01-01",
+    "agentHours": 2
+  },
+  "category": "code",
+  "prs": [],
+  "areas": [
+    "maintenance"
+  ]
+}
