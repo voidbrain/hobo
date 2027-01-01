@@ -34,7 +34,12 @@
     "agentHours": 0.75
   },
   "category": "code",
-  "prs": [],
+  "prs": [
+    {
+      "pr": 198,
+      "note": "recorded"
+    }
+  ],
   "areas": [
     "bricks-adoption"
   ]
