@@ -50,5 +50,11 @@
   ],
   "externalMet": [
     "bricks:F-007-T03"
+  ],
+  "prs": [
+    {
+      "pr": 192,
+      "note": "its prerequisite in another repository is met"
+    }
   ]
 }
