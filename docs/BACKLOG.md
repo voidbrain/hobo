@@ -214,9 +214,9 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
-| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.75 h | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | 🤖 | — | — |
+| 🔴 Open | 🔹 P3 | 🟡 Medium | 2.75 h | — | [F-027-T03](#f-027-t03) | 🤖 | — | — |
 
-💻 **→** Next: F-010-T04 — Bricks goes from 0.41 to 0.42.0 (Planned).
+💻 **→** Next: F-010-T02 — Move shared components to bricks (Planned).
 
 | | |
 |---|---|
@@ -228,8 +228,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Effort | Step | Estimate | Actual | Remaining | Status | Depends on | Unlocks | Areas | PRs |
 |---|---|---|---|---|---|---|---|---|---|
+| 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | — | [F-027-T03](#f-027-t03) | bricks-adoption | [PR #192](https://github.com/voidbrain/hobo/pull/192) its prerequisite in another repository is met |
 | 🟢 Small | <a id="f-010-t04"></a>F-010-T04 — Bricks goes from 0.41 to 0.42.0 | — | 0 h | 0.75 h | Planned | — | — | bricks-adoption | [PR #198](https://github.com/voidbrain/hobo/pull/198) recorded |
-| 🟡 Medium | <a id="f-010-t02"></a>F-010-T02 — Move shared components to bricks | 2 h | 0 h | 2 h | Planned | `bricks:F-007-T03` | [F-027-T03](#f-027-t03) | bricks-adoption | — |
 | 🟡 Medium | **Total** | 4 h (3 of 4 steps) | 0 h (0 of 4 steps recorded) | 2.75 h | 2 of 4 completed | | | | |
 
 <details><summary>Done steps (2)</summary>
@@ -248,7 +248,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented · F-010-T03: [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29 · F-010-T04: [PR #198](https://github.com/voidbrain/hobo/pull/198) recorded. — |
+| PR / evidence | Steps: F-010-T01: [PR #39](https://github.com/voidbrain/hobo/pull/39) implemented · F-010-T02: [PR #192](https://github.com/voidbrain/hobo/pull/192) its prerequisite in another repository is met · F-010-T03: [PR #160](https://github.com/voidbrain/hobo/pull/160) implemented; [PR #177](https://github.com/voidbrain/hobo/pull/177) derived closing 2026-12-29 · F-010-T04: [PR #198](https://github.com/voidbrain/hobo/pull/198) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-11-25 |
