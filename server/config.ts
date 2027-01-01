@@ -26,6 +26,8 @@ export interface ServerConfig {
   legCacheMaxAgeDays: number;
   /** Port of the read-only share page (/s/<token>) that Tailscale Funnel exposes; null = no share page. */
   sharePort: number | null;
+  /** The public key the nightly copy is encrypted for (F-019-T04); null until the owner sets it. */
+  backupPublicKey: string | null;
 }
 
 const KEYS = [
@@ -41,6 +43,7 @@ const KEYS = [
   'nominatimBaseUrl',
   'legCacheMaxAgeDays',
   'sharePort',
+  'backupPublicKey',
 ] as const;
 
 function parseOptionalSecret(raw: unknown, name: string): string | null {
@@ -176,5 +179,6 @@ export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): S
     nominatimBaseUrl,
     legCacheMaxAgeDays,
     sharePort,
+    backupPublicKey: parseOptionalSecret(local['backupPublicKey'], 'backupPublicKey'),
   };
 }

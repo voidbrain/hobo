@@ -390,6 +390,19 @@
       ]
     },
     {
+      "id": "nightly-copy",
+      "what": "The encrypted copy of the data that the installed service makes each night in iCloud Drive, and how it stands",
+      "truth": "The copy files in the NERV-backups folder of iCloud Drive",
+      "module": "server/nightly-copy.ts (CopyConfig, CopyStatus, nightlyCopy)",
+      "repeats": [],
+      "proposal": "Keep.",
+      "file": "server/nightly-copy.ts",
+      "names": [
+        "CopyConfig",
+        "CopyStatus"
+      ]
+    },
+    {
       "id": "image-file",
       "what": "A place image as a file: its size limit, types, cleaning of EXIF and GPS, and safe name",
       "truth": "The images folder in the data folder",
@@ -426,6 +439,11 @@
       "name": "ImageFetchResult",
       "file": "server/image-fetch.ts",
       "reason": "The answer of one image download, shared by the fetcher, its caller in mcp.ts and a test: an internal detail of fetching, not a concept"
+    },
+    {
+      "name": "FakeMac",
+      "file": "server/service-fixture.ts",
+      "reason": "A launchd for the service tests, shared by two test files: test wiring, not a concept"
     },
     {
       "name": "McpWriteOptions",

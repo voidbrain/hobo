@@ -3,15 +3,21 @@ import { provideRouter } from '@angular/router';
 import { NEVER, of, throwError, type Observable } from 'rxjs';
 import type { Place } from '../../core/place';
 import type { Trip } from '../../core/trip';
+import { BackupApi, type BackupStatus } from '../../data/backup-api';
 import { PlacesApi } from '../../data/places-api';
 import { TripsApi } from '../../data/trips-api';
 import { Home } from './home';
 
 describe('Home (B-014)', () => {
-  async function show(places: Observable<unknown[]>, trips: Observable<unknown[]>) {
+  async function show(
+    places: Observable<unknown[]>,
+    trips: Observable<unknown[]>,
+    backup: Observable<BackupStatus | null> = of(null),
+  ) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: BackupApi, useValue: { status: () => backup } },
         { provide: PlacesApi, useValue: { list: () => places as Observable<Place[]> } },
         { provide: TripsApi, useValue: { list: () => trips as Observable<Trip[]> } },
       ],
@@ -55,5 +61,20 @@ describe('Home (B-014)', () => {
     expect(failed.alert).toBe(
       'Could not load your places and trips. Check that the Hobo server is running, then reload.',
     );
+  });
+
+  it('shows the last copy in the iCloud Drive folder, or the warning (F-019-T04)', async () => {
+    const good = await show(
+      of([{}]),
+      of([]),
+      of({ lastCopy: '2026-12-21T12:00:00.000Z', warning: null }),
+    );
+    expect(good.text).toMatch(/Last copy in the iCloud Drive folder: .*21.*2026/);
+    expect(good.alert).toBeUndefined();
+    TestBed.resetTestingModule();
+    const old = await show(of([{}]), of([]), of({ lastCopy: null, warning: 'No copy: why.' }));
+    expect(old.alert).toBe('No copy: why.');
+    TestBed.resetTestingModule();
+    expect((await show(of([{}]), of([]))).text).not.toContain('iCloud Drive');
   });
 });
