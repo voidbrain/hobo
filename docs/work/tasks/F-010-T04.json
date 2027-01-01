@@ -4,7 +4,7 @@
   "parent": "F-010",
   "title": "Bricks goes from 0.41 to 0.42.0",
   "goal": "The project runs on the newest release of the shared parts",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "package.json and the lock are on @voidbrain/bricks 0.42.0 from npm, and the pages that name the version say so",
     "The entries of 0.42.0 in Bricks' changelog are read. What breaks (the labels pastOpen and pastClose of bx-river, the input openCards and the label more of bx-batch-band) is not used here, or is changed; a new part that replaces one built by hand here is named in the record, and is no work of this step",
@@ -31,7 +31,7 @@
     "estimate": "0.75 h agent",
     "basis": "Estimated 2027-01-01 at agent speed. Not a measurement.",
     "reviewed": "2027-01-01",
-    "agentHours": 0.75
+    "agentHours": 0
   },
   "category": "code",
   "prs": [
