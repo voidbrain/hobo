@@ -3,7 +3,7 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.12.1",
+  "version": "18.12.3",
   "stacks": [
     "core",
     "angular"
