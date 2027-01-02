@@ -1,5 +1,5 @@
 {
-  "version": "18.12.0",
+  "version": "18.12.1",
   "core": [
     "core/.claude/agents/design-reviewer.md",
     "core/.claude/agents/mechanical-reviewer.md",
@@ -248,7 +248,7 @@
     "core/tools/fact-twice.mjs": "5fb6f647b4103dbe",
     "core/tools/finished-steps.mjs": "187dd63be25b1d15",
     "core/tools/friction.mjs": "9fc02400105e8fcc",
-    "core/tools/guard.mjs": "660b9ed86e6ad0a0",
+    "core/tools/guard.mjs": "3b3c33b7bd4f707f",
     "core/tools/heavy.mjs": "cacdf1418003de14",
     "core/tools/impact-map.mjs": "3c0503e4769429e0",
     "core/tools/inside-only.mjs": "a35158fb0cd4c96b",
@@ -282,7 +282,7 @@
     "core/tools/refused-work.mjs": "3c92cd4ee067a692",
     "core/tools/repair-lines.mjs": "35e3d83fe2202b16",
     "core/tools/rule-load.mjs": "fbd02dff44af7149",
-    "core/tools/rules-enforced.json": "a4787563ad101817",
+    "core/tools/rules-enforced.json": "0b7e997d08eb52c5",
     "core/tools/shell-words.mjs": "6d51a5a757e7a0ed",
     "core/tools/solution.mjs": "c4f50428e1b4a79d",
     "core/tools/task-claims.mjs": "e20509f8452837d2",

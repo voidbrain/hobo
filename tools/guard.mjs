@@ -419,92 +419,100 @@ export function checkToolCall(root, call, env = process.env, checkBrief = null, 
   }
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     const branch = defaultBranch(root),
-      cwd = call.cwd ?? root,
-      line = spelled(input.command); // with the variables it sets itself written out
-    // an approval written before the command, as git and its pre-push hook would see it
-    const approves = (w) => (rule) =>
-      allowed(rule, env) ||
-      approval(w).some((x) => allowed(rule, { HARNESS_GUARD_ALLOW: x.slice('HARNESS_GUARD_ALLOW='.length) }));
-    for (const { w, sure, left } of installs(line, cwd)) {
-      if (approves(w)('primary-install')) continue;
-      const first = (dirs) => dirs.map(sharedCheckout).find(Boolean);
-      const at = first(sure),
-        after = at ? '' : first(left);
-      if (at || after)
-        found.push(
-          refusal(
-            'primary-install',
-            `\`${w.join(' ')}\` would run in ${at || after}, the primary checkout, and replace packages or build output that other sessions may be using${
-              after
-                ? ', if a cd or the command before it fails. Join the steps with && (git clone … && cd … && npm ci), so that a failure stops them'
-                : '. Run it in your own worktree: cd <your worktree> && npm ci'
-            }`,
-          ),
-        );
-    }
-    for (const { w, dir, stash } of commits(line, cwd, (path) => fixedFolder(root, path, notes))) {
-      const fixed = fixedFolder(root, dir, notes);
-      if (fixed && !approves(w)('fixed-folder'))
-        found.push(refusal('fixed-folder', `\`${w.join(' ')}\` would change ${fixed}`));
-      // an unknown folder counts as this one
-      if (stash && !approves(w)('shared-stash') && worktrees(existsSync(dir ?? '') ? dir : cwd).length > 1)
-        found.push(refusal('shared-stash', `\`${w.join(' ')}\``));
-      if (fixed || stash) continue;
-      const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
-      if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
-    }
-    const all = words(line);
-    const skips = skipsLine(all);
-    if (skips && !approves(skips)('heavy-run'))
-      found.push(
-        refusal('heavy-run', `\`${skips.join(' ')}\` would skip the line of heavy runs: leave the variable out`),
-      );
-    // F-174-T04: what stands in a script, a package's script or the text of a program
-    const failed = [];
-    for (const { w, heavy, links, waits } of hidden(line, cwd, linksInstall, failed)) {
-      if (links && !approves(w)('linked-install'))
-        found.push(refusal('linked-install', `\`${w.join(' ')}\` links an install`));
-      if (!heavy || approves(w)('heavy-run') || env.GITHUB_ACTIONS) continue;
-      const run = w.join(' ').replace(/^(?:source|\.) /, 'bash ');
-      found.push(refusal('heavy-run', `\`${w.join(' ')}\` starts \`${heavy.join(' ')}\`, which ${turnOf(run, waits)}`));
-    }
-    for (const [w, why] of failed)
-      notes.push(`harness guard could not read what \`${w.join(' ')}\` starts: ${why}. The other refusals stand.`);
-    for (const w of all) {
-      const ok = approves(w);
-      const gh = ghRule(w);
-      if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
-      if (linksInstall(w) && !ok('linked-install')) found.push(refusal('linked-install', `\`${w.join(' ')}\``));
-      if (isHeavy(w) && !ok('heavy-run') && !env.GITHUB_ACTIONS) {
-        const run = w.slice(w.findIndex((x) => !/^(do|then|else|if|elif|while|until|!|\{)$/.test(x))).join(' ');
-        found.push(refusal('heavy-run', `\`${run}\` ${turnOf(run, stays(w))}`));
+      cwd = call.cwd ?? root;
+    // with the variables it sets itself written out, then as it stands, so that no value hides what comes after it
+    for (const line of new Set([spelled(input.command), input.command])) {
+      if (found.length) break;
+      // an approval written before the command, as git and its pre-push hook would see it
+      const approves = (w) => (rule) =>
+        allowed(rule, env) ||
+        approval(w).some((x) => allowed(rule, { HARNESS_GUARD_ALLOW: x.slice('HARNESS_GUARD_ALLOW='.length) }));
+      for (const { w, sure, left } of installs(line, cwd)) {
+        if (approves(w)('primary-install')) continue;
+        const first = (dirs) => dirs.map(sharedCheckout).find(Boolean);
+        const at = first(sure),
+          after = at ? '' : first(left);
+        if (at || after)
+          found.push(
+            refusal(
+              'primary-install',
+              `\`${w.join(' ')}\` would run in ${at || after}, the primary checkout, and replace packages or build output that other sessions may be using${
+                after
+                  ? ', if a cd or the command before it fails. Join the steps with && (git clone … && cd … && npm ci), so that a failure stops them'
+                  : '. Run it in your own worktree: cd <your worktree> && npm ci'
+              }`,
+            ),
+          );
       }
-      const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).some((g) => /(^|\/)git$/.test(g)));
-      if (at < 0) continue;
-      const args = w.slice(at + 1),
-        flags = args.filter((a) => a.startsWith('-'));
-      // the first word is the remote unless --repo names it; no refspec or HEAD pushes the current branch
-      const positional = args.filter((a) => !a.startsWith('-')),
-        named = flags.some((f) => f.startsWith('--repo'));
-      let refs = named ? positional : positional.slice(1);
-      const current = () => gitIn(cwd)('rev-parse', '--abbrev-ref', 'HEAD')?.trim();
-      if (!refs.length && !flags.some((f) => /^--(all|tags|mirror|delete)$|^-d$/.test(f))) refs = [current() ?? ''];
-      refs = refs.map((r) =>
-        r.replace(/^\+/, '').split(':')[0] === 'HEAD' && !r.includes(':') ? r.replace('HEAD', current() ?? 'HEAD') : r,
-      );
-      const forced =
-        flags.some(
-          (f) => /^--(force|force-with-lease|force-if-includes|mirror)(=|$)/.test(f) || /^-[a-zA-Z]*f/.test(f),
-        ) || refs.some((r) => r.startsWith('+'));
-      if (forced && !ok('force-push')) found.push(refusal('force-push', `\`${w.join(' ')}\``));
-      const target = refs.map((r) =>
-        r
-          .replace(/^\+/, '')
-          .split(':')
-          .at(-1)
-          .replace(/^refs\/heads\//, ''),
-      );
-      if (target.includes(branch) && !ok('default-branch')) found.push(refusal('default-branch', `\`${w.join(' ')}\``));
+      for (const { w, dir, stash } of commits(line, cwd, (path) => fixedFolder(root, path, notes))) {
+        const fixed = fixedFolder(root, dir, notes);
+        if (fixed && !approves(w)('fixed-folder'))
+          found.push(refusal('fixed-folder', `\`${w.join(' ')}\` would change ${fixed}`));
+        // an unknown folder counts as this one
+        if (stash && !approves(w)('shared-stash') && worktrees(existsSync(dir ?? '') ? dir : cwd).length > 1)
+          found.push(refusal('shared-stash', `\`${w.join(' ')}\``));
+        if (fixed || stash) continue;
+        const at = approves(w)('primary-edit') ? '' : harnessCheckout(dir);
+        if (at) found.push(refusal('primary-edit', `\`${w.join(' ')}\` would change ${at}, the primary checkout`));
+      }
+      const all = words(line);
+      const skips = skipsLine(all);
+      if (skips && !approves(skips)('heavy-run'))
+        found.push(
+          refusal('heavy-run', `\`${skips.join(' ')}\` would skip the line of heavy runs: leave the variable out`),
+        );
+      // F-174-T04: what stands in a script, a package's script or the text of a program
+      const failed = [];
+      for (const { w, heavy, links, waits } of hidden(line, cwd, linksInstall, failed)) {
+        if (links && !approves(w)('linked-install'))
+          found.push(refusal('linked-install', `\`${w.join(' ')}\` links an install`));
+        if (!heavy || approves(w)('heavy-run') || env.GITHUB_ACTIONS) continue;
+        const run = w.join(' ').replace(/^(?:source|\.) /, 'bash ');
+        found.push(
+          refusal('heavy-run', `\`${w.join(' ')}\` starts \`${heavy.join(' ')}\`, which ${turnOf(run, waits)}`),
+        );
+      }
+      for (const [w, why] of failed)
+        notes.push(`harness guard could not read what \`${w.join(' ')}\` starts: ${why}. The other refusals stand.`);
+      for (const w of all) {
+        const ok = approves(w);
+        const gh = ghRule(w);
+        if (gh && !ok(gh)) found.push(refusal(gh, `\`${w.join(' ')}\``));
+        if (linksInstall(w) && !ok('linked-install')) found.push(refusal('linked-install', `\`${w.join(' ')}\``));
+        if (isHeavy(w) && !ok('heavy-run') && !env.GITHUB_ACTIONS) {
+          const run = w.slice(w.findIndex((x) => !/^(do|then|else|if|elif|while|until|!|\{)$/.test(x))).join(' ');
+          found.push(refusal('heavy-run', `\`${run}\` ${turnOf(run, stays(w))}`));
+        }
+        const at = w.findIndex((x, i) => x === 'push' && w.slice(0, i).some((g) => /(^|\/)git$/.test(g)));
+        if (at < 0) continue;
+        const args = w.slice(at + 1),
+          flags = args.filter((a) => a.startsWith('-'));
+        // the first word is the remote unless --repo names it; no refspec or HEAD pushes the current branch
+        const positional = args.filter((a) => !a.startsWith('-')),
+          named = flags.some((f) => f.startsWith('--repo'));
+        let refs = named ? positional : positional.slice(1);
+        const current = () => gitIn(cwd)('rev-parse', '--abbrev-ref', 'HEAD')?.trim();
+        if (!refs.length && !flags.some((f) => /^--(all|tags|mirror|delete)$|^-d$/.test(f))) refs = [current() ?? ''];
+        refs = refs.map((r) =>
+          r.replace(/^\+/, '').split(':')[0] === 'HEAD' && !r.includes(':')
+            ? r.replace('HEAD', current() ?? 'HEAD')
+            : r,
+        );
+        const forced =
+          flags.some(
+            (f) => /^--(force|force-with-lease|force-if-includes|mirror)(=|$)/.test(f) || /^-[a-zA-Z]*f/.test(f),
+          ) || refs.some((r) => r.startsWith('+'));
+        if (forced && !ok('force-push')) found.push(refusal('force-push', `\`${w.join(' ')}\``));
+        const target = refs.map((r) =>
+          r
+            .replace(/^\+/, '')
+            .split(':')
+            .at(-1)
+            .replace(/^refs\/heads\//, ''),
+        );
+        if (target.includes(branch) && !ok('default-branch'))
+          found.push(refusal('default-branch', `\`${w.join(' ')}\``));
+      }
     }
   }
   const edited = call.tool_name === 'NotebookEdit' ? input.notebook_path : input.file_path;
