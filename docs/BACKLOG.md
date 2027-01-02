@@ -3,7 +3,7 @@
 Current work ledger, reviewed 28 December 2026 against main `ba01a4a`. PRs #147–#170 green. Generated from [record sources](work/records) and [steps](work/tasks) by `npm run work:build`: edit those, not this file. [Rules](BACKLOG-RULES.md) · [Archive](archive/README.md) · [Reading the records](#how-to-use-this-file).
 
 <!-- totals:start -->
-**Remaining effort:** 7 h agent + 2.25 h owner across 18 open steps of 12 features. Generated from the task files.
+**Remaining effort:** 7 h agent + 2.25 h owner across 19 open steps of 12 features. Generated from the task files.
 <!-- totals:end -->
 
 ## Work items
@@ -605,7 +605,7 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 ### <a id="f-043"></a>[✨ F-043](#top)
 
-**This project follows the harness: releases 18.4.0 to 18.6.0**
+**This project follows the harness: releases 18.4.0 to 18.12.3**
 
 | Status | Priority | Effort | Remaining | Depends on | Unlocks | Agent | Procedures | Decisions |
 |---|---|---|---|---|---|:---:|:---:|:---:|
@@ -624,7 +624,8 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 | Effort | Step | Estimate | Actual | Remaining | Status | Areas | PRs |
 |---|---|---|---|---|---|---|---|
 | 🟡 Medium | <a id="f-043-t02"></a>F-043-T02 — The page check runs: pageCheck and its browser test | — | 0 h | 3 h | Planned | maintenance | — |
-| 🟡 Medium | **Total** | — | 0 h (0 of 3 steps recorded) | 3 h | 2 of 3 completed | | |
+| 🟢 Small | <a id="f-043-t04"></a>F-043-T04 — Harness 18.12.3: the tests are looked after in CI, a fact stands in one page, and a record closes with its proof | — | 0 h | 0 h | Implemented; verification pending | maintenance | [PR #203](https://github.com/voidbrain/hobo/pull/203) recorded |
+| 🟡 Medium | **Total** | — | 0 h (0 of 4 steps recorded) | 3 h | 2 of 4 completed | | |
 
 <details><summary>Done steps (2)</summary>
 
@@ -642,12 +643,12 @@ Bugs (B-) and features (F-) in one list, in work-queue order. Steps: `effort` = 
 
 | Field | Value |
 |---|---|
-| PR / evidence | Steps: F-043-T01: [PR #193](https://github.com/voidbrain/hobo/pull/193) built; [PR #194](https://github.com/voidbrain/hobo/pull/194) correction; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main · F-043-T03: [PR #195](https://github.com/voidbrain/hobo/pull/195) recorded; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main. — |
+| PR / evidence | Steps: F-043-T01: [PR #193](https://github.com/voidbrain/hobo/pull/193) built; [PR #194](https://github.com/voidbrain/hobo/pull/194) correction; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main · F-043-T03: [PR #195](https://github.com/voidbrain/hobo/pull/195) recorded; [PR #196](https://github.com/voidbrain/hobo/pull/196) read on main · F-043-T04: [PR #203](https://github.com/voidbrain/hobo/pull/203) recorded. — |
 | Components | — |
 | Decisions | — |
 | Opened | 2026-12-31 |
 | Verification | Pending |
-| Reviewed | 2026-12-31 |
+| Reviewed | 2027-01-02 |
 
 </details>
 

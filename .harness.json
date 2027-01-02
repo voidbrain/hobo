@@ -3,12 +3,20 @@
     "path": "../project-harness",
     "repo": "https://github.com/voidbrain/project-harness"
   },
-  "version": "18.6.0",
+  "version": "18.12.3",
   "stacks": [
     "core",
     "angular"
   ],
   "copied": {
+    "tools/hand-built.mjs": "angular/tools/hand-built.mjs",
+    "tools/design-folders.mjs": "core/tools/design-folders.mjs",
+    "tools/fact-twice.mjs": "core/tools/fact-twice.mjs",
+    "tools/merge-steps.mjs": "core/tools/merge-steps.mjs",
+    "tools/out-of-sight.mjs": "core/tools/out-of-sight.mjs",
+    "tools/page-follows.mjs": "core/tools/page-follows.mjs",
+    "tools/refused-work.mjs": "core/tools/refused-work.mjs",
+    "tools/unknown-fields.mjs": "core/tools/unknown-fields.mjs",
     "tools/passed-tree.mjs": "core/tools/passed-tree.mjs",
     "docs/agents/verification-groups.md": "core/docs/agents/verification-groups.md",
     "docs/agents/verification-main.md": "core/docs/agents/verification-main.md",
@@ -353,9 +361,9 @@
       ]
     ],
     "uiReconciled": {
-      "version": "18.6.0",
-      "total": 213,
-      "previous": 223
+      "version": "18.12.3",
+      "total": 212,
+      "previous": 213
     },
     "tokenFiles": [
       "src/styles.scss"

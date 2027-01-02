@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2027-01-02T06:31:44.952Z",
+  "inputs": {
+    "docs/agents/coverage-guide.md": "237a44eb97c1bb9af883c6686579052dba4b6a705d8d925887feb12af46f6d52",
+    "docs/agents/parallel-work-landing.md": "558e0bcb900da6f49cf47212c20fa3ea8f8044a890f4af49cf66347a8b74442a",
+    "docs/agents/rule-review.md": "7ae19da1e6dc436bb7649a19028b75c64493ca908597238f962461b723ae5c02",
+    "docs/backlog/closure.md": "0dcc2040cad77ac07cdf23f14fe27018a55035ed8075fc1df4d52b33cb6f3ca0",
+    "docs/backlog/documentation.md": "675b1088cd4d6f3bfc239e337b1e3b57deb24259e21fdf6b90d477450954ae0d",
+    "docs/backlog/estimates.md": "f95ee2aa462d7909caa555713f31e409c3b98064329b91e9ef3c8fc7c75900d6",
+    "docs/backlog/feature-plans.md": "74d71490405812b3c80c34a67e05ca9a42ffa6b85341f8a72a623da412d43a87",
+    "docs/backlog/human-action.md": "aa97f653db7624c5033ee6299b6256e450e03242b9e208ca267a3920ce10434b",
+    "docs/backlog/step-fields.md": "720db1b28bcd1fe64f68622a0345f315b63111821853be04e4fa7c272d4f78f5",
+    "tools/work-items.mjs": "7bdd3923be02c599fce0c0fcbaa8e9bed188a006a472aaba0b68acc22e0fc87e"
+  },
+  "measurements": {
+    "samples": 6,
+    "latestAt": "2026-12-31T07:24:24.241Z",
+    "operations": {
+      "adoption": {
+        "samples": 1,
+        "durationMs": {
+          "observed": 1,
+          "missing": 0,
+          "median": 1800000
+        },
+        "conflicts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "unnecessaryPrompts": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        },
+        "repeatedContextLoads": {
+          "observed": 1,
+          "missing": 0,
+          "median": 0
+        }
+      },
+      "reconciliation": {
+        "samples": 5,
+        "durationMs": {
+          "observed": 5,
+          "missing": 0,
+          "median": 138000
+        },
+        "conflicts": {
+          "observed": 2,
+          "missing": 3,
+          "median": 0.5
+        },
+        "unnecessaryPrompts": {
+          "observed": 0,
+          "missing": 5,
+          "median": null
+        },
+        "repeatedContextLoads": {
+          "observed": 0,
+          "missing": 5,
+          "median": null
+        }
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "kind": "tool",
+      "disposition": "implemented",
+      "target": ".harness.json",
+      "evidence": "Harness 18.12.0 (project-harness F-173, F-174): CI looks for what the tests left, check:facts runs here and in CI, and the guard reads what a line starts"
+    },
+    {
+      "kind": "rule",
+      "disposition": "implemented",
+      "target": "docs/backlog/closure.md",
+      "evidence": "A record closes with its proof, and who closes the last open step decides on the record; a question to the owner never stands only in a dated line (docs/backlog/human-action.md)"
+    }
+  ]
+}

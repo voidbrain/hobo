@@ -27,7 +27,8 @@
 // F-173-T62: a member that joined unchecked needs no round of its own: ownRounds withdraws the runs of it that no runner
 // has begun, and starts them again when it did not merge. Code never joins so, also when it is approved, nor does a step
 // that is closed or a B- step that is finished (F-174-T09): check:pr-record asks those for their review and for the eight
-// lines of a repair, and it does not ask a train.
+// lines of a repair, and it does not ask a train. Nor does a step that becomes verified, one whose status is not known, or
+// any change on a step of the owner (F-174-T03).
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
@@ -49,7 +50,10 @@ export const landingProblem = (text) => {
     return `cannot be read (${e.message}): it is no JSON`;
   }
   if (!section(settings)) return 'is not a JSON object';
-  const { landing = {} } = settings;
+  const { landing = {}, lander } = settings;
+  const limit = lander?.queueLimit;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1))
+    return `lander.queueLimit must be a whole number above 0, not ${JSON.stringify(limit)}`;
   if (!section(landing)) return `landing must be an object with ${NAMES.join(' or ')}`;
   for (const [name, url] of Object.entries(landing)) {
     if (!NAMES.includes(name)) return `landing.${name} is not known (${NAMES.join(', ')})`;
@@ -104,8 +108,10 @@ export const recordsReader = (list) => (pr) => {
 const NOTE = /^docs\/work\/notes\/[\w-]+\/[\w-]+\.md$/;
 const TASK = /^docs\/work\/tasks\/[\w-]+\.json$/;
 const PLAN = /^docs\/work\/records\/[\w-]+\.json$/;
-// a quotation, or words about the owner: what somebody said is never taken unchecked (an apostrophe in a word is none)
-const SAID = /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority/iu;
+// a quotation, words about the owner, or a decision somebody took: never taken unchecked (an apostrophe in a word is no
+// quotation). A list of words: one that is not in it is not seen, so a claim in other words passes
+const SAID =
+  /["“”„‟«»‹›「」『』＂]|(?<![\p{L}\p{N}])['‘’‚‛]|['‘’‛](?![\p{L}\p{N}])|owner|human|priority|decid|decision|approv|agree|permission|consent|confirm|authori[sz]|endors|sign(?:ed|s|ing)?[- ]?off|go(?:es|ne)?[- ]?ahead|green[- ]?light|thumbs[- ]?up|lgtm|waive|\b(?:cho(?:se|sen|ice)|accept(?:ed|s|ance)|cleared|clearance|said|says|told|ok|okay(?:ed)?|yes|blessing|permitted|granted)\b/iu;
 const words = (v) => typeof v === 'string' && !SAID.test(v);
 const day = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const number = (v) => Number.isSafeInteger(v) && v > 0;
@@ -125,9 +131,14 @@ const gained = (was = [], is = []) =>
 const grows = (one) => (was, is) => gained(was, is)?.every(one) === true;
 const entry = (kinds) =>
   grows((e) => section(e) && Object.entries(e).every(([k, v]) => Object.hasOwn(kinds, k) && kinds[k](v)));
+/** F-174-T03: the statuses a step may be given unchecked, and those that say somebody saw the proof. */
+const UNPROVEN = ['planned', 'ready', 'implemented'];
+const PROVEN = ['verified', 'closed'];
+/** A step that waits for the owner, or owes the owner's hours: nothing of it changes unchecked. */
+const ofOwner = (t) => t.runner === 'owner' || Boolean(t.effort?.ownerKind) || Boolean(t.effort?.ownerHours);
 /** All that may change in a step: its status, landing entries added, dated lines added, and hours that go to 0. */
 const STEP = only({
-  status: (was, is) => words(was) && words(is) && is !== 'closed',
+  status: (was, is) => UNPROVEN.includes(is),
   prs: entry({ pr: number, note: words }),
   history: entry({ date: day, text: words, pr: number, train: number, commit: words }),
   acceptance: grows(dated),
@@ -137,7 +148,7 @@ const STEP = only({
   }),
 });
 /** A step that says so is finished: of a B- step, a repair. */
-const FINISHED = ['implemented', 'verified', 'closed'];
+const FINISHED = ['implemented', ...PROVEN];
 /** All that may change in a record. */
 const RECORD = only({ reviewed: (was, is) => day(was) && day(is) });
 /** A file's text before its patch, from the text after it; throws when they do not fit. */
@@ -199,7 +210,7 @@ export const plainRecords = (list, contents) => (pr, head) => {
       return false; // no JSON, or not the text of this patch: it waits for its own checks
     }
     if (PLAN.test(path)) return RECORD(was, is);
-    if (!STEP(was, is)) return false;
+    if (!STEP(was, is) || ofOwner(is) || ![...UNPROVEN, ...PROVEN].includes(is.status)) return false;
     if (/^B-/.test(path.split('/').at(-1)) && was.status !== is.status && FINISHED.includes(is.status)) return false;
     const entries = [...gained(was.prs, is.prs), ...gained(was.history, is.history)];
     named ||= entries.some((e) => [e.pr, e.train].includes(Number(pr)));
@@ -502,6 +513,24 @@ export const workflowNeeds = (text) => {
 
 /** GitHub's merge queue, asked through the lander's `gh`. */
 export const mergeQueue = ({ gh, owner, name }) => ({
+  /** F-173-T63: whether GitHub holds more queued workflow runs than `lander.queueLimit` in .harness.json (unset: never). */
+  busy: () => {
+    let text;
+    try {
+      text = readFileSync('.harness.json', 'utf8');
+    } catch {
+      return false; // no settings here
+    }
+    const problem = landingProblem(text);
+    if (problem) stopFor(`.harness.json: ${problem}`);
+    const limit = JSON.parse(text).lander?.queueLimit;
+    if (limit === undefined) return false;
+    try {
+      return JSON.parse(gh('api', `repos/${owner}/${name}/actions/runs?status=queued&per_page=1`)).total_count > limit;
+    } catch {
+      return false; // GitHub does not answer: the train keeps its size
+    }
+  },
   /** Whether the PR's base branch has a merge queue and whether the PR is in it; throws when GitHub does not answer. */
   queueOf: (pr) => {
     const query =

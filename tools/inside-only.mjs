@@ -12,7 +12,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { writes } from './own-notes.mjs';
 
-const EXT = '(?:md|markdown|txt|html?|svg|png|jpe?g|gif|webp|pdf|drawio|excalidraw|mmd)';
+const EXT = '(?:md|markdown|txt|html?|svg|png|jpe?g|gif|webp|pdf|drawio|excalidraw|mmd|ipynb)';
 const DOC = new RegExp(`\\.${EXT}$`, 'i');
 const NAMES_DOC = new RegExp(`\\.${EXT}(?!\\w)`, 'i');
 const EACH_DOC = new RegExp(NAMES_DOC, 'gi');
@@ -62,7 +62,7 @@ function settings(root) {
   const list = (key) => {
     const value = typeof guard[key] === 'string' ? [guard[key]] : (guard[key] ?? []);
     const all = Array.isArray(value) ? value : [];
-    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as [".."]');
+    if (all !== value || !all.every(isFolder)) say(key, guard[key], 'a list of folders, such as ["../Other"]');
     return all.filter(isFolder);
   };
   const [repositories, fixedFolders] = ['repositories', 'fixedFolders'].map(list);
@@ -101,9 +101,18 @@ function folders(root, home) {
   } catch {
     /* not a git repository: this folder alone */
   }
-  const full = (f) => real(resolve(root, f.replace(/^~(?=\/|$)/, home)));
+  // a relative path starts at the main checkout (the first worktree), so it means one folder from every working copy
+  const main = own[1] ?? root;
+  const full = (f) => real(resolve(main, f.replace(/^~(?=\/|$)/, home)));
+  // a relative path that holds the main checkout would open the folder above all projects
+  const above = (f) => !isAbsolute(f) && !f.startsWith('~') && holds(full(f), main);
+  const beside = repositories.filter((f) => !above(f));
+  for (const f of repositories.filter(above))
+    wrong.push(
+      `"guard.repositories" in .harness.json is a folder beside the project, such as "../Other": ${JSON.stringify(f)} opens the folder above all projects, and counts for nothing`,
+    );
   return {
-    all: [...own.map(real), ...[...repositories, privateFolder].filter(Boolean).map(full)],
+    all: [...own.map(real), ...[...beside, privateFolder].filter(Boolean).map(full)],
     private: privateFolder && full(privateFolder),
     wrong: wrong.filter((line) => !about('fixedFolders')(line)).map(wrongSetting),
   };
@@ -122,8 +131,10 @@ export function badDocuments(root, call, env = process.env) {
   if (call.tool_name === 'Bash' && typeof input.command === 'string') {
     if (!new RegExp(`\\.${EXT}\\b`, 'i').test(input.command)) return { bad: [] };
     files = writes(input.command, cwd, home).map((w) => w.file);
-  } else if (/^(Edit|MultiEdit|Write)$/.test(call.tool_name) && typeof input.file_path === 'string')
-    files = [resolve(cwd, input.file_path)];
+  } else if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(call.tool_name)) {
+    const file = call.tool_name === 'NotebookEdit' ? input.notebook_path : input.file_path;
+    if (typeof file === 'string') files = [resolve(cwd, file)];
+  }
   files = files.filter((f) => DOC.test(f)).map(real);
   if (!files.length) return { bad: [] };
   const inside = folders(root, home);

@@ -145,6 +145,7 @@ describe('the architecture and privacy checks refuse a breach (F-039-T04)', () =
     for (const file of [
       'check-conventions.mjs',
       'convention-imports.mjs',
+      'hand-built.mjs',
       'library-styles.mjs',
       'literal-colours.mjs',
     ])

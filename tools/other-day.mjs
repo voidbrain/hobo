@@ -5,7 +5,9 @@
 //
 //   node tools/other-day.mjs [--days=N] [--hours=N] [--tz=Zone] [-- command…]
 //
-// The command is `otherDay.command` in .harness.json, or `npm test`. The plan of the week is the default.
+// The command is `otherDay.command` in .harness.json, or `npm test`. `otherDay.setup` runs first, on the ordinary
+// clock and in the real home folder (the install of packages the tests need beyond Node's); when it fails the output
+// says "Setup failed". The plan of the week is the default.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,8 +37,23 @@ real.prototype.constructor = Shifted;
 globalThis.Date = Shifted;
 `;
 
-/** Runs `command` in `cwd` under `plan`; the output holds the finding when it fails. */
-export function otherDay({ cwd, command, plan: p }) {
+const tailOf = (done) =>
+  `${done.stdout ?? ''}${done.stderr ?? ''}${done.error ?? ''}`.split('\n').slice(-60).join('\n');
+
+/**
+ * Runs `setup` (when there is one) on the ordinary clock, then `command` in `cwd` under `plan`; the output holds the
+ * finding, or the failed setup.
+ */
+export function otherDay({ cwd, command, setup, plan: p }) {
+  if (setup?.length) {
+    const first = spawnSync(setup[0], setup.slice(1), { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (first.error || first.status !== 0) {
+      return {
+        ok: false,
+        output: `Setup failed: \`${setup.join(' ')}\` is no finding of the tests, they did not run.\n${tailOf(first)}`,
+      };
+    }
+  }
   const work = mkdtempSync(join(tmpdir(), 'other-day-'));
   const preload = join(work, 'shift.mjs');
   writeFileSync(preload, SHIFT(p.days * 86_400_000 + p.hours * 3_600_000));
@@ -52,7 +69,7 @@ export function otherDay({ cwd, command, plan: p }) {
   delete env.NODE_TEST_CONTEXT; // a test run inside a test run reports to the outer one, not by its exit code
   const done = spawnSync(command[0], command.slice(1), { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (!done.error && done.status === 0) return { ok: true, output: '' };
-  const tail = `${done.stdout ?? ''}${done.stderr ?? ''}${done.error ?? ''}`.split('\n').slice(-60).join('\n');
+  const tail = tailOf(done);
   const how = `${p.days} days and ${p.hours} hours ahead, time zone ${p.tz}, home folder ${home}`;
   return { ok: false, output: `Finding: \`${command.join(' ')}\` fails ${how}.\n${tail}` };
 }
@@ -63,14 +80,20 @@ function main(argv) {
   const get = (name) => options.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const week = plan();
   let command = cut < 0 ? [] : argv.slice(cut + 1);
-  if (!command.length && existsSync('.harness.json')) {
-    const set = JSON.parse(readFileSync('.harness.json', 'utf8')).otherDay?.command;
-    if (set) command = set.split(' ');
-  }
+  const settings = existsSync('.harness.json')
+    ? (JSON.parse(readFileSync('.harness.json', 'utf8')).otherDay ?? {})
+    : {};
+  if (!command.length && settings.command) command = settings.command.split(' ');
   if (!command.length) command = ['npm', 'test'];
+  const { setup } = settings;
+  if (setup !== undefined && (typeof setup !== 'string' || !setup.trim())) {
+    console.log(`Setup failed: "otherDay.setup" in .harness.json is one command, not ${JSON.stringify(setup)}.`);
+    return 1;
+  }
   const result = otherDay({
     cwd: process.cwd(),
     command,
+    setup: setup?.trim().split(/\s+/),
     plan: {
       days: Number(get('days') ?? week.days),
       hours: Number(get('hours') ?? week.hours),

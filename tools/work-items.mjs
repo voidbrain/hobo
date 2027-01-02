@@ -15,8 +15,14 @@ import { resolve, join, relative, isAbsolute, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { refuseMistakes } from './finished-steps.mjs';
-export { finishedStepMistakes } from './finished-steps.mjs';
+import {
+  openWithAllClosed,
+  refuseLastStep,
+  refuseMistakes,
+  refuseUndone,
+  refuseWithoutProof,
+} from './finished-steps.mjs';
+export { finishedStepMistakes, lastStepMistakes } from './finished-steps.mjs';
 export const TASK = /^[BF]-\d{3}-T\d{2}$/;
 /** F-127-T01: the kinds of work a step can be (nerv docs/decisions/workshop-v2.md §1). */
 export const TASK_CATEGORIES = Object.freeze([
@@ -1698,6 +1704,7 @@ function readCatalog(root, config, edits, at) {
       'ownerLink',
       'externalMet',
       'runner',
+      'worker',
       'areas',
       'category',
       'marks',
@@ -1755,6 +1762,13 @@ function readCatalog(root, config, edits, at) {
       (typeof t.runner !== 'string' || t.runner.length > 40 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(t.runner))
     )
       throw Error('Invalid runner (a lowercase kebab label of up to 40 characters): ' + file);
+    if (t.worker !== undefined && t.worker !== 'session') throw Error(`Invalid worker (only "session"): ${file}`);
+    if (
+      t.worker === undefined &&
+      !['verified', 'closed'].includes(t.status) &&
+      t.acceptance.some((a) => /^(?:not for a job|a job in a sandbox cannot)\b/i.test(a))
+    )
+      throw Error(`${t.id}: its acceptance says a job cannot do it; set "worker": "session": ${file}`);
     // F-114: project areas this step touches (several per step, lowercase kebab labels), data for grouping in the
     // coordinator's work graph; absent means untagged.
     if (
@@ -2165,36 +2179,8 @@ export function checkWorkItems(root = process.cwd()) {
         )
         .map((t) => t.id)
     : [];
-  const allStepsClosed = [];
-  if (config.featurePlans) {
-    const byParent = new Map();
-    for (const t of catalog.tasks) {
-      if (!byParent.has(t.parent)) byParent.set(t.parent, []);
-      byParent.get(t.parent).push(t);
-    }
-    for (const [parent, steps] of byParent) {
-      if (!steps.every((t) => t.status === 'closed')) continue;
-      // B-214: a JSON record has no status cell; it is active until work:close archives it
-      if (existsSync(join(root, config.records, `${parent}.json`))) {
-        allStepsClosed.push(parent);
-        continue;
-      }
-      const recFile = join(root, config.records, `${parent}.md`);
-      if (!existsSync(recFile)) continue;
-      const recLines = readFileSync(recFile, 'utf8').split(/\r?\n/);
-      const headerAt = recLines.findIndex((l) =>
-        /^\|\s*Signal\s*\|\s*Priority\s*\|\s*Status\s*\|\s*Effort\s*\|/.test(l),
-      );
-      if (headerAt !== -1 && recLines[headerAt + 2]) {
-        const cols = recLines[headerAt + 2]
-          .trim()
-          .split('|')
-          .slice(1, -1)
-          .map((c) => c.trim());
-        if (cols[2] && cols[2] !== 'Closed') allStepsClosed.push(parent);
-      }
-    }
-  }
+  const allStepsClosed = config.featurePlans ? openWithAllClosed(root, config, catalog.tasks) : [];
+  refuseLastStep(root, config, catalog.tasks, notesDir(config), (id) => noteFragments(root, config, id));
   // F-071: open owner steps without a page to follow, and authored record-level dependencies that name no step.
   // F-072: only owner steps that are the owner's turn (every prerequisite verified or closed) need their page now; a
   // waiting step's page is written by the step that makes it runnable. An implemented step still owing owner work is
@@ -2309,7 +2295,7 @@ export async function closeRecord(
   root,
   config,
   id,
-  { evidence, release, verification, date, now = Date.now(), tagExists = remoteTagExists } = {},
+  { evidence, release, verification, date, step, now = Date.now(), tagExists = remoteTagExists } = {},
 ) {
   if (!/^[BF]-\d{3}$/.test(id ?? '')) throw Error('Name the record to close, as in B-049 or F-091');
   if (!evidence?.trim()) throw Error('Give the closure evidence: --evidence="<merged PR, CI, check that passed>"');
@@ -2333,10 +2319,6 @@ export async function closeRecord(
   let text = asJson
     ? recordText(root, config, id + '.md', taskCatalog(root, config).tasks)
     : readFileSync(recordFile, 'utf8');
-  // Only a record whose cue says no human action is waiting may close (cues: No, Procedure, Decision, Both).
-  // A reopened record closes again: the archive keeps every closed copy, it only grows.
-  const cue = /^.*Human action required:.*$/m.exec(text)?.[0] ?? '';
-  if (!/Human action required: No\*\*<br \/>/.test(cue)) throw Error(`${id} still waits on a human action`);
   const tasksDir = local(root, config.tasks);
   if (config.featurePlans && !existsSync(tasksDir))
     throw Error(`${id}: featurePlans is on but ${config.tasks} is missing`);
@@ -2345,7 +2327,19 @@ export async function closeRecord(
     .filter((f) => f.endsWith('.json'))
     .map((f) => ({ file: join(tasksDir, f), task: readJSON(join(tasksDir, f)) }));
   const steps = allSteps.filter(({ task }) => task.parent === id);
-  const open = steps.filter(({ task }) => !CLOSE_READY.has(task.status)).map(({ task }) => task.id);
+  if (step)
+    refuseUndone(
+      id,
+      step,
+      steps.map((s) => s.task),
+      allSteps.map((s) => s.task),
+      waitsOn,
+    );
+  // Only a record whose cue says no human action is waiting may close (cues: No, Procedure, Decision, Both).
+  // A reopened record closes again: the archive keeps every closed copy, it only grows.
+  const cue = /^.*Human action required:.*$/m.exec(text)?.[0] ?? '';
+  if (!/Human action required: No\*\*<br \/>/.test(cue)) throw Error(`${id} still waits on a human action`);
+  const open = steps.filter(({ task }) => task.id !== step && !CLOSE_READY.has(task.status)).map(({ task }) => task.id);
   if (open.length) throw Error(`${id} has steps that are not done: ${open.join(', ')}`);
 
   const summary = /^\|\s*([^|]*?)\s*\|\s*[^|]*?(P\d)\s*\|\s*[^|]*?\s*\|\s*([^|]*?)\s*\|$/m;
@@ -2375,6 +2369,7 @@ export async function closeRecord(
   const lastDay = [...archive.matchAll(/^## Closed (\d{4}-\d\d-\d\d)\s*$/gm)].at(-1)?.[1];
   if (lastDay && day < lastDay) throw Error(`${archiveRel} already closes ${lastDay}; a record cannot close before it`);
   const moved = relocateLinks(text, recordFile, archiveFile).trimEnd();
+  refuseWithoutProof(moved, (path) => existsSync(local(root, path))); // nothing is written yet
   archive = archive.trimEnd() + '\n\n' + (lastDay === day ? '' : `## Closed ${day}\n\n`) + moved + '\n';
   const recapTool = new URL('./archive-recap.mjs', import.meta.url);
   if (archive.includes('<!-- archive-recap:start -->') && existsSync(fileURLToPath(recapTool)))
@@ -2503,8 +2498,11 @@ export function nameRecordPr(root, config, ids, number, repository, stale = [], 
     if (!existsSync(file)) throw Error(`No active record ${recordId} in ${config.records}`);
     const isJson = existsSync(local(root, `${config.records}/${recordId}.json`));
     if (stepSuffix) {
-      if (!isJson) throw Error(`${recordId} keeps no steps: name the record, not ${id}`);
-      const step = taskCatalog(root, config).tasks.find((t) => t.id === id);
+      // F-174-T17: a step with a file of its own is named also when its record is still Markdown
+      const stepFile = local(root, `${config.tasks}/${id}.json`);
+      const step = isJson
+        ? taskCatalog(root, config).tasks.find((t) => t.id === id)
+        : existsSync(stepFile) && readJSON(stepFile);
       if (!step) throw Error(`No step ${id} in ${config.tasks}`);
       if (step.status === 'closed') throw Error(`${id} is closed: name an open step`);
       nameSteps([step]);
@@ -2728,6 +2726,15 @@ export async function openPr(
     git(['commit', '-m', trailers.length ? `${message}\n\n${trailers.join('\n')}` : message]);
     return true;
   };
+  // F-174-T17: a ledger that cannot be built refuses here, before a step or a record is written
+  try {
+    renderLedger(root, config);
+  } catch (e) {
+    const half = /^Record identity mismatch: ([BF]-\d{3})\.md$/.exec(e.message)?.[1];
+    throw Error(
+      `${e.message}. Nothing was written. ${half ? `${half}.md is no whole Markdown record: where it was moved, bring ${half}.json back. ` : ''}A record kept as Markdown moves to JSON with node tools/work-items.mjs migrate`,
+    );
+  }
   const predicted = nextNumber(root, repository, gh);
   const { changed } = nameRecordPr(root, config, ids, predicted, repository, stale, { allSteps });
   commit(changed, `docs(${label}): name PR #${predicted}`);
@@ -2826,8 +2833,10 @@ if (isMain()) {
       if (!config) throw Error('Work items not adopted');
       const [id, ...flags] = extra,
         options = {};
-      for (const flag of flags) {
-        const m = /^--(evidence|release|verification|date)=(.*)$/s.exec(flag);
+      while (flags.length) {
+        let flag = flags.shift();
+        if (flag === '--step' && flags.length) flag += `=${flags.shift()}`;
+        const m = /^--(evidence|release|verification|date|step)=(.*)$/s.exec(flag);
         if (!m || m[1] in options) throw Error(`Unknown or repeated option: ${flag}`);
         options[m[1]] = m[2];
       }
@@ -2850,7 +2859,7 @@ if (isMain()) {
         !['migrate', 'build', 'check', 'tasks', 'calibrate', 'next'].includes(command)
       )
         throw Error(
-          'Use work-items.mjs migrate|build|check|calibrate|next [--limit=N] | tasks <ID>|--all | categories [--out=<file>] | close <ID> --evidence=… [--release=vX.Y.Z] | pr <ID>[,<ID>] [--all-steps] [--trailer="Key: value"] -- <gh pr create options> | publish [--prepare | --ledger=<file>]',
+          'Use work-items.mjs migrate|build|check|calibrate|next [--limit=N] | tasks <ID>|--all | categories [--out=<file>] | close <ID> [--step <ID>] --evidence=… [--release=vX.Y.Z] | pr <ID>[,<ID>] [--all-steps] [--trailer="Key: value"] -- <gh pr create options> | publish [--prepare | --ledger=<file>]',
         );
       const root = process.cwd(),
         config = settings(root);

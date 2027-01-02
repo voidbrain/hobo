@@ -10,7 +10,7 @@
     "tablist",
     "toolbar"
   ],
-  "total": 213,
+  "total": 212,
   "files": {
     "src/app/maps/map-view.ts": {
       "look": 4
@@ -24,7 +24,7 @@
       "look": 4
     },
     "src/app/pages/places/places-page.html": {
-      "button": 11,
+      "button": 10,
       "copy": 12,
       "disclosure": 1,
       "form": 2,
