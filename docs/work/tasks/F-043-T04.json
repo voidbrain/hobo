@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "F-043-T04",
+  "parent": "F-043",
+  "title": "Harness 18.12.3: the tests are looked after in CI, a fact stands in one page, and a record closes with its proof",
+  "goal": "This project runs harness 18.12.3",
+  "status": "implemented",
+  "acceptance": [
+    "Every copied file is the one of v18.12.3 (check:freshness)",
+    "tools/nothing-left.mjs runs after the tests in every job of ci.yml that has tests; check:facts stands in check:fast and in CI",
+    "check:fast passes here, the tests and the build in CI",
+    "2027-01-02: hand-built interface goes from 213 to 212: the button Remove as home is the Bricks button. The page of the Angular checks leaves out the template's sentences on docs/entities-baseline.json: this project lists every shared type and has no such file. Left: CI"
+  ],
+  "dependsOn": [],
+  "resources": [
+    ".harness.json",
+    "package.json",
+    ".github/workflows/ci.yml",
+    "docs/agents/angular-checks.md",
+    "docs/rules-enforced.json",
+    "docs/ui-baseline.json",
+    "src/app/pages/places/places-page.html",
+    "src/app/pages/places/places-page.ts"
+  ],
+  "capabilities": [
+    "bounded-edit"
+  ],
+  "privacy": "Neutral content only; no secrets, tokens or personal data in Git. Fixtures are invented.",
+  "validation": [
+    "The checks in AGENTS.md; CI"
+  ],
+  "escalation": [
+    "A finding of the private scan that is real is told to the owner, not described in Git"
+  ],
+  "effort": {
+    "size": "small",
+    "estimate": "0 h left",
+    "basis": "Built 2027-01-02; what is left is CI. Not a measurement.",
+    "reviewed": "2027-01-02",
+    "agentHours": 0
+  },
+  "category": "code",
+  "areas": [
+    "maintenance"
+  ],
+  "prs": [
+    {
+      "pr": 203,
+      "note": "recorded"
+    }
+  ],
+  "relates": [
+    {
+      "step": "clay:F-027-T04",
+      "kind": "distinct",
+      "why": "Each project takes the same harness release in its own repository."
+    }
+  ]
+}

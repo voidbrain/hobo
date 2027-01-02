@@ -55,7 +55,7 @@
     "work:launch": "node tools/usage-launch.mjs",
     "rule-load": "node tools/rule-load.mjs",
     "check:rule-load": "node tools/rule-load.mjs --check",
-    "check:fast": "npm run format:check && npm run lint && npm run typecheck && npm run check:backlog && npm run check:work && npm run check:rules && npm run check:private && npm run check:unused && npm run check:switches && npm run check:rule-load && npm run check:conflict-markers && npm run check:source-sizes && npm run check:integrations && npm run check:maintenance && npm run check:archive-recap && npm run check:tooling && npm run check:fast-parts && npm run check:dependencies && npm run check:queue && npm run check:overlap",
+    "check:fast": "npm run format:check && npm run lint && npm run typecheck && npm run check:backlog && npm run check:work && npm run check:rules && npm run check:private && npm run check:unused && npm run check:switches && npm run check:rule-load && npm run check:conflict-markers && npm run check:source-sizes && npm run check:integrations && npm run check:maintenance && npm run check:archive-recap && npm run check:tooling && npm run check:fast-parts && npm run check:dependencies && npm run check:queue && npm run check:overlap && npm run check:facts",
     "check:fast-parts": "node tools/check-fast.mjs",
     "work:pr": "node tools/work-items.mjs pr",
     "work:close": "node tools/work-items.mjs close",
@@ -65,6 +65,7 @@
     "check:source-sizes": "node tools/check-source-sizes.mjs",
     "check:pr-record": "node tools/check-pr-record.mjs",
     "check:conflict-markers": "node tools/check-conflict-markers.mjs",
+    "check:facts": "node tools/fact-twice.mjs",
     "check:overlap": "node tools/overlap.mjs",
     "new": "node tools/new.mjs"
   },

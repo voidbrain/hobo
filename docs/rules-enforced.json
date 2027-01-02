@@ -166,6 +166,18 @@
     }
   },
   "procedures": {
+    "af747090": {
+      "by": "check",
+      "check": "tools/check-conventions.mjs",
+      "proof": "harness",
+      "like": "a667def5"
+    },
+    "6fd514f2": {
+      "by": "check",
+      "check": "tools/fact-twice.mjs",
+      "proof": "harness",
+      "like": "1f035bd6"
+    },
     "7393d31b": {
       "by": "text",
       "why": "says where the rules stand"
