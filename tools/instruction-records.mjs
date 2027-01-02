@@ -1,14 +1,12 @@
 // F-173-T26: what the pages about records and steps ask (docs/backlog/, docs/agents/parallel-work*.md) and a script can
 // see. Copied from the project harness `core/tools/`; check-instructions.mjs runs these rules and says what `counted` is.
 // `asks` are the instructions a rule answers (tools/rules-enforced.json, "procedures").
+import { byBot } from './finished-steps.mjs';
 import { closingProblems } from './repair-lines.mjs';
 
 const DONE = ['verified', 'closed'];
 const OPEN = ['planned', 'ready'];
 const words = (text, n) => (String(text ?? '').match(/\p{L}{2,}/gu) ?? []).length >= n;
-// a bot closes a step on its green merge: it knows no hours, and may change nothing but the step
-const byBot = (t) =>
-  /derived closing|closed by NERV \(closing sweep\)/i.test(`${t.effort?.basis} ${(t.acceptance ?? []).join(' ')}`);
 // the failing test comes first: its commit says so with its prefix, or in these words
 const FIRST = /^test(?:\([^)]*\))?!?:|\bfailing first\b/i;
 // a line that says its step is done. What it says of something else (another pull request, a dialog) is no closing, and
@@ -101,7 +99,56 @@ function deadLinks(here, file) {
     });
 }
 
+// F-173-T54: a step of a queue job (code, docs, research, or no category yet) that is open and larger than the limit
+const JOB_KINDS = ['code', 'docs', 'research'];
+const LIST = 'docs/instruction-counts.json';
+const stepHours = (here) => (Number.isFinite(here.stamp.rules?.stepHours?.limit) ? here.stamp.rules.stepHours : null);
+const tooLarge = (t, limit) =>
+  OPEN.includes(t.status) && (!t.category || JOB_KINDS.includes(t.category)) && (t.effort?.agentHours ?? 0) > limit;
+
 export const RECORDS = [
+  {
+    name: 'step-hours',
+    asks: ['859b6b2c'],
+    counted: true,
+    find: (here) => {
+      const setting = stepHours(here);
+      if (!setting) return null;
+      return here.tasks
+        .filter((t) => tooLarge(t, setting.limit))
+        .map((t) => {
+          const n = t.effort.agentHours;
+          return [
+            t.file,
+            `${t.id} has ${n} h, over the ${setting.limit} h a queue job finishes: split it with npm run new -- step <record> … once for each part, the first part under this ID with fewer hours`,
+            n,
+          ];
+        });
+    },
+  },
+  {
+    name: 'step-hours-list',
+    asks: [],
+    find: (here) => {
+      const setting = stepHours(here);
+      if (!setting)
+        return here.stamp.rules?.stepHours
+          ? [['.harness.json', 'rules.stepHours.limit is no number, so no step is looked at']]
+          : null;
+      const listed = Object.keys(here.parse(here.read(LIST))?.['step-hours'] ?? {});
+      return [
+        ...(setting.measure
+          ? []
+          : [['.harness.json', 'rules.stepHours has a limit and no measure: write beside it what the limit rests on']]),
+        ...listed
+          .filter((f) => !here.tasks.some((t) => t.file === f && tooLarge(t, setting.limit)))
+          .map((f) => [
+            LIST,
+            `${f} excuses nothing: it is not over ${setting.limit} h any more; node tools/check-instructions.mjs --write`,
+          ]),
+      ];
+    },
+  },
   {
     name: 'record-kept',
     asks: ['6a051dce', 'd0f6d97e'],
@@ -195,7 +242,7 @@ export const RECORDS = [
   {
     // what was so before is work-items check's to name: a warning, for two pull requests can each close one of the last two
     name: 'record-of-closed-steps',
-    asks: ['e59b0299'],
+    asks: ['ee0af048'],
     find: (here) => {
       const of = Map.groupBy(here.tasks, (t) => t.parent);
       const closed = steps(here).filter(({ was, is }) => is.status === 'closed' && was?.status !== 'closed');
@@ -344,7 +391,7 @@ export const RECORDS = [
   },
   {
     name: 'step-area',
-    asks: ['e60a2a7e'],
+    asks: ['68635a3c'],
     counted: true,
     find: (here) => {
       const areas = here.parse(here.read('docs/areas.json'))?.areas?.map?.((a) => a.id) ?? [];

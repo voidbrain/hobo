@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, required, submit } from '@angular/forms/signals';
+import { BxButton } from '@voidbrain/bricks/components';
 import {
   Subject,
   catchError,
@@ -75,7 +76,7 @@ class NewerPlaceError extends Error {}
 
 @Component({
   selector: 'hobo-places-page',
-  imports: [FormField, MapView, PlaceImages],
+  imports: [BxButton, FormField, MapView, PlaceImages],
   templateUrl: './places-page.html',
   styleUrl: './places-page.scss',
 })
@@ -118,10 +119,9 @@ export class PlacesPage {
   protected readonly taxonomyError = signal('');
   protected readonly formOpen = signal(false);
   protected readonly editingId = signal<string | null>(null);
-  protected readonly editingPlace = computed(() => {
-    const id = this.editingId();
-    return id ? (this.places().find((place) => place.id === id) ?? null) : null;
-  });
+  protected readonly editingPlace = computed(
+    () => this.places().find((place) => place.id === this.editingId()) ?? null,
+  );
   protected readonly placesTitle = viewChild<ElementRef<HTMLElement>>('placesTitle');
   protected readonly photosTitle = viewChild<ElementRef<HTMLElement>>('photosTitle');
   protected readonly error = signal('');

@@ -62,7 +62,7 @@
 // views once (`node tools/work-items.mjs build`, when `workItems` is enabled with committed views) and the archive
 // recap (`node tools/archive-recap.mjs`, when the project has it; B-177), names the train in the
 // history of each step whose prs name a member (F-155-T03), and in docs/archive/reconciliation-<year>.md for a member no
-// step names and in a project on a Harness before 14.13.0, under the PR number GitHub will give it (predicted as work:pr does), pushes
+// step or more than five steps name (a closing sweep, F-155-T08) and in a project on a Harness before 14.13.0, under the PR number GitHub will give it (predicted as work:pr does), pushes
 // `train/<numbers>` once (one CI run; a second only when someone took that number meanwhile and a follow-up commit
 // names the real one), opens one PR naming the members, and watches it as above. Just before the train merges, each
 // member must still be open, not a draft, on the head merged into it. Once it merges, each member must read merged on
@@ -110,7 +110,8 @@
 // changed path matches RECORDS_ONLY; a rename counts its old and new path) land as their own train first, then
 // the code PRs as theirs, never mixed: a records PR never waits for or fails with a code train. A PR whose changed files
 // cannot be read counts as code. F-173-T45, F-173-T62: what landing-service.mjs lists joins before its own checks have
-// passed, and "#<PR> stands: …" says where each PR is, one line whenever that changes.
+// passed, and "#<PR> stands: …" says where each PR is, one line whenever that changes. F-173-T63: while GitHub holds more
+// queued runs than lander.queueLimit, one train takes both kinds, up to 30 PRs, past N.
 //
 // F-162-T01: --wait queues behind a running lander instead of exiting 10: while a live lander holds the repository's
 // lock (either name) it prints that it waits and looks again every --every seconds, takes the lock once it is free or
@@ -146,7 +147,6 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  readdirSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -155,6 +155,7 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { memberSteps, withHistory } from './merge-steps.mjs';
 import {
   RECORDS_ONLY,
   joinBase,
@@ -628,7 +629,7 @@ const queued = new Set(),
 const trainHeads = isWatch ? Object.entries(JSON.parse(process.env.MERGE_WHEN_GREEN_TRAIN || '{}')) : [];
 const trainUnchecked = isWatch ? JSON.parse(process.env.MERGE_WHEN_GREEN_UNCHECKED || '{}') : {};
 const repo = `${repoOwner}/${repoName}`;
-const { queueOf, takeOut } = mergeQueue({ gh, owner: repoOwner, name: repoName });
+const { queueOf, takeOut, busy } = mergeQueue({ gh, owner: repoOwner, name: repoName });
 /** How many commits of the base branch the inspected head lacks, and the base branch's head it compared with; throws
  *  when GitHub does not answer. */
 const behindBy = (base, head) => {
@@ -760,7 +761,7 @@ const tidy = async (pr, head) => {
   }
 };
 /** The ready PRs as trains: the records-only ones first, then the code ones; each keeps the queue order. */
-const byKind = async (ready) => {
+const byKind = async (ready, together = false) => {
   const base = ready[0].baseRefName;
   await patient('git fetch', () =>
     run('.', 'git', 'fetch', '-q', 'origin', base, ...ready.map((m) => `pull/${m.n}/head`)),
@@ -775,7 +776,7 @@ const byKind = async (ready) => {
       return false; // files that cannot be read: code
     }
   };
-  const records = ready.filter(recordsOnly);
+  const records = together ? [] : ready.filter(recordsOnly); // F-173-T63: a busy GitHub gets one train of every kind
   return [records, ready.filter((m) => !records.includes(m))].filter((t) => t.length);
 };
 /** B-206: the exit of a watch whose PR needs a full run before it may merge. */
@@ -893,49 +894,8 @@ const committedViews = () => {
   }
 };
 /**
- * The step files under `dir` that name one of the members in their prs, each with the members it names (F-155-T03).
- * None in a project on a Harness before 14.13.0: its check refuses a step with a history, and this lander may be newer
- * than the project it lands in (review of #699).
- */
-const memberSteps = (dir, members) => {
-  let settings;
-  try {
-    settings = JSON.parse(readFileSync(join(dir, '.harness.json'), 'utf8'));
-  } catch {
-    return []; // no settings: no Harness that is known to accept a history
-  }
-  const [major, minor] = String(settings.version ?? '')
-    .split('.')
-    .map(Number);
-  if (!(major > 14 || (major === 14 && minor >= 13))) return [];
-  const tasks = settings.workItems?.tasks ?? 'docs/work/tasks';
-  if (!existsSync(join(dir, tasks))) return [];
-  return readdirSync(join(dir, tasks))
-    .filter((f) => f.endsWith('.json'))
-    .sort()
-    .flatMap((f) => {
-      try {
-        const step = JSON.parse(readFileSync(join(dir, tasks, f), 'utf8'));
-        const landed = members.filter((m) => Array.isArray(step.prs) && step.prs.some((p) => p?.pr === Number(m.n)));
-        return landed.length ? [{ path: `${tasks}/${f}`, step, landed }] : [];
-      } catch {
-        return []; // check:work reports a step file that is not JSON
-      }
-    });
-};
-/**
- * The step with its history: in its place when it has one, else just before `validation`, lines a PR hardly ever
- * changes; as the last field it collided with every open PR that adds a last field (review of #699).
- */
-const withHistory = (step, history) => {
-  if (step.history || !('validation' in step)) return { ...step, history };
-  return Object.fromEntries(
-    Object.entries(step).flatMap((e) => (e[0] === 'validation' ? [['history', history], e] : [e])),
-  );
-};
-/**
  * Merges the members into a worktree from the base branch, names the train in the history of the steps that name its
- * members (F-155-T03; in the reconciliation log for a member no step names), pushes it once
+ * members (F-155-T03; in the reconciliation log for a member that no step or more than five steps name), pushes it once
  * and opens the train PR; fills `t` as it goes (members merged and left out, branch, train number), so a failure can
  * drop what exists. `alone`: one member is enough (B-206).
  */
@@ -1001,7 +961,7 @@ const buildTrain = async (members, t, alone) => {
     const date = new Date().toISOString().slice(0, 10),
       logFile = `docs/archive/reconciliation-${date.slice(0, 4)}.md`;
     const steps = memberSteps(dir, t.members);
-    // the log names the members that no step does
+    // the log names the members that no step does (and a closing sweep's, which too many steps name: merge-steps.mjs)
     const logged = t.members.filter((m) => !steps.some((s) => s.landed.includes(m)));
     const loggedList = logged.map((m) => `#${m.n}`).join(', ');
     const place = [
@@ -1298,7 +1258,9 @@ if (trainSize) {
           else if (why.startsWith('a check failed')) back(3);
         } else ready.push({ ...p, n, unchecked: !green });
       }
-      const next = await nextTrain(ready, trainSize, { records, refusals });
+      // F-173-T63: asked once a round; at most 30, as a train's title names every member and GitHub cuts titles at 256
+      const crowded = busy();
+      const next = await nextTrain(ready, crowded ? 30 : trainSize, { records, refusals });
       ready.splice(0, ready.length, ...next.ready);
       for (const p of next.wait) waitFor(p.n, p.headRefOid);
       for (const p of next.later) {
@@ -1390,7 +1352,7 @@ if (trainSize) {
       const own = inCheckout ? ready.filter((p) => p.isCrossRepository === false) : [],
         alone = ready.filter((p) => !own.includes(p));
       if (inCheckout) for (const p of alone) say(`#${p.n}: ${FORK}; it lands alone, on its own checks`);
-      const trains = [...(own.length ? await byKind(own) : []), ...alone.map((p) => [p])];
+      const trains = [...(own.length ? await byKind(own, crowded) : []), ...alone.map((p) => [p])];
       for (const [k, members] of trains.entries()) {
         // review of #458: in a checkout every train, one PR included, stops on a leftover train branch that shares a
         // member (it may be another lander's live train); outside one there is no checkout to look from, as with --one

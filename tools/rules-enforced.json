@@ -1,5 +1,5 @@
 {
-  "version": "18.6.0",
+  "version": "18.12.0",
   "open": 0,
   "safety": [
     "c0b32c36",
@@ -220,11 +220,6 @@
       "by": "text",
       "why": "Redirect pointer to where the Batches section moved."
     },
-    "42585098": {
-      "rule": "- **Waiting on a service (optional, F-160).** A project with a local service th",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs"
-    },
     "44585382": {
       "rule": "| Continue the same task near a context limit | Use supported compaction after p",
       "by": "judgement",
@@ -275,13 +270,30 @@
       "by": "text",
       "why": "Page intro and reading trigger stating when to consult estimates.md."
     },
+    "482a2a4c": {
+      "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs",
+      "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "3e18e330": {
+      "rule": "- **Waiting on a service (optional).** A project with a local service that watches",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
+    "8a0bc61c": {
+      "rule": "- **A busy GitHub gets one train.** With `lander.queueLimit` in `.harness.json`, more queued ",
+      "by": "check",
+      "check": "tools/merge-when-green.mjs"
+    },
     "e8733661": {
       "rule": "A test that depends on the clock or the machine passes for weeks and fails on th",
       "by": "check",
       "check": "tools/other-day.mjs"
     },
-    "343f9540": {
-      "rule": "The command is `otherDay.command` in `.harness.json` (a project that runs its un",
+    "10a65658": {
+      "rule": "The command is `otherDay.command` in `.harness.json` (set it for another runner),",
       "by": "judgement",
       "who": "the independent reviewer of the pull request that adds the setting or the weekly finding"
     },
@@ -294,6 +306,11 @@
     },
     "fbe08f56": {
       "rule": "The settings are `pageCheck` in `.harness.json`, never a changed copy; `check:rules`",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
+    },
+    "859b6b2c": {
+      "rule": "- A step of a queue job (code, docs, research, or none named yet) is at most `rules.stepHours.limit` agent hou",
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
@@ -733,10 +750,10 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "b55becd0": {
+    "e6867d48": {
       "rule": "How this project reads and maintains its coverage page, and the optional browser",
       "by": "text",
-      "why": "Page introduction stating scope, move history from AGENTS.md, and link to maintenance.md."
+      "why": "Page introduction stating scope and where to look further."
     },
     "d9686b42": {
       "rule": "`docs/agents/coverage.md` shows, per folder, how much of the code the unit tests",
@@ -948,7 +965,7 @@
       "by": "text",
       "why": "Navigation note stating when to read the page and where it was moved from."
     },
-    "7a9fec09": {
+    "a883be61": {
       "rule": "- **Each worktree installs its own dependencies.** Run `npm run deps:install` (`",
       "by": "check",
       "check": "tools/guard.mjs"
@@ -958,13 +975,6 @@
       "by": "check",
       "check": "tools/guard.mjs",
       "rest": "whether a waiting pull request is left to the lander, and whether the fast checks ran before the push",
-      "who": "the agent that does the work, and the reviewer after it"
-    },
-    "34de4545": {
-      "rule": "- **One lander.** One session (or the project's landing script) takes ready PRs",
-      "by": "check",
-      "check": "tools/merge-when-green.mjs",
-      "rest": "whether one lander works at a time, and whether a conflict in a view was resolved from its sources",
       "who": "the agent that does the work, and the reviewer after it"
     },
     "12467f07": {
@@ -1316,7 +1326,7 @@
       "rest": "whether the kind that is named is the true one, and whether the run was made",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "d710eb7b": {
+    "42cb56f9": {
       "rule": "- **Independent review.** A PR that closes a P1 record or changes a harness file",
       "by": "check",
       "check": "tools/check-pr-record.mjs",
@@ -1363,13 +1373,13 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "0b460dc5": {
+    "9893b9b4": {
       "rule": "Measurement is local, not background telemetry. Adoption/reconciliation starts w",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "551dd7c8": {
-      "rule": "The numbers above are examples, not a baseline. Omitted counters are unknown, ne",
+    "3034a514": {
+      "rule": "The numbers are examples, not a baseline. Counters are observed; an omitted one i",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
@@ -1383,7 +1393,7 @@
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "8f9caf69": {
+    "e090403e": {
       "rule": "Run when `reviews.token.days` triggers (or on demand) and write `docs/reviews/to",
       "by": "check",
       "check": "tools/check-instructions.mjs",
@@ -1721,6 +1731,11 @@
       "rule": "A page names what exists: a path, a link, an npm run script; a changed one updates its page",
       "by": "check",
       "check": "tools/check-instructions.mjs"
+    },
+    "1f035bd6": {
+      "rule": "A fact stands in one page; the others link to it. A fact is a sentence of twelve words or more that stands wor",
+      "by": "check",
+      "check": "tools/fact-twice.mjs"
     },
     "1337ca63": {
       "rule": "An optional `order` in `.solution.json` names a coordinator JSON file (for examp",
@@ -2261,12 +2276,12 @@
       "by": "text",
       "why": "Introductory note stating that angular-checks.md is the second half of angular/docs/agents/angular.md."
     },
-    "6bd84de5": {
+    "a667def5": {
       "rule": "- One version of each thing: an optional `docs/entities.json` gives each shared",
       "by": "check",
       "check": "tools/check-conventions.mjs"
     },
-    "5ada23cd": {
+    "0457805c": {
       "rule": "- Reuse the shared UI library: `conventions.uiRoles` in `.harness.json` names th",
       "by": "check",
       "check": "tools/check-conventions.mjs"
@@ -2491,7 +2506,7 @@
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
     },
-    "a033988f": {
+    "6576130c": {
       "rule": "Close fixes after their recorded criteria pass and no action remains; Verified i",
       "by": "judgement",
       "who": "the reviewer of the pull request, who did not build it"
@@ -2621,7 +2636,7 @@
       "by": "judgement",
       "who": "the owner, asked once"
     },
-    "e59b0299": {
+    "ee0af048": {
       "rule": "Record scope and task steps must match: whenever either the record's scope/remai",
       "by": "check",
       "check": "tools/check-instructions.mjs"
@@ -3014,7 +3029,7 @@
       "by": "check",
       "check": "tools/check-instructions.mjs"
     },
-    "e60a2a7e": {
+    "68635a3c": {
       "rule": "- A step may name its `category`, the kind of work: `code`, `docs`, `research`,",
       "by": "check",
       "check": "tools/check-instructions.mjs"
@@ -3328,7 +3343,7 @@
       "by": "check",
       "check": "tools/check-rules.mjs"
     },
-    "676fe309": {
+    "ab295235": {
       "rule": "`.harness/friction.jsonl` is append-only local data, ignored by default. It live",
       "by": "judgement",
       "who": "the agent that does the work, and the reviewer after it"
@@ -3359,6 +3374,11 @@
       "check": "tools/check-instructions.mjs",
       "rest": "whether a wait behind a name of its own, or in another form, is a fixed one",
       "who": "the agent that writes the test, and the reviewer after it"
+    },
+    "5f7c7e9b": {
+      "rule": "A misspelt field (`titel` for `title`) is never taken in silence: a tool, a comm",
+      "by": "judgement",
+      "who": "the agent that writes the tool, and the reviewer after it"
     },
     "def7b2c2": {
       "rule": "For every trouble (a bug record, a repair in passing, a finding of a role, a que",
@@ -3427,12 +3447,12 @@
       "rest": "whether the proof and the search are true, and whether trouble that came back opened its record again",
       "who": "the reviewer of the pull request, who did not build it"
     },
-    "19442ea6": {
+    "815e6c90": {
       "rule": "- **Merge trains.** By default the lander takes the ready PRs in queue order, up",
       "by": "check",
       "check": "tools/merge-when-green.mjs"
     },
-    "0b1537ba": {
+    "a3eab381": {
       "rule": "- **A real failure goes back.** A failure that is not a known flake takes the PR",
       "by": "check",
       "check": "tools/merge-when-green.mjs",
@@ -3467,6 +3487,29 @@
       "rule": "- **Built and never reached.** `check:unused` also names a route that no page or",
       "by": "check",
       "check": "tools/check-unused.mjs"
+    },
+    "4d5a5087": {
+      "rule": "Write it down: `npm run new -- refused --check <name> --rule <id or words> --why",
+      "by": "check",
+      "check": "tools/refused-work.mjs",
+      "rest": "whether right work that was refused is written down",
+      "who": "the agent that does the work, and the reviewer after it"
+    },
+    "2755c348": {
+      "rule": "- A question to the owner never stands only in a step's dated line, open or fini",
+      "by": "check",
+      "check": "tools/work-items.mjs"
+    },
+    "5e29cb3e": {
+      "rule": "- **Where a design page stands:** in the folder of its subject, never loose in `docs/de",
+      "by": "check",
+      "check": "tools/check-instructions.mjs"
+    },
+    "4b5dfcf1": {
+      "rule": "- A step only a session can do carries `\"worker\": \"session\"` (`--worker session`): no job starts it.",
+      "by": "check",
+      "check": "tools/work-items.mjs",
+      "proof": "tools/test-work-items.mjs"
     }
   }
 }

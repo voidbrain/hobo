@@ -159,14 +159,12 @@
   @if (loaded() && home() && !homePlace()) {
     <p id="home-not-saved" class="lost-home">
       Home is {{ home()?.name }}, which is no longer a saved place.
-      <button
-        type="button"
-        class="secondary"
-        [attr.aria-label]="'Remove as home: ' + home()?.name"
-        (click)="removeLostHome()"
+      <bx-button
+        size="sm"
+        [ariaLabel]="'Remove as home: ' + home()?.name"
+        (pressed)="removeLostHome()"
+        >Remove as home</bx-button
       >
-        Remove as home
-      </button>
     </p>
   }
 
