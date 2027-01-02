@@ -55,6 +55,10 @@
     {
       "pr": 192,
       "note": "its prerequisite in another repository is met"
+    },
+    {
+      "pr": 202,
+      "note": "opened by NERV from coding/f-010-t02-69029881"
     }
   ]
 }
