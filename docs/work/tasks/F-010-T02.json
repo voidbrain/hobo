@@ -4,7 +4,7 @@
   "parent": "F-010",
   "title": "Move shared components to bricks",
   "goal": "Hobo uses bricks for its shared UI",
-  "status": "planned",
+  "status": "implemented",
   "acceptance": [
     "Starts when bricks:F-007-T03 (Hobo migration note and the bricks release that carries it) is done; bricks is published (0.3.0 on npm) and its adoption is bricks:F-007, not coordinator coordinator:F-012",
     "Components moved, Hobo imports the bricks package, tests still green"
@@ -37,7 +37,7 @@
     "estimate": "2 h agent, 1 d",
     "basis": "Planned 2026-11-25 in the upfront step plan: scoped to one PR, at most 1 focused day(s). Dependency changed 2026-11-26 from a prose wait on coordinator:F-012 to bricks:F-007-T03 (cross-project audit proposal 3, accepted by the owner in chat 2026-11-26 (\"accept all 17 proposals\")). Not a measurement.",
     "reviewed": "2026-11-26",
-    "agentHours": 2,
+    "agentHours": 0,
     "ownerHours": 0,
     "baselineAgentHours": 2,
     "estimateAgentHours": 2,
