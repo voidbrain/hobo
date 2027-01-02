@@ -17,6 +17,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { appManifest, readAppVersion, type AppManifest } from './app-health.ts';
 import { createBackup, LOCK_WAIT_MS, pruneBackups, restoreBackup } from './backup.ts';
 import { dataFree } from './data-lock.ts';
+import { copyDirOf, type CopyStatus } from './nightly-copy.ts';
 
 /** The launchd service that keeps Hobo running on the Mac (F-037). Fixed, so NERV's address never changes. */
 export const SERVICE_LABEL = 'com.voidbrain.hobo';
@@ -122,6 +123,8 @@ function installedSharePort(plist: string): number | null {
 
 function plistOf(options: ServiceOptions, sharePort: number | null): string {
   const paths = servicePaths(options.home, options.label);
+  // A rehearsal makes no copies: they could pass for the real ones (F-019-T04).
+  const copyDir = options.label === SERVICE_LABEL ? copyDirOf(options.home, options.run) : null;
   const text = (value: string) => `<string>${escapeXml(value)}</string>`;
   // The environment wins over config.local.json: loopback only, and a share page only when the install named its port.
   const env = {
@@ -131,6 +134,7 @@ function plistOf(options: ServiceOptions, sharePort: number | null): string {
     HOBO_DATA_DIR: paths.data,
     HOBO_CONFIG_DIR: paths.base,
     HOBO_PAGE_DIR: join(paths.app, 'page'),
+    ...(copyDir && { HOBO_COPY_DIR: copyDir }),
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -150,10 +154,10 @@ function plistOf(options: ServiceOptions, sharePort: number | null): string {
 }
 
 const target = (label: string) => `gui/${process.getuid!()}/${label}`;
-const isLoaded = ({ run, label }: ServiceOptions) =>
+export const isLoaded = ({ run, label }: ServiceOptions) =>
   run('launchctl', ['print', target(label)]).status === 0;
 
-async function portFree(port: number): Promise<boolean> {
+export async function portFree(port: number): Promise<boolean> {
   return new Promise((resolve) => {
     const probe = createServer();
     probe.once('error', () => resolve(false));
@@ -162,7 +166,7 @@ async function portFree(port: number): Promise<boolean> {
 }
 
 /** Tries again every quarter of a second: launchd answers before a change is complete. */
-async function eventually(
+export async function eventually(
   { patienceMs }: ServiceOptions,
   attempt: () => boolean | Promise<boolean>,
   failure: string,
@@ -178,7 +182,7 @@ async function eventually(
  * Unloads the service and waits until launchd has let go of it, and its program of the data: the port is free
  * before the last change is written and the database closed (B-018).
  */
-async function stop(options: ServiceOptions): Promise<void> {
+export async function stop(options: ServiceOptions): Promise<void> {
   if (isLoaded(options)) {
     options.run('launchctl', ['bootout', target(options.label)]);
     await eventually(options, () => !isLoaded(options), `launchd did not stop ${options.label}`);
@@ -258,7 +262,7 @@ function copyApp(repo: string, next: string, build: string, manifest: AppManifes
 }
 
 /** Loads the agent. When it returns, launchd has it and its program may have run. */
-async function start(options: ServiceOptions, plist: string): Promise<void> {
+export async function start(options: ServiceOptions, plist: string): Promise<void> {
   await eventually(
     options,
     () =>
@@ -268,7 +272,7 @@ async function start(options: ServiceOptions, plist: string): Promise<void> {
   );
 }
 
-const answers = (options: ServiceOptions) =>
+export const answers = (options: ServiceOptions) =>
   eventually(
     options,
     async () => (await served(options.port)) !== undefined,
@@ -555,6 +559,8 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
   /** Hobo runs without its share page: another program has the port. */
   shareMissing: boolean;
   counts: DataCounts | null;
+  /** How the copy outside this Mac stands; null when Hobo does not answer. */
+  backup: CopyStatus | null;
   /** An update that runs with less data than before it; its snapshot is held. */
   lost: LostData | null;
   /** A snapshot is held: an update or a restore is not finished. */
@@ -573,9 +579,15 @@ export async function serviceStatus(options: ServiceOptions): Promise<{
     sharePort,
     shareMissing: running && sharePort !== null && (await shareIsMissing(options.port)),
     counts: existsSync(join(paths.data, 'hobo.sqlite')) ? countData(paths.data) : null,
+    backup: running ? await backupStatus(options.port) : null,
     lost,
     held: heldParts(paths.held).snapshot !== null,
   };
+}
+
+async function backupStatus(port: number): Promise<CopyStatus | null> {
+  const res = await fetch(`http://127.0.0.1:${port}/api/backup`);
+  return res.ok ? ((await res.json()) as CopyStatus | null) : null;
 }
 
 /** Removes the service and its copy of the program. The data, its snapshots and the settings stay. */

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve, sep } from 'node:path';
@@ -33,12 +33,14 @@ import {
 import { createHealthTracker, readAppVersion } from './app-health.ts';
 import type { ServerConfig } from './config.ts';
 import { lockData } from './data-lock.ts';
+import { unlinkIfUnreferenced } from './image-cleanup.ts';
 import { MAX_IMAGE_BYTES, mimeForImageName, sanitizeImage } from './images.ts';
 import { createServerMapProvider, MapProviderError } from './map-adapter.ts';
 import { answerMcpRequest } from './mcp-answer.ts';
 import { isMcpWriteCall, type McpWriteOptions } from './mcp.ts';
 import { createNominatimSearch } from './nominatim-geocoder.ts';
 import { createOpenRouteServiceProvider, DEFAULT_ORS_TIMEOUT_MS } from './ors-provider.ts';
+import { nightlyCopy, type CopyConfig, type CopyStatus } from './nightly-copy.ts';
 import { createOsrmProvider, DEFAULT_OSRM_TIMEOUT_MS } from './osrm-provider.ts';
 import { pageFile } from './page.ts';
 import { shareHandler } from './share.ts';
@@ -145,23 +147,6 @@ function resolveImageFile(imagesDir: string, name: string): string {
   return full;
 }
 
-function unlinkIfUnreferenced(store: PlaceStore, imagesDir: string | undefined, names: string[]) {
-  if (!imagesDir || names.length === 0) return;
-  const stillReferenced = new Set(store.list().flatMap((p) => p.images));
-  store.removeImageAttributions(names.filter((name) => !stillReferenced.has(name)));
-  for (const name of names) {
-    if (stillReferenced.has(name) || !SAFE_IMAGE_NAME.test(name)) continue;
-    const file = resolve(imagesDir, name);
-    if (file.startsWith(resolve(imagesDir) + sep) && existsSync(file)) {
-      try {
-        unlinkSync(file);
-      } catch {
-        // Ignore concurrent removal
-      }
-    }
-  }
-}
-
 /** A write may name the version it read, `If-Match: "<updatedAt>"`: what changed since is left as it is (B-020). */
 function assertUnchanged(req: IncomingMessage, what: 'trip' | 'place', updatedAt: string) {
   const read = req.headers['if-match'];
@@ -190,6 +175,8 @@ export interface PlacesHandlerOptions {
   address?: () => string;
   now?: () => Date;
   fetchImage?: McpWriteOptions['fetchImage'];
+  /** How the copy outside this Mac stands (F-019-T04); unset on a server that makes none. */
+  backup?: () => Promise<CopyStatus>;
 }
 
 /** The local API: /api/places (with /:id/images), /api/settings, /api/trips (with /:id/variants) and /api/maps; /app/health and /app/ping; and the built app from `pageDir`, when set (F-037). */
@@ -638,6 +625,12 @@ export function placesHandler(
         throw new HttpError(405, ['use PATCH or DELETE']);
       }
 
+      // How the copy outside this Mac stands; null on a server that makes none.
+      if (/^\/api\/backup\/?$/.test(path)) {
+        if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
+        return send(res, 200, options.backup ? await options.backup() : null);
+      }
+
       if (pageDir && !/^\/(api|app)(\/|$)/.test(path)) {
         if (req.method !== 'GET') throw new HttpError(405, ['use GET']);
         const file = pageFile(pageDir, path);
@@ -679,6 +672,8 @@ export type StartServerConfig = Pick<ServerConfig, 'host' | 'port' | 'dataDir'> 
     fetchImpl?: typeof fetch;
     /** The built app's folder, served beside the API (F-037); unset: `ng serve` serves the page. */
     pageDir?: string;
+    /** The nightly encrypted copy (F-019-T04), made only by the installed service. */
+    copy?: CopyConfig;
     /** How often a share port that was taken is tried again. */
     shareRetryMs?: number;
     now?: () => Date;
@@ -703,6 +698,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     nominatimBaseUrl: config.nominatimBaseUrl ?? null,
     legCacheMaxAgeDays: config.legCacheMaxAgeDays ?? DEFAULT_LEG_CACHE_MAX_AGE_DAYS,
     sharePort: config.sharePort ?? null,
+    backupPublicKey: config.backupPublicKey ?? null,
   };
   // A configured Nominatim answers place search for whichever routing provider runs.
   const withSearch = (provider: MapProvider, cfg: ServerConfig): MapProvider =>
@@ -738,6 +734,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
   let appAddress = '';
   let shareServer: Server | undefined;
   const portOf = (s: Server) => (s.address() as AddressInfo).port;
+  const copy = config.copy && nightlyCopy(config.copy);
   const server = createServer(
     placesHandler(
       store,
@@ -750,6 +747,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
         address: () => appAddress,
         now: config.now,
         fetchImage: config.fetchImage,
+        backup: copy?.status,
       },
     ),
   );
@@ -796,6 +794,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     opening = openShare(resolvedConfig.sharePort);
     await opening;
   }
+  const stopCopies = copy?.start();
   return {
     url: appAddress,
     get shareUrl() {
@@ -803,6 +802,7 @@ export async function startServer(config: StartServerConfig): Promise<RunningSer
     },
     close: async () => {
       closing = true;
+      stopCopies?.();
       clearTimeout(retry);
       await opening;
       try {
